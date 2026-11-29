@@ -26,7 +26,7 @@ Use the agent's question tool (multiple choice with a recommended default first)
 | 1 | Who is the audience? | Executives / decision makers; practitioners; general public; internal team; learners |
 | 2 | Length and count? | One video, 2-3 min; short (<= 1 min); one video, ~5 min; series of several |
 | 3 | Tone? | Calm and professional; bright and upbeat; technical with many diagrams; match the reference |
-| 4 | Voice and music? | Female voice + subtle BGM; male voice + subtle BGM; upbeat BGM (`pop`/`tech`, for a lively tone); voice only; no audio (captions only) |
+| 4 | Voice and music? | Female voice + `pop` BGM (default); male voice + `pop` BGM; calm `pad` BGM; driving `tech` BGM; voice only; no audio (captions only) |
 | 4b | Speaking pace? | Normal (0.88x of the voice, default); slow (0.80x); fast (the voice as synthesized). Ask together with item 4 when the voice is asked; default to normal if unanswered. |
 | 5 | Where will it be used? | Public / customer-facing (no confidential data); internal only |
 | 6 | Language? | Same as the request; English; Japanese; both |
@@ -91,7 +91,7 @@ Write `{slug}_plan.md` from the template, summarize it in chat, and ask whether 
 | Tone | e.g. calm and professional; color meaning: green = company, orange = decline |
 | Language and voice | e.g. English, en-US-AriaNeural (edge-tts) |
 | Speaking pace | normal (0.88x, default) / slow (0.80x) / fast (1.0x). Longer than `fast` by about 15% / 25%; lines are never cut to compensate |
-| BGM | subtle synthesized BGM (no rights issues) |
+| BGM | synthesized `pop` BGM, ducked under the voice (no rights issues) |
 | Quality | Full HD 1920x1080, 30 fps |
 | Logos / icons | user set > web (license recorded) > line icons |
 | Visibility | public-safe / internal |

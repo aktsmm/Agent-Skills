@@ -41,7 +41,7 @@ request
 | `scripts/check_env.py` | Verifies python/numpy/ffmpeg/node/Playwright/browser/TTS deps and prints fixes |
 | `scripts/render.mjs` | `check`, `still`, `sheet` (contact sheet), `mp4` |
 | `scripts/narration.py` | `prepare`, `synth` (per-line TTS), `split` (external batch audio), `fit` |
-| `scripts/mix.py` | silent MP4 + narration WAVs + BGM (`auto`/`pad` calm, `pop`/`tech` upbeat, or a file) -> MP4 with audio + SRT |
+| `scripts/mix.py` | silent MP4 + narration WAVs + BGM (`auto` = `pop` default, `pad` calm, `tech` driving, or a file) -> MP4 with audio + SRT |
 | `scripts/bgm_styles.py` | Upbeat synthesized BGM loops used by `mix.py --bgm pop\|tech` |
 | `scripts/review_narration.py` | Pronunciation review: risky words per line, optional ASR check (Whisper is just one example), `listen.wav` of the lines to hear |
 | `scripts/icons.py` | `import` (user icon set), `extract` (pptx), `fetch` (web, product page icon), `sheet`, `embed` (refuses empty SVGs) |
@@ -79,7 +79,7 @@ Default to A. "Monthly/brief" -> B. Recording files or real-product screenshots 
 2. **Audience and goal**: who watches, what should they think/do afterwards.
 3. **Length / count**: default one video of 1.5-3 minutes; split longer topics.
 4. **Tone**: default calm and professional; match a reference video/HTML if supplied.
-5. **Language, voice, pace, BGM**: default = language of the request; TTS backend `edge` (free, no key); speaking pace `normal` (0.88x of the voice; `slow` 0.80x, `fast` 1.0x); subtle BGM.
+5. **Language, voice, pace, BGM**: default = language of the request; TTS backend `edge` (free, no key); speaking pace `normal` (0.88x of the voice; `slow` 0.80x, `fast` 1.0x); BGM `pop` (bright, kept under the voice).
 6. **Visibility**: default = may be shown to customers/public: no confidential data, no personal data about private individuals, no unverified claims about people.
 7. **Checkpoints**: where to pause for approval (default: storyboard only, then build through to MP4).
 8. **Brand assets**: logos, icons, colors (optional; otherwise find them, see `references/icons.md`).
@@ -181,7 +181,7 @@ Rendering takes roughly 1.3-2x the video length (more with embedded recordings).
 python "$S/scripts/mix.py" --video "$W/{slug}.mp4" --placement "$W/narr/placement.json" --out "$W/{Title}_YYYYMMDD.mp4" [--bgm auto|pad|pop|tech|none|file.mp3] [--lang en]
 ```
 
-Default BGM is a calm synthesized pad (no copyright concerns); `pop` / `tech` are upbeat synthesized loops for a livelier tone (ask in the brief); a user-supplied file is allowed (user holds the rights; never fetch commercial music). BGM ducks 8 dB under speech, final mix -16 LUFS, SRT written next to the MP4 (long lines are split into cues).
+Default BGM (`auto`) is the bright synthesized `pop` loop (no copyright concerns); `pad` is a calm pad that can feel sleepy and `tech` is driving (ask in the brief if the tone should differ); a user-supplied file is allowed (user holds the rights; never fetch commercial music). BGM ducks 8 dB under speech, final mix -16 LUFS, SRT written next to the MP4 (long lines are split into cues).
 
 ### Step 9: Verify and deliver
 

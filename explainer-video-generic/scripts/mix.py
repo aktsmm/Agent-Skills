@@ -5,7 +5,7 @@
                 [--bgm auto|pad|pop|tech|none|music.mp3] [--duck-db 8] [--bgm-db -30] [--lufs -16] [--split-mb 190] [--lang en]
 
 - Narration is placed at the start times in placement.json (written by narration.py fit).
-- BGM: `auto`/`pad` = soft synthesized pad (92 BPM, calm); `pop` = bright 120 BPM; `tech` = driving 128 BPM (all generated, no copyright concerns). Pass a file to loop/cut it instead (you must hold the rights).
+- BGM: `auto` (default) = `pop` = bright 120 BPM; `pad` = soft synthesized pad (92 BPM, calm, can feel sleepy); `tech` = driving 128 BPM (all generated, no copyright concerns). Pass a file to loop/cut it instead (you must hold the rights).
 - BGM ducks under the narration; the final mix is normalized to -16 LUFS / -1.5 dBTP.
 - The video stream is copied (no re-encode). Audio is AAC 48 kHz stereo 192 kbps. faststart.
 - Subtitles use the on-screen wording (before readings) and the real audio timing.
@@ -203,11 +203,11 @@ def main():
     if a.bgm == 'none':
         bgm = np.zeros((n, 2), np.float32)
     else:
-        if a.bgm in ('auto', 'pad'):
+        if a.bgm == 'pad':
             bgm = synth_bgm(vdur)
-        elif a.bgm in ('pop', 'tech'):
+        elif a.bgm in ('auto', 'pop', 'tech'):
             import bgm_styles
-            b = bgm_styles.loop(a.bgm)
+            b = bgm_styles.loop('pop' if a.bgm == 'auto' else a.bgm)
             bgm = np.tile(b, (int(np.ceil(n / len(b))), 1))[:n]
         else:
             b = decode(a.bgm)

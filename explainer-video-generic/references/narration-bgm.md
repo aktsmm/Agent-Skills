@@ -69,7 +69,7 @@ python "$S/scripts/mix.py" --video "$W/{slug}.mp4" --placement "$W/narr/placemen
 
 | Item | Default |
 |---|---|
-| BGM | `auto`/`pad`: synthesized (D-major I-V-vi-IV, 92 BPM soft pad + light arpeggio + bass; calm, can feel sleepy). `pop` (bright, 120 BPM) and `tech` (driving, 128 BPM) are upbeat synthesized loops (`scripts/bgm_styles.py`; preview: `python bgm_styles.py pop out.wav`). All deterministic, no copyright concern. `none` = no music; a file = looped/cut to length (the user must hold the rights; never download commercial tracks) |
+| BGM | `auto` (default) = `pop` (bright, 120 BPM). `pad`: synthesized (D-major I-V-vi-IV, 92 BPM soft pad + light arpeggio + bass; calm, can feel sleepy). `tech` (driving, 128 BPM) and `pop` are upbeat synthesized loops (`scripts/bgm_styles.py`; preview: `python bgm_styles.py pop out.wav`). All deterministic, no copyright concern. `none` = no music; a file = looped/cut to length (the user must hold the rights; never download commercial tracks) |
 | BGM level | RMS -30 dBFS where there is no narration (`--bgm-db`); 8 dB lower under narration (`--duck-db`; 0.12 s down, 0.9 s up) |
 | Fades | 2 s fade-in, 4 s fade-out |
 | Loudness | -16 LUFS, true peak -1.5 dBTP; AAC 48 kHz stereo 192 kbps; video stream copied (not re-encoded) |
