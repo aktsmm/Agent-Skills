@@ -5,7 +5,8 @@ Pick the shortest path that matches the request; ask for approval first only whe
 | Request | Do |
 |---|---|
 | Change a narration line / caption wording | edit the HTML -> `prepare` -> `synth` (only changed lines are synthesized) -> `fit` -> `check` -> `mp4` -> `mix` |
-| Faster / tighter pacing | shorten lines, `fit --gap 0.3 --tail 0.6`, shorter animation seconds -> `mp4` -> `mix` |
+| Narration sounds too fast / too slow | `narration.py pace --work "$W/narr" --pace normal` or `--pace slow` (fast = 1.0x, normal = 0.88x, slow = 0.80x, or `--factor`) -> `fit` -> `check` -> `mp4` -> `mix`. No TTS call; the video gets longer when slower |
+| Faster / tighter pacing (scene rhythm) | shorten lines, `fit --gap 0.3 --tail 0.6`, shorter animation seconds -> `mp4` -> `mix` |
 | Change an animation only | edit that scene's `draw` -> `check` -> `sheet` -> `mp4` -> `mix` (no new audio) |
 | Swap an icon / logo | `icons.py embed` -> fix the id in `draw` -> `check` -> `mp4` -> `mix` (no new audio) |
 | Quieter or no BGM | `mix.py --bgm-db -34` / `--bgm none` (reuse the silent MP4) |

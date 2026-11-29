@@ -9,7 +9,8 @@ The storyboard is the blueprint: when, what is on screen, what is said. The qual
 - **Each video stands alone.** Close it on the takeaway and what it actually showed (what a person still verifies), plus the "as of" line for time-sensitive topics; do not end on a planned next demo or an untested capability. Teasers for unperformed work read as promises and blur what is verified. Build the follow-up as its own video once it has been shown; in a series, each episode must still make sense by itself.
 - **Analogies help** for technical topics (a library index, a parcel route).
 - **10-30 seconds per scene, 2-5 narration lines**, each line 1-2 sentences.
-- **Timing comes from the narration**: about 6.5 characters/s for Japanese/Chinese, about 2.5 words/s for English/Latin scripts, plus pauses. The real TTS audio later replaces these estimates.
+- **Timing comes from the narration**: about 6.5 characters/s for Japanese/Chinese, about 2.5 words/s for English/Latin scripts at the default `normal` pace (the voice slowed to 0.88x; scale by the chosen pace), plus pauses. The real TTS audio later replaces these estimates.
+- **Do not pack lines to fill time.** Aim for about 6-7 characters/s in Japanese. If a scene is short of time, add a scene, a beat or a pause, not more words.
 - **Keep it short**: 1.5-4 minutes; split longer material into episodes.
 - **Match the reference** if the user supplied one.
 - **No facts beyond the source.** Mark invented illustrations "(example)". Put dates on figures. Product/feature claims need an official-documentation URL under Sources; preview/beta features get a "preview" caption.

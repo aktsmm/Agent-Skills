@@ -32,4 +32,4 @@ Set `--voice` for anything else. Match `VIDEO.lang` to the narration language so
 
 - Calls run in parallel (`--jobs`, default 3) with up to 4 retries and back-off. Results are cached in `narr/synth_cache.json` keyed by backend, voice, settings and text; use `--force` to ignore the cache and `--only s2:1,s3:0` to limit lines.
 - Any failure after retries aborts with the backend name and a hint; nothing partial is written to `audio_lines.json` for failed lines.
-- `--rate +10%` (edge) speeds up speech; for other backends use `--speed`.
+- Speaking pace is set with `narration.py --pace fast|normal|slow` (applied after synthesis, same for every backend, pitch kept; default `normal` = 0.88x). `--rate` (edge) and `--speed` (openai/voicevox) still work but change the voice at the source, so do not combine them with `--pace`.

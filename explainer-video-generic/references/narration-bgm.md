@@ -4,6 +4,7 @@
 
 - Narration is synthesized by a real neural TTS (see [tts-backends.md](tts-backends.md)). Never use robotic fallbacks (espeak, pyttsx3) for the deliverable.
 - **Each line is synthesized separately** (`narration.py synth`): exact per-line durations, no silence-based cutting, parallel and cached. Re-running only re-synthesizes lines whose text/voice/settings changed.
+- **Pace**: the TTS output is kept untouched in `narr/raw/` and every line is slowed afterwards without changing pitch (ffmpeg `atempo`) into `narr/wav/`, so one setting works for every backend and for the batch route. `--pace normal` (0.88x, **default**), `slow` (0.80x), `fast` (1.0x, as synthesized), or `--factor 0.5-1.25`. Do not also pass `--rate`/`--speed`: they slow the voice a second time. Slower speech makes the video longer (about +15% normal, +25% slow versus fast); do not cut lines to compensate.
 - After synthesis, `fit` writes the **real durations** into the HTML so scenes, captions and animation match the audio, then the MP4 is rendered. Audio can never overrun a scene.
 - If the audio comes from outside this script (a TTS web UI, a podcast generator, a colleague), use the batch route: `prepare` -> synthesize the turns -> `split` -> `fit`.
 
@@ -11,7 +12,8 @@
 
 ```bash
 python "$S/scripts/narration.py" prepare --html "$W/{slug}.html" --work "$W/narr" [--lang en] [--readings "$W/readings_extra.tsv"] [--voice NAME] [--backend edge]
-python "$S/scripts/narration.py" synth   --work "$W/narr" --backend edge [--voice NAME] [--rate +10%] [--jobs 3] [--only s2:1,s3:0] [--force]
+python "$S/scripts/narration.py" synth   --work "$W/narr" --backend edge [--voice NAME] [--pace fast|normal|slow] [--jobs 3] [--only s2:1,s3:0] [--force]
+python "$S/scripts/narration.py" pace    --work "$W/narr" --pace slow     # change the pace later, no TTS call; then fit -> render -> mix
 python "$S/scripts/narration.py" fit     --html "$W/{slug}.html" --work "$W/narr" [--gap 0.7 --tail 1.3] [--keep]
 node "$S/scripts/render.mjs" check "$W/{slug}.html"
 ```
@@ -19,6 +21,7 @@ node "$S/scripts/render.mjs" check "$W/{slug}.html"
 - `prepare` writes `lines.json` (every line with its TTS script), `manifest.json`, and for the batch route `batchNN_turns.json` + `batchNN_script.txt`. Language comes from `VIDEO.lang` (override with `--lang`); the default voice depends on backend and language.
 - `synth` prints seconds and a pace column (characters/s for ja/zh/ko, words/s otherwise). Lines flagged "unusual pace" deserve a listen (`narr/wav/*.wav`).
 - `fit`: line 1 keeps its original start, later lines start at the previous end + 0.7 s, a scene ends 1.3 s after its last line (or `hold`). For snappier pacing `--gap 0.45 --tail 0.9`; to never shorten, `--keep`.
+- `pace`: when the narration sounds too fast or too slow, re-run it with the next step (fast -> normal -> slow, or `--factor`) instead of `synth`; it rewrites `narr/wav` from `narr/raw`, updates `audio_lines.json` and prints `Next: fit -> render -> mix`. A work folder made before pacing existed has no `raw/`: the first `pace` run keeps its current audio as the original.
 - Changed a few lines only: edit the HTML narration, re-run `prepare` then `synth` (cache), then `fit`.
 
 ## Batch route (external audio)
@@ -26,7 +29,7 @@ node "$S/scripts/render.mjs" check "$W/{slug}.html"
 ```bash
 python "$S/scripts/narration.py" prepare --html "$W/{slug}.html" --work "$W/narr"      # also writes batchNN_turns.json
 # synthesize each batch yourself: one utterance per line, silence between lines (>= ~0.85 s works best)
-python "$S/scripts/narration.py" split --work "$W/narr" --audio batch01=/path/a.mp3 [batch02=...]
+python "$S/scripts/narration.py" split --work "$W/narr" --audio batch01=/path/a.mp3 [batch02=...] [--pace normal]
 python "$S/scripts/narration.py" fit   --html "$W/{slug}.html" --work "$W/narr"
 ```
 

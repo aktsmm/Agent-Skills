@@ -1,7 +1,7 @@
 ---
 name: explainer-video-generic
 description: "Create a narrated explainer video (MP4) with captions, BGM and SRT from documents, articles, research or demo recordings. Use to turn a deck into a video, make motion graphics, add narration or commentary to a recording, translate a video or revise a scene. Not for slide decks themselves, still images, podcasts, live-action editing or video summaries/transcripts. 日本語: 「解説動画を作って」「動画化して」「資料・記事・ニュースを動画に」「デモ録画に解説とナレーションを付けて」「動画の英語版・日本語版を作って」「動画のシーンを直して」。"
-argument-hint: "題材・元ネタ(資料/URL/メモ/デモ録画)、視聴者、長さ目安、言語(ja/en等)、声(TTS)、出力先"
+argument-hint: "題材・元ネタ(資料/URL/メモ/デモ録画)、視聴者、長さ目安、言語(ja/en等)、声(TTS)、話す速さ(fast/normal/slow)、出力先"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -79,7 +79,7 @@ Default to A. "Monthly/brief" -> B. Recording files or real-product screenshots 
 2. **Audience and goal**: who watches, what should they think/do afterwards.
 3. **Length / count**: default one video of 1.5-3 minutes; split longer topics.
 4. **Tone**: default calm and professional; match a reference video/HTML if supplied.
-5. **Language, voice, BGM**: default = language of the request; TTS backend `edge` (free, no key); subtle BGM.
+5. **Language, voice, pace, BGM**: default = language of the request; TTS backend `edge` (free, no key); speaking pace `normal` (0.88x of the voice; `slow` 0.80x, `fast` 1.0x); subtle BGM.
 6. **Visibility**: default = may be shown to customers/public: no confidential data, no personal data about private individuals, no unverified claims about people.
 7. **Checkpoints**: where to pause for approval (default: storyboard only, then build through to MP4).
 8. **Brand assets**: logos, icons, colors (optional; otherwise find them, see `references/icons.md`).
@@ -152,14 +152,14 @@ Full detail: [references/narration-bgm.md](references/narration-bgm.md), backend
 
 ```bash
 python "$S/scripts/narration.py" prepare --html "$W/{slug}.html" --work "$W/narr" [--readings "$W/readings_extra.tsv"] [--voice NAME]
-python "$S/scripts/narration.py" synth   --work "$W/narr" --backend edge        # one TTS call per line, cached
+python "$S/scripts/narration.py" synth   --work "$W/narr" --backend edge [--pace fast|normal|slow]   # one TTS call per line, cached; pace default normal
 python "$S/scripts/narration.py" fit     --html "$W/{slug}.html" --work "$W/narr"
 node "$S/scripts/render.mjs" check "$W/{slug}.html"
 ```
 
 1. Read the "changed by readings" and "Latin words / acronyms" notes from `prepare`. Fix mispronounced names with a project `readings_extra.tsv`, then re-run `synth` (only changed lines are re-synthesized).
 2. Confirm sensitive text may be sent to the TTS service (edge/openai/azure are online). For confidential material use VOICEVOX/local `command` backends or ask.
-3. `synth` prints seconds and a pace column; look at lines flagged "unusual pace".
+3. `synth` prints seconds and a pace column; look at lines flagged "unusual pace". If the user says the narration is too fast or slow, change only the pace: `narration.py pace --work "$W/narr" --pace slow` (no TTS call), then `fit`, render and mix again.
 4. `fit` writes the real durations into the HTML (`--keep` to never shorten, `--gap/--tail` to change pacing). For a scene that should show something after the last line, set `hold: seconds` on the scene.
 5. Audio from another tool: `prepare` -> synthesize `batchNN_turns.json` yourself -> `split --audio batch01=file.mp3` -> `fit`.
 6. **Review the pronunciation** before the final MP4, in two layers (details and limits in `narration-bgm.md`):
