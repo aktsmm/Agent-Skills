@@ -78,7 +78,7 @@ Default to A. "Monthly/brief" -> B. Recording files or real-product screenshots 
 1. **Source**: files, pasted text, URLs, or a topic to research. The video's facts come only from this.
 2. **Audience and goal**: who watches, what should they think/do afterwards.
 3. **Length / count**: default one video of 1.5-3 minutes; split longer topics.
-4. **Tone**: default calm and professional; match a reference video/HTML if supplied.
+4. **Tone**: default calm, professional and positive (lead with what works and what to do next; limits become next steps, see `references/storyboard.md`); match a reference video/HTML if supplied.
 5. **Language, voice, pace, BGM**: default = language of the request; TTS backend `edge` (free, no key); speaking pace `normal` (0.88x of the voice; `slow` 0.80x, `fast` 1.0x); BGM `pop` (bright, kept under the voice).
 6. **Visibility**: default = may be shown to customers/public: no confidential data, no personal data about private individuals, no unverified claims about people.
 7. **Checkpoints**: where to pause for approval (default: storyboard only, then build through to MP4).
