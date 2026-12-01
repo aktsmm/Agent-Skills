@@ -23,3 +23,4 @@ Keep the concrete TypeScript implementation aligned with the extension's existin
 - Cap notices per run and keep the rest recorded as unshown, so they appear on the next run without rescanning.
 - In a batch loop, a failing item that already persisted state must hand that state to the next item; otherwise the next save overwrites it.
 - Mark opted-out items where the user looks (for example a tree badge) and say how to restore them.
+- The same warning or log line at every startup in every window usually means shared state on disk that is never cleared, so read the record before changing the message. Clear a shared record with a compare-and-delete that names the owner exactly as read from it (an unclaimed record has none): naming the current session never matches a record nobody claimed, and the record then lives forever. Test it with an unclaimed record and guard the call site by source.
