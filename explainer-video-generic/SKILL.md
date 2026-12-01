@@ -30,7 +30,7 @@ request
 
 **Align first, then build.** Never start building before the brief and plan are agreed. **The storyboard decides the quality**: spend the effort there.
 **Facts come only from the source.** Do not add numbers, names or claims that are not in the source; mark invented examples "(example)".
-**Deliverable: MP4 with audio.** Name files `{title}_YYYYMMDD.mp4` (same-day rebuild: `_YYYYMMDD_2`), keep only the latest.
+**Deliverable: MP4 with audio.** Name files `{title}_YYYYMMDD.mp4` (same-day rebuild: `_YYYYMMDD_2`), keep the latest in place and move older versions to an archive folder.
 
 ## Files
 
@@ -188,7 +188,7 @@ Default BGM (`auto`) is the bright synthesized `pop` loop (no copyright concerns
 - Probe the result (H.264 1920x1080 30 fps, AAC 48 kHz stereo, duration equals the HTML total): `mix.py` prints it. **Prove the audio is audible, not just present**: `ffmpeg -i out.mp4 -af volumedetect -vn -f null -` (mean about -20 dB) and `-af ebur128` (about -16 LUFS); a stream that exists can still be silent.
 - Extract 3-4 frames from the **final** MP4 and look at them (captions, highlights, logos). Check that each named product shows its real icon (no generic glyph standing in) and list any that fell back.
 - Report which narration lines were checked by `review_narration.py` and which a person has listened to; do not call the pronunciation verified from an ASR pass alone.
-- Copy deliverables to `./output/` (or the user's folder): MP4, SRT, editable HTML, contact sheet, plus storyboard and plan (and brief for pattern B). Remove outdated dated versions unless asked to keep them, and remove your temporary files (not the user's).
+- Copy deliverables to `./output/` (or the user's folder): MP4, SRT, editable HTML, contact sheet, plus storyboard and plan (and brief for pattern B). Move outdated dated versions to an archive folder after listing them (never delete originals or work folders), and remove your temporary files (not the user's).
 - Report with **absolute paths**, what was verified, and what was assumed. Say explicitly which file has the sound (the MP4) and that the editable HTML preview is silent. Mention sources used and anything the user should double-check.
 
 ## Content and rights rules
@@ -197,6 +197,7 @@ Default BGM (`auto`) is the bright synthesized `pop` loop (no copyright concerns
 - **People and sensitive news**: stick to what the primary source and reputable outlets state; do not repeat unverified allegations or private details; no speculation about guilt or motives.
 - **Finance**: state "news summary, not investment advice"; never predict prices.
 - **"Demo"**: call a scene a demo only if it shows a real screen recording; mark diagrams of screens "illustrative screen".
+- **Tone and caveats**: frame limits as the next step and place sample-size/environment caveats as the brief says; see `references/storyboard.md`.
 - **Naming and attribution**: product named in full (never a generic noun alone); claims attributed to the owner ("Microsoft recommends"), sources in the storyboard, no on-screen source line unless asked. See `references/storyboard.md`.
 - **Logos/icons**: nominative use only (to identify the company), unmodified, with the source/license recorded. Do not imply endorsement. Ask before publishing branded material externally.
 - **Music/voices**: synthesized BGM by default; do not imitate a real person's voice.

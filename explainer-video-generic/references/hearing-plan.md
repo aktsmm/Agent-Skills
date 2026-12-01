@@ -36,6 +36,8 @@ Use the agent's question tool (multiple choice with a recommended default first)
 
 - The checkpoint question (*) and the opening-style question (**) are **always asked**; choose the other two from 1-7 by importance. Skip (**) only when the request, a supplied storyboard or a reference video already fixes the opening.
 - **Forks come first.** If the request can reasonably go two ways (self-contained video vs a series with "next" teasers, real recordings vs illustrated screens, how much of a real environment to mask, which of two claims to lead with), ask it in this round instead of picking one and fixing it later; put forks ahead of the generic items 1-7. Recommended default for the first: each video stands alone (see `storyboard.md`).
+- **Caveat placement** (a fork for videos built from observations): none in the video, with counts and conditions kept in the storyboard notes and the report (recommended); once in the closing line; or per claim.
+- **Several videos in one set** (series, deck inserts): before building, list each video with its placement (linked from the deck / shared afterwards), length, overlap and which version it supersedes; compare the total with the time available, merge overlapping ones and ask the owner once.
 - Items 5-7 can be defaulted from context; list them in the plan under "defaults used" (default: public-safe, language of the request, nothing special).
 - Ask once. After the answers, do not ask more; go to the plan.
 - If there is no source at all, also ask what the topic/material is. Without an answer, stop; do not guess.

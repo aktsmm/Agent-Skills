@@ -44,7 +44,8 @@ python "$S/scripts/clip_sheet.py" "$W/clips/*.mp4" --out "$W/sheets" [--warn-mb 
 ## 7. Still screenshots of a real product
 
 - **The mask scope is the owner's call; ask once in the brief.** Safe minimum: subscription/tenant IDs and personal account names or emails. Prompts, commands, tool output and resource/agent/chat names usually stay readable: in an AI-agent demo the prompt and commands are the content, and blurring every name made the screens useless. Mask more only when the audience must not see those names.
-- Script the masking (one re-runnable script; unmasked sources kept outside the deliverable folder). To hide an ID inside a longer line, blur only that substring (estimate its box from the character width, then view an enlarged crop of every blur box).
+- Script the masking (one re-runnable script; unmasked sources kept outside the deliverable folder). Masking means burning into the pixels; a shape drawn over the top is not masking. To hide an ID inside a longer line, blur only that substring (estimate its box from the character width, then view an enlarged crop of every blur box).
+- Whole-environment diagrams and consoles can show other projects' names: crop to the scope the video is about.
 - Files handed over by others can be mislabeled (two captures had swapped names): decide by viewing each image, not by file name, and record the mismatch.
 - Use only screens whose visible state supports the narration; do not claim "all commands succeeded" over a screen showing a refused command.
 - **Zoom motion**: push into the part the narration is about with the `zoomFrame` helper in `engine-guide.md`; hold still on the part the viewer must read. `focus()` rectangles assume the unzoomed layout, so drop them on zoomed screens.
