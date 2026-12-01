@@ -71,7 +71,7 @@ metadata:
 
 1. NHK、ITmedia、CNET Japan、Reuters、AP、BBC、The Verge、TechCrunch、公式企業ブログなどの既知URL・RSSを先に fetch する。
 2. Brave News / Web Search は候補不足時だけ、AI/IT系と一般ニュースを各1回まで直列実行する。
-3. Brave が 429 / rate limit / 一時エラーなら追加検索せず、DuckDuckGo HTMLへ切り替える。
+3. Brave が 429 / rate limit / 一時エラーなら追加検索せず、手順1の既知URL・RSSの本文確認に絞る。
 4. 検索件数より本文確認を優先し、不足分だけ追加取得する。
 
 検索クエリを作る場合は、広い OR 条件を詰め込まず、短く具体的にしてください。
