@@ -24,7 +24,11 @@ What another environment needs to run `schedule-management` end to end.
 - A timed-out readback does not mean the save failed. Re-running the creation after a timeout or a partial form creates duplicates (one retry produced four events with wrong end times). Count same-title events in the month view first, edit or delete by event URL, and never blindly retry.
 - The month view may still show the previous month right after navigation, and its header renders before the events do (a count taken too early returns a false 0 and leads to a duplicate); wait for the header plus a few seconds before counting events.
 - To delete in the TimeTree UI: open the event, Menu, Delete, then click the confirmation Delete (a forced click is needed because an overlay intercepts it). Delete only by event id after reading its time.
-- Google event ids accept only a-v and 0-9 (base32hex); the script rejects other keys before calling the API.
+- Google event ids accept only a-v and 0-9 (base32hex); the script rejects other keys before calling the API. Letters w-z, hyphens and underscores are invalid (a key built from a word like "gym" fails).
+- `google_calendar_upsert.py --all-day [--end-date <last day>]` writes all-day and multi-day events; Google stores the end date as the day after the last day.
+- `timetree_create_event.py` creates timed or single-day all-day events (`--all-day`), allows the same title on different dates, and aborts when the title already exists on that date. The details panel shows the date as `Dec 4 2026` for timed events and `Dec 4, 2026` for all-day ones; match both. Multi-day spans and edits of existing events are done by hand in the UI.
+- Editing an existing TimeTree event (time, place, label): open it, Menu, Edit. Change the start time first and the end after it: changing the start can push the end date to the next day. Fix a wrong end date by opening the end-date field and clicking the day in the picker (its position changes between sessions, so look at a screenshot first), then re-read all four date and time inputs before Save.
+- The dedicated browser can stop responding (navigation hangs, screenshots time out). Closing its last remaining page ends the browser. Recover by opening a new tab first and then closing the old one; if that fails, relaunch it with `start-calendar-browser.ps1` and reopen the calendar URL.
 - A Google calendar named like a sync target is a separate calendar, not proof of sync.
 
 ## Shared Availability Sheets

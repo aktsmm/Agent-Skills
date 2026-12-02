@@ -29,7 +29,12 @@ metadata:
   back from every requested destination. If the client display is delayed, say
   it is pending visual sync rather than claiming it is visible.
 - Use a stable source key or idempotency identifier when an API supports it so
-  retries update the same event instead of creating duplicates.
+  retries update the same event instead of creating duplicates. Write Google
+  events through `scripts/google_calendar_upsert.py` (it supports all-day and
+  multi-day spans) rather than ad-hoc API code: its key accepts only a-v and 0-9.
+- An invitation organized by someone else cannot have its location or notes
+  edited by an attendee. Update the Google and TimeTree copies, leave the Outlook
+  invitation for the organizer, and report the difference per destination.
 - When a private event has no requested destination, register it in every
   configured calendar integration with a supported write route. Report any
   route blocked by authentication or configuration; do not silently omit it.
@@ -40,8 +45,9 @@ metadata:
 - Put the official facility name and postal-code address in both the location
   field and the event notes. Never write an address or postal code from memory:
   confirm it on the facility's official page (search the raw HTML when the text
-  view omits it) and use the official URL. If it cannot be confirmed, leave it
-  out and flag it as unverified.
+  view omits it) and use the official URL. When search-engine results are
+  unreadable, open a listing page for the venue in a browser and read its
+  address row. If it cannot be confirmed, leave it out and flag it as unverified.
 - Keep a user-selected source of truth for every event. Prefer the official
   Google Calendar API for Google writes; recover the existing connection below
   before proposing setup. Browser fallback requires explicit approval. TimeTree

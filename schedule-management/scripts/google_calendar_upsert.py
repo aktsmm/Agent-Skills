@@ -5,6 +5,7 @@ Requires: google-api-python-client, google-auth. The key is only loaded into the
 auth client and is never printed.
 """
 import argparse
+import datetime
 import os
 import re
 import sys
@@ -17,8 +18,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--key", required=True, help="stable event id: 5-1024 chars, a-v and 0-9 only")
 ap.add_argument("--title", required=True)
 ap.add_argument("--date", required=True, help="YYYY-MM-DD")
-ap.add_argument("--start", required=True, help="HH:MM")
-ap.add_argument("--end", required=True, help="HH:MM")
+ap.add_argument("--start", help="HH:MM (omit with --all-day)")
+ap.add_argument("--end", help="HH:MM (omit with --all-day)")
+ap.add_argument("--all-day", action="store_true", help="all-day event; --date is the first day")
+ap.add_argument("--end-date", help="YYYY-MM-DD, last day inclusive (all-day only; default = --date)")
 ap.add_argument("--tz-offset", default="+09:00")
 ap.add_argument("--tz", default="Asia/Tokyo")
 ap.add_argument("--location", default="")
@@ -27,7 +30,12 @@ ap.add_argument("--visibility", default="private", choices=["default", "public",
 ap.add_argument("--tentative", action="store_true", help="status=tentative and show as free")
 args = ap.parse_args()
 if not re.fullmatch(r"[a-v0-9]{5,1024}", args.key):
-    sys.exit("--key must be 5-1024 chars of a-v and 0-9 only")
+    sys.exit("--key must be 5-1024 chars of a-v and 0-9 only (no w-z, no hyphen; e.g. a topic abbreviation plus the date)")
+if args.all_day:
+    if args.start or args.end:
+        sys.exit("--all-day cannot be combined with --start/--end")
+elif not (args.start and args.end):
+    sys.exit("--start and --end are required unless --all-day")
 
 sa = os.environ.get("GOOGLE_CALENDAR_SA_JSON")
 cal = os.environ.get("GOOGLE_CALENDAR_ID")
@@ -44,9 +52,14 @@ body = {
     "summary": args.title,
     "description": args.notes,
     "visibility": args.visibility,
-    "start": {"dateTime": f"{args.date}T{args.start}:00{args.tz_offset}", "timeZone": args.tz},
-    "end": {"dateTime": f"{args.date}T{args.end}:00{args.tz_offset}", "timeZone": args.tz},
 }
+if args.all_day:
+    last = datetime.date.fromisoformat(args.end_date or args.date)
+    body["start"] = {"date": args.date}
+    body["end"] = {"date": (last + datetime.timedelta(days=1)).isoformat()}  # Google end date is exclusive
+else:
+    body["start"] = {"dateTime": f"{args.date}T{args.start}:00{args.tz_offset}", "timeZone": args.tz}
+    body["end"] = {"dateTime": f"{args.date}T{args.end}:00{args.tz_offset}", "timeZone": args.tz}
 if args.location:
     body["location"] = args.location
 if args.tentative:
@@ -67,8 +80,8 @@ ev = svc.events().get(calendarId=cal, eventId=args.key).execute()
 print(
     action,
     ev["summary"],
-    ev["start"]["dateTime"],
-    ev["end"]["dateTime"],
+    ev["start"].get("dateTime") or ev["start"]["date"],
+    ev["end"].get("dateTime") or ev["end"]["date"],
     ev.get("location", ""),
     ev.get("visibility", ""),
     sep=" | ",

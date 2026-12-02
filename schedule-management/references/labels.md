@@ -31,7 +31,7 @@ Leave the separate maroon "Important" category alone.
 - When the user states a color for a specific event, follow it even if the decision order gives another.
 - Past events are not relabeled when the scheme changes; only new events follow it. Renaming a category in Outlook renames it on every event that carries it.
 - Apply labels one write at a time: parallel writes to the same mailbox get throttled (HTTP 429) and are not replayed, so re-read before retrying. After changing categories on an event with attendees, read back that the attendees were not altered.
-- TimeTree: use the nearest label for the same purpose (red → Apple red, blue → Deep sky blue, purple → Soft violet, orange → Bright orange, green → Emerald green). Google has no labels; rely on the title.
+- TimeTree: the create form keeps the last used label, so a new event inherits it; read the label back after saving and fix it through Edit. Use the nearest label for the same purpose (red → Apple red, blue → Deep sky blue, purple → Soft violet, orange → Bright orange, green → Emerald green). Google has no labels; rely on the title.
 
 ## Renaming categories in Outlook on the web (when asked)
 
