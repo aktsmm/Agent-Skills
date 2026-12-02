@@ -49,6 +49,7 @@ Turn a conversation summary, topic, file, skill, or workflow into 2-3 polished i
 - Read numeric claims from the source artifact or SSOT instead of retyping them. For latency, cost, accuracy, and token values, state the measurement boundary in or next to the image: per request, serial total, fresh-process end to end, estimate, or saved-result playback.
 - If an infographic depicts motion or elapsed time, state inside the asset whether movement is illustrative or timed from measurements. Animation duration must not be presented as API or processing latency unless frames are generated from those timestamps.
 - Avoid information overload. If text looks dense, split into another pattern rather than shrinking aggressively.
+- Use one color for one meaning. Show a second axis (for example measured versus expected) with line style such as solid versus dashed, and explain both in a legend. Put a takeaway or decision rule in a full-width band, not as a card inside a column grid, where it reads as another peer item.
 - Set `html, body` to exact poster `width` / `height` and `overflow: hidden`.
 - Use Noto Sans JP for Japanese poster text unless a project-specific style says otherwise.
 - Use stable dimensions for cards, badges, rails, and panels so text or icons cannot push adjacent elements.
