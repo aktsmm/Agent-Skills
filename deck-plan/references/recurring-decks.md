@@ -24,7 +24,7 @@ Use one accent treatment (bold plus a single colour) for two things only: what c
 
 ## Consultation slides
 
-A slide titled as a consultation must ask for a decision. A list of fact-check questions with explanatory notes reads as a checklist. Title mixed slides "confirmation and consultation", and give each row the presenter's recommendation (for example "start in the same environment; is that acceptable?") rather than only background.
+A slide titled as a consultation must ask for a decision. A list of verification questions with explanatory notes reads as a checklist. Title mixed slides "confirmation and consultation", and give each row the presenter's recommendation (for example "start in the same environment; is that acceptable?") rather than only background.
 
 ## Incorporating verification results or a hand-off request
 
