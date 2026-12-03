@@ -40,15 +40,16 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [code-review-multi-angle](code-review-multi-angle/) | 差分、PR、選択範囲、指定ファイルを多角的にレビューし、既定は read-only、明示指示があれば critic review 後に修正と検証まで行う。日常コードレビューの入口で、`fix` 指定で Fix now / Guard now / Block に分けて最小修正・同根 Sweep・検証まで閉じる |
 | [code-review-security](code-review-security/) | 差分、PR、選択範囲、指定ファイルをセキュリティ観点で read-only レビューし、rubber duck / critic review で確認してから高信頼の脆弱性を報告する |
 | [code-simplifier](code-simplifier/) | Guide for simplifying and refining code after coding sessions |
-| [context-to-video](context-to-video/) | Turn any context (blog URL, pasted article, PR diff, meeting notes, release notes, raw prompt) into a narrated explainer mp4 with slides, subtitles, and optionally a talking-hea... |
 | [create-test-request](create-test-request/) | Use when: 会話・設計資料・回答文書から検証タスクを抽出し、別workspaceへ渡すテスト依頼文を作成する。検証後の報告・主要証跡のコピー先と、専用検証環境で許可する変更範囲を確認する。受け手は理解内容と実施項目を返し、承認後に検証する |
 | [customer-workspace](customer-workspace/) | Set up dedicated customer workspaces and coordinate meeting notes, actions, and workstreams for ongoing customer accounts. Use for 顧客ワークスペースの作成, 顧客案件の棚卸し・引き継ぎ, 議事録と宿題・案件台帳の一括反映,... |
+| [deck-brand](deck-brand/) | Build a PowerPoint deck in an existing look: Mode A builds on the user's own .pptx/.potx template (keeps master, layouts, theme, Japanese EA fonts); Mode B keeps a reference dec... |
+| [deck-motion](deck-motion/) | Make moving slides: storyboard, a motion-graphics production brief (Markdown), an HTML deck with arrow-key motion transitions, and an editable .pptx with native PowerPoint anima... |
+| [deck-plan](deck-plan/) | Plan a high-quality PowerPoint deck before any file is built: brief, source handling, section architecture, slide-by-slide plan, production brief, and review/revision prompts, i... |
 | [document-knowledge-ingestion](document-knowledge-ingestion/) | Read multiple local documents deeply and preserve a source-linked Markdown knowledge library. Use for consolidating notes, books, PDFs, presentations, and screenshots across fol... |
 | [drawio-diagram-forge](drawio-diagram-forge/) | Generate draw.io editable diagrams (.drawio, .drawio.svg) from text, images, or Excel. Orchestrates 3-agent workflow (Analysis → Manifest → SVG generation) with quality gates |
 | [duck-critic](duck-critic/) | Run a Duck Critic producer-critic loop: you (main) keep producing the plan/code/tests and gate your own work at checkpoints with a different-model critic, revising until it passes |
 | [evaluate-waza-copilot-customizations](evaluate-waza-copilot-customizations/) | Waza で個人（~/.copilot）/ ワークスペース / 任意パスの instructions / agents / skills をセットアップ、static/runtime 評価、gate 単体実行、結果要約、report 更新まで行う。 |
 | [explain-release-changes](explain-release-changes/) | 前回リリース以降の変更を、コードを知らない人にも伝わる説明文にする。Use when: リリースノートを一般向けに書き直したい、今回の変更を人に説明したい、ブログ/SNS/社内共有向けに変更点を紹介したい、機能の移植元（姉妹repo・参考OSS等）を明記して伝えたい |
-| [explainer-video-generic](explainer-video-generic/) | Create a narrated explainer video (MP4) with captions, BGM and SRT from documents, articles, research or demo recordings. Use to turn a deck into a video, make motion graphics,... |
 | [export-copilot-session-dialogue](export-copilot-session-dialogue/) | Interaction flow: セッション中の対話フロー・使用ツール・手順を構造化して出力。Use when: dialogue, tool flow, handoff, 手順再現。作業ログは export-session-log、再利用知見は export-knowledge を使う |
 | [export-knowledge](export-knowledge/) | Reusable learnings: セッション中の再利用知見を構造化し、ドメイン別（microsoft / copilot など）に振り分けて出力。Use when: knowledge, lessons learned, 知見化。作業ログは export-session-log、対話再現は export-copilot-session-dialo... |
 | [export-session-log](export-session-log/) | Export the current chat session as a structured Markdown work timeline or blog-draft seed |
@@ -71,7 +72,6 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [permission-max](permission-max/) | Reduce repeated permission prompts across Microsoft Scout, Copilot CLI, and host tool confirmations with user-approved settings and explicit before/after verification |
 | [power-automate-ops](power-automate-ops/) | Operate and verify Microsoft Power Automate cloud flows in the browser, and migrate them between environments |
 | [powerpoint-automation](powerpoint-automation/) | Create a new PPTX from a manuscript, outline, or content.json; convert articles into slides, translate or rebuild a deck, or edit an open deck with COM. Use for actual PPTX prod... |
-| [powerpoint-planning](powerpoint-planning/) | Plan high-quality PowerPoint presentations before file creation or editing |
 | [project-workspace](project-workspace/) | Create and manage topic-specific project workspaces for validation, investigation, PoC, comparison, or workstreams, including meeting notes in an existing project. Use for a pro... |
 | [prompt-to-skill-reconcile](prompt-to-skill-reconcile/) | Prompt ファイル (.prompt.md) から Skill へ移行した後に、ワークスペース内の instructions / agents / README / Skill 本文 / スクリプトに残る旧 Prompt 前提の参照と運用手順を点検し、承認後に最小修正する。Use when: Prompt から Skill に移行した、migrat... |
 | [receipt-expense-workflow](receipt-expense-workflow/) | Company expense receipt workflow. OCR, rename, sort, summarize, and prepare receipt images/PDFs/videos for D365 expense mapping and attachment |
@@ -79,9 +79,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [record-work-notes](record-work-notes/) | Use when: 作業メモ、事象別ログ、調査・相談・確認・実装・トラブル対応の経緯を残す。会話と作業結果を既存記録へ整理し、継続案件・時系列・出典・残事項を追える形で保存する |
 | [refactor-context](refactor-context/) | 指定した instruction / agent / skill の重複・矛盾・冗長性と配置を整理する。単一ファイルや workspace / user 横断のコンテキスト最適化に使い、新規 workflow の設計・構築は扱わない |
 | [refine-product-100](refine-product-100/) | プロダクトを反復実行で最高品質へ近づける。前回サマリーを読み、重複観点を避けて自律的に改善軸を選び、各回で具体改善・検証・記録まで行う。明示 release mode、または Issue 解消の run では、品質 gate 後に配布と公開状態確認、Issue クローズまで進める |
-| [release-hype-video](release-hype-video/) | Produce a 45-second code-rendered release hype video (1920x1080, 60 fps, synthesized music, no voice-over) from a product's changelog, plus a 280-character post. Use for 告知動画, 新... |
 | [reply-test-to-requester](reply-test-to-requester/) | Use when the user asks to turn a finished or paused PoC / validation into a report for the requester: 依頼主向けレポート, 検証結果のご報告, 依頼元への返信, コピペできる報告文, summary-for-requester, 試したこと・結果・サマ... |
-| [repurpose-deck-from-reference](repurpose-deck-from-reference/) | Build a new-topic PPTX by reusing an existing reference deck's template (layouts / footers / fonts / palette) while replacing all content from primary sources |
 | [retro-private-skills](retro-private-skills/) | Reflect reusable learnings into a private Agent Skills repository, align affected skills' frontmatter with their workflows, keep the generated skills index README current, and c... |
 | [retro-user](retro-user/) | Reflect verified incident or session learnings into personal Copilot or Codex instructions and configuration. Invoke explicitly for Retro User, user-wide retrospective, 個人設定の知見反... |
 | [retro-workspace](retro-workspace/) | Reflect reusable learnings into the selected workspace's authorized instructions and automation assets, such as AGENTS.md, copilot-instructions.md, scoped instructions, scripts,... |
@@ -102,6 +100,9 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [teams-photo-export](teams-photo-export/) | Export photos and inline images from Microsoft Teams chats or channel threads into dated local folders |
 | [tweet-x-csa-microsoft](tweet-x-csa-microsoft/) | X 投稿文（ポスト案・ツイート文）を、日本マイクロソフト CSA の視点でフォーマルに作る。Microsoft / Azure / VS Code / GitHub Copilot の話題向け。ニュース起点は generate-news-x-posts、短文リライトは rewrite-x-post |
 | [update-slide-json-pdf](update-slide-json-pdf/) | Design and build a one-update-one-slide pipeline that stores each slide as schema-validated JSON, renders it to a PDF page with HTML + headless Chrome, and lets a static site me... |
+| [video-context](video-context/) | Turn any context (blog URL, pasted article, PR diff, meeting notes, release notes, raw prompt) into a narrated explainer mp4 with slides, subtitles, and optionally a talking-hea... |
+| [video-explainer](video-explainer/) | Create a narrated explainer video (MP4) with captions, BGM and SRT from documents, articles, research or demo recordings. Use to turn a deck into a video, make motion graphics,... |
+| [video-hype](video-hype/) | Produce a 45-second code-rendered release hype video (1920x1080, 60 fps, synthesized music, no voice-over) from a product's changelog, plus a 280-character post. Use for 告知動画, 新... |
 | [video-watch](video-watch/) | Prepare video URLs or local video files for GitHub Copilot analysis by extracting captions, sampled frames, contact sheets, and a prompt packet |
 | [visualize-as-infographic](visualize-as-infographic/) | Create colorful infographic PNGs from a conversation, topic, file, skill, or workflow |
 | [vscode-extension-guide](vscode-extension-guide/) | Guide for creating VS Code extensions and plugins from scratch through Marketplace publication |
@@ -148,6 +149,22 @@ skill-name/
 ├── references/       # Reference files / 参照ファイル
 └── scripts/          # Helper scripts / ヘルパースクリプト
 ```
+
+## Renamed skills / 名前を変えました
+
+Skill names now follow `output-role` (`deck-*` for slide decks, `video-*` for videos). Old folder URLs no longer resolve; use the new names below.
+
+スキル名を「出力形式-役割」にそろえました（スライド系は `deck-○○`、動画系は `video-○○`）。旧名のフォルダーへのリンクは開けなくなったので、下の新名を使ってください。
+
+| Old name / 旧名 | New name / 新名 | Display name / 表示名 |
+| --- | --- | --- |
+| `powerpoint-planning` | [deck-plan](deck-plan/) | スライド設計 |
+| `repurpose-deck-from-reference` | [deck-brand](deck-brand/) | テンプレート・既存資料の体裁で作る（テンプレートから作るモードを統合） |
+| `explainer-video-generic` | [video-explainer](video-explainer/) | 解説動画づくり |
+| `context-to-video` | [video-context](video-context/) | 文章から動画化 |
+| `release-hype-video` | [video-hype](video-hype/) | リリース告知動画 |
+
+New: [deck-motion](deck-motion/) (動くスライド: アニメーション・変形付き). Details are in [CHANGELOG.md](CHANGELOG.md).
 
 ## License / ライセンス
 

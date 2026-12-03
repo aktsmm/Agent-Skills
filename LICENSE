@@ -27,15 +27,16 @@ Please refer to the `LICENSE.txt` file in each skill folder.
 | code-review-multi-angle | CC BY-NC-SA 4.0 |
 | code-review-security | CC BY-NC-SA 4.0 |
 | code-simplifier | CC BY-NC-SA 4.0 |
-| context-to-video | CC BY-NC-SA 4.0 |
 | create-test-request | CC BY-NC-SA 4.0 |
 | customer-workspace | CC BY-NC-SA 4.0 |
+| deck-brand | CC BY-NC-SA 4.0 |
+| deck-motion | CC BY-NC-SA 4.0 |
+| deck-plan | CC BY-NC-SA 4.0 |
 | document-knowledge-ingestion | CC BY-NC-SA 4.0 |
 | drawio-diagram-forge | CC BY-NC-SA 4.0 |
 | duck-critic | CC BY-NC-SA 4.0 |
 | evaluate-waza-copilot-customizations | CC BY-NC-SA 4.0 |
 | explain-release-changes | CC BY-NC-SA 4.0 |
-| explainer-video-generic | CC BY-NC-SA 4.0 |
 | export-copilot-session-dialogue | CC BY-NC-SA 4.0 |
 | export-knowledge | CC BY-NC-SA 4.0 |
 | export-session-log | CC BY-NC-SA 4.0 |
@@ -58,7 +59,6 @@ Please refer to the `LICENSE.txt` file in each skill folder.
 | permission-max | CC BY-NC-SA 4.0 |
 | power-automate-ops | CC BY-NC-SA 4.0 |
 | powerpoint-automation | CC BY-NC-SA 4.0 |
-| powerpoint-planning | CC BY-NC-SA 4.0 |
 | project-workspace | CC BY-NC-SA 4.0 |
 | prompt-to-skill-reconcile | CC BY-NC-SA 4.0 |
 | receipt-expense-workflow | CC BY-NC-SA 4.0 |
@@ -66,9 +66,7 @@ Please refer to the `LICENSE.txt` file in each skill folder.
 | record-work-notes | CC BY-NC-SA 4.0 |
 | refactor-context | CC BY-NC-SA 4.0 |
 | refine-product-100 | CC BY-NC-SA 4.0 |
-| release-hype-video | MIT |
 | reply-test-to-requester | CC BY-NC-SA 4.0 |
-| repurpose-deck-from-reference | CC BY-NC-SA 4.0 |
 | retro-private-skills | CC BY-NC-SA 4.0 |
 | retro-user | CC BY-NC-SA 4.0 |
 | retro-workspace | CC BY-NC-SA 4.0 |
@@ -89,6 +87,9 @@ Please refer to the `LICENSE.txt` file in each skill folder.
 | teams-photo-export | CC BY-NC-SA 4.0 |
 | tweet-x-csa-microsoft | CC BY-NC-SA 4.0 |
 | update-slide-json-pdf | CC BY-NC-SA 4.0 |
+| video-context | CC BY-NC-SA 4.0 |
+| video-explainer | CC BY-NC-SA 4.0 |
+| video-hype | MIT |
 | video-watch | MIT |
 | visualize-as-infographic | CC BY-NC-SA 4.0 |
 | vscode-extension-guide | CC BY-NC-SA 4.0 |
