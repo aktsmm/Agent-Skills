@@ -1,14 +1,15 @@
 ---
-name: release-hype-video
+name: video-hype
 description: "Produce a 45-second code-rendered release hype video (1920x1080, 60 fps, synthesized music, no voice-over) from a product's changelog, plus a 280-character post. Use for 告知動画, 新機能まとめ動画, リリース告知, release hype video, feature announcement video, or a promo cut for a version. Not for narrated explainers, turning articles or decks into videos, analyzing existing videos, or writing a post without a video."
 argument-hint: "製品名、対象リリースまたは変更履歴の場所、強調したい機能。任意: 打ち出し・熱量・動き・音楽・配色(未指定は「おまかせ」)"
 user-invocable: true
 license: MIT
 metadata:
+  display-name: リリース告知動画
   author: yamapan (https://github.com/aktsmm)
 ---
 
-# Release Hype Video
+# リリース告知動画（video-hype）
 
 Re-cut a short announcement video around a release's newest features and draft the post that ships with it. The video is code, not footage: an HTML/CSS composition rendered frame by frame in headless Chromium, with a soundtrack synthesized in Node. The template is bundled in `assets/video-project/` and uses a fictional sample brand.
 

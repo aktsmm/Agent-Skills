@@ -1,0 +1,479 @@
+{
+ "deck": {
+  "width": 13.333,
+  "height": 7.5,
+  "theme": {
+   "bg": "0B1020",
+   "text": "FFFFFF",
+   "accent": "4CC2FF"
+  },
+  "fonts": {
+   "latin": "Segoe UI",
+   "ea": "Meiryo"
+  }
+ },
+ "slides": [
+  {
+   "transition": null,
+   "shapes": [
+    {
+     "name": "!!bg-dots",
+     "type": "dots",
+     "x": -0.3,
+     "y": 4.6,
+     "w": 13.9,
+     "h": 2.6,
+     "cols": 32,
+     "rows": 5,
+     "color": "4CC2FF",
+     "alpha": 0.3,
+     "anim": {
+      "effect": "path",
+      "path": "M 0 0 L 0.02 -0.015 E",
+      "dur": 4,
+      "repeat": "indefinite",
+      "autorev": true,
+      "trigger": "with",
+      "order": 0
+     }
+    },
+    {
+     "name": "!!accent-bar",
+     "type": "rect",
+     "x": 0.8,
+     "y": 2.3,
+     "w": 1.2,
+     "h": 0.08,
+     "fill": "4CC2FF",
+     "anim": {
+      "effect": "wipe",
+      "dir": "l",
+      "dur": 0.6,
+      "trigger": "after",
+      "order": 1
+     }
+    },
+    {
+     "name": "!!title",
+     "type": "text",
+     "x": 0.8,
+     "y": 2.5,
+     "w": 11.5,
+     "h": 1.6,
+     "text": "エージェントが出てきて、\nデータセキュリティ、何が変わったのか？",
+     "size": 40,
+     "bold": true,
+     "anim": {
+      "effect": "float",
+      "dur": 0.8,
+      "trigger": "after",
+      "order": 2
+     }
+    },
+    {
+     "name": "subtitle",
+     "type": "text",
+     "x": 0.8,
+     "y": 4.1,
+     "w": 10,
+     "h": 0.5,
+     "text": "サンプル（deck-motion テスト）",
+     "size": 16,
+     "color": "9AA4B2",
+     "anim": {
+      "effect": "fade",
+      "dur": 0.6,
+      "trigger": "after",
+      "order": 3
+     }
+    }
+   ]
+  },
+  {
+   "transition": "morph",
+   "shapes": [
+    {
+     "name": "!!bg-dots",
+     "type": "dots",
+     "x": -0.3,
+     "y": 5.6,
+     "w": 13.9,
+     "h": 1.6,
+     "cols": 32,
+     "rows": 5,
+     "color": "4CC2FF",
+     "alpha": 0.3,
+     "anim": {
+      "effect": "path",
+      "path": "M 0 0 L 0.02 -0.015 E",
+      "dur": 4,
+      "repeat": "indefinite",
+      "autorev": true,
+      "trigger": "with",
+      "order": 0
+     }
+    },
+    {
+     "name": "!!accent-bar",
+     "type": "rect",
+     "x": 0.8,
+     "y": 1.0,
+     "w": 0.8,
+     "h": 0.06,
+     "fill": "4CC2FF"
+    },
+    {
+     "name": "!!kicker",
+     "type": "text",
+     "x": 0.8,
+     "y": 0.55,
+     "w": 8,
+     "h": 0.4,
+     "text": "WHAT CHANGED  01–02",
+     "size": 14,
+     "bold": true,
+     "color": "4CC2FF"
+    },
+    {
+     "name": "!!title",
+     "type": "text",
+     "x": 0.8,
+     "y": 1.15,
+     "w": 11.5,
+     "h": 0.8,
+     "text": "何が変わったのか？",
+     "size": 32,
+     "bold": true
+    },
+    {
+     "name": "card1",
+     "type": "roundrect",
+     "x": 0.8,
+     "y": 2.3,
+     "w": 5.6,
+     "h": 2.8,
+     "fill": "141B2E",
+     "line": "4CC2FF",
+     "line_w": 1.25,
+     "paragraphs": [
+      {
+       "text": "① 主体・客体の変化",
+       "size": 24,
+       "bold": true,
+       "color": "4CC2FF"
+      },
+      {
+       "text": "Agentic Insider — エージェント自身が\nデータにアクセスする“内部者”になる",
+       "size": 18
+      }
+     ],
+     "anim": {
+      "effect": "fly",
+      "dir": "b",
+      "dur": 0.6,
+      "trigger": "after",
+      "order": 1
+     }
+    },
+    {
+     "name": "card2",
+     "type": "roundrect",
+     "x": 6.9,
+     "y": 2.3,
+     "w": 5.6,
+     "h": 2.8,
+     "fill": "141B2E",
+     "line": "A78BFA",
+     "line_w": 1.25,
+     "paragraphs": [
+      {
+       "text": "② 作り出されるデータが膨大に",
+       "size": 24,
+       "bold": true,
+       "color": "A78BFA"
+      },
+      {
+       "text": "生成・要約・中間成果物…\n守るべきデータが爆発的に増える",
+       "size": 18
+      }
+     ],
+     "anim": {
+      "effect": "fly",
+      "dir": "b",
+      "dur": 0.6,
+      "trigger": "click",
+      "order": 2
+     }
+    }
+   ]
+  },
+  {
+   "transition": "morph",
+   "shapes": [
+    {
+     "name": "!!bg-dots",
+     "type": "dots",
+     "x": -0.3,
+     "y": 5.6,
+     "w": 13.9,
+     "h": 1.6,
+     "cols": 32,
+     "rows": 5,
+     "color": "4CC2FF",
+     "alpha": 0.3,
+     "anim": {
+      "effect": "path",
+      "path": "M 0 0 L 0.02 -0.015 E",
+      "dur": 4,
+      "repeat": "indefinite",
+      "autorev": true,
+      "trigger": "with",
+      "order": 0
+     }
+    },
+    {
+     "name": "!!accent-bar",
+     "type": "rect",
+     "x": 0.8,
+     "y": 1.0,
+     "w": 2.2,
+     "h": 0.06,
+     "fill": "4CC2FF"
+    },
+    {
+     "name": "!!kicker",
+     "type": "text",
+     "x": 0.8,
+     "y": 0.55,
+     "w": 8,
+     "h": 0.4,
+     "text": "WHAT CHANGED  03",
+     "size": 14,
+     "bold": true,
+     "color": "4CC2FF"
+    },
+    {
+     "name": "!!title",
+     "type": "text",
+     "x": 0.8,
+     "y": 1.15,
+     "w": 11.5,
+     "h": 0.8,
+     "text": "③ エージェント自体の数が膨大に",
+     "size": 32,
+     "bold": true
+    },
+    {
+     "name": "big-number",
+     "type": "text",
+     "x": 0.8,
+     "y": 2.2,
+     "w": 5,
+     "h": 1.8,
+     "text": "×100",
+     "size": 96,
+     "bold": true,
+     "color": "4CC2FF",
+     "anim": {
+      "effect": "countup",
+      "dur": 0.8,
+      "trigger": "after",
+      "order": 1
+     }
+    },
+    {
+     "name": "bullet1",
+     "type": "text",
+     "x": 6.2,
+     "y": 2.4,
+     "w": 6.3,
+     "h": 0.7,
+     "text": "▶ アタックサーフェスが拡大",
+     "size": 24,
+     "anim": {
+      "effect": "wipe",
+      "dir": "l",
+      "dur": 0.5,
+      "trigger": "click",
+      "order": 2
+     }
+    },
+    {
+     "name": "bullet2",
+     "type": "text",
+     "x": 6.2,
+     "y": 3.3,
+     "w": 6.3,
+     "h": 0.7,
+     "text": "▶ 権限管理（誰に・何を許すか）",
+     "size": 24,
+     "anim": {
+      "effect": "wipe",
+      "dir": "l",
+      "dur": 0.5,
+      "trigger": "after",
+      "order": 3
+     }
+    },
+    {
+     "name": "source",
+     "type": "text",
+     "x": 0.8,
+     "y": 6.8,
+     "w": 11,
+     "h": 0.35,
+     "size": 11,
+     "color": "9AA4B2",
+     "paragraphs": [
+      {
+       "runs": [
+        {
+         "text": "参考: Microsoft Purview ドキュメント "
+        },
+        {
+         "text": "https://learn.microsoft.com/purview/",
+         "link": "https://learn.microsoft.com/purview/",
+         "color": "4CC2FF"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "transition": "morph",
+   "shapes": [
+    {
+     "name": "!!bg-dots",
+     "type": "dots",
+     "x": -0.3,
+     "y": 4.8,
+     "w": 13.9,
+     "h": 2.4,
+     "cols": 32,
+     "rows": 5,
+     "color": "4CC2FF",
+     "alpha": 0.3,
+     "anim": {
+      "effect": "path",
+      "path": "M 0 0 L 0.02 -0.015 E",
+      "dur": 4,
+      "repeat": "indefinite",
+      "autorev": true,
+      "trigger": "with",
+      "order": 0
+     }
+    },
+    {
+     "name": "!!accent-bar",
+     "type": "rect",
+     "x": 5.9,
+     "y": 1.0,
+     "w": 1.5,
+     "h": 0.06,
+     "fill": "4CC2FF"
+    },
+    {
+     "name": "!!kicker",
+     "type": "text",
+     "x": 0.8,
+     "y": 0.55,
+     "w": 8,
+     "h": 0.4,
+     "text": "WHAT CHANGED  04",
+     "size": 14,
+     "bold": true,
+     "color": "4CC2FF"
+    },
+    {
+     "name": "!!title",
+     "type": "text",
+     "x": 0.8,
+     "y": 1.15,
+     "w": 11.7,
+     "h": 0.8,
+     "text": "④ Agent vs Agent",
+     "size": 40,
+     "bold": true,
+     "align": "c"
+    },
+    {
+     "name": "agentA",
+     "type": "ellipse",
+     "x": 1.9,
+     "y": 2.4,
+     "w": 2.6,
+     "h": 2.6,
+     "fill": "0F2A44",
+     "line": "4CC2FF",
+     "line_w": 2,
+     "size": 16,
+     "align": "c",
+     "anim": {
+      "effect": "zoom",
+      "dur": 0.6,
+      "trigger": "after",
+      "order": 1
+     },
+     "paragraphs": [
+      {
+       "text": "攻撃側"
+      },
+      {
+       "text": "エージェント"
+      }
+     ],
+     "pad": 0
+    },
+    {
+     "name": "agentB",
+     "type": "ellipse",
+     "x": 8.8,
+     "y": 2.4,
+     "w": 2.6,
+     "h": 2.6,
+     "fill": "241A44",
+     "line": "A78BFA",
+     "line_w": 2,
+     "size": 16,
+     "align": "c",
+     "anim": {
+      "effect": "zoom",
+      "dur": 0.6,
+      "trigger": "with",
+      "order": 2
+     },
+     "paragraphs": [
+      {
+       "text": "防御側"
+      },
+      {
+       "text": "エージェント"
+      }
+     ],
+     "pad": 0
+    },
+    {
+     "name": "vs",
+     "type": "text",
+     "x": 5.65,
+     "y": 3.0,
+     "w": 2,
+     "h": 1,
+     "text": "VS",
+     "size": 48,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "c",
+     "anim": {
+      "effect": "blur",
+      "dur": 0.5,
+      "trigger": "click",
+      "order": 3
+     }
+    }
+   ]
+  }
+ ]
+}

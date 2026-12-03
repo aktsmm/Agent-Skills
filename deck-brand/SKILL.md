@@ -1,96 +1,105 @@
 ---
-name: repurpose-deck-from-reference
-description: Build a new-topic PPTX by reusing an existing reference deck's template (layouts / footers / fonts / palette) while replacing all content from primary sources. Use when "use this product deck's look for a different product deck", "use this deck as template for new topic", "参照デックの体裁で別内容を作る", "既存 PPTX を流用して別テーマで作り直す". Not for deck translation, from-scratch generation, or outline-only planning.
-argument-hint: "<reference.pptx> と <new topic> + 一次情報 URL / 出典"
+name: deck-brand
+description: "Build a PowerPoint deck in an existing look: Mode A builds on the user's own .pptx/.potx template (keeps master, layouts, theme, Japanese EA fonts); Mode B keeps a reference deck's look and replaces all content from primary sources. Outline approval first, verified links, render QA with a fresh-eyes review. Use for このテンプレで提案資料作って, ブランド/マスターを保ったまま作って, この deck の体裁で別テーマの資料を作って, 既存 PPTX を流用して別テーマで作り直す, make a deck on my template. Not for outline-only planning, workshop decks, animated or Morph slides, videos, deck translation, or a deck with no template or reference deck."
+argument-hint: "<template.pptx|.potx または reference.pptx> のパス、新しいテーマ、読者、一次情報 URL / 出典。任意: モード（A テンプレート / B 既存資料）"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
+  display-name: テンプレート・既存資料の体裁で作る
   author: yamapan (https://github.com/aktsmm)
+  source: https://github.com/aktsmm/Agent-Skills/tree/master/deck-brand
 ---
 
-# Repurpose Deck From Reference
+# テンプレート・既存資料の体裁で作る（deck-brand）
 
-参照 PPTX のテンプレ体裁（レイアウト・フッター・フォント・配色・章割りの作り）だけを残し、内容を **新トピックの一次情報** で書き直す skill。
+すでにある「見た目」の上に新しい資料を作る skill。見た目の出どころで 2 つのモードに分かれ、前後の工程（事実集め・骨子の合意・日本語フォント・リンク確認・QA・納品）は共通。
+
+## モードの選び方
+
+| モード | こんなとき | 出発点 | 詳細 |
+|---|---|---|---|
+| **A「テンプレートから作る」** | 「このテンプレで提案資料作って」「ブランド / マスターを保って」 | ユーザーの .pptx / .potx テンプレート（サンプルスライドは捨てる） | [references/template-mode.md](references/template-mode.md) |
+| **B「既存資料の見た目を借りる」** | 「この deck の体裁で別テーマの資料を作って」「既存 PPTX を流用して別テーマで作り直す」 | 完成済みの参照 deck（中身は全部入れ替え、章立ても作り直す） | [references/reference-mode.md](references/reference-mode.md) |
+
+迷ったら 1 回だけ聞く:「空のテンプレートから作りますか、それとも既存の資料の見た目を借りて中身を入れ替えますか？」
 
 ## When to Use
 
-- "この Scout 紹介資料の体裁で GitHub Copilot app 資料を作って" のような依頼
-- 既存テンプレ deck を別プロダクト / 別テーマ向けに作り変える
-- 一次情報（公式 docs / repo / changelog）を集めて新内容を組み立て、実機スクショで強化したい
-- セクション構成も新トピックに合わせて再設計してよい
+- 提案資料・説明資料・定例資料・顧客向け deck を、ユーザーのテンプレートで作る
+- 既存の deck の体裁（レイアウト・フッター・フォント・配色）のまま、別の製品・テーマの資料に作り替える
+- マスター、レイアウト、テーマ色、日本語フォント（BIZ UDPGothic、游ゴシックなど）を崩したくない
+- 複数の顧客で使い回せる汎用の説明資料に仕立て直す（脱ブランド化）
 
-Use a different skill if:
+## When NOT to Use
 
-- 翻訳・content.json 抽出ベースで作りたい（対象外）
-- テンプレートからゼロから作る（対象外）
-- 設計・骨子だけ作りたい（対象外）
+- 構成（骨子）だけを考えたいとき。このスキルはファイルまで作る
+- ワークショップ・勉強会の資料を調査から一気に作るとき
+- アニメーションや変形（Morph）付きのスライド、動画づくり
+- deck の翻訳、テンプレートも参照 deck も無い新規の資料
+- 文章だけの回答、Word / Excel / PDF の成果物
+- 第三者の資料や Web の図版・スクリーンショットをそのまま写すこと（オリジナルを作る）
 
-## Workflow
+## 共通の流れ
 
 ```
-COPY → RESEARCH → PLAN → WIPE → BUILD → SCREENSHOTS → QA → POLISH
+1 事実集め → 2 素材の取得・権利確認 → 3 骨子の合意 → 4 組み立て（A / B） → 5 日本語フォント → 6 リンク確認 → 7 QA → 8 納品
 ```
 
-| Phase           | 目的                                                                           | 主な落とし穴                                  |
-| --------------- | ------------------------------------------------------------------------------ | --------------------------------------------- |
-| **COPY**        | 参照 deck を新ファイル名でコピー、編集対象を固定                               | 参照を破壊しない                              |
-| **RESEARCH**    | 一次情報を `web_fetch` で複数 ドキュメント / repo README / changelog を取得    | スニペットだけで決めない、最新版を確認        |
-| **PLAN**        | セクション構成と各スライド要旨を SQL todos か markdown で先に固める            | 参照のセクション数に縛られない                |
-| **WIPE**        | 各スライドの shape を整理。layout を「白紙」に揃え、layout 由来 `p:bg` を除去  | hidden slide の扱いに注意                     |
-| **BUILD**       | スライドごとに add_shape / add_textbox で再構築。footer ロゴ・ページ番号を付与 | 負数 width/height で COM open 不能になる      |
-| **SCREENSHOTS** | 実機の UI を `PrintWindow` でキャプチャ、PII を mask して挿入                  | 個人 PJ 名・リポ名・ユーザー名を必ず黒塗り    |
-| **QA**          | 全スライド PNG 化して **sub-agent で批評** させる、自分で見ずに済まさない      | "looks fine" の自己評価は禁止                 |
-| **POLISH**      | QA 結果を 1 ファイルにまとめて一括反映、再 QA                                  | カードに空白多すぎ / 色 system 揺れを必ず潰す |
+1. **事実を集める**: 製品の仕様・プラン・価格・日付は記憶に頼らず、公式ページを Web fetch ツールで開いて本文を確認する（Microsoft 製品は Microsoft Learn と公式ロードマップを優先）。見つからない事実は `[要確認]`。名前・数字・日付・URL を作らない。
+2. **素材の取得と権利確認**: テンプレート / 参照 deck のパスが曖昧なら候補を出して 1 件選んでもらう。原本は読むだけにし、作業用コピーを作る。`zipfile.is_zipfile()` で実体を確認する。Mode B は先に権利を確認する（ユーザー自身・自社のもの、再利用の許諾があるものだけ。顧客・パートナー・イベントから受け取った deck は使う前に聞く）。
+3. **骨子を出して合意を取る（作る前に必ず）**: Markdown 表で `# | Section | Layout（テンプレートの実名） | Title | 要旨 | Source`。Mode B は参照の章数・枚数に縛られず、新しいテーマに合わせて章立てを作り直す。合意前にスライドを作らない。
+4. **組み立てる**: 共通ルールは下の Core Rules。Mode A はサンプルスライドを抜いてレイアウトから組む。Mode B は参照の中身・ノート・プロパティを消して全スライドを作り直す。手順は各モードの reference。
+5. **日本語フォント（a:ea）**: すべての run に Latin 書体とテンプレートの East-Asian 書体（`a:ea`、`a:cs`。例: BIZ UDPGothic）を書く。placeholder に直接入れた文字も忘れない。
+6. **参照リンクは確認済みのものだけ**: 公式ページを開いて確かめてから `run.hyperlink.address` に入れる。URL を作らない。
+7. **QA**: レンダーして画像にし、自分で見たうえで、新しいサブエージェントに全画像を渡して批評させる（重なり、はみ出し、参照の残り、色の揺れ、Source 行の欠け）。自己評価だけで終えない。
+8. **納品**: 新しい名前で保存し（既存ファイルを上書きしない）、保存先に実在することを確認してから報告する。
 
 ## Core Rules
 
-- **One file, not multiple drafts.** 参照を直接コピーして、その 1 ファイルを iterate する。古い draft は残さない。
-- **Lock-first.** 編集前に対象 PPTX を開いている PowerPoint を確認し、未保存の変更がないことをユーザーに確認してから閉じる（確認なしに `Stop-Process` で強制終了しない）。OneDrive 同期完了を待つ。
-- **Layout reset.** 参照のコンテンツスライドは原則「白紙」レイアウトに切替＋`<p:bg>` 除去。これをやらないと旧テンプレの装飾が透けて見える。
-- **No negative dimensions.** `Emu(w - X)` で X > w の状況を作らない。`max(min_h, h - margin)` でクランプ。
-- **COM cache bypass.** 編集正本は1ファイルのまま、COM Open / Export は毎回別名の検証専用コピーで行う。コピーを編集・次の正本にせず、検証結果を保存して閉じた後、自分が作ったコピーだけを削除する。
-- **Primary source over memory.** 仕様・対象プラン・価格は memory に頼らず必ず一次情報を `web_fetch`。例: GitHub Copilot app の対象プランは公式 README で "Pro / Pro+ / Max / Business / Enterprise" と最新化されている。
-- **Section list = raw XML.** `python-pptx` は PowerPoint セクションをサポートしない。`presentation.xml` に `p14:sectionLst` を直接挿入する。**`&` は必ず `&amp;` にエスケープ**しないと COM 開けない。
-- **Layout consistency before content polish.** 18 枚作って 6 セクション正しく入る、ページ番号通る、フッター揃う、を先に確認してからコンテンツ詳細を直す。
-- **Hide, don't delete; ask for what only the user knows.** 参照 deck の個人ネタ・前回固有のスライド（雑談、おすすめ紹介、近況など）を、依頼なしに削除しない。使わないものは `show="0"` で非表示にして残し、非表示・削除した枚を報告する（参照側で非表示だった枚はコピーにも引き継がれるので、表示すべきものは明示的に戻す）。一次情報で埋められない回固有の内容（紹介する店・小ネタ・コメント）は、旧版の内容を残さず、作る前にユーザーへ確認ツールで聞く。
+- **One file, not multiple drafts.** 元のファイルを作業用にコピーし、`build.py` 1 本で毎回そこから作り直す。`_v2` などの下書きを増やさない。
+- **Lock-first.** 編集前に対象 PPTX を開いている PowerPoint を確認し、未保存の変更がないことをユーザーに確認してから閉じる。確認なしに強制終了しない。OneDrive 同期完了を待つ。
+- **Layout reset (Mode B).** 参照のコンテンツスライドは原則「白紙」レイアウトに切替え、slide 固有の `<p:bg>` を除去する。やらないと旧テンプレの装飾が透ける。
+- **No negative dimensions.** 幅・高さは `clamp()` / `max(min_h, h - margin)` でクランプする。負数は保存できても PowerPoint で開けなくなる。
+- **COM cache bypass.** 編集正本は 1 ファイルのまま、COM Open / Export は毎回別名の検証専用コピーで行う。検証後は自分が作ったコピーだけ削除する。
+- **Primary source over memory.** 仕様・対象プラン・価格は一次情報で確認する。各コンテンツスライドの下部に `Source:` 行を置く。
+- **Colors are `RGBColor` objects**（hex 文字列を渡さない）。5 色程度に絞り、テンプレートの実際の描画色から選ぶ。
+- **Sections.** `python-pptx` は PowerPoint セクションを持たない。`deck_helpers.set_sections()`（名前の `&` を自動でエスケープ）を使う。
+- **Layout consistency before content polish.** 全スライドが収まる、セクションが正しい、ページ番号が通る、フッターが揃う、を先に確認してから中身を直す。ページ番号は hidden を含む絶対番号で振る。
+- **Hide, don't delete; ask for what only the user knows.** 参照 deck の個人ネタ・前回固有のスライドを、依頼なしに削除しない。使わないものは `show="0"` で非表示にして残し、非表示・削除した枚を報告する。一次情報で埋められない回固有の内容（紹介する店・小ネタ・コメント）は、旧版の内容を残さず、作る前にユーザーへ聞く。
 
-## Hard Gotchas
+## Guardrails
 
-- **Negative dim corruption**: `add_textbox(..., h=h-650000)` で h が 650000 未満になると、python-pptx は保存できるが PowerPoint COM Open が失敗する。GUI からは開ける。バイセクションでスライド単位の犯人探しが必要になる。
-- **COM Export cache**: 同じpathの連続Openは古い内容を返すことがある。Core Rulesの検証専用コピーで回避する。
-- **OneDrive 同期と Office lock**: `PackageNotFoundError` だけでlockと断定しない。対象ファイルと所有process、未保存変更・同期状態、他のOffice処理への影響を確認する。通常の保存・終了を優先し、強制停止は対象と影響を示して明示承認を得た場合だけ。確認できなければ停止し、無関係processを終了しない。
-- **Section XML escape**: `<p14:section name="D. Customize & Collaborate">` は `&` で XML 不正。`&amp;` に escape。
-- **Hidden slide page numbering**: `show="0"` のスライドをスキップしてページ番号を振ると、見えないスライド以降の番号が前にずれる。**hidden を含めた絶対インデックス** で振る方が一貫する。
+**権利・著作権**
+- ユーザーが所有する、または再利用が許されたテンプレート / deck だけを使う。権利が不明なら使う前に聞く。
+- BUILD の前に、参照に残る第三者・顧客の機密（他社名、ロゴ、案件名、数字、引用、スクリーンショット、ノート、ファイルのプロパティ）を洗い出す。既定で削除し、ユーザーが確認した分だけ残す。
+- 第三者の図版・画像は写さない。オリジナルの図か、ユーザー自身の素材を使う。
+- 翻訳は派生物として扱う。再利用が許されるものだけを訳し、原典（タイトル・著者・URL）を明記する。
 
-## Quick Start
+**破壊的操作**
+- テンプレート / 参照 deck の原本を上書き・移動・削除しない。
+- 常に新しいファイル名で保存し、既存ファイルを置き換える前に確認する。
+- 削除してよいのは自分が作った作業ファイル（検証用コピー、`.qa/`、マスク前のスクリーンショット）だけ。
 
-詳細は [references/](references/) を参照。
-
-```text
-1. ユーザー: "この Scout deck の体裁で GitHub Copilot app 資料作って"
-2. COPY: 参照を新ファイル名でコピー
-3. RESEARCH: web_fetch で公式 docs / repo README / changelog を取得
-4. PLAN: SQL todos で section 構成 + 各 slide 要旨を確定
-5. WIPE → 白紙レイアウト + bg 削除 + footer 維持
-6. BUILD: スライドごとに rebuild_deck.py で再構築
-7. SCREENSHOTS: PrintWindow キャプチャ → PII mask → 挿入
-8. QA: sub-agent で全 PNG 批評 → 修正
-9. POLISH: 色 system 統一、約物統一、余白統一
-```
-
-## References
-
-- [references/workflow-detail.md](references/workflow-detail.md) — 各 phase のコマンド例
-- [references/screenshot-mask-pattern.md](references/screenshot-mask-pattern.md) — PrintWindow + Gaussian blur + 説明 overlay
-- [references/com-and-xml-pitfalls.md](references/com-and-xml-pitfalls.md) — 既知の COM / XML 罠
-- [references/section-xml-template.md](references/section-xml-template.md) — `p14:sectionLst` 挿入のひな型
+**品質・失敗時**
+- ユーザー提供のスクリーンショットは PII をマスクしてから挿入する。マスク前の原本を成果物に入れない。
+- テンプレートや参照が開けない（見つからない、0 byte、zip ではない）ときは止めて正しいファイルを聞く。記憶から作り直さない。
+- 保存に失敗したら成功したように言わず、そのまま伝える。
 
 ## Done Criteria
 
-- 参照 deck のコピー 1 ファイルを正として iterate できている
-- セクション構成が新トピックに最適化されている（参照と同じである必要なし）
-- 全本文が一次情報出典付き（Source: 行をスライド下部に明記）
-- 実機スクショは PII マスク済み（個人 PJ 名・リポ・ユーザー名・チャット名）
-- sub-agent による視覚 QA を 1 回以上回している
-- 色は 5 色程度に絞られ、未定義色（赤・マゼンタ等の浮き）が無い
-- COM Open テストが通っている（負数 dim / XML escape / cache を踏んでいない）
+- 元のファイルのコピーから作った 1 ファイルを正として反復できている
+- 参照 deck のサンプル内容（テキスト・画像・ノート・コメント・プロパティ、マスター上の他社名・ロゴ）が残っていない（Mode B）
+- 本文は一次情報の出典付き、リンクはすべて開いて確認済み
+- 負の寸法、セクション XML のエスケープ、hidden の番号ずれを踏まず、COM Open が通る
+- サブエージェントによる視覚 QA を 1 回以上回し、出力名が元と異なり、既存ファイルを上書きしていない
+- チャットへの要約: モード、枚数、セクション一覧、使った一次情報 URL、残った `[要確認]`、QA で直した点と残した点
+
+## References
+
+- [references/template-mode.md](references/template-mode.md): Mode A の手順（テンプレート取得、組み立て、図版、納品、脱ブランド化）
+- [references/reference-mode.md](references/reference-mode.md): Mode B の各 phase のコマンド例（COPY → … → POLISH）
+- [references/pptx-and-xml-pitfalls.md](references/pptx-and-xml-pitfalls.md): 既知の COM / XML の罠
+- [references/section-xml-template.md](references/section-xml-template.md): `p14:sectionLst` のひな型
+- [references/screenshot-mask-pattern.md](references/screenshot-mask-pattern.md): 実機 UI の取得、PII マスク、挿入
+- [scripts/inspect_reference.py](scripts/inspect_reference.py): テンプレート / 参照 deck の読み取り専用インスペクタ
+- [scripts/deck_helpers.py](scripts/deck_helpers.py): drop_slides / set_title / add_card / set_run_fonts / add_source_line / add_slide_number / set_sections / scrub_* ほか

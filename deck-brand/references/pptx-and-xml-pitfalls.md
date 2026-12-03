@@ -22,11 +22,22 @@ body_h = max(150000, top + h - body_top - 100000)
 add_text(slide, left + 150000, body_top, w - 300000, body_h, body, ...)
 ```
 
-すべての width / height で `max(min_positive, ...)` クランプを入れる。
+すべての width / height で `max(min_positive, ...)` クランプを入れる（`deck_helpers.clamp()` は自動で行う）。
 
 ### 発見手順
 
-スライド単位の bisection でしか発見できないことが多い。`partial_build.py STOP_AT_SLIDE_N` で N まで作って `com_test_copy.py` で確認、を繰り返す。
+保存後に全 shape の `cx` / `cy` を走査して負数・0 を探す。スライド単位の bisection より早い。
+
+```python
+from pptx import Presentation
+prs = Presentation("<new-topic>.pptx")
+for i, s in enumerate(prs.slides, 1):
+    for sh in s.shapes:
+        if sh.width is not None and (sh.width <= 0 or sh.height <= 0):
+            print(i, sh.shape_id, sh.name, sh.width, sh.height)
+```
+
+見つからないときは bisection に切り替える。`partial_build.py STOP_AT_SLIDE_N` で N まで作って COM Open で確認、を繰り返す。
 
 ```python
 import sys, re

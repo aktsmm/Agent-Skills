@@ -1,14 +1,15 @@
 ---
-name: context-to-video
-description: Turn any context (blog URL, pasted article, PR diff, meeting notes, release notes, raw prompt) into a narrated explainer mp4 with slides, subtitles, and optionally a talking-head avatar. Uses a free local stack (Pillow + edge-tts + ffmpeg) with optional SadTalker for the avatar. Use when the user says "動画化", "explainer video", "解説動画作って", "ブログを動画に", "記事を動画化", "PRを動画で説明", "議事録を動画化", "context to video", or wants an mp4 from arbitrary text/source. Output is mp4 + srt under the user's chosen project workspace.
+name: video-context
+description: "Turn any context (blog URL, pasted article, PR diff, meeting notes, release notes, raw prompt) into a narrated explainer mp4 with slides, subtitles, and optionally a talking-head avatar, using a free local stack (Pillow + edge-tts + ffmpeg, optional SadTalker). Use for 動画化, 解説動画作って, ブログを動画に, 記事を動画化, PRを動画で説明, 議事録を動画化, context to video. Not for HTML motion-graphics scenes, narrating a demo recording, or translating or revising an existing video."
 argument-hint: "入力(URL/テキスト/PR/メモ)、言語(JP/EN)、長さ目安、アバター要否、出力先パス"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
+  display-name: 文章から動画化
   author: yamapan
 ---
 
-# Context → Video
+# 文章から動画化（video-context）
 
 任意の入力コンテキストを、ナレーション+スライド+字幕+(任意で)アバター付きの mp4 に変換する。
 

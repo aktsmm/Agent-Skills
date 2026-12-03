@@ -1,6 +1,6 @@
 # Section XML Template
 
-`python-pptx` は PowerPoint セクション（左ペインで章分けされるアレ）をサポートしないので、`presentation.xml` に `p14:sectionLst` を直接挿入する。
+`python-pptx` は PowerPoint セクション（左ペインで章分けされるアレ）をサポートしないので、`presentation.xml` に `p14:sectionLst` を直接挿入する。`deck_helpers.set_sections(prs, [("名前", [1, 2]), ...])` を使えば、名前のエスケープと他の extLst の保持まで自動で行われる。以下は生 XML を扱うときの構造と注意。
 
 ## 構造
 

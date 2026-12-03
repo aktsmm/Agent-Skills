@@ -1,18 +1,19 @@
 ---
-name: explainer-video-generic
-description: "Create a narrated explainer video (MP4) with captions, BGM and SRT from documents, articles, research or demo recordings. Use to turn a deck into a video, make motion graphics, add narration or commentary to a recording, translate a video or revise a scene. Not for slide decks themselves, still images, podcasts, live-action editing or video summaries/transcripts. 日本語: 「解説動画を作って」「動画化して」「資料・記事・ニュースを動画に」「デモ録画に解説とナレーションを付けて」「動画の英語版・日本語版を作って」「動画のシーンを直して」。"
+name: video-explainer
+description: "Create a narrated explainer video (MP4) with captions, BGM and SRT from documents, articles, research or demo recordings. Use to turn a deck into a video, make motion graphics, add narration or commentary to a recording, translate a video or revise a scene. Not for slide decks themselves, still images, podcasts, live-action editing, video summaries/transcripts, or a quick slideshow-style mp4 with an avatar. 日本語: 「解説動画を作って」「動画化して」「資料・記事・ニュースを動画に」「デモ録画に解説とナレーションを付けて」「動画の英語版・日本語版を作って」「動画のシーンを直して」。"
 argument-hint: "題材・元ネタ(資料/URL/メモ/デモ録画)、視聴者、長さ目安、言語(ja/en等)、声(TTS)、話す速さ(fast/normal/slow)、出力先"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0
 compatibility: Needs Python 3.9+ (numpy), Node.js 18+ with Playwright and a Chromium-family browser, and ffmpeg. Run scripts/check_env.py first. Works in GitHub Copilot (CLI / VS Code / cloud agent), Codex, Claude Code and any agent that supports Agent Skills and can run shell commands.
 metadata:
+  display-name: 解説動画づくり
   author: yamapan (https://github.com/aktsmm)
   category: media
   version: "1.0"
 ---
 
-# Explainer video (generic)
+# Explainer video
 
 Builds a narrated explainer video from source material, locally:
 
@@ -205,4 +206,4 @@ Default BGM (`auto`) is the bright synthesized `pop` loop (no copyright concerns
 
 ## Placement (so agents discover the skill)
 
-Copy this folder to `.agents/skills/explainer-video-generic/` (read by GitHub Copilot and Codex), `.github/skills/` (Copilot), `.claude/skills/` (Claude Code), or `~/.agents/skills/` for all projects. The folder name must match `name`. Mention the skill by name (`/skills`, `$explainer-video-generic`) or just describe the task.
+Copy this folder to `.agents/skills/video-explainer/` (read by GitHub Copilot and Codex), `.github/skills/` (Copilot), `.claude/skills/` (Claude Code), or `~/.agents/skills/` for all projects. The folder name must match `name`. Mention the skill by name (`/skills`, `$video-explainer`) or just describe the task.
