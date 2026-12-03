@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Release hype video</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="brand-grad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#5A3FE0"/><stop offset="1" stop-color="#3468F5"/>
+    </linearGradient>
+    <symbol id="brand-icon" viewBox="0 0 100 100">
+      <rect x="1" y="1" width="98" height="98" rx="24" fill="url(#brand-grad)"/>
+      <text id="brand-mono" x="50" y="70" text-anchor="middle" font-size="60" font-weight="800" fill="#fff" font-family="system-ui, sans-serif"></text>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="stage">
+  <div class="bg"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+  <div class="camera">
+
+    <section class="scene s-title" data-bar="0" data-bars="2">
+      <div class="tint center"></div>
+      <div class="release-lockup a-up"><svg><use href="#brand-icon"/></svg><span id="hero-release"></span></div>
+      <p class="kicker a-up" data-at="0.5" id="hero-kicker" data-oneline></p>
+      <h1 class="a-up" data-at="1" id="hero-headline" data-fit="1780" data-oneline><span id="hero-lead"></span> <span class="hl" id="hero-highlight"></span></h1>
+      <p class="hero-subline a-up" data-at="2" id="hero-subline" data-oneline></p>
+    </section>
+
+    <section class="scene s-pillars" data-bar="2" data-bars="6">
+      <div class="tint center"></div>
+      <span class="kicker a-up" id="pillars-kicker" data-oneline></span>
+      <h2 class="a-up" data-at="0.5" id="pillars-title" data-fit="1780" data-oneline></h2>
+      <div class="pillars" id="pillars-items"></div>
+      <p class="a-up pillars-note" data-at="14" id="pillars-note" data-oneline></p>
+    </section>
+
+    <section class="scene s-spot" id="spot-a" data-bar="8" data-bars="5" style="--accent: var(--cyan)">
+      <div class="tint center"></div>
+      <span class="kicker a-up" data-oneline></span>
+      <h2 class="a-up" data-at="0.5" data-fit="1780" data-oneline></h2>
+      <div class="spot-items"></div>
+      <p class="spot-foot a-up" data-at="8" data-oneline></p>
+    </section>
+
+    <section class="scene s-spot" id="spot-b" data-bar="13" data-bars="4" style="--accent: var(--pink)">
+      <div class="tint center"></div>
+      <span class="kicker a-up" data-oneline></span>
+      <h2 class="a-up" data-at="0.5" data-fit="1780" data-oneline></h2>
+      <div class="spot-items"></div>
+      <p class="spot-foot a-up" data-at="7" data-oneline></p>
+    </section>
+
+    <section class="scene s-new" id="whats-new" data-bar="17" data-bars="4" style="--accent: var(--violet)">
+      <div class="tint center"></div>
+      <header>
+        <span class="new-pill a-pop" id="new-pill"></span>
+        <h2 class="a-up" data-at="0.25" id="new-heading"></h2>
+        <span class="plat a-up" data-at="0.5" id="new-platforms"></span>
+      </header>
+      <div class="bento slots a-fade" id="new-slots"></div><div class="bento" id="new-tiles"></div>
+    </section>
+
+    <section class="scene s-outro" data-bar="21" data-bars="3" style="--accent: var(--violet)">
+      <div class="tint center strong"></div>
+      <div class="rings"><i></i><i></i><i></i></div>
+      <div class="lockup">
+        <svg class="outro-icon a-pop"><use href="#brand-icon"/></svg>
+        <h1 id="outro-name" data-fit="1780" data-oneline data-split="a-slam" data-at="0.5" data-stagger="0.03s"></h1>
+        <div class="avail" data-bounds>
+          <span class="a-up" data-at="2">Available on</span>
+          <span id="outro-platforms" class="plat-row"></span>
+        </div>
+        <div class="url a-slam" data-at="4"><span id="outro-url" data-fit="1780" data-oneline></span><i class="shine"></i></div>
+        <p class="free a-up" data-at="8" id="outro-footer" data-oneline></p>
+      </div>
+    </section>
+  </div>
+  <div class="bug" data-bar="2" data-bars="15"><svg><use href="#brand-icon"/></svg><span id="bug-text"></span></div>
+  <div id="flashes"></div><div id="grain"></div><div class="vignette"></div>
+</div>
+<script src="creative.js"></script><script src="content.js"></script><script src="player.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "release-hype-video-project",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Code-rendered 45-second release hype video (HTML/CSS motion graphics + synthesized soundtrack).",
+  "type": "module",
+  "scripts": {
+    "audio": "node scripts/audio.mjs",
+    "preview": "node scripts/audio.mjs && node scripts/serve.mjs",
+    "review": "node scripts/render.mjs --review",
+    "still": "node scripts/render.mjs --still",
+    "draft": "node scripts/audio.mjs && node scripts/render.mjs --draft",
+    "render": "node scripts/audio.mjs && node scripts/render.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.14.0"
+  }
+}
