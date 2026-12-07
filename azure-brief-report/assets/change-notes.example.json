@@ -1,0 +1,14 @@
+{
+  "title": "Cost change: Virtual Machines increase",
+  "evidence": [
+    "The daily Virtual Machines cost rose from about 4.8K to about 22K on a single day.",
+    "The affected resources are always-on servers; the activity log shows no create, resize or license change.",
+    "The billing meter changed from reservation-covered to pay-as-you-go, which may indicate that a reservation ended."
+  ],
+  "confirmations": [
+    "Check the reservation end date and auto-renew setting in the Azure portal",
+    "Evaluate a successor VM generation, a savings plan or Azure Hybrid Benefit"
+  ],
+  "caveat": "The reservation end date is unconfirmed, so the cause is a hypothesis.",
+  "speakerNote": "Optional text appended to the speaker notes of the services slide. Delete this field to add nothing."
+}

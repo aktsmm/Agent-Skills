@@ -1,0 +1,6 @@
+python-pptx>=1.0
+tzdata>=2024.1
+# Required: verify_report.py reads PDF text, metadata and page count with it; without it a PDF cannot be cleared
+pymupdf>=1.24
+# Development
+pytest>=8

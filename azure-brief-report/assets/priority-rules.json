@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "description": "Advisor recommendation counters and priority actions. A counter totals the matching Advisor groups of every environment. aggregate 'sum' adds all matching groups of an environment; 'max_group' uses only the largest matching group (for recommendations that Advisor repeats per lookback and term).",
+  "counters": {
+    "updates": { "category": "Security", "terms": ["periodically check"], "aggregate": "sum" },
+    "encryption": { "category": "Security", "terms": ["encryption at host"], "aggregate": "sum" },
+    "right_size": { "category": "Cost", "terms": ["right-size"], "aggregate": "sum" },
+    "reservations": { "category": "Cost", "terms": ["reserved instance"], "aggregate": "max_group" },
+    "unattached_disks": { "category": "Cost", "terms": ["not attached"], "aggregate": "sum" },
+    "zones": { "category": "Reliability", "terms": ["same zone"], "aggregate": "sum" },
+    "outbound": { "category": "OpEx", "terms": ["explicit outbound"], "aggregate": "sum" },
+    "vm_insights": { "category": "OpEx", "terms": ["vm insights"], "aggregate": "sum" }
+  },
+  "actions": [
+    {
+      "id": "security-updates",
+      "priority": "P1",
+      "action": "更新管理・Encryption at hostの是正計画",
+      "scope": "更新 {updates} / 暗号化 {encryption}",
+      "impact": "高",
+      "feasibility": "中",
+      "decision": "対象VM、既存運用、例外基準を確定",
+      "timing": "30日以内",
+      "when": { "anyPositive": ["updates", "encryption"] }
+    },
+    {
+      "id": "cost-right-size",
+      "priority": "P2",
+      "action": "低使用率VMの適正化と停止候補の確定",
+      "scope": "低使用率VM {right_size}",
+      "impact": "中",
+      "feasibility": "高",
+      "decision": "利用率・所有者・停止可否を棚卸し",
+      "timing": "即時〜30日",
+      "when": { "anyPositive": ["right_size"] }
+    },
+    {
+      "id": "cost-reservation",
+      "priority": "P2",
+      "action": "VM RI・未接続ディスク推奨の精査",
+      "scope": "VM RI {reservations} / 未接続ディスク {unattached_disks}",
+      "impact": "中",
+      "feasibility": "中",
+      "decision": "Portalの最新推奨、利用率、期間、台数、削除可否を確認",
+      "timing": "30日以内",
+      "when": { "allZero": ["right_size"], "anyPositive": ["reservations", "unattached_disks"] }
+    },
+    {
+      "id": "zones",
+      "priority": "P3",
+      "action": "VM/ディスクのゾーン整合性評価",
+      "scope": "ゾーン不整合 {zones}",
+      "impact": "高",
+      "feasibility": "低",
+      "decision": "可用性要件と変更影響で対象を選別",
+      "timing": "計画",
+      "when": { "anyPositive": ["zones"] }
+    },
+    {
+      "id": "outbound",
+      "priority": "P4",
+      "action": "明示的アウトバウンド方式の設計",
+      "scope": "アウトバウンド推奨 {outbound}",
+      "impact": "中",
+      "feasibility": "低",
+      "decision": "出口方式・監視・移行計画を決定",
+      "timing": "計画",
+      "when": { "anyPositive": ["outbound"] }
+    }
+  ],
+  "otherHighAction": {
+    "priority": "P5",
+    "action": "その他の高影響推奨の確認",
+    "impact": "高",
+    "feasibility": "中",
+    "decision": "対象リソースと影響範囲をPortalで確認し、対応要否を判断",
+    "timing": "計画"
+  }
+}

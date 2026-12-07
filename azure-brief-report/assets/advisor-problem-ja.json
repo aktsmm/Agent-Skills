@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "description": "Maps English Advisor problem text (case-insensitive substring) to the Japanese label shown in report tables. The first matching term wins; unmatched problems are shown as received.",
+  "labels": [
+    ["right-size or shutdown", "低使用率VMの適正化または停止"],
+    ["reserved instance", "予約インスタンスの検討"],
+    ["not attached", "未接続ディスクの確認"],
+    ["basic logs", "Basic Logsプランの検討"],
+    ["periodically check", "更新管理の定期チェック"],
+    ["encryption at host", "Encryption at hostの有効化"],
+    ["encryptionathost", "Azure Disk Encryption / EncryptionAtHostの有効化（Windows VM）"],
+    ["guest configuration", "Guest Configuration拡張の導入"],
+    ["private link", "Private Link接続の検討"],
+    ["shared key", "ストレージ共有キーアクセスの制限"],
+    ["diagnostic logs", "診断ログの有効化"],
+    ["scale sets flex", "VM Scale Sets Flexへの移行検討"],
+    ["same zone", "VMとディスクのゾーン整合性"],
+    ["zone redundancy", "ゾーン冗長化"],
+    ["soft delete", "Soft Deleteの有効化"],
+    ["availability zones", "Availability Zonesの活用"],
+    ["vm insights", "VM Insightsの有効化"],
+    ["explicit outbound", "明示的なアウトバウンド方式の設定"],
+    ["trusted launch", "Trusted Launchの有効化"],
+    ["firewall metrics", "Azure Firewallメトリクスの監視"],
+    ["connection monitor", "Connection Monitorの設定"]
+  ]
+}
