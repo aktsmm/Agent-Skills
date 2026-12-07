@@ -1,6 +1,6 @@
 """Strip a report PPTX template down to masters, layouts and themes (no slides, no personal metadata).
 
-Usage: python sanitize_template.py --source old.pptx --output assets/template.pptx
+Usage: python sanitize_template.py --source old.pptx --output assets/template.pptx.dat
 
 Removes every slide and notes slide, change-tracking and sensitivity-label parts, custom XML,
 thumbnails and slide sections, then rewrites the document properties with neutral values. Run
@@ -16,8 +16,12 @@ import tempfile
 import zipfile
 from datetime import datetime
 from pathlib import Path
+import sys
 
 from pptx import Presentation
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from briefkit.pptx_out import check_template_readable  # noqa: E402
 
 NEUTRAL_AUTHOR = "azure-brief-report"
 DROPPED_PART_PATTERNS = (
@@ -44,6 +48,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def strip_slides_and_metadata(source: Path, target: Path) -> None:
+    check_template_readable(source)
     presentation = Presentation(str(source))
     for slide_id in list(presentation.slides._sldIdLst):
         presentation.part.drop_rel(slide_id.rId)
@@ -96,6 +101,11 @@ def prune_package(source: Path, target: Path) -> list[str]:
 
 def main() -> int:
     args = parse_args()
+    try:
+        check_template_readable(args.source)
+    except (ValueError, FileNotFoundError) as error:
+        print(f"sanitize_template: {error}", file=sys.stderr)
+        return 2
     with tempfile.TemporaryDirectory() as directory:
         stripped = Path(directory) / "stripped.pptx"
         strip_slides_and_metadata(args.source, stripped)

@@ -22,7 +22,7 @@ from briefkit.config import ConfigError, load_config  # noqa: E402
 from briefkit.markdown_out import render_markdown  # noqa: E402
 from briefkit.model import DataError, build_insights  # noqa: E402
 from briefkit.paths import artifact_names, resolve_config_path, resolve_run_dir, resolve_workspace  # noqa: E402
-from briefkit.pptx_out import DEFAULT_TEMPLATE, build_presentation  # noqa: E402
+from briefkit.pptx_out import DEFAULT_TEMPLATE, build_presentation, check_template_readable  # noqa: E402
 from briefkit.publish import PublishError, publish, sha256_file  # noqa: E402
 from briefkit.rules import load_ruleset  # noqa: E402
 from briefkit.summarize import input_digests  # noqa: E402
@@ -74,16 +74,18 @@ def main() -> int:
         return 2
     data_as_of = date.fromisoformat(summary.get("dataAsOf", summary["asOf"]))
 
-    staging = Path(args.out_dir).resolve() if args.out_dir else Path(tempfile.mkdtemp(prefix="azure-brief-"))
-    staging.mkdir(parents=True, exist_ok=True)
     template = Path(args.template).resolve() if args.template else DEFAULT_TEMPLATE
-
     try:
+        check_template_readable(template)
         insights = build_insights(summary, config, data_as_of, load_ruleset(config, workspace))
         change_notes = load_change_notes(run_dir, config.forbidden_terms)
-    except (ConfigError, DataError, ChangeNotesError) as error:
+    except (ConfigError, DataError, ChangeNotesError, ValueError, FileNotFoundError) as error:
         print(f"build_report: {error}", file=sys.stderr)
         return 2
+
+    # Nothing is written until every input has been validated.
+    staging = Path(args.out_dir).resolve() if args.out_dir else Path(tempfile.mkdtemp(prefix="azure-brief-"))
+    staging.mkdir(parents=True, exist_ok=True)
     markdown_path = staging / names["markdown"]
     pptx_path = staging / names["powerpoint"]
     pdf_path = staging / names["pdf"]

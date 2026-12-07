@@ -126,7 +126,7 @@ def check_path_rules(relative: str, findings: list[dict]) -> bool:
 def scan_blob(relative: str, data: bytes, terms: list[str], findings: list[dict], skill_relative: str) -> None:
     if not check_path_rules(relative, findings):
         return
-    if relative.lower().endswith(".pptx"):
+    if relative.lower().endswith((".pptx", ".pptx.dat")):
         scan_pptx(relative, data, terms, findings)
         return
     if is_binary(data):

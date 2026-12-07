@@ -13,7 +13,7 @@ import pytest
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 SCAN = SKILL_ROOT / "scripts" / "scan_leaks.py"
-TEMPLATE = SKILL_ROOT / "assets" / "template.pptx"
+TEMPLATE = SKILL_ROOT / "assets" / "template.pptx.dat"
 
 
 def run_scan(*arguments: str) -> subprocess.CompletedProcess[str]:
@@ -117,7 +117,7 @@ def test_shipped_template_has_no_slides_and_neutral_author() -> None:
 def test_pptx_with_slide_or_foreign_author_fails(tmp_path: Path, terms_file: Path) -> None:
     root = tmp_path / "skill"
     (root / "assets").mkdir(parents=True)
-    tampered = root / "assets" / "template.pptx"
+    tampered = root / "assets" / "template.pptx.dat"
     with zipfile.ZipFile(TEMPLATE) as source, zipfile.ZipFile(tampered, "w") as target:
         for name in source.namelist():
             data = source.read(name)

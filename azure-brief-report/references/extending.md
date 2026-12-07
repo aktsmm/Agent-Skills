@@ -45,7 +45,7 @@
 
 ## テンプレートとフォント
 
-`assets/template.pptx` はマスター、レイアウト、テーマだけ（スライドなし、メタデータは中立）。レイアウトの 7 番目（空白）にすべての要素を配置する。差し替えるときは、スライドと個人情報を除いてから使う（`scripts/sanitize_template.py --source <元> --output <先>`）。色と配置は `scripts/briefkit/pptx_out.py` にある。
+`assets/template.pptx.dat` はマスター、レイアウト、テーマだけ（スライドなし、メタデータは中立）の PPTX。拡張子を `.dat` にしているのは、同期フォルダー（OneDrive など）が Office 形式のファイルを組織の保護で暗号化し、読めなくなるのを避けるため（中身は ZIP のまま）。レイアウトの 7 番目（空白）にすべての要素を配置する。差し替えるときは、スライドと個人情報を除いてから使う（`scripts/sanitize_template.py --source <元> --output assets/template.pptx.dat`）。色と配置は `scripts/briefkit/pptx_out.py` にある。
 
 ## 変更するときの確認
 

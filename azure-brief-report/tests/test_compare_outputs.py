@@ -14,7 +14,7 @@ from pptx.util import Inches
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 COMPARE = SKILL_ROOT / "scripts" / "compare_outputs.py"
-TEMPLATE = SKILL_ROOT / "assets" / "template.pptx"
+TEMPLATE = SKILL_ROOT / "assets" / "template.pptx.dat"
 
 
 def run_compare(baseline: Path, candidate: Path, *extra: str) -> subprocess.CompletedProcess[str]:

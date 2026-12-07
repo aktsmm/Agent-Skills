@@ -23,6 +23,7 @@
 | `verify`: `no-identifiers` / `customer-safe` が FAIL | 成果物に ID、社内語、コマンド、パスが入っている。`change-notes.json` やテンプレートの文言を直して作り直す。 |
 | PDF が暗号化されている | PowerPoint の秘密度ラベルによる。ラベルを見直して PPTX を作り直す（配布してよいラベルを使う）。保護を外したり回避したりしない。 |
 | `The report is already open` | 出力先の PPTX が PowerPoint で開いている。閉じてから `build_report.py` を実行する（保存していない変更がある場合は先に保存する）。 |
+| `The PowerPoint template is protected` | テンプレートが組織の情報保護で暗号化されている（Office 形式のファイルを同期フォルダーに置くと起きる）。同梱の `assets/template.pptx.dat` は暗号化されないので、既定のままなら起きない。`--template` に渡したファイルなら、保護されていないコピーを同期フォルダーの外に作って渡す。保護を外したり回避したりしない。 |
 | PowerPoint や PowerShell がない環境 | PDF を作れないため完成版にならない。`verify_report.py --allow-no-pdf` は `PARTIAL`（配布不可）。 |
 | `Time zone data ... is unavailable` | `pip install tzdata`。 |
 | 件数が Portal と合わない | Advisor は日々変動する。RI 推奨は重複して返る（`max_group` で数える）。Portal の表示を正本とし、取得日を明記する。 |

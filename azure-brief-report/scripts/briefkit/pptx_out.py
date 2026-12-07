@@ -25,7 +25,8 @@ from .formatting import percentage
 from .model import EnvReport, Insights, service_trend_table
 from .rules import japanese_problem, per_environment_counts
 
-DEFAULT_TEMPLATE = Path(__file__).resolve().parents[2] / "assets" / "template.pptx"
+DEFAULT_TEMPLATE = Path(__file__).resolve().parents[2] / "assets" / "template.pptx.dat"
+OLE_HEADER = b"\xd0\xcf\x11\xe0"  # an Office file wrapped by information protection is no longer a ZIP package
 SLIDE_W = Inches(13.333)
 SLIDE_H = Inches(7.5)
 NAVY = RGBColor(0x00, 0x32, 0x6E)
@@ -159,9 +160,20 @@ def set_notes_text(slide, text: str) -> None:
         raise RuntimeError("Unable to create the speaker-notes body placeholder.")
 
 
-def new_presentation(template: Path) -> Presentation:
+def check_template_readable(template: Path) -> None:
+    """Fails with guidance when the template is missing or encrypted by information protection."""
     if not template.exists():
         raise FileNotFoundError(f"PowerPoint template is missing: {template}")
+    with template.open("rb") as handle:
+        if handle.read(4) == OLE_HEADER:
+            raise ValueError(
+                f"The PowerPoint template is protected (encrypted by organizational information protection) and cannot be read: {template}. "
+                "Pass an unprotected copy outside the synced folder with --template, or use the bundled assets/template.pptx.dat."
+            )
+
+
+def new_presentation(template: Path) -> Presentation:
+    check_template_readable(template)
     presentation = Presentation(str(template))
     for slide_id in list(presentation.slides._sldIdLst):
         presentation.part.drop_rel(slide_id.rId)

@@ -38,6 +38,56 @@ def test_a_valid_empty_rows_list_is_accepted() -> None:
     assert parse_cost(payload_with([]))["monthlyTotal"] == {}
 
 
+def test_bundled_template_is_not_an_office_file_and_opens() -> None:
+    from pptx import Presentation
+
+    from briefkit.pptx_out import DEFAULT_TEMPLATE
+
+    assert not DEFAULT_TEMPLATE.name.lower().endswith((".pptx", ".potx", ".ppt"))
+    assert len(Presentation(str(DEFAULT_TEMPLATE)).slide_layouts) >= 7
+
+
+def test_a_protected_template_stops_with_guidance(tmp_path: Path) -> None:
+    from briefkit.pptx_out import new_presentation
+
+    protected = tmp_path / "template.pptx"
+    protected.write_bytes(b"\xd0\xcf\x11\xe0" + b"\x00" * 64)
+    with pytest.raises(ValueError, match="protected.*--template"):
+        new_presentation(protected)
+
+
+def test_build_with_a_protected_template_writes_nothing(tmp_path: Path) -> None:
+    import subprocess
+    import sys
+
+    from synthetic import write_run
+
+    config = make_config(("prod",))
+    (tmp_path / "brief-report.config.json").write_text(json.dumps(config.raw), encoding="utf-8")
+    run_dir = write_run(tmp_path / "runs" / "20261208", config)
+    scripts = Path(__file__).resolve().parents[1] / "scripts"
+    common = ["--workspace", str(tmp_path), "--as-of", "2026-12-08"]
+    analyzed = subprocess.run([sys.executable, str(scripts / "analyze_azure_usage.py"), *common], capture_output=True, text=True, encoding="utf-8")
+    assert analyzed.returncode == 0, analyzed.stderr
+    protected = tmp_path / "protected.pptx"
+    protected.write_bytes(b"\xd0\xcf\x11\xe0" + b"\x00" * 64)
+    staging = tmp_path / "staging"
+    result = subprocess.run([sys.executable, str(scripts / "build_report.py"), *common, "--template", str(protected), "--out-dir", str(staging)], capture_output=True, text=True, encoding="utf-8")
+    assert result.returncode == 2 and "protected" in result.stderr
+    assert not staging.exists() and not (run_dir / "validation").exists()
+
+
+def test_sanitize_template_rejects_a_protected_source(tmp_path: Path) -> None:
+    import subprocess
+    import sys
+
+    protected = tmp_path / "source.pptx"
+    protected.write_bytes(b"\xd0\xcf\x11\xe0" + b"\x00" * 64)
+    script = Path(__file__).resolve().parents[1] / "scripts" / "sanitize_template.py"
+    result = subprocess.run([sys.executable, str(script), "--source", str(protected), "--output", str(tmp_path / "out.dat")], capture_output=True, text=True, encoding="utf-8")
+    assert result.returncode == 2 and "protected" in result.stderr and not (tmp_path / "out.dat").exists()
+
+
 def test_numeric_usage_dates_are_accepted_and_invalid_months_are_not() -> None:
     parsed = parse_cost(payload_with([[2.0, 20261101, "VM", "JPY"], [3.0, "2026-12-01T00:00:00", "VM", "JPY"]]))
     assert parsed["monthlyTotal"] == {"2026/11": 2.0, "2026/12": 3.0}
