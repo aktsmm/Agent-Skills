@@ -14,9 +14,15 @@ catalog icons embedded as data URIs). Build it from the production brief.
   the brief's order (CSS transitions with `transition-delay` for stagger). Persistent objects
   (`data-morph="title"`) animate position/size between scenes, mimicking Morph — use FLIP
   (measure before/after, animate transform).
-- Background dot wave (only when chosen in step 0): canvas or SVG in `--dots` at `dots_alpha`, slow
-  loop, paused when `prefers-reduced-motion`.
-- Motion timing from the brief's motion amount (控えめ / 標準 / 派手め).
+- Background dot wave (only when chosen in step 0): canvas or SVG in `--dots` at `dots_alpha`, dot
+  diameter 0.05–0.10 in equivalent (≈7–14 px on the 1920 stage), 2.4 s loop — e.g.
+  `animation: wave 2.4s ease-in-out infinite alternate` with
+  `@keyframes wave { to { transform: translate(48px,-22px) } }` (= the pptx path
+  `M 0 0 L 0.025 -0.02 E`, dur 2.4, auto-reverse) — paused when `prefers-reduced-motion`.
+- Motion timing from the brief's motion amount (控えめ / 標準 / 派手め). **CSS entrance durations =
+  base `dur` × `slow`** (`deck.motion.slow`, recommended 1.75) — the same numbers the scene spec passes
+  to the pptx, so HTML and PowerPoint play at the same speed (e.g. base 0.6 s →
+  `transition-duration: 1.05s`). The background loop is not multiplied.
 - In-scene steps (the brief's "click" triggers) are consumed by → before moving to the next scene.
 
 ## Structure

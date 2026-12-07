@@ -12,6 +12,11 @@ report so the user can be told. See references/scene-spec.md for the format.
 
 Colours come from deck.theme (a preset name and/or explicit keys). There is no
 built-in default look: a spec without a theme stops with an error.
+
+Speed: deck.motion.slow (e.g. {"motion": {"slow": 1.75}}) multiplies every entrance /
+emphasis dur (and the 0.5 s default). Looping effects (repeat set) keep their absolute
+dur; delay and Morph dur are not scaled. Absent -> 1.0 (old specs play as before); 1.75
+is the recommended value (references/scene-spec.md).
 """
 import argparse
 import json
@@ -145,7 +150,7 @@ def add_dot_wave(slide, s, deck):
             fx = c / max(cols - 1, 1)
             amp = h * 0.25
             cy = y0 + h * (r + 0.5) / rows + amp * math.sin(fx * 2 * math.pi * s.get("waves", 1.5) + r * 0.5) / rows
-            d = 0.035 + 0.035 * (0.5 + 0.5 * math.sin(fx * math.pi * 3 + r))
+            d = 0.05 + 0.05 * (0.5 + 0.5 * math.sin(fx * math.pi * 3 + r))
             dot = grp.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x0 + fx * w), Inches(cy), Inches(d), Inches(d))
             dot.fill.solid()
             dot.fill.fore_color.rgb = rgb(color)
@@ -203,13 +208,15 @@ def anim_prop(parent, ids, spid, dur, attr, frm, to):
         E("p:strVal", E("p:val", E("p:tav", tl, tm=tm)), val=v)
 
 
-def effect_xml(ids, spid, a, node_type, subs, shape_name):
+def effect_xml(ids, spid, a, node_type, subs, shape_name, slow=1.0):
     eff = a.get("effect", "fade")
     if eff in SUBSTITUTE:
         new, note = SUBSTITUTE[eff]
         subs.append({"shape": shape_name, "from": eff, "to": new, "note": note})
         eff = new
-    dur = int(a.get("dur", 0.5) * 1000)
+    # slow scales entrances/emphasis; looping effects (repeat set) keep an absolute dur
+    scale = 1.0 if a.get("repeat") else slow
+    dur = int(round(a.get("dur", 0.5) * scale * 1000))
     delay = int(a.get("delay", 0) * 1000)
     par = E("p:par")
     ctn = E("p:cTn", par, id=ids(), fill="hold", nodeType=node_type)
@@ -266,7 +273,7 @@ def effect_xml(ids, spid, a, node_type, subs, shape_name):
     return par, dur + delay
 
 
-def build_timing(anims, ids_by_name, subs):
+def build_timing(anims, ids_by_name, subs, slow=1.0):
     """anims: list of (shape_name, anim) in play order."""
     ids = Ids()
     timing = E("p:timing")
@@ -298,7 +305,7 @@ def build_timing(anims, ids_by_name, subs):
             E("p:cond", E("p:stCondLst", inner), delay=inner_start)
             inner_kids = E("p:childTnLst", inner)
         node = {"click": "clickEffect", "with": "withEffect", "after": "afterEffect"}[trig]
-        par, length = effect_xml(ids, ids_by_name[name], a, node, subs, name)
+        par, length = effect_xml(ids, ids_by_name[name], a, node, subs, name, slow)
         inner_kids.append(par)
         if a.get("repeat") != "indefinite":
             inner_len = max(inner_len, length)
@@ -358,6 +365,7 @@ def build(spec, out, report=None):
     deck = spec["deck"]
     deck["theme"] = resolve_theme(deck.get("theme"))
     deck.setdefault("fonts", {"latin": "Segoe UI", "ea": "Meiryo"})
+    slow = float((deck.get("motion") or {}).get("slow", 1.0))
     prs = Presentation()
     prs.slide_width = Inches(deck.get("width", 13.333))
     prs.slide_height = Inches(deck.get("height", 7.5))
@@ -384,7 +392,7 @@ def build(spec, out, report=None):
             anchor.addnext(transition_xml(sd["transition"]))
             anchor = anchor.getnext()
         if anims:
-            anchor.addnext(build_timing(anims, ids_by_name, subs))
+            anchor.addnext(build_timing(anims, ids_by_name, subs, slow))
         if sd.get("notes"):
             slide.notes_slide.notes_text_frame.text = sd["notes"]
         for sub in subs:

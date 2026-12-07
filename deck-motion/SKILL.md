@@ -108,8 +108,11 @@ Work in `working/<deck>/` (scratch) and publish finished files to `output/`. Kee
 - Contrast: body text ≥ 4.5:1 against bg and surface, large titles ≥ 3:1 — checked with code.
 - Fonts: Segoe UI (latin) + Meiryo (`a:ea`); title 32–40 pt, body ≥ 18 pt, footnote 11 pt. A template's
   fonts replace these when the user chose テンプレートに合わせる.
-- Motion: by the Q3 amount (table in the production brief); 標準 = 0.5–0.8 s entrances, 0.15 s stagger,
-  slow 4 s background loop, Morph 1.5–2 s.
+- Motion: by the Q3 amount (table in the production brief); 標準 = entrances ≈1.0–1.1 s (base 0.6 s ×
+  `deck.motion.slow` 1.75), 0.15 s stagger, 2.4 s background loop (not × `slow`), Morph 1.5–2 s.
+- Speed: for students, beginners or online sharing (e.g. Teams screen share), parts should appear
+  1.5–2× slower than a fast default. Confirm it in one line (e.g. 「パーツの出方は既定の 1.75 倍の長さに
+  します。速さはこれでよいですか？」) and adjust only `slow`; HTML and .pptx both use base `dur` × `slow`.
 
 ## Icons and sources
 

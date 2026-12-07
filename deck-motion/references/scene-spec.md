@@ -7,7 +7,8 @@ JSON or YAML. Units are inches on a 13.333 x 7.5 canvas. Example: `examples/samp
   "deck": {
     "width": 13.333, "height": 7.5,
     "theme": {"preset": "light-clean"},   // REQUIRED — the step-0 choice; see "Theme" below
-    "fonts": {"latin": "Segoe UI", "ea": "Meiryo"}
+    "fonts": {"latin": "Segoe UI", "ea": "Meiryo"},
+    "motion": {"slow": 1.75}              // entrance speed multiplier — see "Speed" below
   },
   "slides": [
     {
@@ -28,7 +29,7 @@ JSON or YAML. Units are inches on a 13.333 x 7.5 canvas. Example: `examples/samp
 |---|---|
 | preset only | `{"preset": "light-clean"}` — also `dark-conference`, `soft-warm` |
 | preset + overrides | `{"preset": "soft-warm", "accent": "8C3B1A"}` — explicit keys win |
-| explicit set (free text / template) | `{"bg": "...", "surface": "...", "text": "...", "muted": "...", "accent": "...", "accent2": "...", "line": "...", "link": "...", "dots": "...", "dots_alpha": 0.15, "chart": [...]}` |
+| explicit set (free text / template) | `{"bg": "...", "surface": "...", "text": "...", "muted": "...", "accent": "...", "accent2": "...", "line": "...", "link": "...", "dots": "...", "dots_alpha": 0.18, "chart": [...]}` |
 
 Missing keys are filled from the preset (values in `references/themes.md`); without a preset `bg`,
 `text` and `accent` are required. The script reads `bg` (slide background), `text` (default run
@@ -36,6 +37,18 @@ colour), `dots` + `dots_alpha` (default dot-wave colour/opacity, else `accent`) 
 into the pptx theme's hyperlink colour). Shape colours are still written per shape as hex, taken from
 the same token set. Examples: `examples/sample-agent-security.json` (dark-conference) and
 `examples/sample-agent-security-light.json` (light-clean).
+
+## Speed (`deck.motion.slow`)
+
+One multiplier for how fast parts appear. The script multiplies every entrance / emphasis `dur` (and
+the 0.5 s default when `dur` is omitted) by `slow`. **Recommended: `1.75`** — put it in every spec (the
+examples carry it). If `motion` is absent, `slow` = 1.0 so older specs play as before.
+
+- Looping effects are excluded: an animation with `repeat` set (the `!!bg-dots` path) keeps its `dur`
+  as written, which is absolute (2.4 s with the default wave).
+- Not scaled: `delay`, stagger, and the Morph transition `dur`.
+- Example: `"dur": 0.6` with `slow` 1.75 → 1.05 s (1050 ms in `p:timing`).
+- The HTML deck uses the same effective values (base `dur` × `slow`) — see `html-slides.md`.
 
 ## Shape
 
@@ -60,9 +73,9 @@ Every run gets `a:latin` and `a:ea` (Japanese font). A run with `link` gets a re
 | `effect` | `fade`, `float` (フロートイン), `fly`, `zoom`, `wipe`, `path`; substitutes: `countup`→zoom, `blur`→fade, `typewriter`→wipe, `glow`→fade |
 | `trigger` | `click` (new click group), `with` (with previous), `after` (after previous). If the first effect of a slide is not `click`, it starts automatically after the transition |
 | `order` | sort key across the slide |
-| `dur`, `delay` | seconds |
+| `dur`, `delay` | seconds. `dur` is the base value: entrances / emphasis play at `dur` × `deck.motion.slow`; a looping effect (`repeat` set) plays at `dur` as written; `delay` is never scaled |
 | `dir` | `fly`: l/r/t/b (from), `wipe`: l/r/t/b |
-| `path` | `path` only: relative motion path, e.g. `"M 0 0 L 0.02 -0.015 E"` (fractions of slide size) |
+| `path` | `path` only: relative motion path, e.g. `"M 0 0 L 0.025 -0.02 E"` with `"dur": 2.4` (fractions of slide size; the bg-dots wave) |
 | `repeat` | `"indefinite"` (loop) or a number of times |
 | `autorev` | `true` → plays back and forth (smooth loop) |
 

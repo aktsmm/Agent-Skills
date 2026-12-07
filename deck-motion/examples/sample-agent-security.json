@@ -11,6 +11,9 @@
   "fonts": {
    "latin": "Segoe UI",
    "ea": "Meiryo"
+  },
+  "motion": {
+   "slow": 1.75
   }
  },
  "slides": [
@@ -27,11 +30,11 @@
      "cols": 32,
      "rows": 5,
      "color": "4CC2FF",
-     "alpha": 0.3,
+     "alpha": 0.36,
      "anim": {
       "effect": "path",
-      "path": "M 0 0 L 0.02 -0.015 E",
-      "dur": 4,
+      "path": "M 0 0 L 0.025 -0.02 E",
+      "dur": 2.4,
       "repeat": "indefinite",
       "autorev": true,
       "trigger": "with",
@@ -103,11 +106,11 @@
      "cols": 32,
      "rows": 5,
      "color": "4CC2FF",
-     "alpha": 0.3,
+     "alpha": 0.36,
      "anim": {
       "effect": "path",
-      "path": "M 0 0 L 0.02 -0.015 E",
-      "dur": 4,
+      "path": "M 0 0 L 0.025 -0.02 E",
+      "dur": 2.4,
       "repeat": "indefinite",
       "autorev": true,
       "trigger": "with",
@@ -221,11 +224,11 @@
      "cols": 32,
      "rows": 5,
      "color": "4CC2FF",
-     "alpha": 0.3,
+     "alpha": 0.36,
      "anim": {
       "effect": "path",
-      "path": "M 0 0 L 0.02 -0.015 E",
-      "dur": 4,
+      "path": "M 0 0 L 0.025 -0.02 E",
+      "dur": 2.4,
       "repeat": "indefinite",
       "autorev": true,
       "trigger": "with",
@@ -355,11 +358,11 @@
      "cols": 32,
      "rows": 5,
      "color": "4CC2FF",
-     "alpha": 0.3,
+     "alpha": 0.36,
      "anim": {
       "effect": "path",
-      "path": "M 0 0 L 0.02 -0.015 E",
-      "dur": 4,
+      "path": "M 0 0 L 0.025 -0.02 E",
+      "dur": 2.4,
       "repeat": "indefinite",
       "autorev": true,
       "trigger": "with",

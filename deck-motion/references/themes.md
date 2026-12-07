@@ -50,7 +50,7 @@ accent2: "#6941C6"   # violet
 line: "#D5DCE6"
 link: "#0F62BE"
 dots: "#0F62BE"
-dots_alpha: 0.15
+dots_alpha: 0.18
 chart: ["#0F62BE", "#6941C6", "#0E7C70", "#C2410C", "#B42318"]
 card: white card, 1 pt `line` outline, radius 0.12; heading in accent / accent2
 ```
@@ -70,7 +70,7 @@ accent2: "#A78BFA"   # violet
 line: "#2A3550"
 link: "#4CC2FF"
 dots: "#4CC2FF"
-dots_alpha: 0.30
+dots_alpha: 0.36
 chart: ["#4CC2FF", "#A78BFA", "#34D399", "#FBBF24", "#F472B6"]
 card: surface fill, 1.25 pt outline in accent (card 2: accent2), radius 0.12
 ```
@@ -90,12 +90,12 @@ accent2: "#3F6B4E"   # sage green
 line: "#E3D5C3"
 link: "#A14A23"
 dots: "#C08457"
-dots_alpha: 0.18
+dots_alpha: 0.22
 chart: ["#A14A23", "#3F6B4E", "#B7791F", "#6D5BA3", "#2F6F80"]
 card: warm-white card, 1 pt `line` outline, radius 0.16; heading in accent / accent2
 ```
 
-On light themes keep the dot wave faint (`dots_alpha` 0.12–0.18) so it stays a texture. For a tinted
+On light themes keep the dot wave faint (`dots_alpha` 0.15–0.22) so it stays a texture. For a tinted
 fill behind a label, mix the accent about 10 % into white and keep `text` on it.
 
 ## Free-text description → tokens
@@ -134,7 +134,7 @@ xml = z.read(name).decode()
 | `accent1` / `accent2` | `accent` / `accent2` |
 | a faint grey from `lt2` or `dk2` toward `bg` | `line` |
 | `hlink` | `link` |
-| `accent1` (alpha 0.15 light / 0.30 dark) | `dots` |
+| `accent1` (alpha 0.18 light / 0.36 dark) | `dots` |
 | `accent1`–`accent6` | `chart` |
 | major / minor latin font | title / body latin font (`font_latin` per shape) |
 | `ea` typeface if set, else Meiryo | `fonts.ea` |
