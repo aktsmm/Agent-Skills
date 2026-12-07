@@ -43,7 +43,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [create-test-request](create-test-request/) | Use when: 会話・設計資料・回答文書から検証タスクを抽出し、別workspaceへ渡すテスト依頼文を作成する。検証後の報告・主要証跡のコピー先と、専用検証環境で許可する変更範囲を確認する。受け手は理解内容と実施項目を返し、承認後に検証する |
 | [customer-workspace](customer-workspace/) | Set up dedicated customer workspaces and coordinate meeting notes, actions, and workstreams for ongoing customer accounts. Use for 顧客ワークスペースの作成, 顧客案件の棚卸し・引き継ぎ, 議事録と宿題・案件台帳の一括反映,... |
 | [deck-brand](deck-brand/) | Build a PowerPoint deck in an existing look: Mode A builds on the user's own .pptx/.potx template (keeps master, layouts, theme, Japanese EA fonts); Mode B keeps a reference dec... |
-| [deck-motion](deck-motion/) | Make moving slides: storyboard, a motion-graphics production brief (Markdown), an HTML deck with arrow-key motion transitions, and an editable .pptx with native PowerPoint anima... |
+| [deck-motion](deck-motion/) | Make moving slides: storyboard, a motion-graphics production brief (Markdown), an HTML deck with arrow-key motion transitions, and optionally an editable .pptx with native Power... |
 | [deck-plan](deck-plan/) | Plan a high-quality PowerPoint deck before any file is built: brief, source handling, section architecture, slide-by-slide plan, production brief, and review/revision prompts, i... |
 | [document-knowledge-ingestion](document-knowledge-ingestion/) | Read multiple local documents deeply and preserve a source-linked Markdown knowledge library. Use for consolidating notes, books, PDFs, presentations, and screenshots across fol... |
 | [drawio-diagram-forge](drawio-diagram-forge/) | Generate draw.io editable diagrams (.drawio, .drawio.svg) from text, images, or Excel. Orchestrates 3-agent workflow (Analysis → Manifest → SVG generation) with quality gates |
@@ -87,7 +87,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [review-workflow-runtime](review-workflow-runtime/) | ワークフロー定義と参照 scripts/hooks/validators を横断し、実行時ロジック・I/O・冪等性・冗長処理・検証ゲートをレビューし、低リスク修正まで行う |
 | [review-workflow-structure](review-workflow-structure/) | ワークフロー設計資産としての agent / instruction / skill / AGENTS を横断レビューし、SSOT・整合性・構造の問題を検出する |
 | [rewrite-x-post](rewrite-x-post/) | Use when: 短い日常文、下書き、思いつき、愚痴、感想、作業ログ、近況を、本人らしさを残したX投稿候補へリライトする。ニュース起点の投稿生成は generate-news-x-posts を使う |
-| [schedule-management](schedule-management/) | Plan, create, update, and verify personal calendar events across Outlook, Google Calendar, and TimeTree, and propose meeting time windows from the user's calendar |
+| [schedule-management](schedule-management/) | Plan, create, update, and verify personal calendar events across Outlook, Google Calendar, and TimeTree, propose meeting time windows from the user's calendar, and build a date-... |
 | [screenpresso-troubleshoot](screenpresso-troubleshoot/) | Screenpresso のシステム音声録音エラーを調査し、64 ビット側の wavemapper 登録欠落時だけ復旧する。Screenpresso の音が録れない、システム音声録音エラー、BadDeviceId calling waveOutOpen の調査・復旧を依頼されたときに使う。 |
 | [session-handoff](session-handoff/) | Create a compact handoff note for another session. Use for セッションを閉じる, 引き継ぎを作る, 伝言を作る, create/export a handoff, or resume later. Do not create another handoff when a pasted note... |
 | [share-session-learnings](share-session-learnings/) | Use when: 今の一連の作業で得た改善点・反省点を、他セッションや別 repo へ渡す共有メモにしたい。命令文ではない叙述の報告として書き、横展開の実装はしない |

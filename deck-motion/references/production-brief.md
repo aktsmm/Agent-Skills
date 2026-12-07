@@ -8,27 +8,47 @@ It is also the source of the scene spec used in step 4, so be exact with sizes a
 
 ```yaml
 canvas: 1920x1080 (HTML)  /  13.333 x 7.5 in (pptx, 16:9)
-palette:
-  bg: "#0B1020"        # deep navy, not pure black
-  surface: "#141B2E"   # cards
-  text: "#FFFFFF"
-  muted: "#9AA4B2"
-  accent: "#4CC2FF"    # primary
-  accent2: "#A78BFA"   # contrast / "other side"
+theme: light-clean     # step-0 choice: light-clean | dark-conference | soft-warm | custom
+palette:               # copy the chosen theme's token set from references/themes.md; never invent defaults
+  bg: "#F7F9FC"        # example values = ライト＆クリーン
+  surface: "#FFFFFF"   # cards
+  text: "#1B2433"
+  muted: "#5A6474"
+  accent: "#0F62BE"    # primary
+  accent2: "#6941C6"   # contrast / "other side"
+  line: "#D5DCE6"      # thin outlines
+  link: "#0F62BE"
+  dots: "#0F62BE"
+  dots_alpha: 0.15
+  chart: ["#0F62BE", "#6941C6", "#0E7C70", "#C2410C", "#B42318"]
+card: white card, 1 pt line outline, radius 0.12   # the theme's card style
+interpretation: ""     # free text / template only: the one-line 「テーマ: …」 told to the user
 fonts:
   latin: "Segoe UI"     # HTML fallback: system-ui
   ea: "Meiryo"          # Japanese; HTML fallback: "Noto Sans JP"
 type_scale_pt: {kicker: 14, title: 32-40, body: 18-24, hero_number: 96, footnote: 11}
 motion:
+  amount: 標準          # Q3: 控えめ | 標準 | 派手め — values from the table below
   default_dur_s: 0.6
   easing: ease-out (entrances), ease-in-out (paths)
   stagger_s: 0.15
-background: dot wave, accent at 30% opacity, slow loop (4 s, auto-reverse)
+background: dot wave in `dots` at `dots_alpha`, slow loop (4 s, auto-reverse)   # or "none" when Q4 = 入れない
 ```
 
-Style: dark, modern conference-breakout look — generous margins (0.8 in), a small uppercase kicker
-above the title, one thin accent bar, rounded cards with a 1 pt accent outline. Inspired by large
-tech-conference sessions, but **never copy** their slides, templates, logos or imagery.
+Style: modern conference-breakout look in the chosen theme — generous margins (0.8 in), a small
+uppercase kicker above the title, one thin accent bar, rounded cards in the theme's card style.
+Inspired by large tech-conference sessions, but **never copy** their slides, templates, logos or imagery.
+
+### Motion amount (Q3)
+
+| | 控えめ | 標準 | 派手め |
+|---|---|---|---|
+| moving elements per scene | ≤ 2 | ≤ 3 | ≤ 4 (each still has a meaning) |
+| entrance duration | 0.4–0.5 s | 0.5–0.8 s | 0.6–1.0 s |
+| stagger | 0.1 s | 0.15 s | 0.2 s |
+| effects | fade, float only | + wipe, zoom, fly | + motion paths, zoom on key numbers |
+| Morph duration | 1.0–1.5 s | 1.5–2 s | 2–2.5 s, larger moves of `!!` objects |
+| background loop (if Q4 = 入れる) | 6 s | 4 s | 3 s |
 
 ## 2. Per-scene block (repeat for every scene)
 
@@ -72,7 +92,8 @@ tech-conference sessions, but **never copy** their slides, templates, logos or i
 
 ## 5. Brief checklist
 
-- [ ] Tokens block complete; Japanese font set
+- [ ] Tokens block copied from the chosen theme (themes.md) and contrast-checked; Japanese font set
+- [ ] Motion amount and background (dots / none) match the step-0 answers
 - [ ] Every scene has coordinates, sequence with triggers (click / with / after) and durations
 - [ ] Every persistent object has a `!!` name and appears on adjacent scenes
 - [ ] Every substitute is listed in the mapping column

@@ -3,6 +3,7 @@
   "width": 13.333,
   "height": 7.5,
   "theme": {
+   "preset": "dark-conference",
    "bg": "0B1020",
    "text": "FFFFFF",
    "accent": "4CC2FF"

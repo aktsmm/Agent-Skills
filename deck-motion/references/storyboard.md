@@ -17,7 +17,8 @@ If the user gave an outline (e.g. ①〜④), keep their order and wording; do n
 |---|---|---|---|---|---|---|
 
 Rules:
-- **≤ 3 elements that move per scene.** More motion reads as noise.
+- **Moving elements per scene follow the step-0 motion amount** (控えめ ≤ 2 / 標準 ≤ 3 / 派手め ≤ 4).
+  More motion reads as noise.
 - **Text on screen is short**: title ≤ 20 全角 chars, bullets ≤ 25. Details go to speaker notes.
 - **Motion has a meaning**: entrance = "new idea", motion path = "flow / change of state",
   zoom = "emphasis / number", wipe = "list building up". Write the meaning in the Motion column.

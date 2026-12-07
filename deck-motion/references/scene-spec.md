@@ -6,19 +6,36 @@ JSON or YAML. Units are inches on a 13.333 x 7.5 canvas. Example: `examples/samp
 {
   "deck": {
     "width": 13.333, "height": 7.5,
-    "theme": {"bg": "0B1020", "text": "FFFFFF", "accent": "4CC2FF"},
+    "theme": {"preset": "light-clean"},   // REQUIRED — the step-0 choice; see "Theme" below
     "fonts": {"latin": "Segoe UI", "ea": "Meiryo"}
   },
   "slides": [
     {
       "transition": "morph",            // "morph" | "fade" | {"type":"morph","dur":2} | null
-      "bg": "0B1020",                    // optional override
+      "bg": "F7F9FC",                    // optional override
       "notes": "speaker notes",
       "shapes": [ { ...shape... } ]
     }
   ]
 }
 ```
+
+## Theme (required — there is no default look)
+
+`deck.theme` must be present, or the script stops with an error asking for a theme.
+
+| form | example |
+|---|---|
+| preset only | `{"preset": "light-clean"}` — also `dark-conference`, `soft-warm` |
+| preset + overrides | `{"preset": "soft-warm", "accent": "8C3B1A"}` — explicit keys win |
+| explicit set (free text / template) | `{"bg": "...", "surface": "...", "text": "...", "muted": "...", "accent": "...", "accent2": "...", "line": "...", "link": "...", "dots": "...", "dots_alpha": 0.15, "chart": [...]}` |
+
+Missing keys are filled from the preset (values in `references/themes.md`); without a preset `bg`,
+`text` and `accent` are required. The script reads `bg` (slide background), `text` (default run
+colour), `dots` + `dots_alpha` (default dot-wave colour/opacity, else `accent`) and `link` (written
+into the pptx theme's hyperlink colour). Shape colours are still written per shape as hex, taken from
+the same token set. Examples: `examples/sample-agent-security.json` (dark-conference) and
+`examples/sample-agent-security-light.json` (light-clean).
 
 ## Shape
 
@@ -31,7 +48,7 @@ JSON or YAML. Units are inches on a 13.333 x 7.5 canvas. Example: `examples/samp
 | `size bold color align valign pad` | text style (`align` l/c/r, `valign` t/m/b) |
 | `fill alpha line line_w radius` | shape style (hex colors without #) |
 | `src` | image path (icons extracted from the catalog) |
-| `cols rows waves color alpha` | `dots` only: background dot wave, built as ONE group |
+| `cols rows waves color alpha` | `dots` only: background dot wave, built as ONE group (omit the shape when the user chose no wave) |
 | `anim` | one animation object or a list |
 
 Every run gets `a:latin` and `a:ea` (Japanese font). A run with `link` gets a real hyperlink — use it for every source URL.
@@ -62,4 +79,4 @@ Every run gets `a:latin` and `a:ea` (Japanese font). A run with `link` gets a re
 - One looping effect sits in the main sequence as a "with" effect; it keeps looping while clicks advance.
 - Morph needs PowerPoint 2019 / Microsoft 365; older versions show the fade fallback.
 - LibreOffice renders layout but neither plays animations nor shows Morph.
-- Hyperlink colour follows the theme's hyperlink colour in some viewers.
+- Hyperlink colour follows the theme's hyperlink colour in some viewers — the script sets it to `theme.link`.

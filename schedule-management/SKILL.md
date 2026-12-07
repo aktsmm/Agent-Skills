@@ -1,6 +1,6 @@
 ---
 name: schedule-management
-description: "Plan, create, update, and verify personal calendar events across Outlook, Google Calendar, and TimeTree, and propose meeting time windows from the user's calendar. Use when the user asks to add, change, move, organize, synchronize, or check a schedule, travel, hotel, appointment, or calendar event, or to offer candidate times."
+description: "Plan, create, update, and verify personal calendar events across Outlook, Google Calendar, and TimeTree, propose meeting time windows from the user's calendar, and build a date-poll (Chouseisan) from calendars. Use when the user asks to add, change, move, organize, synchronize, or check a schedule, travel, hotel, appointment, or calendar event, or to offer candidate times."
 argument-hint: "予定の内容、日時、場所、登録先、公開範囲、または変更内容。候補枠の依頼は対象期間と所要時間"
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -14,7 +14,7 @@ metadata:
 
 - Use for "予定入れて", "予定を変更", "予定をずらして", "カレンダーに追加",
   "空いている時間", "新幹線", "ホテル", "予約", "Outlook", "Google Calendar",
-  "TimeTree", or "同期".
+  "TimeTree", "同期", or "調整さん" / date-poll creation.
 - Use for both new events and updates to existing events.
 - Do not use for booking a third-party service, replying to an invitation, or
   creating a Teams meeting unless the user explicitly requests that action.
@@ -117,6 +117,7 @@ metadata:
 | Environment variables, secrets, TimeTree gotchas, availability sheets, migration to another harness | `references/portability.md` |
 | Which category or label to give an event (by purpose and color) | `references/labels.md` |
 | Flight, leave and overlapping all-day banner patterns | `references/event-patterns.md` |
+| Date-poll event (調整さん) built from calendars: candidate judgment, login, sorted creation | `references/availability-poll.md` |
 
 ## Workflow
 

@@ -9,6 +9,9 @@ Every shape stays an editable PowerPoint object (text box / auto shape / group
 / picture). Effects that PowerPoint has no native equivalent for (count-up,
 blur) are mapped to the nearest native effect and listed in the substitution
 report so the user can be told. See references/scene-spec.md for the format.
+
+Colours come from deck.theme (a preset name and/or explicit keys). There is no
+built-in default look: a spec without a theme stops with an error.
 """
 import argparse
 import json
@@ -23,6 +26,8 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
+
+from deck_theme import resolve_theme
 
 NS_P = "http://schemas.openxmlformats.org/presentationml/2006/main"
 NS_MC = "http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -133,7 +138,8 @@ def add_dot_wave(slide, s, deck):
     grp = slide.shapes.add_group_shape()
     cols, rows = s.get("cols", 40), s.get("rows", 6)
     x0, y0, w, h = s["x"], s["y"], s["w"], s["h"]
-    color = s.get("color", deck["theme"]["accent"])
+    color = s.get("color", deck["theme"].get("dots", deck["theme"]["accent"]))
+    alpha = s.get("alpha", deck["theme"].get("dots_alpha", 0.35))
     for r in range(rows):
         for c in range(cols):
             fx = c / max(cols - 1, 1)
@@ -144,7 +150,7 @@ def add_dot_wave(slide, s, deck):
             dot.fill.solid()
             dot.fill.fore_color.rgb = rgb(color)
             sf = dot.fill._xPr.find(qn("a:solidFill"))[0]
-            etree.SubElement(sf, qn("a:alpha")).set("val", str(int(s.get("alpha", 0.35) * 100000)))
+            etree.SubElement(sf, qn("a:alpha")).set("val", str(int(alpha * 100000)))
             dot.line.fill.background()
     return grp
 
@@ -329,14 +335,33 @@ def transition_xml(tr):
     return t
 
 
+def set_hyperlink_colour(prs, theme):
+    """Write theme['link'] into the pptx theme's hyperlink colours so links stay readable."""
+    link = theme.get("link")
+    if not link:
+        return
+    from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+    part = prs.slide_master.part.part_related_by(RT.THEME)
+    root = etree.fromstring(part.blob)
+    ns = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main"}
+    for tag in ("hlink", "folHlink"):
+        el = root.find(f".//a:clrScheme/a:{tag}", ns)
+        if el is not None:
+            for child in list(el):
+                el.remove(child)
+            etree.SubElement(el, qn("a:srgbClr")).set("val", link.lstrip("#").upper())
+    part._blob = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+
+
 # ---------------------------------------------------------------------- main
 def build(spec, out, report=None):
     deck = spec["deck"]
-    deck.setdefault("theme", {"bg": "0B1020", "text": "FFFFFF", "accent": "4CC2FF"})
+    deck["theme"] = resolve_theme(deck.get("theme"))
     deck.setdefault("fonts", {"latin": "Segoe UI", "ea": "Meiryo"})
     prs = Presentation()
     prs.slide_width = Inches(deck.get("width", 13.333))
     prs.slide_height = Inches(deck.get("height", 7.5))
+    set_hyperlink_colour(prs, deck["theme"])
     layout = prs.slide_layouts[6]
     subs = []
     for si, sd in enumerate(spec["slides"], 1):
