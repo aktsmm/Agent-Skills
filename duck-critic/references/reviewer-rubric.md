@@ -4,51 +4,10 @@ The critic should report only issues that matter to the requested outcome.
 
 ## Severity
 
-### Blocking
-
-Use `Blocking` when the issue is likely to prevent success or create unacceptable risk.
-
-Examples:
-
-- Requested behavior will not work.
-- A security or privacy boundary is violated.
-- Data loss, data corruption, or incorrect permissions are plausible.
-- Runtime/deployment success is assumed from build success alone.
-- Tests cannot prove the acceptance criteria.
-- The plan depends on an unverified external constraint that changes the finish line.
-- Essential labels overlap or clip, a panel obscures the active task area, or action/feedback mapping prevents the intended interaction; these are not style-only findings.
-
-### Non-blocking
-
-Use `Non-blocking` when the issue should be fixed for quality or robustness but does not currently block the requested outcome.
-
-Examples:
-
-- Edge case is missing but outside the core happy path.
-- Error handling is weak but not catastrophic.
-- Verification is thin but has a workable primary check.
-- The design is maintainable now but may become costly later.
-
-### Suggestion
-
-Use `Suggestion` for lower-priority improvements with real impact.
-
-Examples:
-
-- A small simplification would reduce future confusion.
-- A focused test would improve confidence.
-- A clearer adapter boundary would make cross-harness use easier.
-
-### Ignore
-
-Ignore these unless they affect the outcome:
-
-- Pure formatting preferences.
-- Naming taste.
-- Comment grammar.
-- Generic best practices without task-specific impact.
-- Refactors that do not reduce meaningful risk.
-- Pre-existing issues unrelated to the current task. Surfacing them distracts the producer and causes scope creep. Only raise them if the current change is built on top of them or makes them materially worse.
+- **Blocking**: likely to prevent success or create unacceptable risk: requested behavior will not work; security/privacy boundary violated; plausible data loss/corruption or wrong permissions; runtime/deployment success assumed from build success alone; tests cannot prove the acceptance criteria; plan depends on an unverified external constraint that changes the finish line; essential labels overlap or clip, a panel obscures the active task area, or action/feedback mapping prevents the intended interaction (not style-only).
+- **Non-blocking**: should be fixed for quality or robustness but does not block the outcome (edge case off the happy path, weak but not catastrophic error handling, thin verification with a workable primary check).
+- **Suggestion**: lower-priority improvement with real impact.
+- **Ignore** unless it affects the outcome: formatting, naming taste, comment grammar, generic best practices, refactors that reduce no meaningful risk, and pre-existing issues unrelated to the task (raise only if the change builds on them or makes them materially worse).
 
 ## Label Discipline
 

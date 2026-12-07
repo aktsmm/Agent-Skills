@@ -12,27 +12,9 @@ Use only when quality criteria are explicit enough for an evaluator to return PA
 - Set a different `model` on the evaluator agent when self-review bias matters (same-model review tends to approve its own output).
 - Evaluator returns a structured verdict (`{item, pass, reason}`); the generator receives only failed items as feedback.
 
-## Example: Error-Fixer Agent
+## Error-Fixer Agent (Evaluator-Optimizer + Human-in-the-Loop)
 
-A practical implementation combining Evaluator-Optimizer with Human-in-the-Loop:
-
-```mermaid
-flowchart TD
-    A[User Issue] --> B{Clarify?}
-    B -->|Yes| C[Ask Questions]
-    C --> A
-    B -->|No| D[Create Plan]
-    D --> E{User Approval?}
-    E -->|No| D
-    E -->|Yes| F[Fix: agent developer]
-    F --> G[Verify: agent reviewer]
-    G --> H{All PASS?}
-    H -->|Yes| I[Done]
-    H -->|No| J{Retry < 3?}
-    J -->|Yes| K[Reflection: Why failed?]
-    K --> F
-    J -->|No| L[Escalate to User]
-```
+Flow: clarify → plan → user approval → fix (developer subagent) → verify (reviewer subagent) → on failure reflect and retry (max 3) → escalate to the user.
 
 ### Key Design Patterns
 

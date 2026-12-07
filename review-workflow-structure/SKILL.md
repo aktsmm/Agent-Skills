@@ -36,7 +36,7 @@ metadata:
 
 ## Review Basis
 
-以下の観点を単体で使う。対象 workspace に設計レビュー専用 rubric instruction がある場合は、通常の適用指示と区別して補助基準として読む。host 変換や圧縮では [review-safeguards.md](references/review-safeguards.md) も適用する。
+以下の観点を単体で使う。対象 workspace に設計レビュー専用 rubric instruction がある場合は補助基準として読む。host 変換や圧縮では [review-safeguards.md](references/review-safeguards.md) も適用する。
 
 ## Required Review Dimensions
 
@@ -77,8 +77,7 @@ review / audit 依頼だけでは変更しない。commit / push / publish、権
 
 `rubberduck` / `rubber duck` 指定は名前付き agent の要求ではなく、各前提を言語化して根拠で反証するレビュー手法として扱う。
 
-- 利用可能な評価サブエージェントへ、対象・制約・期待出力とともに Rubber Duck 方式を明示して委譲する。
-- `RubberDuck` という agent が登録されていなくても、新規 agent は作らない。
+- 利用可能な評価サブエージェントへ、対象・制約・期待出力とともに Rubber Duck 方式を明示して委譲する。新規 agent は作らない。
 - サブエージェントが利用できない場合は同じ問いで fallback review を行い、`PASS` ではなく `INCOMPLETE` とする。
 - サブレビューの path、行、件数、重複、欠落の主張は、実ファイルに対する deterministic check または限定 read で照合してから採用する。
 
@@ -96,11 +95,9 @@ review / audit 依頼だけでは変更しない。commit / push / publish、権
 
 1. Scope Gate を通す。
 2. 必要な rubric / entry と対象全件の全文を読み、削除候補を先に判定する。直近の変更節だけで全体を評価しない。圧縮案は同条件の改行で文字数・行数・見出し数のBefore→Afterを示す。数値は補助指標とし、明確な問題がなければ変更不要。
-3. Verification Gate で frontmatter、agent placement、参照整合性（link 実在 + 見出し解決）を検査する。機械検査は code span / fenced code と placeholder target を false positive として除外する。
-4. Rubber Duck 指定時は評価サブエージェントで前提を反証し、主張を実ファイルで照合する。
-5. finding を優先度順に出し、`削除 / 統合 / 分離 / 移動 / 追加 / 維持` に分類する。
-6. `fix` 指定時は1ファイルずつ低リスク修正を適用し、Verification Gateと同じ観点で再レビューする。最大 3 回で止め、残件があれば理由を報告する。
-7. 追加提案には、削除 / 統合 / 移動で解けない理由を添える。
+3. Verification Gate で frontmatter、agent placement、参照整合性（link 実在 + 見出し解決）を検査する。Rubber Duck 指定時は評価サブエージェントで前提を反証する。
+4. finding を優先度順に出し、`削除 / 統合 / 分離 / 移動 / 追加 / 維持` に分類する。追加提案には、削除 / 統合 / 移動で解けない理由を添える。
+5. `fix` 指定時は1ファイルずつ低リスク修正を適用し、Verification Gateと同じ観点で再レビューする。最大 3 回で止め、残件があれば理由を報告する。
 
 ## Output Format
 

@@ -29,45 +29,26 @@ Never present assumptions as confirmed facts. If source material conflicts, surf
 
 ## Section Architecture
 
-For decks longer than 6 slides, create section-level flow before slide-by-slide planning. For shorter decks, still consider section roles even if divider slides are not needed.
-
-Recommended patterns:
-
-- Executive Summary / Agenda / Current situation / Key message / Details / Decision or next action
-- Executive Summary / Agenda / Business context / Recommendation / Evidence / Risks and mitigation / Next steps
-- Context / What this is / Why it matters / How it works / Scenarios / Quality model / Next step
-- Problem framing / Capability overview / Use cases / Implementation approach / Governance / Next action
-- はじめに / 基本情報 / 機能紹介 / 活用シナリオ / 品質・運用 / まとめ
+For decks longer than 6 slides, create section-level flow before slide-by-slide planning; shorter decks still consider section roles.
 
 Rules:
 
-- Group slides into 3-5 logical sections when possible.
-- Include an early Executive Summary and Agenda for executives, steering committees, board-style meetings, customer executives, or important decision meetings unless the user opts out.
-- Use plain, descriptive section titles.
-- Add section divider slides when they improve pacing, even if the slide count increases.
-- Make Agenda and divider slides visually distinct from content slides.
-- A divider carries the section number, plain title and one-line purpose, plus the full section list with the current position marked, so the audience sees where they are. Sections of a single slide are candidates to skip; tell the user that dividers raise the slide count.
-- Do not use dense card/table layouts for navigation slides.
+- Group slides into 3-5 logical sections with plain, descriptive titles.
+- Include an early Executive Summary and Agenda for executive / steering / decision meetings unless the user opts out.
+- Add section divider slides when they improve pacing, even if the slide count increases; Agenda and dividers look distinct from content slides and are not dense card/table layouts.
+- A divider carries the section number, plain title and one-line purpose, plus the full section list with the current position marked. Sections of a single slide are candidates to skip; tell the user that dividers raise the slide count.
 
 ## Customer Proposal Fit Gate
 
 For customer-facing sales, proposal, or account decks, make the storyline prove both fit and differentiation.
 
 - **Fit to customer**: identify the customer's environment, risk, problem, constraint, timing, or success condition before proposing the answer.
-- **Differentiation**: explain why this offer, product, team, or approach is objectively stronger, safer, faster, cheaper, or more unique than plausible alternatives.
-- If the deck only says generic benefits, add customer-specific risk/problem framing before the recommendation.
-- If the deck only says the customer has a problem, add comparative reasons to choose this solution or vendor now.
-- Keep competitor or vendor claims evidence-based and conservative; mark unsupported positioning as a hypothesis or presenter note.
+- **Differentiation**: explain why this offer, product, team, or approach is objectively stronger, safer, faster, cheaper, or more unique than plausible alternatives. Keep competitor claims evidence-based and conservative; mark unsupported positioning as a hypothesis or presenter note.
+- Generic benefits only → add customer-specific risk/problem framing; problem only → add comparative reasons to choose this solution now.
 
 ## Slide Message Discipline
 
-For executive, customer-facing, or decision decks, define the slide message before layout details.
-
-- Use one slide for one message; if two conclusions compete, split the slide.
-- Make the message take a position, not just name a topic or category.
-- Keep the message short enough to read at a glance; a two-line lead is the practical upper bound.
-- If the message cannot be shortened, clarify the claim or remove secondary information before shrinking text.
-- Treat charts, tables, diagrams, footnotes, sources, and page numbers as support for the message, not substitutes for it.
+For executive, customer-facing, or decision decks, define the slide message before layout: one message per slide (split if two conclusions compete), taking a position, at most a two-line lead. If it cannot be shortened, clarify the claim or remove secondary information before shrinking text. Charts, tables, footnotes, sources and page numbers support the message.
 
 ### Slide Body Language Rules (customer-facing)
 

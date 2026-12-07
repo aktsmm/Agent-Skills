@@ -57,19 +57,13 @@ Azure 環境で検証・PoC・構築・設定変更を伴う確認を、安全�
 
 ## Core Rules
 
-- まず **本番を触るのか、lab/sandbox なのか** を明確にする
-- 本番を触る場合は destructive 変更をしない。検証は別 subscription を優先する
-- 変更を伴う検証は、**最小構成・低コスト構成** から始める
-- いきなりフル構成を作らず、**目的達成に必要な最小単位** で切ってから広げる
+- まず **本番を触るのか、lab/sandbox なのか** を明確にする。本番では destructive 変更をせず、検証は別 subscription を優先する
 - Azure CLI の認証状態、tenant、subscription を最初に固定する
-- Microsoft Learn で前提条件と制約を確認してからデプロイする
-- デプロイ前に、**その検証が本当に Azure-only で成立するか / 実機や provider が必要か** を feasibility check する
-- デプロイ中の長時間 Azure 操作は、**状態監視スクリプト** か status polling を使って次工程へ進む
-- 構成変更や設定変更の検証では、**変更前に観測スクリプトを準備**し、control-plane の変更時刻と dataplane / route の影響時刻を別々に取る
-- control-plane の検証と data-plane / route の検証を分けて考える
-- before/after 比較を必ず残す
-- `あとで Activity Log を見ればよい` と考えず、変更直後の polling で再収束時間や瞬断有無を採る
-- 検証後は cleanup 方針を明示する
+- 変更を伴う検証は **最小構成・低コスト構成** から始め、目的達成に必要な最小単位で切ってから広げる
+- Microsoft Learn で前提条件と制約を確認してからデプロイする。**Azure-only で成立するか / 実機や provider が必要か** を先に feasibility check する
+- 長時間 Azure 操作は **状態監視スクリプト** か status polling で待ち、`READY` / `Connected` を確認してから次工程へ進む
+- 設定変更の検証では、**変更前に観測スクリプトを準備**し、control-plane の変更時刻と dataplane / route の影響時刻を別々に取る。変更直後の polling で再収束時間や瞬断有無を採り、`あとで Activity Log を見ればよい` としない
+- before/after 比較を必ず残し、検証後は cleanup 方針を明示する
 
 ## Decision Points
 
@@ -86,14 +80,7 @@ Azure 環境で検証・PoC・構築・設定変更を伴う確認を、安全�
 
 ### 2.5. Feasibility check を先に通す
 
-着手前に次を短く判定する。
-
-- 目的は **機能の成立確認** か、**本番同等の end-to-end 検証** か
-- Azure-only で代替できるか
-- 低コスト SKU / 最小 spoke 数で始められるか
-- 途中で増やす前提にできるか
-
-この判定で Azure-only で足りるなら、最初は **最小 spoke 数 / 最小 gateway 数 / 最小 route 数** で進める。
+着手前に、目的が **機能の成立確認** か **本番同等の end-to-end 検証** か、Azure-only で代替できるか、低コスト SKU / 最小 spoke 数で始めて途中で増やせるかを短く判定する。Azure-only で足りるなら最初は **最小 spoke 数 / 最小 gateway 数 / 最小 route 数** で進める。
 
 デプロイ制約・READY 判定・詳細 phase 手順は [references/validation-runbook.md](references/validation-runbook.md) を参照する。
 
@@ -135,11 +122,6 @@ Detailed steps: [references/validation-runbook.md](references/validation-runbook
 - `/azure-infra-validation hub-and-spoke + BGP の lab を構築し、設定変更後の learned routes を比較して`
 - `/azure-infra-validation Azure CLI だけで構築可能な検証プランを作って、そのまま実行して`
 - `/azure-infra-validation デプロイ中の Gateway を監視し、READY になったら次工程へ進めて`
-
-## Integration Notes
-
-- この skill は lab/sandbox の read-write 検証に限定し、本番障害の read-only 調査とは責務を分ける
-- 検証結果が本番障害の解釈に効く場合は、調査結果を本番調査の入力として渡してよい
 
 ## References
 

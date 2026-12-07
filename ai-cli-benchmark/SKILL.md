@@ -28,22 +28,9 @@ metadata:
 
 ## Generation Limits
 
-- Separate model context/output ceilings, per-response caps, request/job
-  deadlines, and authorized cumulative budgets. Check actual counted input
-  and effective wire settings, including whether reasoning shares the output
-  cap. Check each parent/child session's input/history plus output against
-  its own context; aggregate accounting must still include internal, child,
-  title, and retry requests.
-- Leave room for required tool/test/follow-up turns. Arithmetic fit is not
-  evidence that the task can finish: use the first selected real task as the
-  pilot, not an extra unrelated generation probe. Keep actual usage separate
-  from conservative reservations; unknown usage is not zero.
-- On length/budget termination, preserve the original run and earliest
-  refusal/finish reason. Report completion separately from independent quality;
-  termination alone is not a quality failure. Reconcile existing debits and
-  remaining work before a corrected cohort; do not retry unchanged limits,
-  reset the cumulative ledger, or enlarge a separately authorized ceiling
-  without approval. Record changed limits rather than pooling old/new cohorts.
+- Separate model context/output ceilings, per-response caps, deadlines, and authorized cumulative budgets. Check actual counted input and effective wire settings (including whether reasoning shares the output cap) per parent/child session; aggregate accounting includes internal, child, title, and retry requests.
+- Leave room for tool/test/follow-up turns; use the first selected real task as the pilot. Keep actual usage separate from conservative reservations; unknown usage is not zero.
+- On length/budget termination, preserve the original run and earliest refusal/finish reason, and report completion separately from independent quality. Do not retry unchanged limits, reset the cumulative ledger, or enlarge a separately authorized ceiling without approval; record changed limits rather than pooling old/new cohorts.
 
 ## Workflow
 
@@ -59,11 +46,8 @@ metadata:
 4. **Observe cache; do not assume control**
    - 必要ならprompt先頭へ一意nonceを入れ、nonce本体ではなくhashだけ保存する。
    - zero-cache-read gateは診断用。失敗はprovider cacheの観測であり、benchmark失敗として隠さない。
-5. **Record raw categories**
-   - normal input、cache read、cache write、output、reasoningを別fieldで保存する。
-   - provider schemaで包含・排他関係を確認するまでtoken区分を足さない。
-6. **Repeat before claiming performance**
-   - 単発差をcacheの因果効果にしない。median / p95 / rangeとaccuracyを報告する。
+5. **Record raw categories**: normal input、cache read、cache write、output、reasoningを別fieldで保存する。provider schemaで包含・排他関係を確認するまでtoken区分を足さない。
+6. **Repeat**: median / p95 / rangeとaccuracyを報告し、単発差をcacheの因果効果にしない。
 7. **Validate the artifact**
 
    ```powershell
@@ -84,12 +68,9 @@ metadata:
 
 ## Done Criteria
 
-- [ ] dataset/prompt/schema/model/reasoningが固定され、hashがある。
-- [ ] 全providerでfresh processと一時homeを使う。
-- [ ] cache read/writeを別fieldで保存する。
-- [ ] 測定境界とaccuracyを一緒に報告する。
-- [ ] 複数runなしの速度差へ因果を割り当てない。
+- [ ] dataset/prompt/schema/model/reasoningが固定されhashがある。
 - [ ] benchmark JSON validatorがPASSする（shape/cache検査と実課題の完走証拠は別）。
+- [ ] 全providerでfresh processと一時homeを使い、cache read/writeを別field保存、測定境界とaccuracyを併記、複数runなしの速度差へ因果を割り当てない。
 
 ## References
 

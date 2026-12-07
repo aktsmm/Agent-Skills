@@ -42,15 +42,4 @@ Web product 実装でまず見るべき順番を、WCAG 2.2 AA ベースで圧�
 
 ## Native Before ARIA
 
-1. Native element で解けるならそれを使う
-2. Native semantics を ARIA で上書きしない
-3. ARIA control を置くなら keyboard support まで実装する
-4. Focusable element に `aria-hidden="true"` を付けない
-5. Interactive element の accessible name を欠かさない
-
-## Quick Triage by Request
-
-- "操作できない": keyboard / focus / trap を最優先
-- "フォームが使いづらい": label / required / error / describedby を最優先
-- "見た目は平気だが不安": contrast / landmarks / headings / names を先に見る
-- "SPA 遷移で違和感": title / live region / focus management を見る
+Native element を優先し、native semantics を ARIA で上書きせず、ARIA control には keyboard support を実装し、focusable element に `aria-hidden="true"` を付けない。

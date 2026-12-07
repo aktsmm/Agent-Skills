@@ -6,24 +6,7 @@
 
 ## Example: Code Generation Workflow
 
-```mermaid
-graph TD
-    A[Requirements] --> B{Routing}
-    B -->|New Feature| C[Design Agent]
-    B -->|Bug Fix| D[Analysis Agent]
-    C --> E[Orchestrator]
-    D --> E
-    E --> F[Implementation Worker 1]
-    E --> G[Implementation Worker 2]
-    F --> H[Evaluator]
-    G --> H
-    H -->|NG| I[Feedback]
-    I --> F
-    I --> G
-    H -->|OK| J[Complete]
-```
-
-Routing picks the path, Orchestrator-Workers implements per file, Evaluator-Optimizer loops review → fix with a retry cap.
+Routing picks the path (new feature → design agent, bug fix → analysis agent), Orchestrator-Workers implements per file, Evaluator-Optimizer loops review → fix with a retry cap.
 
 ## VS Code Constraints When Nesting
 

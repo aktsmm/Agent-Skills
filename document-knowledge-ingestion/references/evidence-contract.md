@@ -45,10 +45,6 @@ Mechanical PASS does not prove semantic accuracy, discovery completeness, OCR qu
 
 ## Selection and Refresh
 
-Keep original sources read-only. Exclude dependency/build trees and unrelated sensitive files before copying content, but inspect plausible topic misses beyond keyword matches. Record unsupported formats instead of dropping them.
+Exclude dependency/build trees and unrelated sensitive files before copying content, but inspect plausible topic misses beyond keyword matches. Record unsupported formats instead of dropping them. Deduplicate exact bytes with hashes while retaining source/version mappings; notes based on the same underlying work are not independent evidence.
 
-Deduplicate exact bytes with hashes while retaining source/version mappings. Count originals, generated exports, and summaries separately; notes based on the same underlying work are not independent evidence.
-
-On refresh, compare source versions before overwriting any generated copy. A changed source invalidates prior full-reading claims until affected notes and ranges are reviewed. Preserve human edits; never delete the library with a blanket cleanup.
-
-If interrupted, persist current artifacts and states after each batch. Resume from those states, not from remembered totals. Protect evidence supplied to reviewers from temporary-file cleanup.
+On refresh, compare source versions before overwriting any generated copy. A changed source invalidates prior full-reading claims until affected notes and ranges are reviewed. Preserve human edits; never delete the library with a blanket cleanup. If interrupted, persist artifacts and states after each batch and resume from those states, not remembered totals; protect evidence supplied to reviewers from temporary-file cleanup.

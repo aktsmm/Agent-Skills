@@ -6,20 +6,10 @@
 
 ## 公開前チェックリスト
 
-### 必須項目
-
-- [ ] マニフェストの `name`, `version`, `description` が正確
-- [ ] アイコン（16x16, 48x48, 128x128 px）が用意されている
-- [ ] プライバシーポリシーが用意されている（ユーザーデータを扱う場合）
-- [ ] 権限が最小限に設定されている
-- [ ] 動作テストが完了している
-
-### 推奨項目
-
-- [ ] Capture from the packaged runtime with synthetic data in an isolated, sync-disabled profile verified empty before seeding. Await ready state plus expected records/controls, not nonempty status text; inspect every saved image and its required dimensions (1280x800 or 640x400). Obsolete selectors or cleanup failure fail the capture run.
+- [ ] アイコン 16/48/128px、プライバシーポリシー（データを扱う場合）、最小権限、動作テスト済み
 - [ ] プロモーションタイル画像（440x280 small、920x680 large）
-- [ ] 詳細な説明文（多言語対応推奨）
-- [ ] カテゴリが適切に選択されている
+- [ ] Capture from the packaged runtime with synthetic data in an isolated, sync-disabled profile verified empty before seeding. Await ready state plus expected records/controls, not nonempty status text; inspect every saved image and its required dimensions (1280x800 or 640x400). Obsolete selectors or cleanup failure fail the capture run.
+- [ ] 詳細な説明文（多言語対応推奨）、カテゴリ選択
 
 ---
 
@@ -34,45 +24,19 @@
 
 ## ZIP パッケージ作成
 
-WXT では `npm run build` → `npm run zip`（`.output/<name>-<version>-chrome.zip`）。Edge は Chrome の ZIP を再利用できる。手動なら `.output/chrome-mv3/*` を ZIP する。
+WXT では `npm run build` → `npm run zip`（`.output/<name>-<version>-chrome.zip`）。Edge は Chrome の ZIP を再利用できる。
 
 ---
 
 ## Chrome Web Store Developer Dashboard
 
-初回は登録料（$5）が必要。新規アイテムは ZIP アップロード後、ストア掲載情報（説明、カテゴリ、言語、スクリーンショット）と Privacy タブ（単一目的、権限ごとの正当化、remote code 宣言、データ種別、ポリシー URL）を入力する。
-
-### 権限の正当化
-
-ストア審査では、使用する各権限の正当化が求められる。
-
-| 権限         | 正当化例                                                 |
-| ------------ | -------------------------------------------------------- |
-| `tabs`       | タブのURL/タイトルを表示するため                         |
-| `<all_urls>` | すべてのウェブサイトでコンテンツスクリプトを実行するため |
-| `storage`    | ユーザー設定を保存するため                               |
-| `cookies`    | ログイン状態を確認するため                               |
-| `activeTab`  | ユーザーがクリックした時のみ現在のタブにアクセスするため |
+初回は登録料（$5）が必要。新規アイテムは ZIP アップロード後、ストア掲載情報（説明、カテゴリ、言語、スクリーンショット）と Privacy タブ（単一目的、権限ごとの正当化、remote code 宣言、データ種別、ポリシー URL）を入力する。権限ごとの正当化は、その権限が実装でどの機能に必要かを書く。
 
 ---
 
 ## 審査プロセス
 
-### 審査期間（目安・未保証）
-
-- 通常: 1〜3 営業日
-- 複雑な権限を使用する場合: 1〜2 週間
-
-### よくあるリジェクト理由
-
-| 理由                     | 対策                             |
-| ------------------------ | -------------------------------- |
-| 権限の過剰要求           | 必要最小限の権限に変更           |
-| プライバシーポリシー不備 | ユーザーデータの取り扱いを明記   |
-| 機能の説明不足           | ストア説明を詳細化               |
-| リモートコード           | すべてのコードをバンドルに含める |
-| 誤解を招く説明           | 正確な機能説明に修正             |
-| 低品質のUI               | UIを改善                         |
+審査期間の目安は通常 1〜3 営業日、複雑な権限を使う場合は 1〜2 週間（未保証）。主なリジェクト理由は権限の過剰要求、プライバシーポリシー不備、説明不足・誤解を招く説明、リモートコード。
 
 ### Dashboard の既定値の罠
 
@@ -180,23 +144,12 @@ Google 経由で商標侵害を申し立てると、7 日以内に是正しな�
 
 ## 自動パブリッシング
 
-WXT 標準の `wxt submit` を使う（[WXT Publishing](https://wxt.dev/guide/essentials/publishing)）。初回の掲載作成は手動で行う必要がある。ただし以下は v1.1 の OAuth 資格情報（`CHROME_REFRESH_TOKEN`）を使う構成で、Chrome の v1.1 は 2026-10-15 に停止済み。Chrome へは上のサービスアカウント方式を使い、導入済みの CLI が v2 のサービスアカウント認証に対応すると確認できるまで依存しない。Edge / Firefox は別経路。
-
-```bash
-npx wxt submit init          # secrets を対話設定し .env.submit を作成（commit しない）
-npm run zip
-npx wxt submit --dry-run --chrome-zip .output/<name>-<version>-chrome.zip
-npx wxt submit --chrome-zip .output/<name>-<version>-chrome.zip
-```
-
-- 初回や手順変更後は必ず `--dry-run` で secrets を検証してから本実行する。
-- CI では `CHROME_EXTENSION_ID` / `CHROME_CLIENT_ID` / `CHROME_CLIENT_SECRET` / `CHROME_REFRESH_TOKEN` を repository secrets から submit ステップに渡す。Edge / Firefox も同じコマンドで `--edge-zip` / `--firefox-zip`（Firefox は `--firefox-sources-zip` も）を指定できる。
+WXT 標準の `wxt submit`（[WXT Publishing](https://wxt.dev/guide/essentials/publishing)）は Chrome では v1.1 の OAuth 資格情報（`CHROME_REFRESH_TOKEN`）に依存し、v1.1 は 2026-10-15 に停止済み。Chrome へは上のサービスアカウント方式を使い、導入済みの CLI が v2 のサービスアカウント認証に対応すると確認できるまで依存しない。Edge / Firefox は別経路（`--edge-zip` / `--firefox-zip`）。初回の掲載作成は手動。本実行の前に必ず `--dry-run` で secrets を検証する。
 
 ---
 
 ## 非公開配布
 
-- 開発時は `chrome://extensions` → デベロッパーモード → 「パッケージ化されていない拡張機能を読み込む」でビルドフォルダ（`.output/chrome-mv3`）を選ぶ。
 - 通常の Chrome はストア外 CRX のインストールを受け付けない環境が多い。社内配布はストアの限定公開（Unlisted / Private）か、管理ポリシーによる強制インストールで行う。
 
 ---
@@ -204,5 +157,4 @@ npx wxt submit --chrome-zip .output/<name>-<version>-chrome.zip
 ## 外部リソース
 
 - [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole)
-- [Publishing in the Chrome Web Store](https://developer.chrome.com/docs/webstore/publish)
 - [Chrome Web Store API](https://developer.chrome.com/docs/webstore/api)

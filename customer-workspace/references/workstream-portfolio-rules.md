@@ -39,14 +39,8 @@ Use only `candidate`, `not-started`, `in-progress`, `blocked`, `done`, or `dropp
 
 ## Relationship to Other Records
 
-- `meeting-notes/`: one meeting's decisions and source material.
-- `next-actions/`: time-bounded work between meetings.
-- `workstreams/`: ongoing cross-workstream status and routing.
-- `pj_{topic}/`: detailed long-lived evidence and history. Create it only when a workstream meets the existing project-thread split conditions.
+`pj_{topic}/` holds detailed long-lived evidence and history; create it only when a workstream meets the project-thread split conditions. Meeting records stay in `meeting-notes/`, time-bounded work in `next-actions/`.
 
 ## Validation
 
-- Every portfolio row links to a real workstream README.
-- Every workstream README declares a valid status and a current owner.
-- Every new or ambiguous item is in `_candidates.md`, not an unconfirmed folder.
-- Relative links resolve, and source records are linked rather than duplicated.
+Every portfolio row links to a real workstream README; every workstream README has a valid status and a current owner; every new or ambiguous item is in `_candidates.md`, not an unconfirmed folder; source records are linked rather than duplicated.

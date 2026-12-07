@@ -31,33 +31,9 @@
 
 SW から DOM API を使うための隠しドキュメント（Chrome 109+、`offscreen` 権限）。
 
-- 同時に開けるのは拡張ごとに 1 つだけ（incognito split モードでは通常/シークレットで各 1 つ）。作成前に存在確認し、並行作成を Promise で直列化する。
+- 同時に開けるのは拡張ごとに 1 つだけ（incognito split モードでは通常/シークレットで各 1 つ）。作成前に存在確認（`runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] })`）し、並行作成を Promise で直列化する。
 - オフスクリーンドキュメント内で使える拡張 API は `chrome.runtime` だけ。結果はメッセージで SW に返す。
 - `reasons` は用途に合うものを選び、`justification` を必ず書く。主な値: `DOM_PARSER`、`DOM_SCRAPING`、`IFRAME_SCRIPTING`、`CLIPBOARD`、`BLOBS`、`AUDIO_PLAYBACK`（30 秒無音で自動終了）、`USER_MEDIA`、`DISPLAY_MEDIA`、`WEB_RTC`、`LOCAL_STORAGE`、`WORKERS`、`MATCH_MEDIA`、`GEOLOCATION`、`BATTERY_STATUS`、`TESTING`。
-
-```typescript
-let creating: Promise<void> | null = null;
-
-async function setupOffscreenDocument(path: string) {
-  const existing = await chrome.runtime.getContexts({
-    contextTypes: ["OFFSCREEN_DOCUMENT"],
-    documentUrls: [chrome.runtime.getURL(path)],
-  });
-  if (existing.length > 0) return;
-
-  if (creating) {
-    await creating;
-  } else {
-    creating = chrome.offscreen.createDocument({
-      url: path,
-      reasons: ["CLIPBOARD"],
-      justification: "クリップボード操作のため",
-    });
-    await creating;
-    creating = null;
-  }
-}
-```
 
 `runtime.getContexts()` は Chrome 116+。それ以前を対象にするなら `clients.matchAll()` で代替する。
 

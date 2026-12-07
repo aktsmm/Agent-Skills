@@ -32,11 +32,7 @@ metadata:
 
 ## When NOT to Use
 
-- 構成（骨子）だけを考えたいとき。このスキルはファイルまで作る
-- ワークショップ・勉強会の資料を調査から一気に作るとき
-- アニメーションや変形（Morph）付きのスライド、動画づくり
-- deck の翻訳、テンプレートも参照 deck も無い新規の資料
-- 文章だけの回答、Word / Excel / PDF の成果物
+- 構成（骨子）だけを考えたいとき、ワークショップ資料、アニメーション / Morph 付きスライド、動画、deck の翻訳、テンプレートも参照 deck も無い新規資料、文章だけの回答、Word / Excel / PDF の成果物は対象外
 - 第三者の資料や Web の図版・スクリーンショットをそのまま写すこと（オリジナルを作る）
 
 ## 共通の流れ
@@ -62,7 +58,6 @@ metadata:
 - **No negative dimensions.** 幅・高さは `clamp()` / `max(min_h, h - margin)` でクランプする。負数は保存できても PowerPoint で開けなくなる。
 - **COM cache bypass.** 編集正本は 1 ファイルのまま、COM Open / Export は毎回別名の検証専用コピーで行う。検証後は自分が作ったコピーだけ削除する。
 - **Primary source over memory.** 仕様・対象プラン・価格は一次情報で確認する。各コンテンツスライドの下部に `Source:` 行を置く。
-- **Colors are `RGBColor` objects**（hex 文字列を渡さない）。5 色程度に絞り、テンプレートの実際の描画色から選ぶ。
 - **Sections.** `python-pptx` は PowerPoint セクションを持たない。`deck_helpers.set_sections()`（名前の `&` を自動でエスケープ）を使う。
 - **Layout consistency before content polish.** 全スライドが収まる、セクションが正しい、ページ番号が通る、フッターが揃う、を先に確認してから中身を直す。ページ番号は hidden を含む絶対番号で振る。
 - **Hide, don't delete; ask for what only the user knows.** 参照 deck の個人ネタ・前回固有のスライドを、依頼なしに削除しない。使わないものは `show="0"` で非表示にして残し、非表示・削除した枚を報告する。一次情報で埋められない回固有の内容（紹介する店・小ネタ・コメント）は、旧版の内容を残さず、作る前にユーザーへ聞く。

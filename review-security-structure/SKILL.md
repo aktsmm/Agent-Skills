@@ -26,36 +26,23 @@ Defensively review code or structure artifacts by reading architecture and data 
 - If exploitability is uncertain, place the item in Hypotheses rather than Findings.
 - If code changes are requested, keep them minimal and verify with existing tests or a focused local check.
 
-## Inputs to Prefer
+## Inputs
 
-Use provided structure artifacts first, then inspect the smallest code/config range needed.
-
-| Input          | Examples                                                            |
-| -------------- | ------------------------------------------------------------------- |
-| Structure      | AST summaries, class/function lists, Mermaid graphs, JSON reports   |
-| Data flow      | Source, Propagator, Sanitizer, Sink, taint flow                     |
-| Call graph     | caller -> callee edges, boundary-crossing calls, fallback paths     |
-| Complexity     | large functions, branch concentration, exception density            |
-| Scope/state    | variable scope, global state, shared mutable state, auth boundaries |
-| Static results | secret scan, dependency scan, lint/type/SAST warnings               |
-| Context        | README, design notes, CI workflow, deployment config                |
+Use provided structure artifacts first (AST summaries, call graphs, Source/Sink/taint flow, complexity reports, scan results, design/CI/deployment docs), then inspect the smallest code/config range needed.
 
 ## Structure Map Build
 
-同等の成果物がない場合は、findings review に入る前に最小で read-only の structure map を作る。手順（7 steps）と minimum map contract (entry_points / files / symbols / imports / call_edges / complexity / sources / sinks / sanitizers / scan_limits) は [references/structure-map.md](references/structure-map.md)。生成ができない場合は Structure Map Summary に blocker と limits を記録する。
+同等の成果物がない場合は、findings review に入る前に最小で read-only の structure map を作る。手順（5 steps）と minimum map contract (entry_points / files / symbols / imports / call_edges / complexity / sources / sinks / sanitizers / scan_limits) は [references/structure-map.md](references/structure-map.md)。生成ができない場合は Structure Map Summary に blocker と limits を記録する。
 
 ## Review Flow
 
-1. Gate the target: assume review is allowed for current workspace/user-provided artifacts; ask only if ownership or authorization is unclear.
-2. Classify the target: web app, CLI, library, scanner, CI/CD tool, infrastructure definition, data processor, extension, or agent tool.
+1. Gate the target: review is allowed for current workspace/user-provided artifacts; ask only if ownership or authorization is unclear.
+2. Classify the target (web app, CLI, library, scanner, CI/CD tool, IaC, data processor, extension, agent tool).
 3. Read an existing structure map, or build the minimal map from the contract above before full source reading.
-4. Model trust boundaries: who controls which input, where it flows, what authority the Sink has, and what data is sensitive.
-5. Trace Source -> Propagator -> Sanitizer -> Sink. Look for missing validation, wrong order, branch gaps, implicit deserialization, and type-conversion surprises.
-6. Review call graph paths that bypass authn/authz, validation, initialization, feature flags, or normal handlers.
-7. Review complexity and logic risks: giant functions, broad try/catch, deep nesting, fallback behavior, shared state, TOCTOU, and cache races.
-8. For parsers/scanners/file walkers, prioritize crash, unbounded recursion, symlink loops, huge/deep ASTs, encoding edge cases, dependency resolution failures, and detection bypass.
-9. For CI/CD, review workflow inputs, artifact/cache trust, token permissions, PR boundaries, release gates, and secret exposure.
-10. For LLM/agent code, review prompt injection paths, external document trust, tool-call authorization, path safety, command policy, and log redaction.
+4. Model trust boundaries: who controls which input, where it flows, what authority the Sink has, what data is sensitive.
+5. Trace Source -> Propagator -> Sanitizer -> Sink (missing validation, wrong order, branch gaps, implicit deserialization, type-conversion surprises) and call paths that bypass authn/authz, validation, or normal handlers.
+6. Review complexity/logic risks (giant functions, broad try/catch, fallback behavior, shared state, TOCTOU, cache races).
+7. Parsers/scanners/file walkers: crash, unbounded recursion, symlink loops, huge/deep ASTs, encoding edge cases, detection bypass. CI/CD: workflow inputs, artifact/cache trust, token permissions, PR boundaries, secret exposure. LLM/agent code: prompt injection paths, external document trust, tool-call authorization, path safety, command policy, log redaction.
 
 ## Evidence Rules
 
@@ -66,7 +53,7 @@ Use provided structure artifacts first, then inspect the smallest code/config ra
 
 ## Output Format
 
-Findings -> Structure Map Summary -> Hypotheses -> Code to Inspect -> Recommended Fix Plan -> Verification Summary の順で返す。全テーブルスキーマと Recommended Fix Plan 本文は [references/output-format.md](references/output-format.md)。Findings がゼロの場合はその旨を先頭に明示する。
+Findings -> Structure Map Summary -> Hypotheses -> Code to Inspect -> Verification Summary の順で返す。全テーブルスキーマは [references/output-format.md](references/output-format.md)。Findings がゼロの場合はその旨を先頭に明示する。
 
 ## Thanks to / References
 

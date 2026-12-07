@@ -1,7 +1,7 @@
 # Steering and Final Gates
 
 goal-loop の subgoal steering、durable ledger、final gate の実行ルール。
-Codex goal tool、hidden thread state、生存・継続系の機能は扱わない。設計背景と外部出典は [design-rationale.md](./design-rationale.md) に置く。
+Codex goal tool、hidden thread state、生存・継続系の機能は扱わない。
 
 ## Effort Scaling
 

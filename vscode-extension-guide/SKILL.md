@@ -29,45 +29,11 @@ and never auto-attach prompts, raw logs, secrets or private paths.
 - Adding commands, keybindings, or settings to an extension
 - Publishing to VS Code Marketplace
 
-## Quick Start
+## Build & Package
 
-```bash
-# Scaffold new extension (recommended)
-npm install -g yo generator-code
-yo code
+Scaffold with `yo code` (or `npm init` + `typescript` + `@types/vscode`); package with `npx @vscode/vsce package --out artifacts/vsix/<name>-<version>.vsix`. Create `artifacts\vsix` with the syntax of the actual execution shell (`mkdir -p` vs `New-Item -ItemType Directory -Force`), not the agent host's.
 
-# Or minimal manual setup
-mkdir my-extension && cd my-extension
-npm init -y && npm install -D typescript @types/vscode
-```
-
-## Project Structure
-
-```
-my-extension/
-├── package.json          # Extension manifest
-├── src/extension.ts      # Entry point
-├── out/                  # Compiled JS (gitignore)
-├── artifacts/vsix/       # Keep local VSIX archives out of the repo root
-├── images/icon.png       # 128x128 PNG for Marketplace
-└── .vscodeignore         # Exclude files from VSIX
-```
-
-## Building & Packaging
-
-```bash
-npm run compile      # Build once
-npm run watch        # Watch mode (F5 to launch debug)
-mkdir -p artifacts/vsix
-npx @vscode/vsce package --out artifacts/vsix/my-extension-1.0.0.vsix
-```
-
-In PowerShell, replace `mkdir -p artifacts/vsix` with
-`New-Item -ItemType Directory -Force -Path 'artifacts\vsix'`; keep the other
-build/package commands. Choose shell syntax from the execution environment,
-not the agent host.
-
-Keep local `.vsix` archives under `artifacts/vsix/` instead of the repository root, and prune old local builds on a schedule so release artifacts do not pile up. `artifacts/` can already hold tracked files: delete only the VSIX you created, never the directory (check `git ls-files artifacts` first).
+Keep local `.vsix` archives under `artifacts/vsix/` instead of the repository root, and prune old local builds on a schedule so release artifacts do not pile up. `artifacts/` can already hold tracked files: delete only the VSIX you created, never the directory (check `git ls-files artifacts` first). Marketplace icon is a 128x128 PNG; `.vscodeignore` excludes files from the VSIX.
 
 ## Done Criteria
 
@@ -79,11 +45,8 @@ Keep local `.vsix` archives under `artifacts/vsix/` instead of the repository ro
 
 ## Quick Troubleshooting
 
-| Symptom               | Fix                                                                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Extension not loading | Check `main`/`engines.vscode`; contributed commands/views activate implicitly (1.74+), add `activationEvents` only for other triggers |
-| Command not found     | Match command ID in package.json/code                                                                                                 |
-| Shortcut not working  | Remove `when` clause, check conflicts                                                                                                 |
+- Extension not loading: check `main` / `engines.vscode`; contributed commands/views activate implicitly (1.74+), add `activationEvents` only for other triggers.
+- Shortcut not working: remove the `when` clause, check conflicts. Command not found: match IDs in package.json and code.
 
 ## Reference Map
 
@@ -91,7 +54,6 @@ Keep local `.vsix` archives under `artifacts/vsix/` instead of the repository ro
 | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | AI Customization    | [references/ai-customization.md](references/ai-customization.md)                                                    |
 | Code Review Prompts | [references/code-review-prompts.md](references/code-review-prompts.md)                                              |
-| Code Samples        | [references/ai-customization.md](references/ai-customization.md) and [references/webview.md](references/webview.md) |
 | TreeView            | [references/treeview.md](references/treeview.md)                                                                    |
 | Webview             | [references/webview.md](references/webview.md)                                                                      |
 | Testing             | [references/testing.md](references/testing.md)                                                                      |
@@ -147,14 +109,7 @@ Keep local `.vsix` archives under `artifacts/vsix/` instead of the repository ro
 
 ### 命名の一貫性
 
-公開前にパッケージ名・設定キー・コマンド名を統一：
-
-| 項目         | 例                            |
-| ------------ | ----------------------------- |
-| パッケージ名 | `copilot-scheduler`           |
-| 設定キー     | `copilotScheduler.enabled`    |
-| コマンドID   | `copilotScheduler.createTask` |
-| ビューID     | `copilotSchedulerTasks`       |
+公開前にパッケージ名・設定キー・コマンド名・ビューIDの prefix を統一する（例: `copilotScheduler.enabled` / `copilotScheduler.createTask` / `copilotSchedulerTasks`）。
 
 ### 通知の一元管理
 

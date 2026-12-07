@@ -33,16 +33,7 @@ Do not inline a large Markdown body into `copilot -p`, and do not use `--attachm
 
 The Copilot CLI `view` tool reads only inside the working directory and `--add-dir` paths. Any other file returns permission denied. Repository hooks load from the working directory's repository, and a hook whose launcher is missing in that checkout errors and denies every tool call. When every `view` was denied, the critic reviewed nothing: record the round as BLOCKED (not reviewed), not as FAIL. Re-run from a working directory with no failing hooks, and add `--add-dir` for the reviewed tree.
 
-If native Rubber Duck is unavailable or does not trigger:
-
-- Use a read-only custom critic agent if one exists.
-- Ask for a second opinion in a separate model session.
-- Use the fallback critic packet from [critic packets](./critic-packets.md).
-- State `Route Used` with a route value from [output format](./output-format.md).
-
-If native Rubber Duck returns findings about unrelated worktree changes despite a scoped packet, treat that consultation as scope-drifted rather than valid feedback. Do not reconcile those findings. Use a read-only fallback critic with an explicit target file list and a prohibition on inspecting `git diff`, `git status`, or unrelated changes.
-
-Do not present fallback output as built-in Rubber Duck output.
+If native Rubber Duck is unavailable or does not trigger: use a read-only custom critic agent, a separate model session, or the fallback packet from [critic packets](./critic-packets.md), and report a `Route Used` value from [output format](./output-format.md). If it returns findings about unrelated worktree changes despite a scoped packet, treat the consultation as scope-drifted (see Scope Drift Recovery in critic packets). Never present fallback output as built-in Rubber Duck output.
 
 ## VS Code Agent Host (Copilot CLI harness)
 
@@ -56,16 +47,7 @@ You (the main conversation) are the **producer** and keep owning the plan, code,
 
 ## VS Code (Local harness)
 
-Use a separate read-only `runSubagent` critic for the current checkpoint, ideally on a different model family.
-
-Keep companion `.agent.md` files outside this skill. If the user later asks for click-selected reviewer agents, treat that as a separate customization request with its own scope, plan, and verification.
-
-Recommended VS Code loop:
-
-1. Run `/duck-critic <target>` and keep producing the artifact yourself up to the first checkpoint from [loop protocol](./loop-protocol.md).
-2. Pick the critic route, reviewer lane, and `quick` / `standard` / `deep` depth. Resolve the critic family first, then its tier with [model lanes](./model-lanes.md), and pass the exact live picker string explicitly.
-3. Send the critic packet to a read-only `runSubagent` reviewer (or an existing read-only reviewer agent / separate model session). The subagent only reviews — it must not edit files or run mutating commands.
-4. Reconcile the findings in the main conversation, revise the artifact yourself, and re-consult the critic. Repeat until a stop condition in [loop protocol](./loop-protocol.md) is met.
+Use a separate read-only `runSubagent` critic for the current checkpoint, ideally on a different model family, with the critic route, lane, and `quick` / `standard` / `deep` depth chosen first. Resolve the critic family, then tier ([model lanes](./model-lanes.md)), and pass the exact live picker string explicitly. The subagent only reviews; reconcile and revise in the main conversation.
 
 ### Resolving the critic model
 
@@ -97,41 +79,11 @@ Treat the isolation as conversation isolation only. Anything that must bind the 
 
 ## Claude Code
 
-Claude Code supports Agent Skills and has additional fields such as `context: fork`, `agent`, `model`, and `effort`.
-
-Portable option:
-
-- Copy this skill to `.claude/skills/duck-critic/` or install it as a shared skill.
-- Keep the standard `SKILL.md` portable unless a Claude-specific variant is intentionally created.
-
-Claude-specific variant, if desired:
-
-```yaml
-context: fork
-agent: general-purpose
-# Set model to a different family than the producer; do not inherit the
-# producer's model, which would make the critic same-family.
-model: <different-family-model>
-```
-
-Resolve family first and then the `quick` / `standard` / `deep` tier before setting `model`. Use exact model names only after checking the target Claude Code environment. Inheriting the producer's model is a last resort to call out explicitly, since a same-family critic mostly echoes the producer's blind spots.
+Claude Code can fork a reviewer via `context: fork`, `agent`, `model`, and `effort` frontmatter. If you make a Claude-specific variant, set `model` to a different family than the producer (inheriting the producer's model makes the critic same-family; call it out as a last resort), resolving family then tier first and checking exact names in the target environment.
 
 ## Generic Agent Harnesses
 
-Use the same critic packet with any available reviewer that can stay read-only.
-
-Resolve family first and then the `quick` / `standard` / `deep` tier before dispatch. Examples of acceptable fallback patterns:
-
-- Separate model session with the tier resolved from [model lanes](./model-lanes.md).
-- Read-only custom reviewer agent.
-- Forked subagent with no edit or shell mutation permissions.
-- Manual review prompt pasted into another harness.
-
-Examples of unacceptable claims:
-
-- Reporting the native route when the harness has no native Rubber Duck.
-- Saying a specific model reviewed the work without verifying that model was selected.
-- Letting the critic silently change files.
+Use the same packet with any reviewer that can stay read-only (separate model session at the resolved tier, read-only custom agent, forked subagent without edit/shell permissions, or a manual packet pasted elsewhere). Never report the native route where none exists, claim a model reviewed without verifying it was selected, or let the critic silently change files.
 
 ## Route Values
 

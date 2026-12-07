@@ -1,236 +1,29 @@
 # ヒアリングチェックリスト
 
-Azure 環境構築時に確認すべき項目一覧。
+Bicep を書く前に確認する項目。生成 AI が既に知っている一般論は省き、構成を変える判断点だけを残す。
 
-## 目次
+## 必須（未確定なら実装に進まない）
 
-1. [基本情報](#基本情報)
-2. [ネットワーク](#ネットワーク)
-3. [コンピュート](#コンピュート)
-4. [データ・ストレージ](#データストレージ)
-5. [監視・可観測性](#監視可観測性)
-6. [セキュリティ](#セキュリティ)
-7. [DR・バックアップ](#drバックアップ)
+- Azure サブスクリプション ID / Microsoft Entra テナント（`az account show` で固定してから着手）
+- 環境名（dev / staging / prod）、リージョン、デプロイ方式（Bicep / Azure CLI）、スコープ（ResourceGroup / Subscription）
+- 命名規則・必須タグ（既存規約があればそれを優先）
+- 接続パターン: パブリック / 閉域（Private Endpoint）/ ハイブリッド（VPN / ExpressRoute）
+- 新規 VNet か既存 VNet 接続か（CIDR 重複、Hub-Spoke、Peering）
+- 既存の Azure Policy / 管理グループ制約（Public IP 禁止、タグ必須、NSG 自動付与など）
+- コスト許容と、削除・cleanup 方針
 
----
+## SKU・サービス選択で外しやすい点
 
-## 基本情報
-
-```markdown
-- [ ] Azure サブスクリプション ID: \_\_\_
-- [ ] Microsoft Entra テナント: \_\_\_
-- [ ] 環境名: [ ] dev [ ] staging [ ] prod [ ] その他: \_\_\_
-- [ ] リージョン: [ ] japaneast [ ] japanwest [ ] その他: \_\_\_
-- [ ] デプロイ方式: [ ] Bicep [ ] Azure CLI
-- [ ] スコープ: [ ] ResourceGroup [ ] Subscription
-- [ ] 命名規則: \_\_\_
-- [ ] タグ要件: \_\_\_
-```
-
----
-
-## ネットワーク
-
-### 接続パターン
-
-```markdown
-- [ ] パブリック (インターネット経由)
-- [ ] 閉域 (Private Endpoint)
-- [ ] ハイブリッド (VPN / ExpressRoute)
-```
-
-### VNet 構成
-
-```markdown
-- [ ] 新規 VNet 作成
-  - CIDR: **_._**.**_._**/\_\_\_
-- [ ] 既存 VNet 接続
-  - VNet 名: \_\_\_
-  - [ ] Hub-Spoke 構成
-  - [ ] VNet Peering
-```
-
-### Private Endpoint
-
-```markdown
-必要なサービス:
-
-- [ ] Storage Account
-- [ ] SQL Database
-- [ ] Key Vault
-- [ ] Container Registry
-- [ ] Cosmos DB
-- [ ] その他: \_\_\_
-```
-
-### ハイブリッド接続
-
-```markdown
-- [ ] VPN Gateway
-  - SKU: [ ] VpnGw1AZ [ ] VpnGw2AZ [ ] VpnGw3AZ（非 AZ SKU は新規作成不可）
-  - [ ] Active-Active
-  - [ ] P2S (Point-to-Site)
-- [ ] ExpressRoute Gateway
-  - SKU: [ ] ErGw1AZ [ ] ErGw2AZ [ ] ErGw3AZ [ ] ErGwScale [ ] Standard/HighPerf/UltraPerf（非 AZ）
-- [ ] Virtual WAN
-```
-
-### セキュリティ
-
-```markdown
-- [ ] Azure Firewall: [ ] Basic [ ] Standard [ ] Premium
-- [ ] Azure Bastion: [ ] Basic [ ] Standard [ ] Premium
-- [ ] DDoS Protection Plan
-- [ ] NSG ルール要件: \_\_\_
-```
-
-### 負荷分散
-
-```markdown
-- [ ] Azure Load Balancer (L4)
-- [ ] Application Gateway (L7)
-  - [ ] WAF 必要
-- [ ] Azure Front Door
-- [ ] Traffic Manager
-```
-
----
-
-## コンピュート
-
-### IaaS
-
-```markdown
-- [ ] Virtual Machine
-  - OS: [ ] Windows [ ] Linux
-  - SKU: \_\_\_
-  - 台数: \_\_\_
-  - [ ] Availability Zone
-  - [ ] Availability Set
-- [ ] VMSS
-  - 最小: **_ 最大: _**
-  - [ ] Autoscale
-- [ ] Azure Virtual Desktop
-```
-
-### PaaS
-
-```markdown
-- [ ] App Service
-  - SKU: [ ] Basic [ ] Standard [ ] Premium
-  - [ ] デプロイスロット
-  - [ ] VNet 統合
-- [ ] Function App
-  - プラン: [ ] Consumption [ ] Premium [ ] Dedicated
-- [ ] Container Apps
-- [ ] Static Web Apps
-```
-
-### コンテナ
-
-```markdown
-- [ ] AKS
-  - [ ] Private Cluster
-  - ノード数: \_\_\_
-  - [ ] Autoscale
-- [ ] ACR
-  - SKU: [ ] Basic [ ] Standard [ ] Premium
-- [ ] ACI
-```
-
----
-
-## データ・ストレージ
-
-### SQL
-
-```markdown
-- [ ] Azure SQL Database
-  - SKU: [ ] Basic [ ] Standard [ ] Premium [ ] vCore
-  - [ ] Serverless
-  - [ ] ゾーン冗長
-- [ ] SQL Managed Instance
-- [ ] PostgreSQL Flexible Server
-- [ ] MySQL Flexible Server
-```
-
-### NoSQL
-
-```markdown
-- [ ] Cosmos DB
-  - API: [ ] NoSQL [ ] MongoDB [ ] Cassandra [ ] Gremlin
-  - 容量: [ ] Serverless [ ] Provisioned [ ] Autoscale
-- [ ] Azure Managed Redis（Azure Cache for Redis は 2028-09-30 廃止、新規顧客は作成不可）
-```
-
-### ストレージ
-
-```markdown
-- [ ] Storage Account
-  - SKU: [ ] Standard_LRS [ ] Standard_GRS [ ] Premium_LRS
-  - [ ] Blob [ ] Files [ ] Queue [ ] Table
-  - [ ] Data Lake Gen2
-  - [ ] Private Endpoint
-```
-
-### 分析
-
-```markdown
-- [ ] Synapse Analytics
-- [ ] Data Factory
-- [ ] Databricks
-- [ ] Event Hubs
-```
-
----
-
-## 監視・可観測性
-
-```markdown
-- [ ] Log Analytics Workspace
-  - 保持日数: \_\_\_ 日
-- [ ] Azure Monitor Workspace (Prometheus)
-- [ ] Application Insights
-- [ ] Azure Managed Grafana
-- [ ] Microsoft Sentinel
-- [ ] アラートルール: \_\_\_
-```
-
----
-
-## セキュリティ
-
-```markdown
-- [ ] Key Vault
-  - [ ] RBAC モード
-  - [ ] Private Endpoint
-- [ ] Managed Identity
-  - [ ] SystemAssigned
-  - [ ] UserAssigned
-- [ ] Microsoft Entra 認証
-- [ ] Defender for Cloud
-```
-
----
-
-## DR・バックアップ
-
-```markdown
-- [ ] Azure Backup
-  - 対象: [ ] VM [ ] SQL [ ] Files
-- [ ] Site Recovery
-  - DR リージョン: \_\_\_
-- [ ] Geo レプリケーション
-  - [ ] Storage GRS
-  - [ ] SQL Geo-Replica
-  - [ ] Cosmos DB Multi-region
-```
-
----
+- VPN Gateway: 非 AZ の VpnGw1-5 は新規作成不可。AZ SKU（VpnGw1AZ 以上）を選ぶ。Active-Active / P2S の要否を確認する。
+- ExpressRoute Gateway: ErGw1AZ-3AZ / ErGwScale / 非 AZ（Standard / HighPerf / UltraPerf）から選ぶ。
+- Redis: Azure Cache for Redis は 2028-09-30 廃止、2026-04-01 以降は新規顧客が作成不可。新規は Azure Managed Redis。
+- Private Endpoint が要るサービス（Storage / SQL / Key Vault / ACR / Cosmos DB 等）と Private DNS Zone の置き場所（Hub 集約か Spoke ごとか）を先に決める。
+- 認証方式: Managed Identity（User-Assigned 推奨）/ Key Vault RBAC モード / Microsoft Entra 認証。
+- DR・バックアップ: 対象、DR リージョン、Geo / ゾーン冗長の要否。Recovery Services vault / Backup Vault を作るなら削除時の運用手順（保護停止、backup data 削除、soft delete retention）も確認する。
+- 監視: Log Analytics の保持日数、アラート要件。
 
 ## 使い方
 
-1. 該当項目にチェックを入れる
-2. 必要な値を記入
-3. MCP ツールで最新スキーマを取得（[SKILL.md](../SKILL.md) の Required: MCP Tools）
-4. Bicep 実装に進む
+1. 上記を埋める（不明点はユーザーに確認し、推測で決めない）
+2. MCP ツールで最新スキーマを取得（[SKILL.md](../SKILL.md) の Required: MCP Tools）
+3. Bicep 実装に進む

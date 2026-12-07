@@ -15,15 +15,7 @@ Use this runbook when a Microsoft Forms submission should notify a Teams channel
 
 ## Recommended Build Order
 
-1. Add the Forms trigger and set the Form ID.
-2. Add **Get response details** with the same Form ID and trigger Response ID.
-3. Add the Teams action:
-   - New channel post: **Post message in a chat or channel**.
-   - Existing thread reply: **Reply with a message in a channel** / `チャネル内のメッセージで応答します`.
-4. Insert answer tokens from **Get response details**, not from the trigger.
-5. Use clear link text for long URLs.
-6. Run Flow Checker, save, then submit a test form response.
-7. Verify the actual Teams message and Response ID.
+Forms trigger (set Form ID) -> **Get response details** (same Form ID + trigger Response ID) -> Teams action (new post: **Post message in a chat or channel**; thread reply: **Reply with a message in a channel**) with answer tokens from Get response details -> clear link text -> Flow Checker, save, test submission -> verify the actual Teams message and Response ID.
 
 ## Compact Teams Template
 
@@ -60,18 +52,8 @@ replace(<multiline_token>, decodeUriComponent('%0A'), '<br>')
 
 ## Link Guidance
 
-- Prefer `Forms回答一覧を開く` as link text.
-- Do not paste a long raw Forms URL into the Teams body; Teams may wrap it and make it look broken.
-- If the URL opens a sign-in page in a fresh browser, verify whether it opens correctly for an authorized, signed-in owner. Sign-in requirement is not the same as a broken URL.
+Use `Forms回答一覧を開く` as link text, not a raw URL. A sign-in page in a fresh browser is not a broken URL; verify with an authorized, signed-in owner.
 
 ## Test Data
 
-Use obviously fake data for tests:
-
-```text
-Name: テスト 太郎
-Email: test-speaker@example.com
-Speaker name: 架空株式会社 Azure漫談師 テスト太郎
-```
-
-Avoid real personal data in tests unless the user explicitly asks for it and the destination is approved.
+Use obviously fake data (`テスト 太郎`, `test-speaker@example.com`, `架空株式会社 Azure漫談師 テスト太郎`); no real personal data unless the user explicitly asks and the destination is approved.

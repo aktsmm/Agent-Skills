@@ -14,48 +14,31 @@ Turn a conversation summary, topic, file, skill, or workflow into 2-3 polished i
 
 ## When To Use
 
-- User asks for `インフォグラフィック`, `図解`, `挿絵`, `章扉`, `X投稿用画像`, `OGP`, `visualize`, or `HTML→PNG`.
-- User wants multiple visual directions, not a single text-only slide.
-- The artifact should be shareable as PNG and reproducible from HTML.
+- User asks for `インフォグラフィック`, `図解`, `挿絵`, `章扉`, `X投稿用画像`, `OGP`, `visualize`, or `HTML→PNG`, wants multiple visual directions, and the artifact should be shareable as PNG and reproducible from HTML.
 
 ## Inputs
 
 - Target: explicit argument if provided; otherwise summarize the latest relevant session context.
 - Usage: default is X / SNS. If the user mentions book chapter inserts, OGP, slide, or PDF, adapt the ratio and style.
-- If brightness, signature/title text, or aspect ratio are unspecified, ask once before authoring with compact choices:
-  - Brightness: default dark / brighter / white background
-  - Signature or title mark: default none / small mark / specify text
-  - Ratio: default X multi-pattern / 16:9 only / square only
-- Treat `default` as the normal fallback when the user says default or gives no preference. Do not use a separate `omakase` option when it means the same thing as default.
+- If brightness, signature/title text, or aspect ratio are unspecified, ask once before authoring with compact choices: Brightness (default dark / brighter / white background); Signature or title mark (default none / small mark / specify text); Ratio (default X multi-pattern / 16:9 only / square only). `default` is the fallback when the user gives no preference.
 - Ask additional clarifying questions only if the output would materially change.
 
 ## Output Defaults
 
-- Create 2-3 different patterns, one HTML per pattern.
-- Save under `output/<topic>-diagrams/`.
-- File names:
-  - HTML: `<topic>-<pattern>.html`
-  - PNG: `<topic>-<pattern>.png`
-- Common ratios:
-  - X / SNS: 1200x675 and/or 1200x1200
-  - Blog OGP: 1200x630
-  - Chapter insert / book figure: match the book tone; prefer calm, high-readable layouts over flashy decoration.
+- 2-3 different patterns, one HTML per pattern, under `output/<topic>-diagrams/` as `<topic>-<pattern>.html` / `.png`.
+- Ratios: X / SNS 1200x675 and/or 1200x1200; blog OGP 1200x630; chapter insert / book figure matches the book tone (calm, high-readable).
 
 ## Design Rules
 
-- Use visual hierarchy: title, short lead, 3-6 visual units, concise footer if useful.
 - Use a consistent licensed icon set for generic concepts and embed its SVG/image assets rather than loading a runtime CDN. For product identities, use permitted official assets, not generated logos.
-- Match explanatory labels to the artifact's audience language. For Japanese articles, use natural Japanese for titles, captions, status labels, and generic UI; keep product names, API fields, and other proper nouns in their official form. Avoid literal labels that sound unnatural, such as `段階で採点`, when `定義した基準のどの段階に近いか` is the intended meaning.
+- Match explanatory labels to the artifact's audience language. For Japanese articles, use natural Japanese for titles, captions, status labels, and generic UI; keep product names, API fields, and other proper nouns in official form. Avoid literal labels such as `段階で採点` when `定義した基準のどの段階に近いか` is meant.
 - Read numeric claims from the source artifact or SSOT instead of retyping them. For latency, cost, accuracy, and token values, state the measurement boundary in or next to the image: per request, serial total, fresh-process end to end, estimate, or saved-result playback.
-- If an infographic depicts motion or elapsed time, state inside the asset whether movement is illustrative or timed from measurements. Animation duration must not be presented as API or processing latency unless frames are generated from those timestamps.
-- Avoid information overload. If text looks dense, split into another pattern rather than shrinking aggressively.
-- Use one color for one meaning. Show a second axis (for example measured versus expected) with line style such as solid versus dashed, and explain both in a legend. Put a takeaway or decision rule in a full-width band, not as a card inside a column grid, where it reads as another peer item.
-- Set `html, body` to exact poster `width` / `height` and `overflow: hidden`.
-- Use Noto Sans JP for Japanese poster text unless a project-specific style says otherwise.
-- Use stable dimensions for cards, badges, rails, and panels so text or icons cannot push adjacent elements.
-- For chapter inserts, match the book's palette and mood; do not force SNS-dark neon styling if the publication design is quiet.
-- Do not add signatures, account names, license text, or skill names unless the user asks.
-- Do not render usage labels or production notes such as `X main`, `best use`, or `list + highlight` in image corners. Keep usage and recommendation notes in the completion report only.
+- If an infographic depicts motion or elapsed time, state inside the asset whether movement is illustrative or timed from measurements.
+- If text looks dense, split into another pattern rather than shrinking aggressively.
+- Use one color for one meaning. Show a second axis (e.g. measured versus expected) with line style (solid vs dashed) and a legend. Put a takeaway or decision rule in a full-width band, not as a card in a column grid.
+- Set `html, body` to exact poster `width` / `height` and `overflow: hidden`; use Noto Sans JP for Japanese poster text unless a project style says otherwise; use stable dimensions for cards, badges, rails, and panels.
+- For chapter inserts, match the book's palette and mood; do not force SNS-dark neon styling.
+- Do not add signatures, account names, license text, or skill names unless the user asks. Do not render usage labels or production notes such as `X main`, `best use`, or `list + highlight` in image corners; keep them in the completion report.
 
 ## Rendering Procedure
 
@@ -89,12 +72,7 @@ Turn a conversation summary, topic, file, skill, or workflow into 2-3 polished i
 
 ## Completion Report
 
-Provide a compact table:
-
-| PNG | Size | Pattern | Best use |
-| --- | ---- | ------- | -------- |
-
-Then recommend one image to use first and explain why in one sentence.
+Provide a compact table (PNG / Size / Pattern / Best use), then recommend one image to use first and why in one sentence.
 
 ## Do Not
 

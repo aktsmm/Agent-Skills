@@ -4,38 +4,13 @@ These issues often cause silent failures or poor skill routing.
 
 ## Discovery and Triggering
 
-### Weak Description
-
-A description that says what the skill is but not when to trigger it. Bad/good examples: [skill-review-checklist.md](skill-review-checklist.md#issue-2-vague-description).
-
-### Missing User Phrases
-
-Add phrases users actually say: file names, verbs, and common shorthand.
-
-- `SKILL.md`
-- `create skill`
-- `review skill`
-- domain-specific phrases
-
 ### Method-First Names
 
-Skill names that foreground an implementation detail (tool, input format, intermediate artifact) make slash commands harder to find and reuse. Lead with the user-visible task or outcome; keep techniques in `description` and `## When to Use`.
-
-Example: name a security review skill after the outcome (e.g. `review-code-security`), not the technique — mention AST, structure maps, call graphs, Source/Sink in description only.
+Skill names that foreground an implementation detail (tool, input format, intermediate artifact) make slash commands harder to find and reuse. Lead with the user-visible task or outcome (e.g. `review-code-security`, not an AST/call-graph name); keep techniques in `description` and `## When to Use`.
 
 ## YAML and Frontmatter
 
-### Unquoted Colons
-
-Descriptions containing colons can break YAML if left unquoted.
-
-```yaml
-description: "Use when: reviewing skills"
-```
-
-### Name Mismatch
-
-`name` must match the folder name exactly. A mismatch breaks discovery.
+Quote descriptions that contain colons. `name` must match the folder name exactly.
 
 ### Boilerplate Optional Fields
 
@@ -67,51 +42,13 @@ Prefer custom agents for stable role/tool boundaries. Use prompt-level `tools:` 
 
 ## Structure Problems
 
-### Monolithic SKILL.md
-
-See [skill-review-checklist.md](skill-review-checklist.md#issue-1-skillmd-too-long).
-
 ### Wrong Primitive
 
-If the content spends most of its space describing prompts, instructions, agents, or hooks, you may be designing the wrong asset.
+If the content spends most of its space describing prompts, instructions, agents, or hooks, you may be designing the wrong asset; re-check [customization-primitives.md](customization-primitives.md).
 
-→ Re-check [customization-primitives.md](customization-primitives.md)
+### Brittle Links and Eval Assets
 
-### Deep or Brittle Links
-
-Use relative links and keep referenced files shallow and predictable.
-
-Good:
-
-```markdown
-<!-- From inside references/ -->
-
-[Creation process](creation-process.md)
-
-<!-- From SKILL.md -->
-
-[Creation process](references/creation-process.md)
-```
-
-These are fenced code examples, not links from this page. Link validation should ignore fenced code blocks.
-
-Avoid absolute paths or workspace-specific locations.
-
-### Brittle Evaluation Assets
-
-Eval files, graders, or review prompts can silently rot when they depend on one recorded session.
-
-Avoid:
-
-- temporary workspace paths
-- machine-specific absolute paths
-- long exact-string output assertions that encode one specific run
-
-Prefer:
-
-- headings or schema checks
-- tool-usage checks
-- stable identifiers such as file basenames or declared section names
+Use relative links inside the skill; no absolute or workspace-specific paths. Link validation should ignore fenced code blocks. Eval files, graders, and review prompts rot when they depend on one recorded session (temporary or machine-specific paths, long exact-string output assertions); prefer headings, schema, tool-usage checks, and stable identifiers.
 
 ### Dirty Skill Packages
 
@@ -133,9 +70,7 @@ A bundled `.pptx` / `.docx` / `.xlsx` template installed into a synced folder (O
 
 ## Review Smells
 
-- The description cannot be understood without reading the whole body.
-- The skill includes README-like marketing content.
-- The workflow has no validation step.
+- The description cannot be understood without reading the whole body, or example triggers are missing from both description and `## When to Use`.
+- The skill includes README-like marketing content, or has no validation step.
 - The skill cannot explain why it is a skill instead of a prompt or agent.
-- Example triggers are missing from both description and `## When to Use`.
-- Eval assets only pass for one captured session and break after simple renames.
+- Eval assets only pass for one captured session.

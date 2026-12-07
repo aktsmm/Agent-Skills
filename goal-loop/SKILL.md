@@ -22,9 +22,8 @@ metadata:
 
 ## Do Not Use For
 
-- 1 ファイル・自明・低リスクの修正。通常 agent が直接実行する。
-- 普通の相談、計画だけ、コードレビューだけ、事実確認だけ。
-- skill / prompt / instruction / agent 自体の設計レビュー。この skill の対象外。
+- 1 ファイル・自明・低リスクの修正、普通の相談、計画だけ、コードレビューだけ、事実確認だけ。
+- skill / prompt / instruction / agent 自体の設計レビュー。
 
 ## Execution Contract
 
@@ -95,4 +94,3 @@ Use [loop-control.md](./references/loop-control.md).
 - [loop-control.md](./references/loop-control.md): stop、replan、Small-Bet、reflection、HITL。
 - [evaluation-rubric.md](./references/evaluation-rubric.md): rubric と judge bias 対策。
 - [steering-and-final-gates.md](./references/steering-and-final-gates.md): Effort Scaling、dynamic steering、final gate、worker boundary。
-- [design-rationale.md](./references/design-rationale.md): 設計根拠と出典。

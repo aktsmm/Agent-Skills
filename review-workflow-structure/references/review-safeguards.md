@@ -16,17 +16,10 @@
 
 ## Trigger decisions
 
-For a new or materially changed skill name or description, check these cases. For manual-only skills, natural-language cases must not imply automatic loading.
-
-| # | Case | Expected |
-| --- | --- | --- |
-| 1 | Explicit invocation plus core task | Load and perform the requested workflow |
-| 2 | Natural-language core task | Match only if implicit invocation is allowed |
-| 3 | Adjacent context plus the core task | Same invocation policy; preserve scope |
-| 4 | Nearby domain requiring another action | Do not activate |
+For a new or materially changed skill name or description, check four cases: (1) explicit invocation plus core task → load and perform; (2) natural-language core task → match only if implicit invocation is allowed (manual-only skills must not imply automatic loading); (3) adjacent context plus core task → same policy, scope preserved; (4) nearby domain needing another action → do not activate.
 
 Record the selected skill, whether instructions were read, route and result. Narrow an overbroad description and repeat all cases after a negative-control failure. Static YAML/link checks do not prove host routing; unexecuted host cases are `NOT_RUN`.
 
 ## Attribution
 
-Safeguards adapted from aktsmm's customization review material (CC BY-NC-SA 4.0), with primitive-selection concepts credited there to Skill Creator+ (Apache-2.0) and trigger-evaluation design input from OpenAI's public Skill evaluation guidance. Existing owner license and attribution remain unchanged.
+Safeguards adapted from aktsmm's customization review material (CC BY-NC-SA 4.0); primitive-selection concepts credited to an Apache-2.0 skill-authoring upstream, with trigger-evaluation design input from OpenAI's public Skill evaluation guidance. Existing owner license and attribution remain unchanged.

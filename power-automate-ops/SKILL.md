@@ -10,7 +10,7 @@ metadata:
 
 # Power Automate Ops
 
-Use this skill for hands-on Power Automate cloud-flow work in the browser: create, edit, repair, test, and verify flows that integrate Microsoft Forms, Teams, Outlook, SharePoint, and similar Microsoft 365 connectors.
+Hands-on Power Automate cloud-flow work in the browser: create, edit, repair, test, and verify flows that integrate Forms, Teams, Outlook, SharePoint, and similar connectors.
 
 ## When to Use
 
@@ -22,9 +22,9 @@ Use this skill for hands-on Power Automate cloud-flow work in the browser: creat
 
 ## Do Not Use
 
-- Do not use for Azure Logic Apps infrastructure-as-code or ARM/Bicep authoring.
-- Do not use for Power Apps app-building unless the task is specifically about an embedded Power Automate flow.
-- Do not re-teach browser automation mechanics. If Playwright/CDP/UI recovery is the main problem, treat general browser automation as a separate concern and keep this skill focused on Power Automate semantics.
+- Azure Logic Apps IaC / ARM / Bicep authoring.
+- Power Apps app-building (unless about an embedded Power Automate flow).
+- General browser automation mechanics unrelated to Power Automate semantics.
 
 ## Safety Gates
 
@@ -39,19 +39,18 @@ Use this skill for hands-on Power Automate cloud-flow work in the browser: creat
 1. Identify the flow type: new flow, existing-flow edit, failure triage, or test verification.
 2. Confirm connectors and target resources: trigger Form ID, Team, channel, parent message ID, recipient, response URL, and service account/user connection.
 3. Build or edit in small increments: trigger -> data lookup -> action -> Flow Checker -> save -> test.
-4. Use the Power Automate UI, but distrust generated actions until verified. Copilot can draft a flow, but it may choose the wrong Teams action or invent dynamic-content names.
-5. Run Flow Checker after structural edits. Require zero errors; warnings must be reviewed and either fixed or explicitly accepted.
-6. Save only after the checker is clean.
-7. Test with a real but clearly fake submission when the trigger requires external input. Verify the final destination, not just a green flow run.
+4. Distrust Copilot-generated actions until verified (see the UI gotchas reference).
+5. Run Flow Checker after structural edits; require zero errors, and fix or explicitly accept warnings. Save only after the checker is clean.
+6. Test with a real but clearly fake submission when the trigger requires external input. Verify the final destination, not just a green flow run.
 
 ## High-Signal Gotchas
 
 - **Teams thread replies:** Use **Reply with a message in a channel** / `チャネル内のメッセージで応答します`. Do not add `replyToId` to generic **Post message in a chat or channel**; Flow Checker rejects it.
 - **Parent message IDs:** Hardcoded Teams parent message IDs are runtime dependencies. Verify the parent top-level message exists in the exact Team + channel before trusting the flow.
 - **Forms dynamic content:** The Forms trigger returns response IDs, not answers. Insert answer tokens from **Get response details**. In expressions, Forms answers usually become internal `r...` keys; do not rely on guessed short names.
-- **Links in Teams:** Long raw URLs can wrap and appear broken. Use HTML anchor text such as `<a href="...">Forms回答一覧を開く</a>`.
-- **Forms response URLs:** A Forms design/responses URL usually requires sign-in and edit/view permission. That is acceptable when the recipients are authorized, but do not describe it as public.
-- **Flow Checker scope:** Flow Checker validates schema, not runtime existence of a Teams message, channel permission, or whether recipients can open a link.
+- **Links in Teams:** Use HTML anchor text such as `<a href="...">Forms回答一覧を開く</a>` rather than long raw URLs.
+- **Forms response URLs:** They usually require sign-in and permission; fine for authorized recipients, but never describe them as public.
+- **Flow Checker scope:** It validates schema, not runtime existence of a Teams message, channel permission, or link access.
 
 ## Common Runbooks
 

@@ -68,73 +68,14 @@ Azure インシデント調査で、共通の live fact collection の後に分�
 - `current Succeeded`、`発生 window の metric`、`対象 flow の Allow/Deny` を別の事実として書く
 - 観測した相関は「有力候補」または「整合する」とし、DNS server / proxy / appliance 側ログがない段階で根本原因と断定しない
 
-## AKS
+## AKS / App Service / Database / Entra ID
 
-### First Checks
+サービス固有の落とし穴は少ない。共通の live fact collection（current state、Activity Log、Resource Health / Service Health）の後は次の切り分けだけ使う。
 
-- `az aks show` で cluster の provisioningState、powerState、kubernetesVersion を確認する
-- `az aks nodepool list` で node pool の状態を確認する
-- Activity Log で upgrade、rotate、scale、maintenance の履歴を確認する
-- Resource Health や Service Health に AKS / Compute / Network の継続影響がないか確認する
-
-### Split
-
-- control plane が正常で workload だけ異常: ingress、CNI、node、pod 側を優先
-- node pool が不健康: VMSS、node image、quota、network を優先
-- API server 到達不可: Azure 側継続影響または認証 / private cluster 経路を優先
-
-## App Service
-
-### First Checks
-
-- `az webapp show` で state、hostNames、serverFarmId を確認する
-- deployment slot、recent deployment、app settings の変更履歴を確認する
-- Health Check、HTTP 5xx、restart、scale、certificate 更新の有無を確認する
-- Activity Log で restart、config change、plan scale の履歴を確認する
-
-### Split
-
-- App Service plan と platform が正常でアプリだけ異常: code、config、dependency、identity を優先
-- slot swap 直後から異常: slot 設定差分を優先
-- 全 instance で 5xx が増加: upstream dependency または platform event を確認
-
-## Database
-
-### Azure SQL / SQL MI
-
-- `az sql server show`、`az sql db show` または SQL MI の状態を確認する
-- failover、maintenance、firewall、private endpoint、connection policy を確認する
-- CPU、storage、workers、sessions などの飽和を確認する
-
-### PostgreSQL / MySQL Flexible Server
-
-- server state、HA 状態、storage 使用率、メンテナンス履歴を確認する
-- firewall、private DNS、SSL/TLS、connection count を確認する
-
-### Cosmos DB
-
-- regional failover、write region、replication、throughput、429/throttling を確認する
-- hot partition や特定 container 偏りを確認する
-
-### Split
-
-- platform state が正常で接続障害のみ継続: firewall、private endpoint、DNS、credential rotation を優先
-- 稼働中だが遅い: RU、connection saturation、query regression、hot spot を優先
-
-## Entra ID
-
-### First Checks
-
-- 影響範囲が tenant 全体か、特定 app / user / CA policy かを切り分ける
-- sign-in logs、audit logs、Conditional Access 変更、federation / provisioning 変更を確認する
-- Entra / M365 側の Service Health を確認する
-- app registration、service principal、secret / certificate expiry を確認する
-
-### Split
-
-- tenant-wide sign-in failure: Service Health、federation、MFA、identity provider 側を優先
-- 特定アプリのみ失敗: app registration、redirect URI、secret / cert、有効な audience を優先
-- 特定ユーザー / グループのみ失敗: Conditional Access、group membership、device compliance を優先
+- AKS: control plane 正常で workload のみ異常 → ingress / CNI / node / pod。node pool 不健康 → VMSS / node image / quota / network。API server 到達不可 → Azure 側継続影響または認証 / private cluster 経路。
+- App Service: plan / platform 正常でアプリのみ異常 → code / config / dependency / identity。slot swap 直後 → slot 設定差分。全 instance で 5xx 増加 → upstream dependency または platform event。
+- Database（SQL / PostgreSQL / MySQL / Cosmos DB）: platform state 正常で接続障害のみ継続 → firewall / private endpoint / DNS / credential rotation。稼働中だが遅い → RU / connection saturation / query regression / hot partition。Cosmos DB は 429 と regional failover も確認する。
+- Entra ID: tenant-wide → Service Health / federation / MFA。特定アプリのみ → app registration / redirect URI / secret・cert expiry / audience。特定ユーザー・グループのみ → Conditional Access / group membership / device compliance。
 
 ## VPN Gateway / BGP
 
@@ -159,12 +100,3 @@ Azure インシデント調査で、共通の live fact collection の後に分�
 - `Activity Log では構成変更時刻を確認、runtime event は別証跡で確認` と役割を分けて書く
 - `flap はなかった` と断定する条件と、`見えなかっただけ` の条件を分けて書く
 - diagnostic settings 未構成なら、その制約を明示して結論の強さを下げる
-
-## Shared Reporting Pattern
-
-各分岐でも、レポートは以下の順で短くまとめる。
-
-1. 一次結論
-2. live で確認した current state
-3. 影響が Azure 側継続か、復旧済みか、ワークロード側継続か
-4. 次の確認対象

@@ -14,13 +14,11 @@ One HTML file. No CDN, no build step, no external fetch at runtime. Opens the sa
 
 ## When to Use
 
-- "HTMLスライドを作って" / "単一HTMLで資料にして" / "ブラウザーで開ける説明資料にして" / "サマリ画像を1枚"
-- Handing a deck or explainer to someone who should not need PowerPoint
-- A screenshot-based procedure or runbook for another party, delivered as one HTML file: use `doc`. Do not convert Markdown with a library and inline hand-written CSS; that skips the verifier (image decoding and size limits, link checks) and leaves the visual check to a glance.
-- Embedding images into a self-contained HTML artifact
-- Re-verifying or editing an artifact this skill produced
+- "HTMLスライドを作って" / "単一HTMLで資料にして" / "ブラウザーで開ける説明資料にして" / "サマリ画像を1枚"; handing a deck or explainer to someone who should not need PowerPoint
+- A screenshot-based procedure or runbook for another party, delivered as one HTML file: use `doc`. Do not convert Markdown with a library and inline hand-written CSS; that skips the verifier (image decoding and size limits, link checks).
+- Embedding images into a self-contained HTML artifact; re-verifying or editing an artifact this skill produced
 
-Not for: PPTX output (this skill does not produce it), editable diagram source files, or anything needing a live server.
+Not for: PPTX output, editable diagram source files, or anything needing a live server.
 
 ## Archetype Routing
 
@@ -54,7 +52,7 @@ These gate the output. They are here, not in a reference, because a reference ma
 - **Never write a customer name, tenant name, subscription id, or internal hostname into the output.** Exception: when the user explicitly asks for the customer's name in the title of a deck meant for that same customer, put it in the title and `<title>` only, never in the body, notes, `alt` or images; the other identifiers stay forbidden.
 - **No working notes in audience-facing text** (e.g. "unverified", "checked against docs"); turn open points into questions for the audience.
 - **Before embedding a screenshot or an image of unknown provenance, ask: "is this sanitized for publication?"** On "no" or "not sure", stop and mask it first ([mask_image.py](scripts/mask_image.py)). A text scan cannot see a name rendered inside an image, so this judgement stays with the user. Re-ask if the image changes. Permission to use a screenshot is not that answer: crop or mask first, show the result, then ask.
-- **Prefer the active workspace's instructions** for colour and formatting when they exist; otherwise use this skill's defaults.
+- **Prefer the active workspace's instructions** for colour and formatting when they exist; otherwise use the bundled defaults.
 - **Never call an artifact finished on Tier 1 alone.** Without the browser pass, report it as `UNVERIFIED`.
 
 ## Build Flow
@@ -94,15 +92,13 @@ For visual QA, inspect final rendered previews yourself (Tier 2 does not catch a
 
 ## Scripts
 
-| Script                                                   | Needs                       | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| -------------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [verify_html.py](scripts/verify_html.py)                 | stdlib (Tier 2: Playwright) | the gate                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| [build_skeletons.py](scripts/build_skeletons.py)         | stdlib                      | rebuild skeletons and re-pin hashes                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| [embed_assets.py](scripts/embed_assets.py)               | stdlib (resize: Pillow)     | fetch, strip metadata, encode                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| [mask_image.py](scripts/mask_image.py)                   | Pillow                      | mask rectangles before embedding                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| [build_review_viewer.py](scripts/build_review_viewer.py) | stdlib (test: Playwright)   | wrap a deck into the single shipped file: comment panel (types, filter, search, quote, AI-request copy, md/json export and import), slide grid (G), jump and #s5 deep links, presenter view window synced by slide and reveal step, laser pointer (L), image lightbox (click, Esc or × closes), fullscreen; `--extract` recovers the deck (wrapper not gated); `--pdf deck.pdf` embeds a PDF behind a save button that ignores browser print settings |
-| [export_html.py](scripts/export_html.py)                 | Playwright                  | PDF / PNG                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| [test_verify.py](scripts/test_verify.py)                 | stdlib                      | proves the gate actually fails                                                                                                                                                                                                                                                                                                                                                                                                                        |
+- [verify_html.py](scripts/verify_html.py) (stdlib; Tier 2 Playwright): the gate
+- [build_skeletons.py](scripts/build_skeletons.py): rebuild skeletons and re-pin hashes
+- [embed_assets.py](scripts/embed_assets.py) (stdlib; resize needs Pillow): fetch, strip metadata, encode
+- [mask_image.py](scripts/mask_image.py) (Pillow): mask rectangles before embedding
+- [build_review_viewer.py](scripts/build_review_viewer.py) (stdlib; test needs Playwright): wrap a deck into the single shipped file (comment panel with md/json export/import, slide grid (G), #s5 deep links, presenter view synced by slide and step, laser pointer (L), image lightbox, fullscreen); `--extract` recovers the deck (wrapper not gated); `--pdf deck.pdf` embeds a PDF behind a save button that ignores browser print settings
+- [export_html.py](scripts/export_html.py) (Playwright): PDF / PNG
+- [test_verify.py](scripts/test_verify.py) (stdlib): proves the gate actually fails
 
 Missing Pillow or Playwright stops the affected step with installation guidance. It never silently degrades.
 
@@ -115,10 +111,6 @@ Missing Pillow or Playwright stops the affected step with installation guidance.
 - [component-patterns.md](references/component-patterns.md) — the markup blocks available
 - [anti-slop.md](references/anti-slop.md) — what makes output look generated
 - [verification.md](references/verification.md) — what to check by eye
-
-## Requirements
-
-A harness with file read/write and Python 3.x. Everything in this folder is self-contained; copy it anywhere and it still works.
 
 ## Done Criteria
 

@@ -20,14 +20,7 @@
 
 ## Instructions File フォーマット
 
-```yaml
----
-name: Code Review # UI表示名（未指定時はファイル名）
-description: Use when reviewing TypeScript changes # Local の on-demand 判定
-applyTo: "**/*.{ts,tsx,js,jsx}" # optional、既定 pattern なし
----
-```
-
+frontmatter は `name`（UI 表示名）、`description`（Local の on-demand 判定）、`applyTo`（optional、既定 pattern なし）。
 Local で `description` と `applyTo` を両方省略すると手動添付のみ。description は pattern の追加条件ではない。Claude rules は `paths` 配列（省略時は general）。`excludeAgent` は Copilot feature 別の属性で harness 切替ではない。表にない field を即 unsupported とせず、[instruction reference](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference) の support matrix を確認する。リンク先本文も自動読込保証はなく、Local の `chat.includeReferencedInstructions` は既定 off。
 
 ## VS Code 設定
@@ -50,17 +43,7 @@ Local で `description` と `applyTo` を両方省略すると手動添付のみ
 
 ## Custom Agent フォーマット
 
-Local example:
-
-```markdown
----
-name: Code Reviewer
-description: Expert code reviewer
-tools: ["search/codebase", "execute/runInTerminal", "githubRepo"]
----
-
-You are a senior code reviewer...
-```
+Local 例: frontmatter `name` / `description` / `tools: ["search/codebase", "execute/runInTerminal", "githubRepo"]`。
 
 - Local 個別 ID は上例の `<set>/<tool>` を使い、旧フラット名を避ける。Copilot では built-in aliases (`read` / `edit` / `search` / `execute` / `agent` / `web` / `todo`) と実 inventory を確認する。client/extension の canonical prefix や MCP `<server>/*` は保持し、prefix だけで Local-only と判定しない。
 - `infer` は非推奨。`user-invocable`（picker 表示）と `disable-model-invocation`（subagent 呼出し抑止）を使う。拡張の agent picker では `user-invocable: false` を除外する。
@@ -69,12 +52,6 @@ You are a senior code reviewer...
 
 ## 公式リソース
 
-| リソース            | URL                                                                        |
-| ------------------- | -------------------------------------------------------------------------- |
-| Custom Instructions | https://code.visualstudio.com/docs/agent-customization/custom-instructions |
-| Prompt Files        | https://code.visualstudio.com/docs/agent-customization/prompt-files        |
-| Custom Agents       | https://code.visualstudio.com/docs/agent-customization/custom-agents       |
-| Agent Skills        | https://code.visualstudio.com/docs/agent-customization/agent-skills        |
-| Tools reference     | https://code.visualstudio.com/docs/agents/reference/tools-reference        |
+[Custom Instructions](https://code.visualstudio.com/docs/agent-customization/custom-instructions) / [Prompt Files](https://code.visualstudio.com/docs/agent-customization/prompt-files) / [Custom Agents](https://code.visualstudio.com/docs/agent-customization/custom-agents) / [Agent Skills](https://code.visualstudio.com/docs/agent-customization/agent-skills) / [Tools reference](https://code.visualstudio.com/docs/agents/reference/tools-reference)
 
 読込状況の確認は Chat view 右クリック → Diagnostics、または **Developer: Open Agent Debug Logs**。

@@ -20,12 +20,9 @@ metadata:
 
 ## When to Use
 
-- 使う: agent / skill / instruction / AGENTS が scripts / hooks / validators / CLI を参照している workflow を確認したいとき
-- 使う: `dry-run -> apply -> verify`、I/O schema、冪等性、重複防止、cleanup、error handling が実装と一致しているか見たいとき
-- 使う: scripts の冗長な処理、重複関数、長すぎる分岐、不要な手順を見つけて安全に整理したいとき
-- 使う: workflow が「設計上は良い」が、実スクリプトや実行手順まで噛み合っているか不安なとき
-- 使わない: agent / instruction / skill の構造・SSOT だけを見たいとき。その場合は `/review-workflow-structure` を使う
-- 使わない: 通常のコード品質レビューだけをしたいとき。その場合は通常の review として扱う
+- 使う: workflow 資産（agent / skill / instruction / AGENTS）が参照する scripts / hooks / validators / CLI を横断し、`dry-run -> apply -> verify`、I/O schema、冪等性、重複防止、cleanup、error handling が実装と一致しているか確認したいとき
+- 使う: scripts の冗長な処理、重複関数、長すぎる分岐、不要な手順を安全に整理したいとき
+- 使わない: agent / instruction / skill の構造・SSOT だけを見たいとき（このスキルの対象外）、通常のコード品質レビューだけをしたいとき
 
 ## Default Behavior
 
@@ -38,24 +35,13 @@ metadata:
 
 ## Reference Sources
 
-ワークスペース内に存在する場合は、次を補助 SSOT として読む。
-
-- `.github/skills/agentic-workflow-guide/SKILL.md`（なければ `~/.copilot/skills/` 側）
-- `.github/skills/agentic-workflow-guide/references/review-checklist.md`（同上）
-- `.github/instructions/**.instructions.md` のうち対象 script / workflow に apply されるもの
-- `AGENTS.md` / `.github/copilot-instructions.md` / 関連 `.agent.md` / 関連 skill
-
-存在しない場合は、この skill 単体のチェック項目でレビューを続行する。
+ワークスペースに存在する場合は、対象 script / workflow に apply される `.github/instructions/**.instructions.md`、`AGENTS.md` / `.github/copilot-instructions.md`、関連 `.agent.md` / skill を補助 SSOT として読む。存在しない場合は、このスキル単体のチェック項目で続行する。
 
 ## Context Gate
 
-1. 対象 workflow 資産と、read / search / validation / subagent / edit に必要な capability を特定する。
-2. 必須 capability が無い場合は変更せず、未確認対象と再開条件を伴う `INCOMPLETE` とする。
-3. Markdown links、backtick path、code block、CLI examples、script 名から参照 script / hook / validator を抽出する。
-4. 抽出した path が実在するか確認する。
-5. script が存在しない場合は `missing script contract` として報告する。
-6. script が見つからない workflow は、workflow logic review のみ実施し、script coverage が無いことを明記する。
-7. Rubber Duck 指定時はサブレビューの path、行、件数、重複、欠落の主張を実ファイルで照合してから採用する。サブエージェントが利用できない場合は fallback review を行い、総合判定を `INCOMPLETE` とする。
+1. 対象 workflow 資産と、read / search / validation / subagent / edit に必要な capability を特定する。必須 capability が無い場合は変更せず、未確認対象と再開条件を伴う `INCOMPLETE` とする。
+2. Markdown links、backtick path、code block、CLI examples、script 名から参照 script / hook / validator を抽出し、実在を確認する。存在しなければ `missing script contract` として報告する。script が見つからない workflow は workflow logic review のみ実施し、script coverage が無いことを明記する。
+3. Rubber Duck 指定時はサブレビューの path、行、件数、重複、欠落の主張を実ファイルで照合してから採用する。サブエージェントが利用できない場合は fallback review を行い、総合判定を `INCOMPLETE` とする。
 
 ## Review Checks
 
@@ -91,10 +77,8 @@ metadata:
 
 ### 5. Script Simplicity
 
-- 同じ処理、同じ validation、同じ CLI 呼び出し、同じ変換ロジックが重複していないか
-- 長い if / switch / try-catch / copy-paste block を小さな helper へ切り出せるか
-- 設定値、path、magic number、出力 schema を複数箇所に持っていないか
-- 1 コマンドや既存 helper で済む連続処理を script / prompt / agent が重ねていないか
+- 重複した処理・validation・CLI 呼び出し・変換ロジック、複数箇所に持たれた設定値・path・output schema、既存 helper で済む連続処理がないか
+- 長い分岐・copy-paste block を小さな helper へ切り出せるか
 - リファクタ後も CLI contract、exit code、output schema、side effect が変わらないか
 
 ### 6. Verification
@@ -165,12 +149,8 @@ metadata:
 
 ## Completion Criteria
 
-- 対象 workflow 資産を読んだ
-- 参照 scripts / hooks / validators / CLIs を抽出した
-- 実在確認と contract 照合をした
-- script output と workflow input の整合性を確認した
-- 冗長処理、重複ロジック、不要な連続手順を確認した
-- dry-run / apply / verify / cleanup の境界を確認した
-- Rubber Duck 指定時は評価サブエージェントを実行し、その主張を実ファイルで照合した。利用不可時は `INCOMPLETE` として報告した
+- 対象 workflow 資産を読み、参照 scripts / hooks / validators / CLIs を抽出して実在確認・contract 照合・output と input の整合確認をした
+- 冗長処理と dry-run / apply / verify / cleanup の境界を確認した
+- Rubber Duck 指定時は評価サブエージェントを実行し、主張を実ファイルで照合した（利用不可時は `INCOMPLETE`）
 - safe-auto-fix の範囲内で必要な修正を行った、または review-only として停止した
 - 検証結果と未確認リスクを報告した

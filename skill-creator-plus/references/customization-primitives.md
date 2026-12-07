@@ -13,24 +13,9 @@ Choose the right customization primitive before creating files.
 | Persona with tool restrictions, delegation, or handoffs                     | Custom agent           | Lets you control role boundaries and tools                | The need is procedural, not persona-based           |
 | Deterministic enforcement or lifecycle automation                           | Hook                   | Runtime guarantees, blocking, auto-validation             | Simple instructions are sufficient                  |
 
-## Questions to Ask First
-
-1. Is this guidance needed in most conversations, or only for a specific task?
-2. Does the user need a reusable slash command, or always-on behavior?
-3. Does the solution need bundled scripts, templates, or detailed references?
-4. Is persona or tool restriction the core requirement?
-5. Must the behavior be enforced deterministically?
-
 ## Scope Selection
 
-Choose scope before creating the file.
-
-| Scope        | Use When                               | Typical Location                  |
-| ------------ | -------------------------------------- | --------------------------------- |
-| Workspace    | Shared with a team or tied to one repo | `.github/`                        |
-| User profile | Personal preference across repos       | user profile customization folder |
-
-Default to workspace only when the behavior should be shared through version control.
+Choose scope before creating the file: workspace (`.github/`, shared via version control or tied to one repo) vs user profile (personal preference across repos). Default to workspace only when the behavior should be shared through version control.
 
 ## Fast Rules of Thumb
 
@@ -43,11 +28,4 @@ Default to workspace only when the behavior should be shared through version con
 - If the request is about blocking commands or auto-running checks, use a hook.
 - Treat prompts, templates, quick actions, and canned responses as product surfaces: define grounding source, prohibited actions, output format, and unknown-handling before adding examples or tone guidance.
 
-## Escalation Pattern
-
-If you discover mid-design that the file type is wrong:
-
-1. Stop editing the wrong primitive.
-2. Explain the mismatch briefly.
-3. Create or update the correct primitive.
-4. Leave a short note in the related asset if cross-linking helps future maintenance.
+If you discover mid-design that the file type is wrong, stop editing it, explain the mismatch briefly, and create or update the correct primitive.

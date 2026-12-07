@@ -56,7 +56,7 @@ Azure の障害調査、切り分け、初動確認、復旧確認を read-only 
 1. Scope Fix: affected resource, time window, resource ID, and current user impact.
 2. Live Fact Collection: auth/subscription, current resource state, Activity Log, Resource Health, and dependent resources.
 3. Platform vs Workload Split: decide active Azure platform impact, recovered Azure event, or customer-side continuing issue.
-4. Service Branch: use [references/service-branches.md](references/service-branches.md) for shared network/DNS, Azure Firewall, ExpressRoute, AKS, App Service, Database, Entra ID, Load Balancer, VPN/BGP.
+4. Service Branch: use [references/service-branches.md](references/service-branches.md) (Load Balancer/VM, shared network/DNS/Azure Firewall/ExpressRoute, VPN/BGP gotchas; AKS/App Service/Database/Entra ID split rules).
 5. Official Grounding: verify Resource Health, diagnostic limits, and service-specific claims with Microsoft Learn URLs.
 6. Report Synthesis: primary conclusion, facts, current state, interpretation, next checks, and SR identifiers if needed.
 7. Save: troubleshooting records go to `Troubleshooting/`; ordinary Q&A answers go to `Answer/`.
@@ -102,8 +102,6 @@ Azure の障害調査、切り分け、初動確認、復旧確認を read-only 
 - `/azure-troubleshooting Resource Health の PlatformInitiated アラートが来た。current state と Activity Log を見て報告書を作って`
 - `/azure-troubleshooting Load Balancer と配下 VM の障害調査をして、Troubleshooting に保存して`
 - `/azure-troubleshooting AKS の API server は生きていそうだが Pod が不安定。Azure 側かワークロード側か切り分けて`
-- `/azure-troubleshooting App Service が 5xx を返している。platform 障害か app 側か切り分けて`
-- `/azure-troubleshooting Azure SQL / PostgreSQL の接続障害を調べて、platform とネットワークを切り分けて`
 - `/azure-troubleshooting Entra ID のサインイン障害を tenant-wide か app-specific か切り分けて`
 
 ## References

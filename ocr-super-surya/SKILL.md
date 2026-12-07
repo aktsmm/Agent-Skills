@@ -14,10 +14,7 @@ GPU-optimized OCR using [Surya](https://github.com/datalab-to/surya).
 
 ## When to Use
 
-- **OCR**, **extract text from image**, **text recognition**, **画像から文字**
-- Extracting text from screenshots, photos, or scanned images
-- Processing PDFs with embedded images
-- Multi-language document OCR (90+ languages including Japanese)
+- **OCR**, **extract text from image**, **text recognition**, **画像から文字**: screenshots, photos, scanned images, PDFs with embedded images, multi-language documents (90+ languages including Japanese)
 
 ## Extraction and Verification
 
@@ -100,21 +97,11 @@ for page in rec_pred([image], det_predictor=det_pred):
 
 ## GPU Configuration
 
-| Variable                 | Default | Description           |
-| ------------------------ | ------- | --------------------- |
-| `RECOGNITION_BATCH_SIZE` | 512     | Reduce for lower VRAM |
-| `DETECTOR_BATCH_SIZE`    | 36      | Reduce if OOM         |
-
-```bash
-export RECOGNITION_BATCH_SIZE=256
-surya_ocr image.png
-```
+`RECOGNITION_BATCH_SIZE` (default 512; reduce for lower VRAM) and `DETECTOR_BATCH_SIZE` (default 36; reduce if OOM), set as environment variables before `surya_ocr`.
 
 ## Scripts
 
-| Script                  | Description                               |
-| ----------------------- | ----------------------------------------- |
-| `scripts/ocr_helper.py` | Helper with OOM auto-retry, batch support |
+`scripts/ocr_helper.py`: helper with OOM auto-retry and batch support.
 
 ## Troubleshooting
 

@@ -4,86 +4,17 @@ Best practices for creating content.json files.
 
 ## URL Format (Required)
 
-### Standard Format: "Title - URL"
-
-Reference URLs in slides must follow this format:
-
-```
-{Document Title} - {URL}
-```
-
-#### Examples
-
-```
-VPN Gateway の新機能 - https://learn.microsoft.com/ja-jp/azure/vpn-gateway/whats-new
-Basic IP 移行について - https://learn.microsoft.com/ja-jp/azure/vpn-gateway/basic-public-ip-migrate-about
-```
-
-### content.json Example
-
-```json
-{
-  "type": "content",
-  "title": "参考URL一覧",
-  "items": [
-    "VPN Gateway の新機能 - https://learn.microsoft.com/ja-jp/azure/vpn-gateway/whats-new",
-    "Basic IP 移行について - https://learn.microsoft.com/ja-jp/azure/vpn-gateway/basic-public-ip-migrate-about"
-  ]
-}
-```
-
-### Anti-patterns (Avoid)
-
-```
-❌ https://learn.microsoft.com/... (URL only, no context)
-❌ [VPN Gateway の新機能](https://...) (Markdown format doesn't render in PPTX)
-❌ VPN Gateway の新機能 (https://...) (Parentheses break some URL parsers)
-```
+Reference URLs in slides use `{Document Title} - {URL}` (e.g. `VPN Gateway の新機能 - https://learn.microsoft.com/ja-jp/azure/vpn-gateway/whats-new`), as plain `items` strings. Not URL-only, not Markdown links (they do not render in PPTX), not parentheses (break some URL parsers).
 
 ## Bullet Point Guidelines
 
 ### Decision-Useful Key Points
 
-For customer-facing summary tables, UPDATE Points, executive summaries, or any `keypoint` field, write the cell as a decision aid, not a label. It must include a concrete object plus one of: action, impact, risk, benefit, or evaluation value.
-
-Good patterns:
-
-- `{service} 利用中なら {migration / validation / update} が必要`
-- `{feature} で {specific operational benefit} を改善`
-- `{scenario} の評価入口として {specific artifact / sample / path} を使える`
-
-Avoid thin patterns unless the missing object/action is added:
-
-- `参考情報`
-- `{topic} の参考情報`
-- `コストを改善`
-- `活用可能`
+For customer-facing summary tables, UPDATE Points, executive summaries, or any `keypoint` field, write the cell as a decision aid, not a label: a concrete object plus one of action, impact, risk, benefit, or evaluation value. Thin patterns such as `参考情報`, `{topic} の参考情報`, `コストを改善`, `活用可能` are not acceptable without a missing object/action.
 
 ### Hierarchy Levels
 
-> ⚠️ `items` (string array) is the schema format. `bullets` with `{text, level}` objects is accepted by `create_from_template.py` but fails `validate_content.py` / `schemas/content.schema.json` for `content` slides. Use it only when sub-levels are required, and expect to skip or adapt schema validation for those slides.
-
-| Level | Use Case       | Example                  |
-| ----- | -------------- | ------------------------ |
-| 0     | Main points    | Key feature descriptions |
-| 1     | Sub-points     | Details, examples        |
-| 2     | Nested details | Rare, avoid if possible  |
-
-### Example
-
-```json
-{
-  "type": "content",
-  "title": "Azure VPN Gateway Features",
-  "bullets": [
-    { "text": "High Availability", "level": 0 },
-    { "text": "Active-active configuration", "level": 1 },
-    { "text": "Zone-redundant gateways", "level": 1 },
-    { "text": "Security", "level": 0 },
-    { "text": "IPsec/IKE encryption", "level": 1 }
-  ]
-}
-```
+> ⚠️ `items` (string array) is the schema format. `bullets` with `{text, level}` objects (level 0 main, 1 sub; avoid 2) is accepted by `create_from_template.py` but fails `validate_content.py` / `schemas/content.schema.json` for `content` slides. Use it only when sub-levels are required, and expect to skip or adapt schema validation for those slides.
 
 ## Image References
 
@@ -91,116 +22,15 @@ Avoid thin patterns unless the missing object/action is added:
 
 ## URL Priority (Japanese First)
 
-| Priority | URL Format                             |
-| -------- | -------------------------------------- |
-| 1        | `/ja-jp/` Japanese version (if exists) |
-| 2        | `/en-us/` English version (fallback)   |
+Prefer the `/ja-jp/` URL if it exists; fall back to `/en-us/`.
 
 ## URL Hyperlink (Required)
 
-> ⚠️ **Rule**: All URL strings in slides MUST have hyperlinks.
-
-### Target Elements
-
-| Location             | Hyperlink   |
-| -------------------- | ----------- |
-| `footer_url` field   | ✅ Required |
-| URLs in bullets      | ✅ Required |
-| Reference URL slides | ✅ Required |
-| Appendix URLs        | ✅ Required |
-
-### Link Style
-
-| Attribute | Value                          |
-| --------- | ------------------------------ |
-| Color     | Blue (`RGBColor(0, 120, 212)`) |
-| Underline | Yes                            |
-| Hyperlink | Set to URL itself              |
-
-### Anti-patterns
-
-```
-❌ Leave URL as plain text
-❌ Keep link color as black
-❌ URL without hyperlink setting
-```
+> ⚠️ **Rule**: All URL strings in slides MUST have hyperlinks (`footer_url`, URLs in bullets, reference-URL slides, appendix URLs), set to the URL itself, blue (`RGBColor(0, 120, 212)`), underlined.
 
 ### Batch Hyperlink + Title Assignment
 
-When a presentation has many URLs without hyperlinks, process all at once:
-
-1. **Extract all URLs** from the PPTX using regex
-2. **Fetch page titles** for each URL (use `fetch_webpage` or `microsoft_docs_search`)
-3. **Build a URL→Title map** and iterate all runs to add hyperlinks + prepend titles
-
-```python
-# Step 1: Collect unique URLs
-url_pattern = re.compile(r'(https?://[^\s\)）]+)')
-all_urls = set()
-for slide in prs.slides:
-    for shape in slide.shapes:
-        if shape.has_text_frame:
-            for para in shape.text_frame.paragraphs:
-                for run in para.runs:
-                    all_urls.update(url_pattern.findall(run.text))
-
-# Step 2: Build title map (from MCP search results or manual)
-URL_TITLES = {}  # populated from docs search
-
-# Step 3: Apply hyperlinks + titles
-for slide in prs.slides:
-    for shape in slide.shapes:
-        if not shape.has_text_frame:
-            continue
-        for para in shape.text_frame.paragraphs:
-            for run in para.runs:
-                urls = url_pattern.findall(run.text)
-                for url in urls:
-                    url_clean = url.rstrip('/')
-                    if not (run.hyperlink and run.hyperlink.address):
-                        run.hyperlink.address = url_clean
-                    title = URL_TITLES.get(url_clean)
-                    if title and title not in run.text:
-                        run.text = f'{title}\n{url_clean}'
-```
-
-### Verify Hyperlink Count
-
-After processing, always verify:
-
-```python
-count = sum(1 for s in prs.slides for sh in s.shapes
-            if sh.has_text_frame
-            for p in sh.text_frame.paragraphs
-            for r in p.runs
-            if r.hyperlink and r.hyperlink.address)
-print(f'Total hyperlinks: {count}')
-```
-
-## GitHub Commit History (Optional)
-
-> Requires GitHub CLI (`gh`) to be installed.
-
-For schedule/deadline information, fetch GitHub commit history:
-
-```powershell
-gh api "repos/MicrosoftDocs/azure-docs/commits?path=articles/{service}/{file}.md&per_page=5" \
-  --jq '.[] | "\(.commit.author.date | split("T")[0]): \(.commit.message | split("\n")[0])"'
-```
-
-### Slide Format
-
-```json
-{
-  "type": "content",
-  "title": "Document Update History (GitHub)",
-  "items": [
-    "Recent changes to whats-new.md",
-    "2026-01-30: Active-Passive GA, deadline extended",
-    "Source: MicrosoftDocs/azure-docs"
-  ]
-}
-```
+When a presentation has many URLs without hyperlinks: extract all URLs from runs by regex, fetch page titles for each, build a URL→Title map, then iterate all runs to set `run.hyperlink.address` and prepend the title. Afterwards count runs with `hyperlink.address` and confirm the total.
 
 ## Slide Numbers
 
@@ -217,33 +47,7 @@ When a presentation claims that AI, agents, automation, or a platform can perfor
 
 ## Base File Management (★★ Critical)
 
-**Rule**: Always load the **latest user-modified file** as the base for script modifications. Never revert to an earlier version.
-
-**Problem**: If the agent keeps using an old base file (e.g. `v3.pptx`) while the user manually edits later versions (e.g. `v11.pptx`), all manual edits are lost when the agent overwrites the output.
-
-**Correct workflow**:
-
-```
-1. User provides initial PPTX → agent saves as working copy
-2. Agent modifies → saves as vN.pptx → user reviews
-3. User manually edits vN.pptx in PowerPoint → saves
-4. Agent loads vN.pptx (NOT the original) → applies next fix → saves as vN+1.pptx
-```
-
-**Anti-pattern**:
-
-```
-❌ Always loading v3.pptx as base (ignores all manual edits after v3)
-❌ Overwriting the working copy without checking if user modified a later version
-```
-
-**Implementation**: Before each script run, ask or detect which file is the latest:
-
-```python
-import glob, os
-files = sorted(glob.glob('*_v*.pptx'), key=os.path.getmtime, reverse=True)
-latest = files[0]  # Use this as base
-```
+**Rule**: Always load the **latest user-modified file** as the base for script modifications. Never revert to an earlier version. If the agent keeps an old base (e.g. `v3.pptx`) while the user edits `v11.pptx`, all manual edits are lost on overwrite. Before each script run, ask or detect the latest file (e.g. by mtime) and save the result as vN+1.
 
 **PowerPoint Sections**: 自動化手順は [IMPLEMENTATION_PATTERNS.md](IMPLEMENTATION_PATTERNS.md#section-headers-slide-sorter-groups) を参照。
 
@@ -251,37 +55,7 @@ latest = files[0]  # Use this as base
 
 ## Run-Level Text Editing (★ Important)
 
-**Problem**: `shape.text_frame` or `paragraph.text` stores text split across multiple "runs" (formatting segments). A simple `replace()` on paragraph text may fail because the target string is split across runs.
-
-**Example**: The text "Active-Active" might be stored as:
-
-```
-Run 0: "Active-Acti"
-Run 1: "ve"
-```
-
-### Correct Approach
-
-1. **Reconstruct full text** by joining all runs: `full = ''.join(r.text for r in para.runs)`
-2. **Search in full text**, then **modify individual runs**
-3. **Clear extra runs** by setting `run.text = ""`
-
-```python
-# ❌ NG: paragraph-level replace (fails on split runs)
-for para in tf.paragraphs:
-    if old_text in para.text:
-        para.text = para.text.replace(old_text, new_text)  # Loses formatting!
-
-# ✅ OK: run-level editing (preserves formatting)
-for para in tf.paragraphs:
-    full = ''.join(r.text for r in para.runs)
-    if old_text in full:
-        para.runs[0].text = new_text
-        for r in para.runs[1:]:
-            r.text = ""
-```
-
-Run-level edits with nontrivial logic belong in a `.py` file, not inline `python -c` (shell escaping breaks f-strings and pipes).
+Text is split across runs, so a paragraph-level `replace()` fails or loses formatting. Join `r.text` of all runs, search in the full text, put the replacement in `runs[0]`, and blank the remaining runs. Run-level edits with nontrivial logic belong in a `.py` file, not inline `python -c` (shell escaping breaks f-strings and pipes).
 
 ## Factual Accuracy in Technical Content (★ Important)
 
@@ -294,69 +68,14 @@ Run-level edits with nontrivial logic belong in a `.py` file, not inline `python
 | "customer-controlled migration" | 自動移行             | お客様操作による移行                     |
 | "no action required"            | 完全放置でOK         | お客様操作は不要（スクリプト更新は必要） |
 
-### When in Doubt
-
-1. **Quote the original text** (italic, gray, small font) on the slide
-2. **Add "詳細はSRにて"** for items where the exact customer action is unclear
-3. **Never assert certainty** when the source says "予定" / "anticipated"
+When in doubt: quote the original text on the slide (italic, gray, small), add "詳細はSRにて" where the exact customer action is unclear, and never assert certainty when the source says "予定" / "anticipated".
 
 ## Layout & Visibility (COM Automation)
 
-COM Automation (`win32com`) でスライドを組むときのレイアウト・視認性ルール。
-
-### Dynamic Sizing — sw/sh ベースで計算する
-
-固定値 (`left=500`, `width=420` 等) はスライドサイズ次第ではみ出す。
-`sw` (SlideWidth) と `sh` (SlideHeight) から動的に計算する。
-
-```python
-# NG: 固定値 → sw=720 で right=920 にはみ出す
-rect(slide, 500, 120, 420, 220, WHITE)
-
-# OK: sw から逆算して右マージン 48pt を確保
-card_w = (sw - margin_left - margin_right - gap) / 2
-rect(slide, left, 120, card_w, 220, WHITE)
-```
-
-### Mascot / Character Placement
-
-全スライドで同じ位置に配置すると単調になる。スライドの役割に応じて位置・サイズを変える。
-
-| スライド種別    | 配置例                   | サイズ目安 |
-| --------------- | ------------------------ | ---------- |
-| 表紙            | 右下                     | 200-220    |
-| 情報パネル      | 左中央 or 右下           | 150-180    |
-| クロージング    | 右上 or 中央下           | 180-200    |
-| カード 2 列     | 右上（小） or 右下（小） | 100-120    |
-| 宣伝 (Appendix) | 左中央（QR の隣など）    | 80-100     |
-
-### Overlay Opacity for Background Images
-
-背景画像の上にテキストを載せるとき、半透明オーバーレイが薄いとテキストが溶ける。
-
-| 用途                     | 推奨 alpha    | 備考                         |
-| ------------------------ | ------------- | ---------------------------- |
-| タイトル（大きい白文字） | 0.55-0.65     | 44pt+ なら多少薄くても読める |
-| 本文・案内テキスト       | **0.70-0.80** | 16-18pt で視認性を確保       |
-| 小さい補足テキスト       | **0.75+**     | 13pt は特に注意              |
-
-### Operational Text → Slide Notes
-
-「差し替えてください」「REPLACE EACH EVENT」等の運営向け説明テキストはスライド本文に置かない。
-投影で映えるデザインだけをスライド面に残し、運営情報は `slide.NotesPage` に書く。
-
-```python
-def set_notes(slide, text):
-    slide.NotesPage.Shapes.Placeholders(2).TextFrame.TextRange.Text = text
-
-set_notes(slide, (
-    "【運営ノート】\n"
-    "■ 差し替え箇所\n"
-    "  ・タイトル → 回番号に変更\n"
-    "■ 進行メモ\n"
-    "  ・BGM を流しながら表示"
-))
-```
+- Compute positions from `sw` (SlideWidth) / `sh` (SlideHeight), not fixed values (`left=500, width=420` overflows when sw=720).
+- Vary mascot/character position and size per slide role (cover: bottom right ~200-220; info panel ~150-180; card 2-col ~100-120; appendix ~80-100) instead of repeating one spot.
+- Semi-transparent overlay on background images: alpha 0.55-0.65 for 44pt+ titles, **0.70-0.80** for 16-18pt body, **0.75+** for 13pt notes.
+- Operational text ("差し替えてください", "REPLACE EACH EVENT") goes to `slide.NotesPage.Shapes.Placeholders(2).TextFrame.TextRange.Text`, never on the slide face.
 
 ### Automated Quality Checks (Done Criteria)
 

@@ -35,22 +35,7 @@ In CI, a nonempty secret is not proof of a valid PAT. Verify publisher authoriza
 
 ## Login and Publish
 
-```bash
-# Login (first time or when token expires)
-npx @vscode/vsce login <publisher-id>
-
-# Verify the PAT used by this terminal before publish
-npx --yes @vscode/vsce verify-pat <publisher-id> -p "$env:VSCE_PAT"
-
-# Publish an already-built VSIX (prevents packaging the wrong artifact)
-npx @vscode/vsce publish -i ./my-extension-1.0.0.vsix
-
-# Resume an explicitly requested publish idempotently, not as a read-only check
-npx @vscode/vsce publish -i ./my-extension-1.0.0.vsix --skip-duplicate
-
-# Pre-release channel (same flag for package)
-npx @vscode/vsce publish --pre-release
-```
+Commands: `npx @vscode/vsce login <publisher-id>`; `verify-pat` as above; publish an already-built VSIX with `npx @vscode/vsce publish -i ./<name>-<version>.vsix` (prevents packaging the wrong artifact); resume an explicitly requested publish idempotently (not as a read-only check) with `--skip-duplicate`; pre-release channel with `--pre-release` (same flag for package).
 
 > `vsce` option names vary by version. For an existing VSIX, prefer the documented `-i` input option. If syntax must be checked, run help only in a process without `VSCE_PAT`; the help output itself can disclose the effective token, including to private tool logs.
 
@@ -70,14 +55,7 @@ npx @vscode/vsce publish --pre-release
 - Release and Pre-release share one extension ID, one listing and one README: the Marketplace page shows the latest published version's README to everyone, so write a channel-neutral section (no hard-coded versions, no "this branch") and keep it identical on both branches. Use one vocabulary (Stable / Pre-release) in UI, errors and docs; the in-product switch should run `extension.open` with the extension ID (the details page hosts Switch to Pre-Release/Release Version), falling back to the fixed Marketplace URL only if it throws. CLI: `code --install-extension <id> --pre-release --force` and, to return, `code --install-extension <id> --force` without a version; verify both in a throwaway `--extensions-dir`. Keep the pre-release version above the release one.
 - If a pre-release must auto-register itself in `enable-proposed-api` (user-level `~/.vscode/argv.json`, not the user-data folder; JSONC, restart required, a window reload does not apply it), gate it by Production mode, local desktop builds only, an opt-out setting and a confirmation on the manual path. Edit only when the file strictly parses as an object after dropping comments/trailing commas; refuse duplicate keys; insert text instead of re-serializing so comments survive; require the re-parsed result to equal the original plus exactly the new entry; re-read right before the atomic replace and re-plan on change; sanitize paths in logs. Atomic replace prevents corruption, not lost concurrent edits.
 
-```bash
-# List files that will be included
-npx @vscode/vsce ls
-
-# Create VSIX without publishing (for inspection)
-mkdir -p artifacts/vsix
-npx @vscode/vsce package --out artifacts/vsix/my-extension-1.0.0.vsix
-```
+Use `npx @vscode/vsce ls` to list included files and `vsce package --out artifacts/vsix/<name>-<version>.vsix` to build without publishing.
 
 Use the repository's release hygiene test for payload safety. Besides checking
 paths, compare packaged runtime, Webview JS/CSS, locales and icons with the same
@@ -137,42 +115,13 @@ Do not add Marketplace/version/install badges that imply publication before the 
 - Failed `npm ci` can leave local dependencies incomplete. If offline restore lacks a locked tarball, export that exact public-registry tarball from the verified CI run separately from the VSIX, match its bytes to the lockfile integrity, then use `npm cache add <tarball> --offline` and `npm ci --offline` with the approved registry configuration. Verify local compilation and remove recovery copies. For artifacts under dot-directories, set `include-hidden-files: true` only with a narrowly allowlisted upload path and `if-no-files-found: error`; never enable broad hidden-directory uploads that could expose credentials.
 - Prefer an exact archive allowlist for small extensions, not only forbidden-pattern checks, and run it automatically after every package. Verify `extension/package.json`, compiled entry points, locale bundles, icon, license, and every linked README are present while `src/`, tests, sourcemaps, debug logs, private storage snapshots, and generator scripts are absent. Account for `vsce` normalizing `README.md` to `readme.md` and extension `LICENSE` to `LICENSE.txt`; pin the observed archive names.
 
-```javascript
-const expected = new Set([
-  "extension/package.json",
-  "extension/out/extension.js",
-]);
-const actual = new Set(zipEntries);
-const missing = [...expected].filter((name) => !actual.has(name));
-const unexpected = [...actual].filter((name) => !expected.has(name));
-if (missing.length || unexpected.length) {
-  throw new Error(
-    `VSIX payload mismatch: missing=${missing}; unexpected=${unexpected}`,
-  );
-}
-```
+Compare the set of ZIP entries with the expected set and fail on any missing or unexpected name (print names only).
 
 Build the full expected set from the extension's actual runtime contract (manifest-derived entrypoint plus intentionally packaged assets); do not weaken the comparison to a size check or forbidden glob alone.
 
 ## Isolated Install Gate
 
-Do not treat a development-host launch as proof that the VSIX installs. After exact payload verification, install the **same artifact** into an isolated test profile and list extensions with versions:
-
-```typescript
-await runVSCodeCommand(["--install-extension", vsix, "--force"], {
-  version: minimumVscodeVersion,
-  cachePath: testCache,
-  reuseMachineInstall: false,
-});
-const { stdout } = await runVSCodeCommand(
-  ["--list-extensions", "--show-versions"],
-  {
-    version: minimumVscodeVersion,
-    cachePath: testCache,
-    reuseMachineInstall: false,
-  },
-);
-```
+Do not treat a development-host launch as proof that the VSIX installs. After exact payload verification, install the **same artifact** into an isolated test profile (`--install-extension <vsix> --force` with disposable `--user-data-dir` / `--extensions-dir`, pinned to the minimum supported VS Code version, never reusing the machine install) and list extensions with versions (`--list-extensions --show-versions`).
 
 Require the exact lowercase `<publisher>.<name>@<version>` line. For an activation smoke, also launch the host against the same disposable roots, and seed a legacy store (for example a record without a newly added field next to one with an explicit value) so the real startup path proves the migration, the preserved explicit value and the one-time notice marker. Keep that smoke as a repo script that exits non-zero on failure and run it as a release gate for every channel; read the host's logs for the extension's own activation line (`_doActivateExtension <id> … onStartupFinished`); filter error lines by the extension ID, because host-internal discovery errors can appear in the same logs and are not the extension's. Stop only processes whose command line contains the unique disposable root name, then delete the root. For a channel that edits user-level host configuration to enable a proposed API, switch that opt-in off in the disposable profile and confirm the real configuration file's hash is unchanged. A strong local release gate is: dependency audit → unit/Extension Host tests → package → exact ZIP verification → isolated install → behavior-scoped live smoke for changed external integrations. The live smoke must use that same VSIX in disposable user-data/extensions roots and observe the real result; a resolved command or dispatch status is insufficient when the contract requires a downstream response. Derive the VSIX filename from manifest name/version so version bumps cannot leave scripts or docs pointing to a stale artifact.
 
@@ -187,15 +136,7 @@ Require the exact lowercase `<publisher>.<name>@<version>` line. For an activati
 
 ## Local VSIX Artifact Hygiene
 
-Store generated `.vsix` files under `artifacts/vsix/` (see SKILL.md) and prune old local builds automatically; keeping the latest 10 is usually enough for rollback and spot-checking.
-
-```powershell
-$vsixDir = "artifacts/vsix"
-Get-ChildItem $vsixDir -Filter "my-extension-*.vsix" |
-  Sort-Object { [version]($_.BaseName -replace '^my-extension-', '') } -Descending |
-  Select-Object -Skip 10 |
-  Remove-Item -Force
-```
+Store generated `.vsix` files under `artifacts/vsix/` and prune old local builds automatically (sort by parsed version, keep the latest 10 for rollback and spot-checking).
 
 If the project ships multiple package variants such as a release VSIX and a dev/coexistence VSIX, keep **all** of them under `artifacts/vsix/` except the one release artifact you intentionally attach. Apply the same hygiene checks to every variant so the smaller test build does not silently diverge from the release payload.
 
@@ -262,55 +203,24 @@ If a blocker appears after the version bump, report the state separately:
 
 ## GitHub Release After Marketplace Publish
 
-When attaching the VSIX to a GitHub Release, pin the release to a full commit SHA if you use `--target`. Short SHAs can be rejected by the GitHub API.
-
-```powershell
-$full = git rev-parse HEAD
-gh release create v1.0.0 .\artifacts\vsix\my-extension-1.0.0.vsix --target $full --title "v1.0.0 - Release title" --notes-file .\release-notes-v1.0.0.md
-```
+When attaching the VSIX to a GitHub Release, pin the release to a full commit SHA if you use `--target` (`git rev-parse HEAD`); short SHAs can be rejected by the GitHub API. Use `gh release create vX.Y.Z <vsix> --target <full-sha> --title ... --notes-file ...`.
 
 If you already calculate the VSIX checksum locally, record the **size** and
-**SHA256 digest** in the release notes too. GitHub Release asset metadata then
+**SHA256 digest** (`Get-Item`, `Get-FileHash -Algorithm SHA256`) in the release notes too. GitHub Release asset metadata then
 becomes an independent proof of exactly which artifact was published, which is
 useful when Marketplace metadata is still stale right after publish.
 
-```powershell
-$vsix = ".\artifacts\vsix\my-extension-1.0.0.vsix"
-Get-Item $vsix | Select-Object Name, Length
-Get-FileHash $vsix -Algorithm SHA256 | Select-Object Hash
-```
-
 Verify the GitHub Release and remote tag independently while Marketplace
-validation or metadata propagation is pending:
-
-```powershell
-gh release view vX.Y.Z --json "tagName,name,url,isDraft,isPrerelease,publishedAt"
-git ls-remote --tags origin vX.Y.Z
-```
+validation or metadata propagation is pending (`gh release view vX.Y.Z --json tagName,url,isDraft,isPrerelease,publishedAt`; `git ls-remote --tags origin vX.Y.Z`).
 
 Record submission and public availability separately until the Release Completion
 Contract passes; do not use duplicate-safe publish as a verification command.
-
-## Marketplace URLs
-
-- **Your extensions**: `https://marketplace.visualstudio.com/manage/publishers/<publisher-id>`
-- **Published extension**: `https://marketplace.visualstudio.com/items?itemName=<publisher>.<extension>`
 
 ## PAT Security & Persistence
 
 ### Persist VSCE_PAT safely (Windows)
 
-```powershell
-# 1. Set for the current terminal session (type directly – never paste into chat!)
-$env:VSCE_PAT = "<your-pat>"
-
-# 2. Persist to User environment variables (survives reboots)
-[Environment]::SetEnvironmentVariable("VSCE_PAT", $env:VSCE_PAT, "User")
-
-# 3. Verify without revealing the value
-if ($env:VSCE_PAT) { "present (length: $($env:VSCE_PAT.Length))" } else { "missing" }
-```
-
+Type the PAT directly into the terminal (never paste into chat), set `$env:VSCE_PAT`, persist it with `[Environment]::SetEnvironmentVariable("VSCE_PAT", $env:VSCE_PAT, "User")`, and verify only presence/length.
 > ⚠️ `SetEnvironmentVariable` does **not** update already-open terminals or VS Code child processes; reload the value as shown in [Authentication](#authentication).
 
 If you control the repository workflow, a small wrapper script can validate the Process `VSCE_PAT`, fall back to the User value when VS Code still holds a stale one, and then forward `verify-pat` / `show` / `publish`.
@@ -331,44 +241,9 @@ If you control the repository workflow, a small wrapper script can validate the 
 
 ## .vscodeignore – Recommended Exclusion Patterns
 
-Keep the published VSIX small and free of dev-only artefacts:
+Keep the published VSIX small and free of dev-only artefacts. Typical exclusions: `src/**`, `**/*.ts` (with `!out/**`), `**/*.map`, tsconfig/eslint config, `.vscode/**`, `.vscode-test/**`, `.playwright-mcp/**`, `.github/**`, `node_modules/**` (see below), dev-only content (`docs/**`, `output*/**`, `research/**`, `session/**`, `FULL_SPECIFICATION.md`, `AGENTS.md`), `artifacts/**` (exclude secondary docs only if no shipped link needs them), large demo media, and `*.vsix`.
 
-```ignore
-# Source & config (already compiled to out/)
-src/**
-**/tsconfig.json
-**/.eslintrc.json
-**/*.map
-**/*.ts
-!out/**
-
-# Dev tooling
-.vscode/**
-.vscode-test/**
-.playwright-mcp/**
-.github/**
-node_modules/**
-
-# Dev-only content (never ship to users)
-docs/**
-output/**
-output_sessions/**
-research/**
-session/**
-FULL_SPECIFICATION.md
-AGENTS.md
-
-# Local artifacts (exclude secondary docs only if no shipped link needs them)
-artifacts/**
-
-# Large or unnecessary assets
-images/demo-animated.gif
-*.vsix
-```
-
-> **Tip**: Run `npx @vscode/vsce ls` to preview exactly what will be packaged
-> before running `vsce package` or `vsce publish`. Packages listed only in
-> `devDependencies` are excluded automatically.
+> **Tip**: `npx @vscode/vsce ls` previews exactly what will be packaged. Packages listed only in `devDependencies` are excluded automatically.
 
 > **Gotcha**: `vsce ls --packagePath foo.vsix` does not enumerate entries; for
 > packaged VSIX verification (e.g. confirming `node_modules/**` is excluded),
@@ -444,11 +319,6 @@ If the VSIX exists but ZIP inspection fails, check whether `node` / `vsce` is
 still writing the file. Once no package process remains, delete the corrupt
 artifact, rebuild with a deterministic output path, and inspect that rebuilt
 file instead of reusing the partial archive.
-
-```powershell
-Get-ChildItem artifacts/vsix/my-extension-1.0.0.vsix |
-  Select-Object Length, LastWriteTime
-```
 
 If the extension manifest references icons such as `icon.png` for the Marketplace
 tile and `icon.svg` for activity bar or command UI, add a release check that

@@ -1,6 +1,6 @@
 ---
 name: export-knowledge
-description: "Reusable learnings: セッション中の再利用知見を構造化し、ドメイン別（microsoft / copilot など）に振り分けて出力。Use when: knowledge, lessons learned, 知見化。作業ログは export-session-log、対話再現は export-copilot-session-dialogue を使う"
+description: "Reusable learnings: セッション中の再利用知見を構造化し、ドメイン別（microsoft / copilot など）に振り分けて出力。Use when: knowledge, lessons learned, 知見化。作業ログ・対話再現は対象外"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -15,15 +15,12 @@ metadata:
 
 # export knowledge
 
-このセッションで得られた知見を構造化してエクスポートします。
-ドメインを自動判定し、適切な出力先に振り分けます。
+このセッションで得られた知見を構造化し、ドメインを自動判定して適切な出力先へ振り分けてエクスポートする。
 
 ## Core Contract
 
-- セッション知見を `microsoft` または `copilot` ドメインへ振り分ける
-- primary category を 1 つ選び、残りは tags に回す
-- Markdown と index の両方を更新する
-- 判定に迷う場合だけユーザー確認する
+- セッション知見を `microsoft` または `copilot` ドメインへ振り分け、primary category を 1 つ選び残りは tags に回す
+- Markdown と index の両方を更新する。判定に迷う場合だけユーザー確認する
 
 ## Domain Routing
 
@@ -39,17 +36,9 @@ metadata:
 | **microsoft** | `$env:EXPORT_KNOWLEDGE_MICROSOFT_DIR\{category}\` |
 | **copilot** | `$env:EXPORT_KNOWLEDGE_COPILOT_DIR\{category}\` |
 
-- 判定に迷う場合はユーザーに確認
-- 1セッションで両ドメインの知見がある場合は、それぞれ個別にエクスポート
+- 判定に迷う場合はユーザーに確認。1セッションで両ドメインの知見がある場合は、それぞれ個別にエクスポート
 - 対応する環境変数が未設定または path が存在しない場合は、workspace/local が明示されたときだけ `{workspace}/_output-knowledge/{domain}/{category}/` を使い、それ以外は作成前に確認する
-
-### 出力先の上書き
-
-| 条件                        | 出力先                                      |
-| --------------------------- | ------------------------------------------- |
-| デフォルト                  | 上記ドメイン別の環境変数。未設定または path 不在なら、workspace/local の明示がない限り確認 |
-| 「workspace」「ローカル」等 | `{workspace}/_output-knowledge/{domain}/{category}/` |
-| パス指定あり                | 指定パス                                    |
+- 「workspace」「ローカル」等の指定時は `{workspace}/_output-knowledge/{domain}/{category}/`、パス指定ありなら指定パスを使う（ユーザー指定が最優先）
 
 ## Categories
 

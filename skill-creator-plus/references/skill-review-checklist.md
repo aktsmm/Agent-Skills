@@ -32,70 +32,19 @@ Checklist for reviewing and improving SKILL.md files.
 | ⚠️ Warning  | 150-300 | Consider splitting       |
 | ❌ Too Long | > 300   | Must split to references |
 
-**Source:** [GitHub Docs - Adding repository custom instructions](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions)
-
-> "Instructions must be no longer than 2 pages."
-
 ### Progressive Disclosure
 
-→ See [skill-structure.md > Progressive Disclosure](skill-structure.md#progressive-disclosure) for the 3-level loading system.
-
-**Pattern: Keep SKILL.md lean, move details to references.**
-
-```
-❌ Bad: 400-line SKILL.md with all details inline
-✅ Good: 120-line SKILL.md + references/detailed-guide.md
-❌ Bad: detail moved out but SKILL.md has no link or trigger words (the reference is never loaded)
-✅ Good: one Key References row + trigger words in `description`
-```
+See [skill-structure.md](skill-structure.md#progressive-disclosure). A reference moved out of SKILL.md with no link or trigger words is never loaded: keep one Key References row plus trigger words in `description`.
 
 ## Content Quality
 
-### Skill Archetype Fit
-
-Before reviewing wording, identify the primary kind of skill:
-
-- Library / API reference
-- Product verification
-- Data fetching / analysis
-- Business process automation
-- Code scaffolding / templates
-- Code quality / review
-- CI/CD / deployment
-- Runbook / debugging
-- Infrastructure operations
-
-If it claims several at once, split it or move secondary behavior into references. Keep its own responsibility crisp and self-contained rather than delegating parts to another skill.
-
 ### Frontmatter
 
-```yaml
----
-name: skill-name # Required
-description: "..." # Required - include trigger conditions
-license: CC BY-NC-SA 4.0 # Required for self-authored skills
-metadata: # Required for self-authored skills
-  author: <author> (<profile-url>)
----
-```
-
-**Description must answer:**
-
-- What does this skill do?
-- When should it be triggered?
+`name` and `description` required (description answers what it does and when to trigger it). Self-authored skills also need `license` and `metadata.author` (`<author> (<profile-url>)`).
 
 ### Body Structure
 
-| Section          | Required      | Notes                      |
-| ---------------- | ------------- | -------------------------- |
-| `# Title`        | ✅            | Match skill name           |
-| `## When to Use` | ✅            | Trigger conditions (brief) |
-| Core workflow    | ✅            | Main instructions          |
-| `## References`  | If applicable | Links to references/ files |
-
-### What NOT to Include
-
-→ See [skill-structure.md > What NOT to Include](skill-structure.md#what-not-to-include) for the complete list.
+`# Title` matching the skill name, `## When to Use` (brief triggers), core workflow, and `## References` links when applicable.
 
 ### Gotchas and Verification
 
@@ -109,84 +58,14 @@ Check for:
 - setup state such as `config.json` when a missing channel, environment, or destination should trigger a user question
 - bundled Office assets, especially `.pptx`, are inspected inside the ZIP package (`docProps/custom.xml`, `docProps/core.xml`, slides, notes), not only by visible slide text; remove sensitivity labels, personal emails, author names, tenant IDs, and local paths before public or reusable skill packaging
 
-## References Organization
-
-### When to Create references/
-
-| Condition                 | Action                       |
-| ------------------------- | ---------------------------- |
-| Section > 50 lines        | Move to references/          |
-| Multiple variants/options | Split by variant             |
-| Domain-specific schemas   | Separate reference file      |
-| Detailed examples         | Move to references/examples/ |
-
-### Naming Convention
-
-```
-references/
-├── {topic}.md           # General pattern
-├── {variant-name}.md    # For variants (aws.md, gcp.md)
-├── examples/            # Example files
-└── schemas/             # Schema definitions
-```
-
 ## Common Issues
 
-### Issue 1: SKILL.md Too Long
+- **SKILL.md too long** (>300 lines): move sections over ~50 lines to `references/{name}.md` and leave a summary + link; variants and domain schemas get their own file.
+- **Vague description or missing triggers**: add file patterns (`.pdf`, `.agent.md`), task keywords, and context conditions, not only what the skill is.
+- **Duplicate content** between SKILL.md and references: one place only; procedure in SKILL.md, detail in references.
+- **Obvious guidance without gotchas**: replace generic advice with specific failure avoidance, e.g. a UI success banner appears before backend processing finishes; two systems expose similar identifiers so name the canonical join key; append-only history tables need an explicit active-row rule.
 
-**Symptoms:** > 300 lines, scrolling required to find key info
-
-**Fix:**
-
-1. Identify sections > 50 lines
-2. Create `references/{section-name}.md`
-3. Replace with summary + link: `→ See [references/{name}.md](references/{name}.md)`
-
-### Issue 2: Vague Description
-
-**Symptoms:** Description says what skill does, not when to use it
-
-**Bad:**
-
-```yaml
-description: "Processes PDF files"
-```
-
-**Good:**
-
-```yaml
-description: "Extract text, rotate pages, and fill forms in PDF files. Use when working with .pdf documents for text extraction, page manipulation, or form automation."
-```
-
-### Issue 3: Duplicate Content
-
-**Symptoms:** Same information in SKILL.md and references/
-
-**Fix:** Information should live in ONE place only. Keep procedural instructions in SKILL.md, move detailed reference material to references/.
-
-### Issue 4: Missing Trigger Conditions
-
-**Symptoms:** Skill doesn't activate when expected
-
-**Fix:** Add specific triggers to description:
-
-- File patterns (`.pdf`, `.agent.md`)
-- Task keywords ("extract text", "rotate page")
-- Context conditions ("when working with...")
-
-### Issue 5: Obvious Guidance Without Gotchas
-
-**Symptoms:** The skill says what any capable agent would already do, but omits the edge cases that caused past failures.
-
-**Fix:** Replace generic advice with specific gotchas, verification checks, or reusable scripts.
-
-Good examples:
-
-- "A UI success banner can appear before backend processing finishes; verify the persisted state."
-- "Two systems expose similar request identifiers; document the canonical join key."
-- "Append-only history tables need an explicit rule for choosing the active row."
-
-### Issue 6: Not Self-Contained (Hidden Dependencies)
+### Not Self-Contained (Hidden Dependencies)
 
 **Symptoms:** Skill works in source repo but breaks when copied / synced elsewhere. Hard reference to a sibling skill, workspace file outside the skill folder, env-specific path (`<local-path>\...`), customer name, tenant ID, or `~/.copilot/skills/...` link.
 
@@ -206,35 +85,6 @@ Good examples:
 
 **Fix:** Bundle the knowledge into `references/` or `scripts/`. Abstract env-specific values to placeholders or arguments. Keep registry-style references as strings, but ensure the skill itself runs without them.
 
-## Review Template
+## Review Output
 
-```markdown
-## SKILL.md Review: {skill-name}
-
-### Metrics
-
-- [ ] Line count: \_\_\_ (target: < 150)
-- [ ] Frontmatter valid: Yes/No
-- [ ] Description has triggers: Yes/No
-- [ ] Primary archetype: **\_\_**
-
-### Structure
-
-- [ ] Progressive disclosure applied
-- [ ] No auxiliary docs (README, CHANGELOG)
-- [ ] References properly linked
-
-### Content
-
-- [ ] Single responsibility (SRP)
-- [ ] No duplicate information
-- [ ] Examples minimal but sufficient
-- [ ] Gotchas are specific and actionable
-- [ ] Verification path is explicit
-- [ ] Baseline validation record is complete; helper/package commands ran only when relevant
-
-### Action Items
-
-1. ...
-2. ...
-```
+Report: line count, frontmatter/trigger validity, primary archetype, progressive disclosure and reference links, duplicates, specific gotchas, explicit verification path, baseline validation record (helper/package commands only when relevant), then numbered action items.

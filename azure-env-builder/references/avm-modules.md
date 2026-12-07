@@ -4,18 +4,6 @@ Azure Verified Modules の推奨モジュール一覧。表のバージョンは
 
 各 reference のコード例の `:x.y.z` は例示時点の版で、表より古いことがある。0.x 系はマイナー版でもパラメーターが変わるため、版を上げるときは各モジュールの README で params を確認する。
 
-## 使用方法
-
-```bicep
-// Bicep Registry から直接参照
-module example 'br/public:avm/res/storage/storage-account:0.31.0' = {
-  name: 'exampleDeployment'
-  params: { ... }
-}
-```
-
----
-
 ## カテゴリ別モジュール一覧
 
 ### 🌐 ネットワーク
@@ -185,67 +173,6 @@ module example 'br/public:avm/res/storage/storage-account:0.31.0' = {
 | `avm/ptn/lz/sub-vending`                      | サブスクリプション発行  | 0.8.0          |
 | `avm/ptn/azd/container-apps-stack`            | Container Apps スタック | 0.4.0          |
 | `avm/ptn/data/private-analytical-workspace`   | 分析ワークスペース      | 0.1.2          |
-
----
-
-## 使用例
-
-### VM + カスタムスクリプト
-
-```bicep
-module vm 'br/public:avm/res/compute/virtual-machine:0.21.0' = {
-  name: 'vmDeployment'
-  params: {
-    name: 'vm-app-${environment}'
-    vmSize: 'Standard_D4s_v5'
-    imageReference: {
-      publisher: 'Canonical'
-      offer: '0001-com-ubuntu-server-jammy'
-      sku: '22_04-lts-gen2'
-      version: 'latest'
-    }
-    osType: 'Linux'
-    nicConfigurations: [
-      {
-        ipConfigurations: [
-          { subnetResourceId: subnetId }
-        ]
-      }
-    ]
-    adminUsername: 'azureuser'
-    disablePasswordAuthentication: true
-    publicKeys: [
-      { path: '/home/azureuser/.ssh/authorized_keys', keyData: sshPublicKey }
-    ]
-    // cloud-init でアプリ初期化
-    customData: loadFileAsBase64('scripts/vm-init/app-init.yaml')
-  }
-}
-```
-
-### Private Endpoint 付き Storage
-
-```bicep
-module storage 'br/public:avm/res/storage/storage-account:0.31.0' = {
-  name: 'storageDeployment'
-  params: {
-    name: 'st${workloadName}${environment}'
-    skuName: 'Standard_LRS'
-    kind: 'StorageV2'
-    privateEndpoints: [
-      {
-        subnetResourceId: subnetId
-        service: 'blob'
-        privateDnsZoneGroup: {
-          privateDnsZoneGroupConfigs: [
-            { privateDnsZoneResourceId: blobPrivateDnsZoneId }
-          ]
-        }
-      }
-    ]
-  }
-}
-```
 
 ---
 

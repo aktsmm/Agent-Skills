@@ -40,26 +40,4 @@ When one document contains both current state and history, do not search the ent
 
 This prevents an old `pending` record from being revived as current work.
 
-## Example IR Schema
-
-```json
-{
-  "document": {
-    "title": "string (required)",
-    "sections": [
-      {
-        "heading": "string (required)",
-        "content": "string (required)",
-        "subsections": ["array (optional)"]
-      }
-    ],
-    "metadata": {
-      "author": "string",
-      "version": "string",
-      "created": "ISO8601 date"
-    }
-  }
-}
-```
-
 Test each stage independently: fixtures of IR → expected output for Transform, invalid IR → rejection for Validate.

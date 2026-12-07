@@ -24,7 +24,7 @@ Browser automation through the current runtime's supported controls.
 
 - **API / CLI を先に検討**: 公式 API（YouTube Data API、Microsoft Graph、GitHub API 等）や CLI で read/write が完結するならそちらを優先し、UI が脆い兆候（native file chooser / shadow DOM / 多段ウィザード / レンダラーを止める modal）で固執せず切り替える（例: YouTube Studio UI → `captions.insert`）
 - **URL の生存確認は HTTP client で行うが、dead 判定だけはブラウザまでエスカレートする**。確実な消失の証拠は HTTP 404 / 410 だけ。403 は bot ブロック、timeout は一過性、SSL の `unable to get local issuer certificate` は中間 CA を返さないサーバーで起きる（ブラウザと .NET/schannel は AIA で自動補完するが Python `ssl` はしない）。`Invoke-WebRequest -Uri <url> -Method Get` またはブラウザで裏取りしてから結論を出す
-- PowerPoint / Loop / Dynamics 365 の expense entry 画面など専用 skill がある UI は、該当 skill の操作ルールを優先する
+- PowerPoint / Loop / Dynamics 365 の expense entry 画面など専用の操作ルールがある UI は、この skill の対象外
 - 認証情報、秘密情報、MFA 応答をチャットで受け取らない。必要な入力はブラウザ上でユーザーに処理してもらう。ユーザー操作の後は、リカバリーコード・token・password を表示し得る画面の本文を読まず URL（`/json/list`）だけで状態を確かめる。「完了」の申告後も確定前の秘密表示画面が残っていることがある
 - 例外: CDP仮想認証機は、対象サイト・アカウント・credential運用が明示承認され、組織・サイトの認証方針が許す場合だけ使う。対応UIだけで利用可能とせず、登録済みcredentialとowned targetを確認する。登録・削除・秘密鍵取得／保存は操作と保存先を別途承認対象にし、MFA要求や拒否の回避には使わない。詳細は [references/instructions/webauthn-virtual-authenticator.md](references/instructions/webauthn-virtual-authenticator.md) を参照する
 
@@ -45,8 +45,7 @@ Browser automation through the current runtime's supported controls.
 | Direct CDP WebSocket                      | A verified lower-level route is needed            | Pin target ID; do not bypass ownership or recovery limits          |
 | Available computer-use controls          | Supported browser controls cannot reach a necessary UI | Verify owned window and current screenshot; announce required foreground activation, never promise background input. These tools usually return images only and cannot save files: for saved screenshots of Electron/VS Code, use CDP instead |
 
-既存ブラウザ CDP の起動、profile 確認、port drift、認証 URL encode、スクリーンショット取得は [references/instructions/cdp-existing-browser.md](references/instructions/cdp-existing-browser.md) を参照する。
-直接 WebSocket CDP の起動フラグ、`websocket-client` 接続、SPA hash navigation、virtual scroll 操作は [references/instructions/cdp-direct-websocket.instructions.md](references/instructions/cdp-direct-websocket.instructions.md) を参照する。
+CDP の詳細は下の Reference Map を参照する。
 
 ## Core Loop
 
@@ -59,13 +58,13 @@ Browser automation through the current runtime's supported controls.
 
 Keep one working control route instead of repeatedly switching MCP/CLI/CDP. Batch independent reads and return compact results; use full snapshots or screenshots at meaningful visual checkpoints, not after every read. Never batch input or editing actions (typing, key presses, clicks that change the draft) into one parallel call group: they interleave and corrupt the text; run them one at a time and read the field back. A control missing from a static HTTP or markdown fetch is not evidence it is missing from the page: registration widgets, login-gated parts and script-rendered parts need the rendered DOM or a screenshot before you report them absent.
 
-For coordinate-based actions, use a current screenshot and map any crop/scale to the input coordinate frame. Re-observe after navigation, scrolling, resize, or modal/layout changes. Inspect unknown branches, permission prompts, and consequential-action boundaries before continuing; do not batch past them. See [OpenAI computer use guidance](https://developers.openai.com/api/docs/guides/tools-computer-use#run-safely). Never locate a control by an offset from its text label when a destructive control (trash, delete, remove) sits beside it: use the control's accessible name (for example `Edit <item>`); if an unexpected delete confirmation opens, Cancel it and re-read that the item still exists before continuing.
+For coordinate-based actions, use a current screenshot and map any crop/scale to the input coordinate frame. Re-observe after navigation, scrolling, resize, or modal/layout changes. Inspect unknown branches, permission prompts, and consequential-action boundaries before continuing; do not batch past them. Never locate a control by an offset from its text label when a destructive control (trash, delete, remove) sits beside it: use the control's accessible name (for example `Edit <item>`); if an unexpected delete confirmation opens, Cancel it and re-read that the item still exists before continuing.
 
 For downloads, save a durable extension-bearing copy before context/runner cleanup and verify its bytes/content, not its browser-history name or icon; see [download handling](references/instructions/ui-fallbacks.md#durable-downloads-and-guid-filenames).
 
 Wait for required controls or an explicit empty state. A title, route or tab-click success proves neither authentication nor that the selected view matches rendered rows. Distinguish parse failure from empty data: preserve raw text, normalize observed invisible label characters only in an extraction copy, and test explicit zero, missing fields and mismatched IDs through the collector. Never inject an expected ID to pass validation. A readiness deadline ends in unverified state, not inferred logout.
 
-UI verification では、操作前に期待する state と確認方法を決める。成功 toast やボタン押下だけを成功判定にせず、DOM、URL、永続化された一覧行、API の read 結果、または screenshot / trace などの証跡で確認する。
+操作前に期待する state と確認方法を決める。成功 toast やボタン押下だけを成功判定にせず、DOM、URL、永続化された一覧行、API の read 結果、screenshot / trace で確認する。
 For settings readback, locate the semantic section/group and inspect actual roles before choosing a locator: labels may move from radios to dropdowns, and similar controls may govern unrelated scopes. Read selection from `checked`, `aria-checked`, or the displayed value. A current selection or documented default does not establish the creation-time value; require historical and unchanged-state evidence, otherwise report it unverified.
 For replies/messages, exclude the composer and list previews from success checks. Capture POST status and reply/message ID when available; otherwise verify the approved body and sender appear once in the intended thread after a fresh read/reload. Preserve drafts before reload, never discard another person's input, and report unavailable network evidence as unobserved. Stale counts or a retained draft after submission are not grounds to resend.
 
@@ -115,8 +114,6 @@ iframe、force click、file chooser、hidden input、evaluate+fetchは [UI Fallb
 - Before a necessary handoff, stop the owned runner and verify the current tool's detach/close semantics. Do not use `browser_close` as a generic disconnect: it may destroy tabs or the browser. Preserve dirty tabs; if safe detachment is unavailable, retain the working route or stop.
 - Close only explicitly owned, no-longer-needed targets after result verification. Never close the last tab of a shared browser or stop another session's runner as cleanup. When Playwright MCP is attached over CDP, `browser_close` may only detach and leave the owned tab open; re-list targets and close the owned one by ID (`/json/close/<id>`).
 
-raw WebSocket を使う場合は、CDP command id で応答をフィルタし、`Runtime.enable` / `Page.enable` など必要な domain を先に有効化する。詳細は [references/instructions/cdp-direct-websocket.instructions.md](references/instructions/cdp-direct-websocket.instructions.md) を参照する。
-
 Playwright MCP の `file:` 拒否（`http.server` で配信）と破綻しやすい場面の一覧は [CDP Recovery and Context](references/instructions/cdp-recovery-and-context.md) を参照する。
 
 ## Reference Map
@@ -139,6 +136,5 @@ Playwright MCP の `file:` 拒否（`http.server` で配信）と破綻しやす
 
 - Verify the actual control route preserves OS foreground and user tab selection during the operation, not just before/after it; distinguish measured results from unverified behavior. Inspect saved captures for incomplete rendering.
 - Report the work target and durable result; for repeat runs, report script reuse and compare elapsed time, tool calls, and retries without omitting verification. See the [acceptance scenarios](references/instructions/ui-fallbacks.md#repeatable-workflows-and-playwright-cli).
-- 成功判定を toast だけに頼らず、DOM / URL / API read / screenshot / status artifact のいずれかで確認している
 - 失敗時は modal / file chooser / iframe / CDP context のどこで詰まったかを報告している
 - Playwright MCP が作業 repo 直下へ書く `.playwright-mcp/`（console log / snapshot）が `.gitignore` 済みで、自分が作った未追跡分は `git clean -n` で確認して削除している。追跡済みなら `git rm -r --cached -- .playwright-mcp`（ファイルは残る）

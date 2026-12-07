@@ -45,8 +45,7 @@ An aggregate operations workspace may contain a lightweight `Customers/{id}/` pr
 
 If PowerShell is unavailable, create the same folders, copy each complete `assets/workspace-skills/<name>/` into `.github/skills/<name>/` including bundled resources, and render `assets/copilot-instructions.md` and the required templates with the supplied routing facts. Do not create prompt files.
 
-Automatic selection does not authorize setup. Run the initializer only for a requested setup with a clear target. It stops by default when managed assets exist; use `-Force` only for an explicitly approved replacement of generated skills and templates.
-Setup creates four workspace-local operating skills, their resources, and routing instructions; it does not create prompt files.
+Automatic selection does not authorize setup. Run the initializer only for a requested setup with a clear target. It stops by default when managed assets exist; use `-Force` only for an explicitly approved replacement of generated skills and templates. Setup creates four workspace-local operating skills with their resources and routing instructions, and no prompt files.
 
 ## Setup Intake
 
@@ -66,13 +65,9 @@ Capture only routing facts: workspace scope, sharing boundary, own-team aliases,
 `Initialize-CustomerWorkspace.ps1` creates the managed scaffold and its templates. Create workstream folders, meeting notes, next actions, project threads, and material folders only when the operating workflow requires them.
 Leave cross-customer activity reports and global task indexes in the owning operations workspace; link to them when needed instead of copying them into a customer record.
 
-## Research Reports
+## Research Reports and Knowledge Ledger
 
-Use `research-reports/` for generated Markdown deliverables; keep the workspace root for entry files and controls. Detailed placement and sanitization rules are in [Knowledge Ledger Rules](references/knowledge-ledger-rules.md).
-
-## Knowledge Ledger
-
-Use `_knowledge/` only for compact, reusable learnings when the user explicitly requests extraction or generalization. Apply [Knowledge Ledger Rules](references/knowledge-ledger-rules.md) before writing.
+Use `research-reports/` for generated Markdown deliverables; keep the workspace root for entry files and controls. Use `_knowledge/` only for compact, reusable learnings when the user explicitly requests extraction or generalization. Apply [Knowledge Ledger Rules](references/knowledge-ledger-rules.md) before writing either.
 
 ## Optional Material Folders
 
@@ -106,14 +101,13 @@ Keep source records authoritative: summaries and workstreams link to meeting not
 
 ## Meeting Notes Quality Gate
 
-Before calling meeting notes done:
+Before calling meeting notes done (details: [Meeting Minutes Rules](references/meeting-minutes-rules.md) and the bundled convert workflow):
 
-- Mark uncertain names, times, product names, prices, and support boundaries as `要確認`; record the available transcript range and keep uncorroborated AI follow-ups provisional rather than assigning confirmed owners, deadlines, or deliverables.
+- Mark uncertain names, times, product names, prices, and support boundaries `要確認`; record the transcript range and keep uncorroborated AI follow-ups provisional (no confirmed owners, deadlines, or deliverables).
 - Omit credentials and token-bearing image URLs from saved source text. After saving, ask for a Teams meeting/recap/recording URL if absent; record supplied links without asking again, and distinguish link capture from full-content verification.
-- Extract open questions and work needing follow-up into `_questions/{YYYY-MM}.md` and `next-actions/` in the same operation.
-- Keep local paths, internal links, internal speculation, and commercial terms out of customer-shareable content.
-- Keep one working note. Use `*_internal.md` for a clearly internal meeting, on request, or when an internal section cannot safely contain sensitive material; not merely for unverified details.
-- Where sharing is allowed, highlights contain only confirmed items and use one `双方 (両者で調整)` bucket. Keep requested WorkIQ context source-linked and separate from decisions. Apply [Meeting Minutes Rules](references/meeting-minutes-rules.md).
+- Extract open questions and follow-up work into `_questions/{YYYY-MM}.md` and `next-actions/` in the same operation.
+- Keep local paths, internal links, internal speculation, and commercial terms out of customer-shareable content; keep one working note (`*_internal.md` only for clearly internal meetings, on request, or when sensitive content cannot be safely separated, not merely for unverified details).
+- Where sharing is allowed, highlights contain only confirmed items and use one `双方 (両者で調整)` bucket. Keep requested WorkIQ context source-linked and separate from decisions.
 
 ---
 
@@ -125,21 +119,8 @@ Before calling meeting notes done:
 
 ## Key References
 
-- [Inbox Rules](references/inbox-rules.md)
-- [Meeting Minutes Rules](references/meeting-minutes-rules.md)
-- [Workspace Summary Rules](references/workspace-summary-rules.md)
-- [Workstream Portfolio Rules](references/workstream-portfolio-rules.md)
-- [Knowledge Ledger Rules](references/knowledge-ledger-rules.md)
-- [Customer Material Lifecycle](references/material-lifecycle.md)
-- [Meeting Prep Rules](references/meeting-prep-rules.md)
-- [Project Thread Rules](references/project-threads.md)
+[Inbox](references/inbox-rules.md) · [Meeting Minutes](references/meeting-minutes-rules.md) · [Workspace Summary](references/workspace-summary-rules.md) · [Workstream Portfolio](references/workstream-portfolio-rules.md) · [Knowledge Ledger](references/knowledge-ledger-rules.md) · [Material Lifecycle](references/material-lifecycle.md) · [Meeting Prep](references/meeting-prep-rules.md) · [Project Thread](references/project-threads.md)
 
 ## Assets
 
-`assets/` contains scaffold sources, not live customer records. Generated workspace skills, instructions, and templates may evolve independently; back-port improvements only when explicitly requested.
-
-- `assets/_templates/`: next-actions, knowledge ledger, attachments, and workspace templates
-- `assets/workspace-skills/`: four self-contained operating skills, bundled workflows, licenses, and meeting templates
-- `assets/copilot-instructions.md`: workspace routing rules and local skill catalog
-- `scripts/Test-CustomerWorkspaceSetup.ps1`: isolated scaffold, resource, and existing-record protection checks
-- `scripts/Test-ReceivedMaterialPlacement.ps1` - Read-only root audit for unclassified received-material candidates
+`assets/` contains scaffold sources, not live customer records; generated workspace skills, instructions, and templates may evolve independently (back-port only when explicitly requested). It holds `_templates/`, four self-contained operating skills in `workspace-skills/`, and `copilot-instructions.md` (routing rules). `scripts/Test-CustomerWorkspaceSetup.ps1` runs isolated scaffold, resource, and existing-record protection checks; `scripts/Test-ReceivedMaterialPlacement.ps1` is a read-only root audit for unclassified received-material candidates.

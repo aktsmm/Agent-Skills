@@ -1,6 +1,7 @@
 ---
 name: git-pull
 description: "リモートからPullして変更箇所を表示"
+argument-hint: "対象リポジトリ（省略時は現在地・現在ブランチの upstream）"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0

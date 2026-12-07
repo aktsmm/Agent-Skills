@@ -39,12 +39,6 @@ If the answer is not **Skill**, stop and create the right primitive instead.
 - Reviewing existing SKILL.md files
 - Deciding whether a customization should be a skill before authoring it
 
-## Start Here
-
-1. Extract the workflow you want to package.
-2. Clarify only the missing dimensions: target outcome, personal vs workspace scope, checklist vs full workflow.
-3. Draft the smallest useful SKILL.md, then move detail into references.
-
 ## License And Validation Gate
 
 Classify the target before creating or changing it: **self-authored**,
@@ -74,20 +68,10 @@ required; Python helpers and packaging are conditional.
 
 ## Core Principles
 
-| Principle                  | Description                                                                                                                                                                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Concise is Key**         | Context window is shared. Only add what Claude doesn't already know.                                                                                                                                                                      |
-| **Discovery First**        | The description is the routing surface. Triggers must be explicit.                                                                                                                                                                        |
-| **Degrees of Freedom**     | Match specificity to task fragility (high/medium/low freedom)                                                                                                                                                                             |
-| **Progressive Disclosure** | Split into 3 levels: Metadata → Body → References                                                                                                                                                                                         |
-| **Integrate Before Add**   | Update, merge, or replace existing guidance before appending more.                                                                                                                                                                        |
-| **Right Primitive**        | A good skill is not a fallback for prompt/agent/instruction design.                                                                                                                                                                       |
-| **Scope Before File**      | Decide workspace vs profile before creating anything.                                                                                                                                                                                     |
-| **Self-Contained**         | The skill must carry its own knowledge. Bundle into references/scripts; do not just link to workspace files (instructions, memory, ledgers) that die when copied elsewhere. Abstract env-specific values (paths, names) into args/config. |
-
-> **Default assumption:** Claude is already very smart. Challenge each piece: "Does this justify its token cost?"
-
-Before adding a new section, ask whether it can replace an existing rule, move to `references/`, or be dropped as session-specific.
+- **Discovery first**: the description is the routing surface; triggers must be explicit.
+- **Integrate before add**: update, merge, or replace existing guidance before appending; drop session-specific text.
+- **Right primitive and scope**: a skill is not a fallback for prompt/agent/instruction design; decide workspace vs profile before creating files.
+- **Self-contained**: bundle knowledge into references/scripts; do not link to workspace files (instructions, memory, ledgers) that die when copied elsewhere, and do not name or delegate to another skill. Abstract env-specific values (paths, names) into args/config.
 
 ## Skill Structure
 
@@ -95,7 +79,7 @@ Keep routing and decisions in `SKILL.md`; put deterministic helpers in `scripts/
 
 ## Creation Process
 
-Use [Creation Process](references/creation-process.md): choose primitive and scope, extract the reusable workflow, plan resources, implement, validate, and test real trigger prompts.
+Choose primitive and scope, extract the reusable workflow and trigger phrases, plan resources, scaffold with `init_skill.py` when useful, implement, validate, and test real trigger prompts. Commands and archetype routing: [Creation Process](references/creation-process.md).
 
 ## Refactor Order
 
@@ -116,29 +100,17 @@ Frontmatter details and silent failures: [references/common-pitfalls.md](referen
 
 ## SKILL.md Guidelines
 
-Keep `SKILL.md` lean: <150 lines is good, >300 lines must split to references. Start `When to Use` with user phrases, keep essential workflow only, and push long examples / schemas / recipes to references.
-
-Detailed review criteria: [references/skill-review-checklist.md](references/skill-review-checklist.md)
-
-## Iteration Loop
-
-1. Draft the skill and save it.
-2. Identify the weakest or most ambiguous parts.
-3. Tighten those parts, then summarize what the skill produces and example prompts to try.
+Keep `SKILL.md` lean: <150 lines is good, >300 lines must split to references. Start `When to Use` with user phrases and push long examples / schemas / recipes to references. Detailed review criteria: [references/skill-review-checklist.md](references/skill-review-checklist.md)
 
 ## Key References
 
-Use [primitive choice](references/customization-primitives.md), [structure](references/skill-structure.md), [creation](references/creation-process.md), [review checklist](references/skill-review-checklist.md), [bloat review](references/skill-bloat-review.md), and [common pitfalls](references/common-pitfalls.md). The [structure gallery](references/skill-structure-gallery.md), [workflows](references/workflows.md), and [output patterns](references/output-patterns.md) are optional examples.
+[primitive choice](references/customization-primitives.md), [structure](references/skill-structure.md), [creation](references/creation-process.md), [review checklist](references/skill-review-checklist.md), [bloat review](references/skill-bloat-review.md), [common pitfalls](references/common-pitfalls.md).
 
 ## Done Criteria
 
-- [ ] Request is confirmed to be a skill, not another primitive
-- [ ] Scope is decided before file creation
-- [ ] SKILL.md created and under 150 lines
-- [ ] Frontmatter has name + description with trigger conditions
-- [ ] Manually used skills (especially `disable-model-invocation: true`) have `argument-hint`
-- [ ] `user-invocable` is set intentionally
-- [ ] Optional fields are added only when they change behavior
-- [ ] Details moved to references/ (Progressive Disclosure)
+- [ ] Request is confirmed to be a skill, not another primitive; scope decided before file creation
+- [ ] SKILL.md under 150 lines; frontmatter has name + description with trigger conditions
+- [ ] Manually used skills (especially `disable-model-invocation: true`) have `argument-hint`; `user-invocable` set intentionally; optional fields only when they change behavior
+- [ ] Details moved to references/ and each reachable from SKILL.md
 - [ ] Self-Contained: no hard reference to other skills / workspace files; env-specific values (paths, customer names, tenant IDs) abstracted
 - [ ] Review checklist passed

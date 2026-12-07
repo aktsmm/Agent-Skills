@@ -8,43 +8,15 @@ Azure / Microsoft 系の技術内容をスライドへ追加するときは、�
 
 Pricing, billing, deadline, supportability, and regional availability claims are high-risk: verify them against official/current sources, and use `要確認` rather than inventing or over-compressing when the source does not explicitly support the claim.
 
-### Standard Flow
-
-```text
-[Content Request] -> [Researcher] -> [Reviewer] -> [PPTX Update]
-```
-
 ### Required Steps
 
-1. `microsoft_docs_search` / `microsoft_docs_fetch` で一次情報を取る
-2. 内容をレビューしてから content.json を更新する
-3. 生成前に PowerPoint が対象ファイルを開いていないことを確認する
-4. 複数 JSON / manifest を使う生成では、最終 deck に採用した slide set と manifest の件数・ID が一致することを確認する
-
-### Forbidden
-
-- 技術内容を未検証で足す
-- 「簡単な追加だから」とレビューを飛ばす
-- 開いている PPTX に対してそのまま生成する
+1. `microsoft_docs_search` / `microsoft_docs_fetch` で一次情報を取り、レビューしてから content.json を更新する（未検証の技術内容の追加・レビュー省略は禁止）
+2. 生成前に PowerPoint が対象ファイルを開いていないことを確認する（開いている PPTX にそのまま生成しない）
+3. 複数 JSON / manifest を使う生成では、最終 deck に採用した slide set と manifest の件数・ID が一致することを確認する
 
 ## Shape-based Architecture Diagrams
 
-アーキテクチャ図は ASCII art ではなく PowerPoint shapes で組む。
-
-### Design Rules
-
-- `Cm()` ベースで配置する
-- Azure / on-prem / cross-connect は色で分ける
-- ラベルは図形の内側に置く
-- ゾーン間は最低 1.5cm ほど空ける
-
-### Anti-patterns
-
-- ASCII art を textbox に入れる
-- 図形同士が重なる
-- ラベルが外に出る
-- 絶対値だけで配置して再利用できない
-
+アーキテクチャ図は ASCII art ではなく PowerPoint shapes で組む。`Cm()` ベースで配置し、Azure / on-prem / cross-connect は色で分け、ラベルは図形の内側、ゾーン間は 1.5cm 以上空ける。
 ### Diagram Sizing (python-pptx)
 
 - 和文フォント（BIZ UDPゴシックなど）の半角英数字は想定より幅広い。16pt で 1 文字あたり約 0.13 インチあり、25 文字のホスト名は約 3.3 インチになる。ボックス幅は 3.8 インチ以上にするか、横並びをやめて縦積みにする。
@@ -77,9 +49,7 @@ pptx を扱う 2 系統のツールを、フェーズで明確に使い分ける
 
 ### Rationale
 
-- python-pptx で「既存 pptx を読んで一部書き換えて保存」をするとフォントサイズ・placeholder 継承・run rPr の gotcha が発動して意図しない見た目劣化が起きやすい
-- COM は Windows 限定・並列不可・起動 3-5 秒の overhead があるが、微修正では十分速い
-- 「build_deck.py で全 slide 再生成 → 手修正が消える」というアンチパターンを防げる
+python-pptx で既存 pptx を読んで書き換えると、フォントサイズ・placeholder 継承・run rPr の gotcha で見た目が劣化しやすい。COM は Windows 限定・並列不可・起動 3-5 秒だが微修正には十分。build_deck.py で全 slide 再生成して手修正が消えるアンチパターンを防ぐ。
 
 ### File Lifecycle (SSOT を守る)
 
@@ -89,25 +59,9 @@ pptx を扱う 2 系統のツールを、フェーズで明確に使い分ける
 4. **build script + 素材フォルダ (画像等)** は `archive/` 配下に退避。ゼロ作り直しになったときのみ復活
 5. **以降の微修正は SSOT を COM で直接編集**。SSOT はディスク上に 1 個だけ、版番増えない
 
-### COM 編集のミニ helper 例
+### COM 編集の helper
 
-再利用可能な helper module を 1 個持つと、微修正のたびに ad hoc script を書かずに済む。
-
-```python
-def open_ssot(pptx_path):
-    """既に開いてれば掴む、なければ open (WithWindow=True)"""
-
-def find_textbox_by_content(slide, contains):
-    """テキスト部分一致で shape 特定 (idx 番号に依存しない)"""
-
-def replace_textbox_text(shape, new_text, preserve_font=True):
-    """フォント維持で本文差し替え"""
-
-def set_slide_hidden(slide, hidden=True):
-    """会議で見せなかった slide の非表示化"""
-```
-
-Ad hoc の `_update_agenda.py` を毎回書くのはあり (1 回で捨てる想定)。3 回以上パターンが出たら helper module に昇格。
+再利用 helper module（既に開いていれば掴む `open_ssot`、テキスト部分一致で shape 特定、フォント維持の差し替え、slide 非表示化）を持つ。Ad hoc script は 1 回で捨てる想定で可、3 回以上同じパターンが出たら helper に昇格。
 
 ## Template-Based Slide Editing Order
 
@@ -124,10 +78,8 @@ Ad hoc の `_update_agenda.py` を毎回書くのはあり (1 回で捨てる想
 
 ### Layout Mapping Rules
 
-- title + bullet の単調な繰り返しを避け、2 column、image + text、quote、section divider、stat callout などを混ぜる
+- title + bullet の単調な繰り返しを避ける
 - template slot と source item 数が合わない場合は、余った text box だけを空にせず、対応する image / shape / text の group 全体を削除する
-- 1 つの textbox に複数の論点を連結せず、論点ごとに paragraph を分ける
-- 構造変更後の slide XML 編集は、対象 slide が独立していれば並列化してよい
 
 ### Anti-patterns
 
@@ -179,14 +131,7 @@ Use COM inspection before handoff:
 
 ### Visual Verification Loop (build → PNG → view → fix)
 
-python-pptx で組んだ pptx は、フォント幅による改行位置 / shape 重なり / 余白バランス / Master 装飾との衝突 が実際に開くまで分からない。build 後は必ず PowerPoint COM で PNG エクスポートして目視する。
-
-Loop:
-
-1. `python build_deck.py` で pptx 出力
-2. pywin32 経由で各 slide を `Slide.Export(path, "PNG", 1600, 900)` で PNG 化 (会議想定なら 1600x900 以上。理由は下記 tips)
-3. AI (view_image tool) または人間で全枚数を目視。判定観点は下記
-4. 問題があれば build script を修正し 1 に戻る
+python-pptx で組んだ pptx は、改行位置 / shape 重なり / Master 装飾との衝突が実際に開くまで分からない。build 後は必ず PowerPoint COM で PNG エクスポート (会議想定なら 1600x900 以上) して全枚数を目視し、build script を最小差分で直して全 slide 再スクショする。
 
 **目視判定観点** (毎回全てチェック):
 

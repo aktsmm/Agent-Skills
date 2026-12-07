@@ -17,34 +17,9 @@ The basic API (`createWebviewPanel`, `postMessage` / `onDidReceiveMessage`, `acq
 
 ### Embed initial data safely (no document.write)
 
-```html
-<script id="initial-data" type="application/json">
-  ${serializeForWebview(initialData)}
-</script>
-<script nonce="${nonce}">
-  (function () {
-    var vscode = acquireVsCodeApi();
-    var initialData = {};
-    try {
-      var el = document.getElementById("initial-data");
-      if (el && el.textContent) initialData = JSON.parse(el.textContent) || {};
-    } catch (e) {
-      initialData = {};
-    }
-    // ... use initialData ...
-  })();
-</script>
-```
+Inject initial data as `<script id="initial-data" type="application/json">${serializeForWebview(data)}</script>` and read it with `JSON.parse(document.getElementById("initial-data").textContent)` inside the nonce'd script (wrapped in try/catch with an empty-object fallback).
 
-```typescript
-function serializeForWebview(value: unknown): string {
-  const json = JSON.stringify(value ?? null) ?? "null";
-  return json
-    .replace(/</g, "\\u003c")
-    .replace(/\u2028/g, "\\u2028")
-    .replace(/\u2029/g, "\\u2029");
-}
-```
+`serializeForWebview` = `JSON.stringify(value ?? null) ?? "null"` then replace `<` with `\u003c`, U+2028 with `\u2028`, U+2029 with `\u2029`.
 
 - Avoid Base64 + `document.write`; inject JSON as text and parse.
 - Escape `<`, U+2028/2029 before embedding to keep the script tag valid.
@@ -73,47 +48,6 @@ normalized (a CRLF file read must not look dirty), and tag template, file and sa
 results with a form generation or revision so a late result cannot overwrite what
 was typed. A programmatically filled field is not user input, so it needs no prompt.
 
-```javascript
-let editingTaskSnapshot = null;
-let editingTaskNormalizedSnapshot = null;
-
-function normalizeTaskForDiff(task, currentDefaults) {
-  const source = task || {};
-  return {
-    jitterSeconds:
-      source.jitterSeconds != null
-        ? Number(source.jitterSeconds)
-        : currentDefaults.jitterSeconds,
-    autoMode: source.autoMode === true,
-    chatSession:
-      source.chatSession === "new" || source.chatSession === "continue"
-        ? source.chatSession
-        : "default",
-  };
-}
-
-function beginEdit(task, currentDefaults) {
-  editingTaskSnapshot = { ...task };
-  editingTaskNormalizedSnapshot = normalizeTaskForDiff(task, currentDefaults);
-}
-
-function buildUpdateData(formData, currentDefaults) {
-  const current = normalizeTaskForDiff(formData, currentDefaults);
-  const original =
-    editingTaskNormalizedSnapshot ||
-    normalizeTaskForDiff(editingTaskSnapshot, currentDefaults);
-  const diff = {};
-
-  for (const key of Object.keys(current)) {
-    if (current[key] !== original[key]) {
-      diff[key] = formData[key];
-    }
-  }
-
-  return diff;
-}
-```
-
 This matters when you correctly keep create-form defaults reactive but avoid
 overwriting active edit forms during `updateDefaults` / configuration-change
 events.
@@ -136,31 +70,7 @@ Test actual handlers and registration with real key presses, active element, sel
 
 ### Promise-based Callback Fallback
 
-When using Promise-based callbacks (e.g., `resolveCreate`), always provide a fallback mechanism:
-
-```typescript
-// ❌ Bad: Single callback dependency
-case "createTask": {
-  if (!resolveCreate) {
-    return; // Silent failure if callback not set
-  }
-  resolveCreate(data);
-  break;
-}
-
-// ✅ Good: Fallback to alternative handler
-case "createTask": {
-  const result = buildResult(data);
-  if (resolveCreate) {
-    resolveCreate(result);
-    resolveCreate = undefined;
-  } else if (onAction) {
-    // Fallback to action handler
-    onAction({ action: "create", data: result });
-  }
-  break;
-}
-```
+When a Promise resolver (e.g., `resolveCreate`) may be unset, do not `return` silently: resolve and clear it when set, otherwise fall back to the action handler.
 
 ### Language Model List Fallback
 
@@ -183,26 +93,7 @@ When one list mixes local and global resources, store each path relative to its 
 
 ## Reliable Webview Communication Pattern
 
-Wrap the webview script in an IIFE and post a single `webviewReady` message as its **last** statement. The host sends initial data only after receiving it.
-
-```javascript
-(function () {
-  const vscode = acquireVsCodeApi();
-  window.addEventListener("message", (event) => {
-    if (event.data.type === "updateData") renderData(event.data.data);
-  });
-  renderUI();
-  vscode.postMessage({ type: "webviewReady" }); // last
-})();
-```
-
-```typescript
-panel.webview.onDidReceiveMessage((message) => {
-  if (message.type === "webviewReady") {
-    panel.webview.postMessage({ type: "updateAgents", agents: cachedAgents });
-  }
-});
-```
+Wrap the webview script in an IIFE and post a single `webviewReady` message as its **last** statement (after registering the `message` listener and rendering). The host sends initial data only after receiving it (`onDidReceiveMessage` → `postMessage`).
 
 Avoid ping/ACK/retry handshakes with timers: they add race conditions and fallbacks mask the real failure (usually a script error or CSP block).
 
@@ -228,34 +119,7 @@ When data is already available at render time, embed it (via the JSON block abov
 
 ### data-action + delegation
 
-Re-rendering with `innerHTML` drops listeners attached to old nodes. Render `data-action` / `data-id` attributes and register one delegated listener:
-
-```javascript
-// ✅ Good: render attributes, delegate once
-function renderTasks(tasks) {
-  return tasks
-    .map(function (task) {
-      var id = escapeAttr(task.id || "");
-      return '<button data-action="run" data-id="' + id + '">Run</button>';
-    })
-    .join("");
-}
-
-document.addEventListener("click", function (e) {
-  var target = e.target;
-  var host =
-    target && typeof target.closest === "function"
-      ? target.closest("[data-action]")
-      : null;
-  if (!host) return;
-  var action = host.getAttribute("data-action");
-  var id = host.getAttribute("data-id");
-  if (!action || !id) return;
-  if (action === "run") window.runTask(id);
-  if (action === "edit") window.editTask(id);
-  // ... other actions ...
-});
-```
+Re-rendering with `innerHTML` drops listeners attached to old nodes. Render escaped `data-action` / `data-id` attributes and register one delegated `document` click listener that uses `target.closest("[data-action]")`.
 
 - ❌ `script-src 'nonce-...'` は `onclick="..."` などのインラインイベント属性を許可しない。nonce 付き script 内で `addEventListener` を登録し、実機クリックと Webview の DevTools の CSP エラーを確認する。ソース検査だけで動作確認済みとしない。
 - ✅ 未信頼の Markdown リンクは Webview からの URL を信用せず、Extension Host 側でスキームを許可リスト照合し、相対パスを信頼できる配布元 URL に解決してから `vscode.env.openExternal` で開く。
@@ -269,19 +133,7 @@ document.addEventListener("click", function (e) {
 
 ## 正規表現リテラルの二重エスケープ
 
-テンプレートリテラル内で正規表現を記述する際、バックスラッシュが消える問題があります：
-
-```typescript
-// ❌ Bad: Backslash gets stripped in template literal
-const html = `<script>var everyN = /^\*\/(\d+)$/.exec(minute);</script>`;
-// Result in browser: /^*/(\d+)$/ → SyntaxError: Nothing to repeat
-
-// ✅ Good: Double-escape backslashes
-const html = `<script>var everyN = /^\\*\\/(\\d+)$/.exec(minute);</script>`;
-// Result in browser: /^\*\/(\d+)$/ → Works correctly
-```
-
-`\d` `\s` `\*` `\/` などすべて二重化する。症状は Console の `Invalid regular expression: /^*/: Nothing to repeat`。ビルド出力 (`out/extension.js`) で該当の正規表現を確認する。
+テンプレートリテラル内で正規表現を記述する際、バックスラッシュが消える問題がある。`/^\*\/(\d+)$/` は `/^\\*\\/(\\d+)$/` と二重化して書く（`\d` `\s` `\*` `\/` すべて）。症状は Console の `Invalid regular expression: /^*/: Nothing to repeat`。ビルド出力 (`out/extension.js`) で該当の正規表現を確認する。
 
 ## 設定変更の即時反映
 
@@ -289,65 +141,10 @@ const html = `<script>var everyN = /^\\*\\/(\\d+)$/.exec(minute);</script>`;
 
 ## Moving Inline JS to an External File (Recommended)
 
-Large inline `<script>` blocks inside TypeScript template literals are hard to edit,
-cause merge conflicts, and invite the inline-script bugs above. Keep only the HTML skeleton and initial-data injection in TypeScript and put all logic in `media/webview.js`.
-
-```typescript
-// myWebview.ts – only the skeleton remains in TypeScript
-const scriptUri = webview.asWebviewUri(
-  vscode.Uri.joinPath(extensionUri, "media", "webview.js"),
-);
-
-return `<!DOCTYPE html>
-<html>
-<head>
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none';
-                 style-src ${webview.cspSource};
-                 script-src 'nonce-${nonce}';
-                 img-src ${webview.cspSource};
-                 font-src ${webview.cspSource};">
-</head>
-<body>
-  <script id="initial-data"
-          type="application/json">${serializeForWebview(data)}</script>
-  <script nonce="${nonce}" src="${scriptUri}"></script>
-</body>
-</html>`;
-```
+`<script>` blocks inside TypeScript template literals are hard to edit and invite the inline-script bugs above. Keep only the HTML skeleton and initial-data injection in TypeScript and put all logic in `media/webview.js`, loaded with `<script nonce="${nonce}" src="${scriptUri}">` (`scriptUri` from `asWebviewUri`) after the `#initial-data` JSON block. The CSP is `default-src 'none'` plus `style-src` / `img-src` / `font-src ${webview.cspSource}` and `script-src 'nonce-${nonce}'`.
 
 `media/webview.js` reads `#initial-data` exactly as in [Embed initial data safely](#embed-initial-data-safely-no-documentwrite). Add `'unsafe-inline'` to `style-src` only if inline `style=` attributes are unavoidable.
 
 ## Prompting Reload After Extension Update
 
-Because `activationEvents: ["onStartupFinished"]` fires only once per VS Code
-startup, users who update the extension **without restarting VS Code** will keep
-running stale code. Show a "Reload Now" notification when the version changes.
-
-```typescript
-// extension.ts
-const LAST_VERSION_KEY = "lastKnownVersion";
-
-export function activate(context: vscode.ExtensionContext): void {
-  const currentVersion =
-    (context.extension.packageJSON as { version?: string }).version ?? "0.0.0";
-  const lastVersion = context.globalState.get<string>(LAST_VERSION_KEY);
-
-  if (lastVersion && lastVersion !== currentVersion) {
-    void vscode.window
-      .showInformationMessage(
-        `Extension updated to v${currentVersion}. Reload to activate.`,
-        "Reload Now",
-      )
-      .then((choice) => {
-        if (choice === "Reload Now") {
-          void vscode.commands.executeCommand("workbench.action.reloadWindow");
-        }
-      });
-  }
-  void context.globalState.update(LAST_VERSION_KEY, currentVersion);
-}
-```
-
-> **Why not `vscode.env.reload()`?** It reloads immediately without user consent.
-> The pattern above lets users finish their current work first.
+`activationEvents: ["onStartupFinished"]` fires only once per VS Code startup, so users who update the extension **without restarting VS Code** keep running stale code. In `activate`, compare `context.extension.packageJSON.version` with a `globalState` value; when it changed, show a "Reload Now" notification that runs `workbench.action.reloadWindow`, then store the current version. Do not reload automatically (`vscode.env.reload()` is immediate), so users can finish their current work.

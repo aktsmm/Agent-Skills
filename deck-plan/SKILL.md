@@ -28,9 +28,7 @@ PowerPoint 資料の上流設計 Skill。目的、読者、ストーリーライ
 ## When Not to Use
 
 - PPTX の読み取り、保存、結合、変換、レンダー出力、COM 編集が主目的のとき（テンプレートを保持して作る、参照資料の見た目で別テーマに作り替える作業を含む）。ファイルを作るのは別の工程。
-- Word / PDF / Excel など PowerPoint 以外が主成果物のときには使わない。
-- 1 枚だけの軽い文章修正なら、Skill 化せず通常応答で足りる。
-- ワークショップ資料を調査から PPTX まで一気に作る作業には使わない。アニメーションや変形（Morph）付きのスライドづくり、動画づくりにも使わない。
+- Word / PDF / Excel など PowerPoint 以外が主成果物、1 枚だけの軽い文章修正、ワークショップ資料の調査から PPTX までの一括作成、アニメーション / Morph 付きスライド、動画づくり。
 
 ## Modes
 
@@ -38,17 +36,6 @@ PowerPoint 資料の上流設計 Skill。目的、読者、ストーリーライ
 - `internal-friendly`: 社内展開、勉強会、ワークショップ、啓発、コミュニティ共有向け。明るく親しみやすいが、子どもっぽくしない。
 
 指定ブランド、テンプレート、Corporate Brand がある場合は mode より優先する。
-
-## Quick Start
-
-```
-User: 「来週の顧客定例向けに、Copilot 展開状況の報告資料の構成を考えて」
-1. Brief: 読者・用途・読後アクション・枚数・mode を確認（不足は 1 回でまとめて質問し、既定値を提案）
-2. Source Handling: 貼られた資料を 事実・仮説・推奨・未確認 に分類
-3. Section Architecture → Slide Planning をチャットに Markdown で提示
-4. ユーザーの合意（sign-off）を取る
-5. 合意後、ファイル化を求められたら、自己完結の brief を添えてファイルを作る工程へ渡す
-```
 
 ## Workflow
 
@@ -64,33 +51,17 @@ User: 「来週の顧客定例向けに、Copilot 展開状況の報告資料の
 
 ## Output Patterns
 
-- Clarifying questions and missing inputs
-- Deck objective, audience, usage context, reader action
-- Recommended mode and tone
-- Section architecture and Agenda
-- Slide-by-slide plan
-- Slide titles and lead sentences
-- Page-level emphasis plan
-- Local PowerPoint / Copilot / production brief
-- Review checklist and revision prompts
-- Handoff notes for slide production or file-operation workflows
+Clarifying questions; objective / audience / reader action; mode and tone; section architecture and Agenda; slide-by-slide plan (titles, lead sentences, emphasis); production brief; review checklist and revision prompts; handoff notes.
 
 ## Core Rules
 
-- Start from business outcome and reader action, not from slide decoration.
-- Design section flow before slide details.
-- Make each slide answer one question and carry one main takeaway.
-- Make the title and lead sentence enough to understand the slide point.
-- For executive or customer-facing decks, make the slide message short, position-taking, and readable at a glance; split the slide if that cannot be done.
-- Use narrative lead sentences, not teaser copy.
+- Start from business outcome and reader action; design section flow before slide details.
+- Each slide answers one question with one takeaway; title + lead sentence carry the point. For executive/customer decks keep it short, position-taking, readable at a glance; split the slide otherwise.
 - Keep assumptions and hypotheses distinct from confirmed facts.
-- Verification states (未確認 / 記載なし / 要確認 / 推定) are working notes only: never render them on a slide. Confirmed → write it; unconfirmable → omit the element.
-- Let slide count increase when section dividers or split slides improve comprehension.
+- Verification states (未確認 / 記載なし / 要確認 / 推定) are working notes only: never render them on a slide, especially customer-facing ones. Confirmed → write it; unconfirmable → omit the element.
+- Let slide count increase when dividers or split slides improve comprehension. Do not shrink text to hide overload; reduce wording, split, or simplify.
 - Use visual hierarchy deliberately: one entry point, clear reading path, quiet caveats.
-- Do not make every card, icon, text box, and color equally loud.
-- Do not shrink text to hide overload; reduce wording, split the slide, or simplify the layout.
 - For customer-facing, executive-facing, legal, brand, pricing, staffing, timeline, commitment, or customer-specific content, require human review before final use.
-- On customer-facing slides, never leave internal-state wording (未確認 / 記載なし / 要確認 / 推定): verify and state it, or omit the element.
 - For recurring decks (periodic meeting or status decks rebuilt from the previous cycle): re-verify carried-over statuses, questions and source dates against primary sources, drop topics closed by a prior decision, add a one-line recap per topic, attach a summary to every case ID, and mark changes and key points with one accent (no legend line). Details: [references/recurring-decks.md](references/recurring-decks.md).
 
 ## Guardrails

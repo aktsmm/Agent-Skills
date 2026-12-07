@@ -1,6 +1,6 @@
 ---
 name: rewrite-x-post
-description: "Use when: 短い日常文、下書き、思いつき、愚痴、感想、作業ログ、近況を、本人らしさを残したX投稿候補へリライトする。ニュース起点の投稿生成は generate-news-x-posts を使う"
+description: "Use when: 短い日常文、下書き、思いつき、愚痴、感想、作業ログ、近況を、本人らしさを残したX投稿候補へリライトする。ニュース起点の投稿生成はこの skill の対象外"
 disable-model-invocation: true
 argument-hint: "元ツイート、残したい言い回し、トーン、絵文字や勢いの希望"
 user-invocable: true

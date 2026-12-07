@@ -38,10 +38,7 @@ Use this order every time:
 
 ### Add Candidates
 
-- Missing trigger guidance that affects discoverability
-- A new decision point users repeatedly get wrong
-- A reusable rule that cannot fit cleanly into existing sections
-- A reference file that reduces main-file token cost
+Only after the above: missing trigger guidance, a decision point users repeatedly get wrong, or a reference that cuts main-file token cost.
 
 ## Bloat Signals
 
@@ -75,7 +72,7 @@ When a section that lists hard rules, invariant items, or blocking gates keeps g
 - When the SSOT changes, only one file needs updating; consumers stay valid automatically
 - This trades SKILL.md surface visibility for durability. Only externalize items the reader can safely follow a link for. Keep 5–7 core row concepts inline as the operating table
 
-Example: a skill with a 150-line cap keeps its hard rule list, blocking gate list, and default catalog each as SSOT in one references file. SKILL.md keeps a 3-line pointer instead of a 14-line bullet expansion
+Example: a skill with a 150-line cap keeps its hard rule list, blocking gate list, and default catalog each as SSOT in one references file, with a 3-line pointer in SKILL.md.
 
 ## Keep vs Move
 
@@ -91,28 +88,10 @@ Moving detail out does not mean skipping the entry. For every reference that car
 
 ## Entry File Note
 
-For always-loaded entry files such as `copilot-instructions.md` and `AGENTS.md`, a short body is not enough.
-
-- If the file becomes a Markdown-linked index, treat it as bloat even when line count still looks reasonable
-- Prefer a one-line pointer to `instructions/`, `README`, or `docs` over a linked catalog in the entry file
-
-## Decision Questions
-
-- Can this replace an old sentence instead of adding a new paragraph?
-- Is this needed on every invocation, or only sometimes?
-- Does this teach the operating shape of the skill, or just document background detail?
-- If this were removed from the main file, would the skill still route and operate correctly?
+For always-loaded entry files such as `copilot-instructions.md` and `AGENTS.md`, a Markdown-linked index is bloat even when the line count looks fine; prefer a one-line pointer to `instructions/`, `README`, or `docs`.
 
 ## Semantic Preservation
 
 - Compare scope, permissions, requirements, prohibitions, exceptions, and verification or stop conditions before and after edits. State applicability within rules; later steps must not silently override routing or constraints.
 - Compare decisions for applicable normal, exception, and stop cases. Separate authorized behavior changes from compression; retained keywords alone do not prove equivalence.
 - Treat character and line counts as cost indicators, not proof of quality. Review short assets too; preserve explicit validator limits without deleting non-obvious requirements just to meet them.
-
-## Done Criteria
-
-- Main SKILL still exposes the routing surface clearly
-- Core workflow is visible without scrolling through recipes
-- Duplicate rules are merged into one place
-- Deep detail is loaded on demand via references
-- New additions were made only after delete/merge/move was considered

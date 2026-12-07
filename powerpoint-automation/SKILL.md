@@ -19,26 +19,6 @@ metadata:
 - テンプレートベースで PPTX を生成したいとき
 - content.json を SSOT にして、抽出・翻訳・生成・レビューを分離したいとき
 
-## Quick Start
-
-**From Web Article**
-
-```text
-Create a 15-slide presentation from: https://zenn.dev/example/article
-```
-
-**From Existing PPTX**
-
-```text
-Translate this presentation to Japanese: input/presentation.pptx
-```
-
-**Edit Open PPTX with COM**
-
-```text
-Edit the currently open PowerPoint deck with COM Automation and verify RefURL, notes, overflow, and hyperlinks.
-```
-
 ## Workflow
 
 **原稿・構成案・JSON から PPTX を新規作成**: ファイル生成が依頼されているときは、[PLAN の新規作成ルート](references/instructions/plan-phase.instructions.md#new-pptx-from-a-manuscript-outline-or-json) → `content.json` → BUILD → REVIEW。抽出・翻訳は必要な場合だけ行う。
@@ -91,9 +71,7 @@ Role definitions and handoffs are in [references/AGENTS.md](references/AGENTS.md
 ## Operating Rules
 
 - **SSOT**: Derive content.json from the approved manuscript and retain stable topic/question-to-slide mappings. Reuse approval for unchanged content; changed claims or explicit scope constraints need confirmation. Compress related Q&A for the presentation format, not by dropping qualifying conditions.
-- **One phase, one purpose**: 抽出・翻訳・生成・レビューを混ぜない
-- **Fail fast**: 問題が出たら次フェーズへ無理に進めない
-- **Human in loop**: PLAN でユーザー確認を入れる
+- **One phase, one purpose**; fail fast (do not advance on problems); confirm with the user in PLAN
 - **Technical content is verified content**: Azure / Microsoft の内容は MCP で一次情報確認してから入れる
 - **PowerPoint lock first**: 開いている PPTX に対して python-pptx で上書きしない。読み取りも `PermissionError` になるので、`Copy-Item` で `%TEMP%` へ複製してから読む。`markitdown` の出力を PowerShell でパイプすると文字化けするため `-o` でファイルへ書かせる
 - **COM for open decks**: 開いている PPTX や既存 deck の直接編集は [references/instructions/com-automation.instructions.md](references/instructions/com-automation.instructions.md) を参照する
@@ -112,22 +90,13 @@ Role definitions and handoffs are in [references/AGENTS.md](references/AGENTS.md
 - **Media restore gate**: slide insertion/deletion/recovery after a user review must re-check expected slide count and embedded video/media positions before continuing
 - **Template base-slide gate**: テンプレートを複製して生成する場合は、保持する sample slide を先に明示し、不要な contact / next-event 等を構造編集で削除する。完了前に content manifest から導いた期待枚数、残存 placeholder、slide order を検証する
 - **Editable diagrams**: Generated images are optional design references, not editable output. Rebuild text, shapes and connectors from approved content.json with suitable licensed icon assets; preserve diagram relationships. Keep photos/screenshots as images; no ASCII art or full-slide rasterization as a substitute for editable slides.
-- **Grid-first placement**: Initialize positions on a consistent layout grid, refine against actual slide renders, and remove temporary grid overlays from final exports.
 - **Appendix URLs use Title - URL**: 参考 URL の表示形式は統一する
 - **Review content and visuals separately**: 生成後は、公式情報との整合、ハイパーリンク・ノートの件数、仮文言・内部文言を確認する。日程表では、年を含む開催日の順序を保存済み PPTX の行まで照合する。明示的な不掲載内容は原稿・生成入力から除き、指定範囲内のスライド本文・ノート等に言い換えも残っていないことを確認する。
 
 ## Reference Map
 
-### Frequently Needed
-
-- [references/SCRIPTS.md](references/SCRIPTS.md)
-- [references/USE_CASES.md](references/USE_CASES.md)
-- [references/content-guidelines.md](references/content-guidelines.md)
-- [references/IMPLEMENTATION_PATTERNS.md](references/IMPLEMENTATION_PATTERNS.md)
-- [references/instructions/com-automation.instructions.md](references/instructions/com-automation.instructions.md)
-- [references/instructions/template.instructions.md](references/instructions/template.instructions.md)
-- [references/instructions/customer-facing-deck.instructions.md](references/instructions/customer-facing-deck.instructions.md)
-- [references/instructions/deck-iteration-review.instructions.md](references/instructions/deck-iteration-review.instructions.md)
+- [references/SCRIPTS.md](references/SCRIPTS.md), [references/content-guidelines.md](references/content-guidelines.md)
+- [references/instructions/com-automation.instructions.md](references/instructions/com-automation.instructions.md), [template](references/instructions/template.instructions.md), [customer-facing-deck](references/instructions/customer-facing-deck.instructions.md), [deck-iteration-review](references/instructions/deck-iteration-review.instructions.md)
 
 Use [Implementation Patterns](references/IMPLEMENTATION_PATTERNS.md) for shape diagrams (including sizing), generated text conventions (accent markup, CJK/Latin spacing), template XML, SlideMaster edits, visual QA, hyperlinks, RefURL, locks, centering, corruption recovery, and media embedding.
 

@@ -7,19 +7,6 @@ WXT / MV3 拡張で繰り返し使う実装パターンと落とし穴。API の
 - 非同期応答は `return true`（[chrome-api.md](chrome-api.md#chromeruntime)）。送信先タブにコンテンツスクリプトが未注入だと `tabs.sendMessage` は `Could not establish connection` で失敗するので、捕捉して注入または無視する。
 - 型安全にするならメッセージ名 → request/response の型マップを 1 か所で定義し、送受信の両側で同じ型を使う。WXT では [Messaging](https://wxt.dev/guide/essentials/messaging) の推奨ライブラリを使ってよい。
 
-```typescript
-type MessageMap = {
-  GET_DATA: { request: { key: string }; response: { value: string } };
-};
-
-async function sendMessage<T extends keyof MessageMap>(
-  type: T,
-  payload: MessageMap[T]["request"],
-): Promise<MessageMap[T]["response"]> {
-  return chrome.runtime.sendMessage({ type, payload });
-}
-```
-
 ## ストレージ
 
 - WXT では `storage.defineItem<T>("local:key")` で型付きアイテムを定義し、`getValue` / `setValue` / `watch` を使う。手書きのラッパーより WXT の [Storage](https://wxt.dev/guide/essentials/storage) を優先する。
@@ -36,42 +23,9 @@ async function sendMessage<T extends keyof MessageMap>(
 
 ## ブラウザ自動操作
 
-### ref 番号システム
+### 要素指定
 
-DOM要素に一意の ref 番号を付与し、LLMが確実に要素を特定できるようにする。
-
-```typescript
-// DOM解析でref番号を付与
-function assignRefNumbers() {
-  const interactiveElements = document.querySelectorAll(
-    'button, a, input, select, [role="button"], [role="link"], [role="checkbox"]',
-  );
-
-  interactiveElements.forEach((el, i) => {
-    el.setAttribute("data-copilot-ref", `e${i}`);
-  });
-
-  // 出力形式
-  // [e0] button "次へ"
-  // [e5] radio "そう思わない"
-}
-
-// LLMからの指示を解析
-// [ACTION: click, e5]
-function executeAction(action: string, ref: string) {
-  const element = document.querySelector(`[data-copilot-ref="${ref}"]`);
-  if (!element) return;
-
-  switch (action) {
-    case "click":
-      (element as HTMLElement).click();
-      break;
-    case "focus":
-      (element as HTMLElement).focus();
-      break;
-  }
-}
-```
+DOM 要素に一意の ref 番号（`data-*` 属性、例 `[e5] radio "そう思わない"`）を付与して LLM に提示し、返ってきた ref で操作する。
 
 ### 操作ペース
 
@@ -81,19 +35,7 @@ function executeAction(action: string, ref: string) {
 
 ### 長時間処理の分割
 
-SW は処理中でも終了され得る（[manifest-v3.md](manifest-v3.md#service-worker-のライフサイクル)）。即座に `sendResponse` で受付を返し、チャンクごとに進捗を `storage.session` に保存して、再起動後に続きから再開できるようにする。
-
-```typescript
-async function processInChunks(data: unknown[]) {
-  const CHUNK_SIZE = 100;
-  const { progress = 0 } = await chrome.storage.session.get("progress");
-  for (let i = progress; i < data.length; i += CHUNK_SIZE) {
-    await processChunk(data.slice(i, i + CHUNK_SIZE));
-    await chrome.storage.session.set({ progress: i + CHUNK_SIZE });
-  }
-  await chrome.runtime.sendMessage({ type: "TASK_COMPLETE" });
-}
-```
+SW は処理中でも終了され得る（[manifest-v3.md](manifest-v3.md#service-worker-のライフサイクル)）。即座に `sendResponse` で受付を返し、チャンクごとに進捗を `storage.session` に保存して、再開時は保存済みの位置から続ける。
 
 ### アラームによる再開
 

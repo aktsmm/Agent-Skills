@@ -14,13 +14,7 @@ Generate **draw.io editable diagrams** using AI-powered workflow.
 
 ## When to Use
 
-- Creating architecture diagrams (Azure, AWS)
-- Converting flowcharts from text descriptions
-- Transforming images/screenshots into editable format
-- Generating swimlane, sequence diagrams
-- Editing Azure/AWS icons in existing .drawio files
-
-Choose this skill when the result will need later **GUI editing** in draw.io, cloud icons, or documentation-facing diagram assets.
+- Architecture diagrams (Azure, AWS), flowcharts, swimlane and sequence diagrams, converting images/screenshots into editable format, editing Azure/AWS icons in existing .drawio files — when the result will need later **GUI editing** in draw.io, cloud icons, or documentation-facing diagram assets.
 
 ## When NOT to Use
 
@@ -32,35 +26,11 @@ Choose this skill when the result will need later **GUI editing** in draw.io, cl
 
 ## Prerequisites
 
-| Tool                                                                                            | Required |
-| ----------------------------------------------------------------------------------------------- | -------- |
-| VS Code                                                                                         | Yes      |
-| [Draw.io Integration](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio) | Yes      |
-| GitHub Copilot                                                                                  | Yes      |
-
-## Quick Start
-
-```
-Create a login flow diagram
-```
-
-```
-Generate an Azure Hub-Spoke architecture diagram
-```
-
-```
-From inputs/requirements.md, create a system diagram
-```
+VS Code with the [Draw.io Integration](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio) extension and GitHub Copilot.
 
 ## Output Formats
 
-| Extension      | Description    | When to Use     |
-| -------------- | -------------- | --------------- |
-| `*.drawio`     | Native format  | **Recommended** |
-| `*.drawio.svg` | SVG + metadata | Markdown/Web    |
-| `*.drawio.png` | PNG + metadata | Image with edit |
-
-**Output**: `outputs/`
+`*.drawio` (native, **recommended**), `*.drawio.svg` (SVG + metadata, for Markdown/Web), `*.drawio.png` (PNG + metadata). Output goes to `outputs/`.
 
 If the user asks for an editable diagram, make `*.drawio` the primary deliverable. Do not let a plain SVG or preview artifact become the file the user is expected to edit.
 

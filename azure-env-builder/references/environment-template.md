@@ -27,7 +27,7 @@
 | DR           |          |     |      |
 
 → ヒアリング詳細: [hearing-checklist.md](hearing-checklist.md)  
-→ Bicep パターン: [resource-patterns.md](resource-patterns.md)
+→ アーキテクチャ別の要点: [architecture-patterns.md](architecture-patterns.md)
 
 ## フォルダ構造
 
@@ -73,6 +73,6 @@ env/<environment>/
 
 1. `scaffold_environment.ps1` が `env/<environment>/README.md` として生成（手動ならコピー）
 2. [hearing-checklist.md](hearing-checklist.md) でヒアリング実施
-3. [resource-patterns.md](resource-patterns.md) から Bicep パターンを参照
+3. [architecture-patterns.md](architecture-patterns.md) と MCP ツールで Bicep を実装
 4. `bicep/` フォルダにテンプレートを配置
 5. 検証 & デプロイ実行

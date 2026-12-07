@@ -23,7 +23,7 @@ An optional Markdown document between the storyboard and the HTML. All instructi
 | Version | v1.0 (history at the end) |
 | Use | (who sees it, why) |
 | Audience | |
-| Method | single-HTML Canvas animation + MP4 render (explainer-video skill) |
+| Method | single-HTML Canvas animation + MP4 render |
 | Structure | (e.g. first half 120 s "what does not change" + second half 60 s "latest" (replaced monthly)) |
 
 ## 1. Purpose and goals

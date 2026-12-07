@@ -1,6 +1,6 @@
 ---
 name: tweet-x-csa-microsoft
-description: "X 投稿文（ポスト案・ツイート文）を、日本マイクロソフト CSA の視点でフォーマルに作る。Microsoft / Azure / VS Code / GitHub Copilot の話題向け。ニュース起点は generate-news-x-posts、短文リライトは rewrite-x-post"
+description: "X 投稿文（ポスト案・ツイート文）を、日本マイクロソフト CSA の視点でフォーマルに作る。Microsoft / Azure / VS Code / GitHub Copilot の話題向け。ニュース起点の投稿生成と短文リライトは対象外"
 argument-hint: "投稿したい話題・URL・issue など。空ならこのセッションの内容から作成"
 disable-model-invocation: true
 user-invocable: true
@@ -33,19 +33,6 @@ metadata:
 - ローカルのパーサーが使えなければ、[公式リポジトリ](https://github.com/twitter/twitter-text)の同一コミットから `js/pkg` の配布バンドルと `config/v3.json` を一時領域へ取得し、貼り付ける最終文面をローカルで計測する。グローバル導入は不要。
 - `weightedLength` が280以下であることを確認する。URLは実際の長さにかかわらず公式設定の短縮後長（現在23）として扱う
 - 絵文字、結合絵文字、異体字セレクターは見た目の文字数で数えず、パーサー結果を採用する。計測できない場合は文字数未検証として投稿可能と断定しない
-
-## 出力例
-
-```
-Azure サービスの移行期限と提供状況を更新
-公式発表で最新の期限を確認。
-- 移行ツール: <現在の提供状態>
-- 対象構成: <最新の対応状況>
-
-<Microsoft 公式 Docs URL>
-
-#Azure #Microsoft
-```
 
 ## 指示
 

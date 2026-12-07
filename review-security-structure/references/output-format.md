@@ -28,13 +28,6 @@ Lead with Findings. If there are no confirmed findings, state that clearly first
 | Priority | Path / Symbol | Why |
 | -------- | ------------- | --- |
 
-## Recommended Fix Plan
-
-1. Fix clear, reachable, high-impact issues first.
-2. Add safety guards such as size limits, timeouts, input validation, path normalization, auth checks, and log redaction.
-3. Split high-complexity code only where it reduces risk or enables tests.
-4. Verify the Source -> Sink path is blocked or constrained after the fix.
-
 ## Verification Summary
 
 - Checks run: command/tool/read-only review performed, or not run with reason

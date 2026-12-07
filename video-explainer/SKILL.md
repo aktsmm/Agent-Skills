@@ -61,8 +61,8 @@ request
 
 ## When to use / not use
 
-- Use: explain a concept/product/news/report as a 1-5 minute video; add commentary to a demo recording; add narration + BGM to a silent video; make another language version.
-- Do not use: building the slide deck itself, still illustrations, audio-only podcasts, live-action cuts/color grading, summarizing or transcribing an existing video.
+- Use: explain a concept/product/news/report as a 1-5 minute video; commentary on a demo recording; narration + BGM for a silent video; another language version.
+- Do not use: building the slide deck itself, still illustrations, audio-only podcasts, live-action editing, summarizing or transcribing an existing video.
 
 ## Patterns
 
@@ -91,20 +91,12 @@ Do not ask what the request or attachments already answer. Ask the remaining imp
 
 ### Step 0: Locate the skill and prepare a work folder
 
-`SKILL_DIR` is the folder that contains this `SKILL.md` (the agent knows its path when it loads the skill). Use a work folder in the user's project, e.g. `./work/{slug}` (slug: ASCII letters, digits, hyphens).
+`SKILL_DIR` is the folder that contains this `SKILL.md`. Use a work folder in the user's project, e.g. `./work/{slug}` (slug: ASCII letters, digits, hyphens). Commands below are bash-style; on PowerShell set `$S`/`$W` the same way. Use `python3` where that is the interpreter name; set `PYTHONUTF8=1` on Windows for non-ASCII text. Batch strictly sequential commands into one call.
 
-```powershell
-# PowerShell
-$S = "<SKILL_DIR>"; $W = "$PWD/work/{slug}"; New-Item -ItemType Directory -Force $W | Out-Null
-python "$S/scripts/check_env.py" --lang en      # fix every MISS before continuing
-```
 ```bash
-# bash / zsh
 S="<SKILL_DIR>"; W="$PWD/work/{slug}"; mkdir -p "$W"
-python3 "$S/scripts/check_env.py" --lang en
+python3 "$S/scripts/check_env.py" --lang en      # fix every MISS before continuing
 ```
-
-Use `python3` instead of `python` where that is the interpreter name. Run steps in order; batch commands that are strictly sequential into one call. Set `PYTHONUTF8=1` on Windows for non-ASCII text.
 
 ### Step 1: Brief and production plan (always first)
 
@@ -203,7 +195,3 @@ Default BGM (`auto`) is the bright synthesized `pop` loop (no copyright concerns
 - **Logos/icons**: nominative use only (to identify the company), unmodified, with the source/license recorded. Do not imply endorsement. Ask before publishing branded material externally.
 - **Music/voices**: synthesized BGM by default; do not imitate a real person's voice.
 - **Privacy**: TTS backends other than local ones send the narration text to a third party. Real-environment screenshots are masked before embedding, with the scope agreed with the owner (see `references/demo-recording.md`).
-
-## Placement (so agents discover the skill)
-
-Copy this folder to `.agents/skills/video-explainer/` (read by GitHub Copilot and Codex), `.github/skills/` (Copilot), `.claude/skills/` (Claude Code), or `~/.agents/skills/` for all projects. The folder name must match `name`. Mention the skill by name (`/skills`, `$video-explainer`) or just describe the task.

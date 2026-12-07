@@ -23,47 +23,25 @@
 
 ## ネットワーク
 
-- [ ] VNet / サブネット設計が要件を満たしている
-- [ ] Private Endpoint が必要なリソースに設定されている
-- [ ] NSG / UDR が適切に設定されている
-- [ ] DNS 設定 (Private DNS Zone) が正しい
+- [ ] Private Endpoint が必要なリソースに設定され、Private DNS Zone の VNet link が正しい
 
 ## データサービス
 
-- [ ] SQL Database: TDE / 監査設定が有効
-- [ ] Cosmos DB: パーティションキー設計が適切
 - [ ] Redis: TLS 1.2 以上、Microsoft Entra 認証が有効（新規は Azure Managed Redis。Azure Cache for Redis は 2028-09-30 廃止）
 - [ ] バックアップ / リテンション設定が要件を満たす
 
-## コンピュート
-
-- [ ] AKS: プライベートクラスター設定 (必要な場合)
-- [ ] Container Apps: VNet 統合 (必要な場合)
-- [ ] App Service: VNet 統合 + Private Endpoint
-
 ## 監視・可観測性
 
-- [ ] Log Analytics Workspace が作成されている
-- [ ] Diagnostic Settings が主要リソースに設定
-- [ ] アラートルールが定義されている
+- [ ] Diagnostic Settings とアラートルールが主要リソースに設定されている
 
 ## セキュリティ
 
-- [ ] Managed Identity (User-Assigned 推奨) が設定されている
-- [ ] Key Vault 参照でシークレット管理
-- [ ] 最低限の RBAC ロールで権限設計されている
-- [ ] Microsoft Defender for Cloud の推奨事項を確認
+- [ ] Managed Identity（User-Assigned 推奨）+ Key Vault 参照でシークレット管理、RBAC は最小権限
 
 ## DR・バックアップ
 
-- [ ] Recovery Services Vault が設定 (必要な場合)
-- [ ] バックアップポリシーが要件を満たす
-- [ ] Geo 冗長 / ゾーン冗長の設定が適切
 - [ ] Recovery Services vault / Backup Vault を作る場合、soft delete retention と削除時の運用手順（保護停止、backup data 削除、container unregister、soft-deleted instance の purge 待ち）を README または運用メモに記載している
 
 ## ドキュメント
 
-- [ ] 手順の再現性が確認できる
-- [ ] 変更ログ / 履歴が追跡可能 (コミットや README の更新)
-- [ ] 次のアクションまたは改善点が記載されている
-- [ ] アーキテクチャ図が含まれている (推奨)
+- [ ] 手順の再現性が確認できる（次のアクションまたは改善点も記載）

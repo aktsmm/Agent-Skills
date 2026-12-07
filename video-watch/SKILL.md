@@ -10,9 +10,7 @@ metadata:
 
 # Video Watch
 
-Prepare video artifacts that GitHub Copilot can inspect: captions, frame contact sheets, a frame index, a manifest, and a prompt packet.
-
-This skill is inspired by `bradautomates/claude-video`, but it targets GitHub Copilot workflows. Do not assume Claude Code `Read` parallelism. Generate files first, then inspect only the artifacts needed for the user's question.
+Prepare video artifacts that GitHub Copilot can inspect: captions, frame contact sheets, a frame index, a manifest, and a prompt packet. Do not assume Claude Code `Read` parallelism: generate files first, then inspect only the artifacts needed for the user's question.
 
 ## When to Use
 
@@ -49,12 +47,6 @@ This skill is inspired by `bradautomates/claude-video`, but it targets GitHub Co
 | `efficient`    | Small visual pass for quick triage.                                      |
 | `balanced`     | Default contact sheet for most screen recordings and demos.              |
 | `token-burner` | Larger visual pass when the user explicitly needs broad visual coverage. |
-
-## Rubber Duck Checkpoints
-
-- Before changing this skill's workflow, review the plan for primitive choice, hidden dependencies, safety boundaries, and Copilot artifact order.
-- After editing, review `SKILL.md`, scripts, and references for self-contained behavior, trigger quality, line count, and executable validation.
-- Treat the critic as read-only. The producer applies changes and reruns validation.
 
 ## References
 

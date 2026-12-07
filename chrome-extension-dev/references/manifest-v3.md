@@ -1,22 +1,12 @@
 # Manifest V3 ガイド
 
-MV3 の前提と、実装で踏みやすい制約だけをまとめる。マニフェストの基本構成と WXT 設定は SKILL.md と [WXT 公式ドキュメント](https://wxt.dev) を参照。
+MV3 の前提と、実装で踏みやすい制約だけをまとめる。
 
 ## MV2 の状況（2026-10 確認）
 
 - Chrome 138（2025-07）で全チャネルの MV2 拡張が無効化され、再有効化不可。Chrome 139 で企業ポリシー `ExtensionManifestV2Availability` も削除。
 - 2026-08-31 に残りの MV2 拡張は Chrome Web Store から削除済み。新規・更新は MV3 のみ。
 - 出典: [Manifest V2 support timeline](https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline)
-
-## MV2 → MV3 主要変更点
-
-| 機能                   | MV2                        | MV3                       |
-| ---------------------- | -------------------------- | ------------------------- |
-| バックグラウンド処理   | Background Pages           | **Service Workers**       |
-| ネットワークリクエスト | webRequest（ブロッキング） | **declarativeNetRequest** |
-| リモートコード         | 許可                       | **禁止**                  |
-| コード実行             | `eval()` 許可              | **禁止**                  |
-| CSP                    | 柔軟                       | **厳格化**                |
 
 ## Service Worker のライフサイクル
 
@@ -42,16 +32,6 @@ Chrome は次のいずれかで拡張 SW を終了する（[lifecycle](https://d
 - `host_permissions` と `permissions` は最小にし、ユーザー操作時だけでよい場合は `activeTab` を使う。
 - 後から必要になる権限は `optional_permissions` / `optional_host_permissions` に置き、`chrome.permissions.request()` をユーザー操作の中で呼ぶ。
 - 権限の追加はユーザーに再承認を求め、承認まで拡張が無効化されることがある。更新前に影響を確認する。
-
-## MV3 移行時の一般的な問題
-
-| 問題                                 | 原因                        | 解決策                            |
-| ------------------------------------ | --------------------------- | --------------------------------- |
-| バックグラウンドスクリプトが動かない | Background Page → SW 移行   | `background.service_worker`を使用 |
-| ネットワーク操作が動かない           | webRequest ブロッキング廃止 | declarativeNetRequest に移行      |
-| 外部スクリプトが読み込めない         | リモートコード禁止          | 全コードをバンドルに含める        |
-| localStorage 使用不可                | SW で Web Storage API 不可  | `chrome.storage` に移行           |
-| `eval()` エラー                      | 動的コード実行禁止          | 事前コンパイル                    |
 
 ## declarativeNetRequest
 

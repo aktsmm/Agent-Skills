@@ -10,10 +10,7 @@ metadata:
 
 # Agentic Workflow Guide
 
-Design, review, and improve agent workflows based on proven principles.
-
-この SKILL の基本姿勢は、**agent を増やすことではなく、必要最小の primitive で解くこと**。
-context が膨らんだときも、まずは split / compact / reference 化を考え、いきなり multi-agent にしない。
+基本姿勢は、**agent を増やすことではなく、必要最小の primitive で解くこと**。context が膨らんだときも、まず split / compact / reference 化を考え、いきなり multi-agent にしない。
 
 ## Primitive First
 
@@ -41,13 +38,7 @@ Selection details: [references/customization-decision.md](references/customizati
 
 ## Core Principles
 
-- **Simplicity First**: より単純な primitive で解けるなら agent 化しない
-- **SSOT / SRP**: 情報源と責務の分割を守る
-- **Fail Fast**: エラーは早く止める
-- **Feedback Loop**: 各段で検証できるようにする
-- **Context Discipline**: context が膨らんだら compact / split / retrieve を検討する
-
-Principle details: [references/design-principles.md](references/design-principles.md)
+SSOT / SRP, Simplicity First, Fail Fast, Feedback Loop (verify against ground truth at each step), Context Discipline (compact / split / retrieve when context grows). Details: [references/design-principles.md](references/design-principles.md)
 
 ## Pattern Selection
 
@@ -101,6 +92,8 @@ Core references: [primitive decision](references/customization-decision.md), [de
 For scheduled workflows, use [scheduled runtime bindings](references/scheduled-runtime-bindings.md). For delegated evidence and append-only current-state extraction, see [orchestrator-workers](references/workflow-patterns/4-orchestrator-workers.md) and [IR architecture](references/workflow-patterns/ir-architecture.md).
 
 When an orchestrator promises delegation but works directly, make the delegation requirement explicit and verifiable ([agent-guide.md](references/agent-guide.md)). Tool mapping and agent scaffold: [agent-template.md](references/agent-template.md).
+
+Platform specs and gotchas, load on demand: [agent file placement and access control](references/vscode-agent-placement.md), [handoffs](references/handoffs-guide.md), [hooks](references/hooks-guide.md), [prompt-file frontmatter](references/prompt-template.md), [parallel research sub-agents](references/deep-agent-patterns.md), [Copilot cloud agent CI pitfalls](references/copilot-cloud-agent-ci.md), [external resources](references/external-resources.md).
 
 ## Done Criteria
 

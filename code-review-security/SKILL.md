@@ -20,11 +20,9 @@ metadata:
 
 ## When to Use
 
-- 使う: `/security-review` 的に、変更差分の exploitability を確認したいとき
-- 使う: injection、認証認可、secret leak、supply chain、LLM prompt injection を重点的に見たいとき
-- 使う: 「セキュリティレビュー」「脆弱性見て」「攻撃可能性を見て」と依頼されたとき
+- 使う: 変更差分の exploitability を確認したいとき（「セキュリティレビュー」「脆弱性見て」「攻撃可能性を見て」、injection / 認証認可 / secret leak / supply chain / LLM prompt injection）
 - 使う: 「レビューして修正」「fix」「直して」など、レビュー後の修正まで明示されたとき
-- 使わない: 一般的なコード品質、style、設計好み、性能だけを見たいとき。その場合は `/code-review-multi-angle` を使う
+- 使わない: 一般的なコード品質、style、設計好み、性能だけのレビュー（このスキルの対象外）
 
 ## Mode
 
@@ -53,19 +51,7 @@ metadata:
 
 ## Vulnerability Categories
 
-最低限、次の 11 カテゴリを確認する。
-
-- `StringInjection`: SQL / shell / HTML / JSON / YAML / code 生成で unsafe string composition がないか
-- `BadCrypto`: 弱い暗号、短い鍵、非暗号乱数、弱い password hashing がないか
-- `BrokenAccessControl`: path traversal、CSRF、open redirect、権限境界破りがないか
-- `HardcodedCredentials`: source / config に credential、key、token がないか
-- `SensitiveDataLeak`: secret、PII、stack trace、内部 URL を log / response / file に出していないか
-- `SecurityMisconfiguration`: CSP / HTTPS / HttpOnly / CORS / debug / XXE など安全設定を壊していないか
-- `AuthenticationFailure`: certificate validation、認証方式、origin check、sensitive operation の HTTPS が抜けていないか
-- `DataIntegrityFailure`: integrity check なし deserialization、prototype pollution、insecure content execution がないか
-- `SSRF`: attacker-controlled URL / host / protocol を fetch していないか
-- `SupplyChainAttack`: mutable dependency、remote code execution、未検証 download、registry / action / image 参照の乗っ取りがないか
-- `XPIA`: untrusted data が LLM prompt、tool routing、stage transition、policy、debug bypass に影響していないか
+最低限、次の 11 カテゴリを確認し、Category にはこの名前を使う: `StringInjection`（SQL / shell / HTML / JSON / YAML / code 生成）、`BadCrypto`、`BrokenAccessControl`（path traversal / CSRF / open redirect / 権限境界）、`HardcodedCredentials`、`SensitiveDataLeak`（secret / PII / stack trace / 内部 URL の log・response・file 出力）、`SecurityMisconfiguration`（CSP / HTTPS / HttpOnly / CORS / debug / XXE）、`AuthenticationFailure`（証明書検証 / origin check / sensitive operation の HTTPS）、`DataIntegrityFailure`（integrity check なし deserialization / prototype pollution）、`SSRF`、`SupplyChainAttack`（mutable dependency / 未検証 download / registry・action・image 参照の乗っ取り）、`XPIA`（untrusted data が LLM prompt・tool routing・stage transition・policy・debug bypass に影響）。
 
 ## Severity and Confidence
 
@@ -85,23 +71,18 @@ metadata:
 
 ## Critic Review
 
-security finding を出す前、または fix mode で修正する前に、利用可能な rubber duck / critic 経路で確認する。
+security finding を出す前、または fix mode で修正する前に、利用可能な rubber duck / critic 経路（native Rubber Duck、read-only subagent、別モデル critic）で確認する。
 
-- 利用可能なら native Rubber Duck、`duck-critic` skill、read-only subagent、別モデル critic のいずれかを使う
 - critic には exploit path、confidence、false positive の可能性、修正案の副作用を重点確認させる
 - critic は read-only とし、修正や状態変更を任せない
-- critic の指摘は重複排除し、採用したものだけ findings または fixes に反映する
-- critic 経路が使えない場合は、自分で second-pass security review を行い、使えなかった理由を `Verification` に書く
+- 指摘は重複排除し、採用したものだけ findings または fixes に反映する
+- 使えない場合は自分で second-pass security review を行い、理由を `Verification` に書く
 
 ## Verification
 
-可能な範囲で、finding を出す前に read-only または低リスクの確認を行う。
+finding を出す前に、data flow・call site・sanitizer・auth guard・policy・config・dependency source を確認し、既存の secure coding pattern と比較する。必要なら focused test / typecheck / lint / secret scan を実行する。実行できない場合は理由と代替確認を明記する。
 
-- data flow、call site、sanitizer、auth guard、policy、config、dependency source を確認する
-- 既存の secure coding pattern と比較する
-- 必要なら focused test、typecheck、lint、secret scan、dependency metadata 確認を実行する
-- 実行できない場合は、理由と代替確認を明記する
-- review-only ではコードを編集しない。ファイル作成・修正・削除も行わない
+- review-only ではファイル作成・修正・削除を行わない
 - fix mode では、critic review 後に最小修正を行い、focused validation を実行する
 
 ## Output Format
@@ -141,10 +122,7 @@ security finding を出す前、または fix mode で修正する前に、利�
 
 ## Completion Criteria
 
-- 対象差分または指定範囲を特定した
-- 11 カテゴリを確認した
+- 対象範囲を特定し、11 カテゴリを確認した
 - finding は exploit path と confidence threshold を満たすものだけに絞った
-- finding または fix mode では critic review を行った、または代替 second-pass を明記した
-- 可能な範囲で guard / sanitizer / data flow / focused validation を確認した
-- review-only ではコードを変更していない
-- fix mode では最小修正後に focused validation を行った
+- finding または fix mode では critic review（または代替 second-pass）を行った
+- guard / sanitizer / data flow / focused validation を確認した（review-only ではコード無変更）

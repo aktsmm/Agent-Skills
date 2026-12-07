@@ -4,33 +4,7 @@ Sidebar entry points and tree views for a VS Code extension.
 
 ## package.json Configuration
 
-```json
-"contributes": {
-  "viewsContainers": {
-    "activitybar": [{
-      "id": "myExtContainer",
-      "title": "My Extension",
-      "icon": "images/icon.svg"
-    }]
-  },
-  "views": {
-    "myExtContainer": [{
-      "id": "myExtView",
-      "name": "Items"
-    }]
-  }
-}
-```
-
-**View locations:**
-
-| Container  | Description             |
-| ---------- | ----------------------- |
-| `explorer` | File Explorer sidebar   |
-| `scm`      | Source Control sidebar  |
-| `debug`    | Debug sidebar           |
-| `test`     | Testing sidebar         |
-| Custom ID  | Activity bar (new icon) |
+Contribute `viewsContainers.activitybar` (`id`, `title`, `icon`) plus `views[<containerId>]` (`id`, `name`). Built-in containers: `explorer`, `scm`, `debug`, `test`; a custom container ID gets its own Activity Bar icon.
 
 ## Entry Point and Upgrade Checks
 
@@ -39,15 +13,6 @@ Sidebar entry points and tree views for a VS Code extension.
 - Provide the primary management action in `view/title`, with a recognizable command icon, a view-specific `when` clause and English/Japanese labels; retain the Command Palette route.
 - Preserve existing view IDs when relocating a view. VS Code may retain customized placements: offer Move View or enabling a hidden Activity Bar item first. Reset View Locations affects all views; explain its scope and never invoke it silently.
 - Test manifest/container/view agreement and real container-open/view-focus commands in an isolated Extension Host. Opening navigation must not execute user tasks. A source edit is not an installed update; verify the intended installed version before diagnosing a missing icon.
-
-## Implementation Notes
-
-The `TreeDataProvider` / `createTreeView` API follows the official [Tree View guide](https://code.visualstudio.com/api/extension-guides/tree-view). Project rules:
-
-- Prefer `vscode.window.createTreeView(id, { treeDataProvider, showCollapseAll })` over `registerTreeDataProvider` when you need `visible`, `reveal` or selection; push it to `context.subscriptions`.
-- Refresh through an `EventEmitter` exposed as `onDidChangeTreeData`.
-- Use codicons via `new vscode.ThemeIcon("<name>")` for item icons.
-- Context menus go under `menus["view/item/context"]` with `when: "view == <viewId> && viewItem == <contextValue>"`.
 
 ## Production Contracts
 

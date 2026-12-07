@@ -25,7 +25,7 @@ AI 生成っぽさを検出し、人間が書いた文章として読める形�
 ## Scope
 
 - 太字・箇条書き・文長・読点・文末連続は印象でなく [scripts/text_metrics.py](./scripts/text_metrics.py) で数える（標準ライブラリのみ。コードブロック・表・リンク URL は除外）。しきい値は指摘候補の目安で、ジャンルと引用を見て判断する。
-- 他の日本語校正・文体調整 Skill が同時に有効だと指示が干渉し、出力が不自然になる。併用が疑われるときは片方を止めて再実行する。
+- 他の日本語校正・文体調整が同時に有効だと指示が干渉し、出力が不自然になる。併用が疑われるときは片方を止めて再実行する。
 - 詳細な tell 辞書は [references/ai-likeness-signals.md](./references/ai-likeness-signals.md) を参照する。
 - 生成指示モードの長い追加指示は [references/generation-style-prompt.md](./references/generation-style-prompt.md) を参照する。
 
@@ -57,22 +57,11 @@ AI 生成っぽさを検出し、人間が書いた文章として読める形�
    - 監査だけ: 問題箇所、カテゴリ、置換案を返す。
    - 直して: before / after か差分案を返す。
    - 生成指示: [generation-style-prompt.md](./references/generation-style-prompt.md) を基準にプロンプトを作る。
-2. 媒体、想定読者、voice を確認する。
-   - Qiita / WordPress / note / Medium / README など。
-   - 想定読者が前提にできない専門用語だけ、初出で短く補う。
-   - 文例があれば、文の長さ、段落長、つなぎ語、句読点、言い切りの強さを合わせる。
-3. 次の順でスキャンする。
-   - 事実が変わっていないか。
-   - 書き手の主語と判断が見えるか。
-   - 抽象語やつなぎ語で説明しすぎていないか。
-   - 構造が均一すぎないか。
-   - 長文生成に混ざる字形崩れが残っていないか（[Generation Artifacts](./references/ai-likeness-signals.md)）。
-   - 主語がモノで動詞が比喩（壊れる・倒す・溶かす・潰す）になっていないか、`これ` `両者` `片方` が指すものを具体名詞へ戻せるか（[Japanese Signals](./references/ai-likeness-signals.md)）。
-4. 詳細 tell が必要な場合は [ai-likeness-signals.md](./references/ai-likeness-signals.md) を使う。
-5. 同じ箇所に複数の tell が重なる場合は `stacking pattern` として 1 件にまとめる。
-6. 変換型では初稿後に「まだ AI っぽく見える理由」を短く洗い出し、必要な箇所だけ最終稿で直す。
-7. 最後に声に出して読んだとき、同僚や知人にそのまま話せる文かを見る。
-8. For important drafts where same-model self-review is insufficient, run one different-model or subagent skeptic pass. Verify quoted text and line numbers against the actual draft before acting on feedback.
+2. 媒体（Qiita / WordPress / note / Medium / README など）、想定読者、voice を確認する。想定読者が前提にできない専門用語だけ初出で短く補う。文例があれば、文の長さ、段落長、つなぎ語、句読点、言い切りの強さを合わせる。
+3. 次の順でスキャンする: 事実が変わっていないか → 書き手の主語と判断が見えるか → 抽象語・つなぎ語で説明しすぎていないか → 構造が均一すぎないか → 長文生成に混ざる字形崩れ（[Generation Artifacts](./references/ai-likeness-signals.md)）→ 主語がモノで動詞が比喩（壊れる・倒す・溶かす・潰す）になっていないか、`これ` `両者` `片方` が指すものを具体名詞へ戻せるか（[Japanese Signals](./references/ai-likeness-signals.md)）。
+4. 詳細 tell が必要な場合は [ai-likeness-signals.md](./references/ai-likeness-signals.md) を使う。同じ箇所に複数の tell が重なる場合は `stacking pattern` として 1 件にまとめる。
+5. 変換型では初稿後に「まだ AI っぽく見える理由」を短く洗い出し、必要な箇所だけ最終稿で直す。最後に声に出して読んで、同僚や知人にそのまま話せる文かを見る。
+6. For important drafts where same-model self-review is insufficient, run one different-model or subagent skeptic pass. Verify quoted text and line numbers against the actual draft before acting on feedback.
 
 ## Fix Order
 
@@ -101,11 +90,7 @@ AI 生成っぽさを検出し、人間が書いた文章として読める形�
 
 ## Output
 
-詳細テンプレ（Review / Rewrite / Self-scoring / Anti-patterns / Example Prompts）は [references/output-templates.md](./references/output-templates.md) を参照する。要点だけ:
-
-- 監査: `AI-likeness Audit` 形式で High / Medium / Low + Structure を返す
-- 変換: before / after または修正文。一括置換しない
-- 生成指示: 文体指示プロンプトを返す（生成指示モード）
+詳細テンプレ（Review / Rewrite / Self-scoring / Anti-patterns / Example Prompts）は [references/output-templates.md](./references/output-templates.md) を参照する。監査は `AI-likeness Audit` 形式（High / Medium / Low + Structure）、変換は before / after か修正文（一括置換しない）、生成指示は文体指示プロンプトを返す。
 
 ## Done Criteria
 
@@ -115,9 +100,7 @@ AI 生成っぽさを検出し、人間が書いた文章として読める形�
 - 各問題にカテゴリと置換案がある
 - 同じ箇所の重複シグナルを水増ししていない
 - 温度感（敬体／常体／絵文字）が記事全体で一貫している
-- 事実、感想、意図が混線していない
-- 一般論ではなく、書き手の判断が読めるか確認している
-- 実測結果、公式ソース、AI が補った整形結果が混ざっていない
+- 一般論ではなく書き手の判断が読め、事実・感想・意図・実測・公式ソース・AI の整形結果が混線していない
 - TL;DR・本文・まとめで推奨や結論が食い違っておらず、原典より強い断定（引用符を付けた言い換えを含む）がない
 
 生成・変換型:

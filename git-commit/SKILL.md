@@ -1,6 +1,7 @@
 ---
 name: git-commit
 description: "ディスク上の変更を作業単位でコミット（Pushなし）"
+argument-hint: "コミット対象・メッセージの方針（省略時は現在の変更）"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -28,14 +29,4 @@ metadata:
 
 ## コミットメッセージのフォーマット
 
-**Conventional Commits** 形式でコミットメッセージを作成してください。
-
-```
-<type>(<scope>): <subject> - <user.name>
-```
-
-例（`git config user.name` を反映）:
-
-- `feat(auth): ログイン機能を追加 - <user.name>`
-- `fix(api): タイムアウトエラーを修正 - <user.name>`
-- `docs(readme): セットアップ手順を更新 - <user.name>`
+Conventional Commits 形式: `<type>(<scope>): <subject> - <user.name>`（`<user.name>` は手順2の値）。

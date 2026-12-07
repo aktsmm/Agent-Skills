@@ -80,37 +80,21 @@ Retry は同一原因 3 回まで。超えたら、試した代替と失敗理�
 
 ## Autonomous Improvement Planning
 
-この skill は checklist を上から消化するためではなく、AI が今回いちばん効く改善を計画・実装・検証するために使う。
-
 1. 前回サマリーから `closed / still open / next hypothesis / do-not-repeat` を拾う。
-2. 今回は前回と違う主改善軸を 1 つ選ぶ。前回と同じ軸を選ぶのは、新 evidence、未解決 P0/P1、または前回修正の検証不足がある場合だけ。
-3. Coverage Matrix は候補地図として使う。すべての小観点を機械的に埋めず、対象と前回履歴から高レバレッジな軸を選ぶ。
-4. 実行可能 mode では、選んだ主改善軸から少なくとも 1 つの concrete improvement を完了させる。例: bug fix、UX copy 修正、入力 validation、test 追加、docs 同期、cleanup、guard 追加。
-5. 「改善余地なし」と言う前に、別 persona（ユーザー / 運用者 / 保守者 / 監査者 / 次に引き継ぐ AI）で 1 回だけ見直す。
-6. それでも安全に編集できない場合だけ、`Block` にし、AI が代替で追加した `Guard now` 成果物を明記する。
+2. 今回は前回と違う主改善軸を 1 つ選ぶ。同じ軸は、新 evidence、未解決 P0/P1、または前回修正の検証不足がある場合だけ。
+3. Coverage Matrix は候補地図。すべての小観点を機械的に埋めず、高レバレッジな軸を選ぶ。
+4. 実行可能 mode では、主改善軸から少なくとも 1 つの concrete improvement（bug fix、validation、test、docs 同期、cleanup、guard 等）を完了させる。
+5. 「改善余地なし」と言う前に、別 persona で 1 回だけ見直す。それでも安全に編集できない場合だけ `Block` にし、追加した `Guard now` 成果物を明記する。
 
 ## Coverage Matrix
 
-各軸を `Covered / N/A / Open` に分類する。`N/A` は対象外理由を書き、`Open` は `Fix now / Guard now / Block` に分類する。ただし、この表は観点の候補地図であり、AI の自律的な問題発見を縛る上限ではない。小観点に無い問題を見つけた場合は、最も近い軸に置いて直す。
+各軸を `Covered / N/A / Open` に分類する。`N/A` は対象外理由を書き、`Open` は `Fix now / Guard now / Block` に分類する。軸は候補地図であり、軸に無い問題は最も近い軸に置いて直す。
 
-| 軸 | 主要観点 |
-| --- | --- |
-| 目的・適合 | 対象ユーザー、主要ジョブ、機能要件、受入条件、成功条件、非目的、優先順位、現状とのズレ |
-| 機能・状態 | 機能名、用語、ユースケース、境界値、失敗経路、状態遷移、同時実行、冪等性、後方互換 |
-| 入力・データ | schema、型、必須/任意、空値、重複、文字コード、locale、時刻、ファイル/URL、外部データ品質 |
-| 出力・読まれる面 | 最終 surface、書式、文言、リンク、引用、通知、メール、チャット、CLI、PDF/slide/export、閲覧環境 |
-| UI/UX・アクセシビリティ | 視認性、導線、Affordance、Feedback、Recovery、キーボード、スクリーンリーダー、responsive |
-| 非機能・運用 | 性能、信頼性、可用性、互換性、保守性、設定、ログ、監視、rollback、コスト、rate limit |
-| セキュリティ・安全 | 認証/認可、secret、個人情報、権限、入力検証、injection、依存関係、公開範囲、破壊的操作 |
-| 連携・契約 | API 契約、SDK/version、外部サービス、feature flag、migration、error contract、timeout/retry |
-| 検証・品質 gate | unit/integration/e2e、lint/typecheck/build、snapshot、dry-run、eval、fixture、artifact/state/exit code 確認 |
-| Docs・学習導線 | README、Quick Start、help、runbook、エラーメッセージ、CHANGELOG、機能名/用語統一、設計/運用 docs の同期 |
-| AI / 自動化資産 | prompt injection、幻覚防止、根拠、禁止事項、出力形式、不明時、handoff/state、tool scope、決定論処理の script 化 |
-| Cleanup・成果物衛生 | dead code、重複、古い資材、一時ファイル、不要 terminal、生成物混入、絶対パス、ローカル依存 |
+軸: 目的・適合 / 機能・状態 / 入力・データ / 出力・読まれる面 / UI/UX・アクセシビリティ / 非機能・運用 / セキュリティ・安全 / 連携・契約 / 検証・品質 gate / Docs・学習導線 / AI・自動化資産 / Cleanup・成果物衛生。
 
 追加探索では `ユーザー / 運用者 / 保守者 / 監査者 / 次のAI` の誰がどこで困るかを1回問い、通知やCLI出力は最終surfaceで評価する。
 
-Priority: P0 = 主要機能破壊・データ損失・情報露出 / P1 = 導線混乱・テスト不在・README 不一致 / P2 = 品質改善・文言・dead code。
+Priority: P0 = 主要機能破壊・データ損失・情報露出 / P1 = 導線混乱・テスト不在・README 不一致 / P2 = 品質改善。
 
 ## Fix Cycle
 
@@ -142,13 +126,11 @@ prompt / instruction / skill / hook / reusable script 自体に再発要因が�
 
 ## Prompt-only Handoff
 
-この skill は単体で動く前提とする。`handoffs:` frontmatter や custom agent 前提の記述は追加しない。代わりに、チャット文脈で再開できる context-based handoff を出力する。
+`handoffs:` frontmatter や custom agent 前提の記述は追加せず、チャット文脈で再開できる context-based handoff を出力する。`Run Ledger` は常に最大 10 行で出す。`Handoff Packet` と `Handoff Options` は、`Block`、ユーザー判断待ち、重要な `Guard now`、途中停止・partial fix・環境変化など非自明な再開経路がある場合だけ出し、通常の `AI can continue now` だけなら省略する。
 
-`Run Ledger` は常に出すが、最大 10 行の compact form に限定する。`Handoff Packet` と `Handoff Options / Next Action Suggestions` は、`Block`、ユーザー判断待ち、重要な文脈を持つ `Guard now`、または途中停止・partial fix・環境変化など非自明な再開経路がある場合だけ出す。通常の `AI can continue now` だけなら省略する。
+Handoff option は `Plan first` / `Rerun refine` / `AI can continue now` / `User decision` を基本にする。
 
-Handoff option は `Plan first` / `Rerun refine` / `AI can continue now` / `User decision` を基本にし、目的・いつ選ぶか・そのまま使える依頼文を含める。
-
-Coverage output は通常 delta-based にする: `Covered / N/A / Open` の総数、全 `Open` 軸、前回 state からの分類変化（`Covered -> Open` の退行を含む）だけを出す。Full Coverage Matrix はユーザーが `verbose` / `full` / `詳細` を明示した場合だけ出す。
+Coverage output は通常 delta-based: `Covered / N/A / Open` の総数、全 `Open` 軸、前回 state からの分類変化（`Covered -> Open` の退行を含む）だけ。Full Coverage Matrix は `verbose` / `full` / `詳細` 明示時だけ。
 
 ## Output Contract
 
@@ -162,7 +144,6 @@ Coverage output は通常 delta-based にする: `Covered / N/A / Open` の総�
 
 - No-Edit は未編集であること、全 `Open` 軸、分類変化、未修正の `Fix now / Guard now / Block` を明記する。
 - Executable は実行した変更と検証コマンド、同根 sweep、`Fix now = 0`、残る `Guard now / Block` の代替と次確認を示す。
-- Coverage は通常、`Covered / N/A / Open` 件数、全 `Open` 軸、前回からの分類変化だけにする。全表は verbose 時だけ出す。
 - `Documentation / Cleanup` と `Meta Improvements` は該当時だけ出す。
 
 ### Run Ledger
@@ -200,13 +181,11 @@ Do Not: {触らない範囲 / 未確認前提 / 公開・削除禁止}
 
 ## Final Self-Check
 
-- 前回状態を `Closed / Still Open / Reclassified / New` に動かし、今回の主改善軸と具体改善を示した。
-- Coverage を `Covered / N/A / Open`、gap を `Fix now / Guard now / Block` に分類した。
-- Executable は具体改善または Guard 成果物を完了し、`Fix now = 0` まで再検証した。No-Edit は未修正と明記した。
-- `Guard now / Block` に試行、代替、次確認があり、Run Ledger は最大10行で state の使用・更新・省略理由を含む。
-- state file は `.git/info/refine-product-state.md` だけを使い、履歴圧縮、stable ID、上限を守った。
+- 前回状態を `Closed / Still Open / Reclassified / New` に動かし、主改善軸と具体改善を示した。
+- Coverage と gap を分類した。Executable は `Fix now = 0` まで再検証し、No-Edit は未修正と明記した。
+- `Guard now / Block` に試行・代替・次確認があり、Run Ledger（最大10行）と state（`.git/info/refine-product-state.md` のみ、上限遵守）を更新または省略理由を記載した。
 - Handoff は必要条件を満たす場合だけ出し、前回本文を転載していない。
-- 一時資材、dev server、task terminalを片付け、残す場合は理由を書いた。
+- 一時資材、dev server、task terminalを片付けた（残す場合は理由）。
 
 ## Run Boundary
 

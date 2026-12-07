@@ -30,8 +30,8 @@ Write each slide as HTML, render with Chrome. You get precise layout, selectable
 
 - One slide = one question and one takeaway; title states the claim, a one-line subtitle supports it.
 - Fixed 3-box info strip under the title for explainers: 誰に関係するか (bold the target) / 嬉しい点 / 対応の要否.
-- Fill the page with useful content in cards (what changes, how it works, limits, glossary); avoid empty bands. Keep body ≥ 12.5 px, preferably 14–16 px; when it does not fit, cut wording or split to a continuation page rather than shrinking further.
-- Palette: white field, brand blue accents, navy footer band; one accent colour per meaning (green good, red caution). Do not make every card equally loud.
+- Fill the page with useful content in cards; avoid empty bands. Keep body ≥ 12.5 px, preferably 14–16 px; when it does not fit, cut wording or split to a continuation page.
+- Palette: white field, brand blue accents, navy footer band; one accent colour per meaning (green good, red caution).
 - Visible text is final copy: no internal-memo wording (未確認 / 記載なし / 要確認 / 推定). Confirmed → write; unconfirmable → omit.
 - Put IDs, categories and links in the footer; per-page creation dates and credits only on cover/ending.
 - Every link `https://`, escaped; cite official sources for facts.

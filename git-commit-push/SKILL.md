@@ -1,6 +1,7 @@
 ---
 name: git-commit-push
 description: "ディスク上の変更を作業単位でコミット＆プッシュ"
+argument-hint: "コミット対象・送信先 remote（省略時は現在の変更と upstream）"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0

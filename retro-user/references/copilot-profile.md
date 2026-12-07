@@ -35,7 +35,6 @@ need to return changes to their verified source. Do not synchronize or publish.
 
 ## Validation
 
-Inspect the changed section, check frontmatter/JSON or other relevant syntax,
-and verify no unrelated changes were included. Preserve the global-entry versus
-domain-file distinction. Report source-sync requirements in the review
-checkpoint without committing, pushing, or running a synchronization workflow.
+Check frontmatter/JSON syntax; preserve the global-entry versus domain-file
+distinction. Report source-sync requirements in the checkpoint without committing,
+pushing, or synchronizing.

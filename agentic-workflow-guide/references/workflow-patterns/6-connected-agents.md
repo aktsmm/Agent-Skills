@@ -25,32 +25,9 @@ Use when specialized agents must build on each other's decisions across steps or
 | Parallel with merge | Fast; needs per-agent output files then one merge |
 | Leader-follower     | Clear control; leader becomes the bottleneck      |
 
-## Context Format Example
+## Context File Contents
 
-```json
-{
-  "project_context": {
-    "goal": "Build a web scraper",
-    "constraints": ["Must handle rate limiting", "Store in database"],
-    "decisions": [
-      {
-        "agent": "research",
-        "timestamp": "2024-01-15T10:00:00Z",
-        "decision": "Use Python with BeautifulSoup",
-        "rationale": "Simple, well-documented, handles HTML parsing"
-      }
-    ],
-    "artifacts": [
-      {
-        "type": "design_doc",
-        "created_by": "design_agent",
-        "path": "docs/architecture.md"
-      }
-    ],
-    "state": "implementation_in_progress"
-  }
-}
-```
+goal, constraints, decisions (each with `agent`, `timestamp`, rationale), artifacts (type, creator, path), and current state.
 
 ## Failure Modes
 

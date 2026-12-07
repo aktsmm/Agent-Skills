@@ -31,9 +31,7 @@ metadata:
 
 ## 入力の確定
 
-- 優先順位は `最新のユーザー指示 > 現在の成果物と検証結果 > 会話中の計画 > 古い仮説` とする。
-- まず対象資料、検証対象、現時点の設計判断、未確認事項、対象環境、変更可能範囲を特定する。
-- workspace内に元資料があれば、会話の要約より実ファイルを優先して読む。
+- 優先順位は `最新のユーザー指示 > 現在の成果物と検証結果 > 会話中の計画 > 古い仮説`。workspace内の元資料は会話の要約より実ファイルを優先して読む。
 - 未取得のsubscription、resource、tenant、region、SKU、権限、接続情報は推測せず`<要確認>`とする。secret値はhandoffへ書かない。
 - 第1応答のフォームは目的とコピー先に限る。他の不足情報はhandoffの`Environment`または`First Response Contract`に`<要確認>`として含め、受け手側で確認させる。
 
@@ -54,15 +52,12 @@ handoffを受け取ったエージェントへ、最初の応答ではtoolを実
 
 ### Goal
 
-- 何を実環境で証明または反証するか。
-- どの設計判断・仮説・構成候補を検証するか。
-- 誰が判断に使う成果物か。
+- 実環境で証明・反証する対象、検証する設計判断・仮説、成果物を判断に使う人。
 
 ### Source of Truth
 
 - 受け手が元資料を読める保証はない。検証に必要な主張・数値・手順・仕様の記述はhandoff本文へ全文で埋め込み、「資料を提供してください」と言わせない。fileの相対 path は、受け手のworkspaceに同じfileがあるとユーザーが確認した場合だけ使う。検証対象そのものが長い成果物file（手順書、画像付き文書など）で本文へ埋め込めないときは、実在を確認したフルpath（ドライブ文字から）をhandoffに書く。受け手が依頼元のworkspaceにアクセスできるとは限らないが、複製は求めず、読めない場合だけ受け手に確認させる。依頼元のworkspace相対pathは、受け手が探して「見つからない」と質問で止まる原因になる。
-- 公式仕様URLと、その仕様から導いた設計判断を分ける。
-- 既に確認済みの事実、未確認、仮説を分類する。
+- 公式仕様URLと導いた設計判断、確認済みの事実・未確認・仮説を分ける。
 
 ### Reuse of Existing Evidence
 
@@ -82,23 +77,9 @@ handoffを受け取ったエージェントへ、最初の応答ではtoolを実
 
 ### Required Validation
 
-検証項目を依存順に並べ、各項目へ次を付ける。
+検証項目を依存順に並べ、各項目へ対象と確認方法・合格条件・失敗時に区別する仮説・保存する証跡・変更時のrollbackを付ける。
 
-- 対象と確認方法
-- 合格条件
-- 失敗時に区別する仮説
-- 保存する証跡
-- 変更が必要な場合のrollback
-
-最低限、該当する範囲で次を含める。
-
-1. control planeとresource状態、SKU、region、権限。
-2. network path、routing/peering、Private Endpoint、Private DNS、TLS。
-3. 認証主体、tokenのissuer/audience/claim、managed identity、RBAC。
-4. public accessを無効にした状態でのprivate経路成功。
-5. producer単体、接続部品単体、end-to-endの順での切り分け。
-6. timeout、response size、retry、重複処理、ログ・メトリクス。
-7. negative testと、変更前へ戻せるrollback確認。
+該当する範囲で、resource状態・network経路・認証主体と権限・単体からend-to-endへの切り分け・negative test・rollback確認を含める。
 
 ### Execution Phases
 

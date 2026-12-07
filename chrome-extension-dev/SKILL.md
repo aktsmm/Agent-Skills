@@ -21,75 +21,14 @@ metadata:
 - Manifest V3 への対応・移行
 - Chrome Web Store への公開・更新提出（API v2 でコマンド化する場合を含む）
 
-## 推奨技術スタック（2025/2026）
+## 前提
 
-| カテゴリ         | 推奨                                 |
-| ---------------- | ------------------------------------ |
-| フレームワーク   | **WXT** (Vite ベース)                |
-| フロントエンド   | React 18+ / Vue 3 / Svelte           |
-| 言語             | TypeScript                           |
-| スタイリング     | Tailwind CSS                         |
-| UIコンポーネント | shadcn/ui / Mantine                  |
-| 状態管理         | Zustand / Jotai                      |
-| テスト           | Vitest (ユニット) + Playwright (E2E) |
+- 既定は **WXT**（Vite ベース、`npx wxt@latest init`、`npm run dev|build|zip`）+ TypeScript。テストは Vitest + Playwright。
+- 公式 docs は [WXT](https://wxt.dev) / [Chrome Extension Docs](https://developer.chrome.com/docs/extensions)。
+- MV3 の SW は 30 秒アイドル等で終了する。状態は `chrome.storage.session`、定期処理は `chrome.alarms`、DOM は `chrome.offscreen`、`eval()` / リモートコードは不可。
 
-## WXT クイックスタート
-
-```bash
-# 新規プロジェクト作成（対話式）
-npx wxt@latest init
-
-# テンプレート指定（vanilla / vue / react / svelte / solid、全て TypeScript）
-npx wxt@latest init my-extension -t react
-
-# 開発コマンド
-npm run dev    # HMR付き開発サーバー
-npm run build  # プロダクションビルド
-npm run zip    # ストア提出用パッケージ
-```
-
-## プロジェクト構成
-
-```
-project/
-├── entrypoints/           # 自動検出エントリポイント
-│   ├── background.ts      # Service Worker
-│   ├── content.ts         # Content Script
-│   ├── popup/             # Popup UI
-│   │   ├── index.html
-│   │   └── main.tsx
-│   └── options/           # Options Page
-├── components/            # 自動インポートUIコンポーネント
-├── utils/                 # 自動インポートユーティリティ
-├── public/                # 静的アセット（icon等）
-├── wxt.config.ts          # WXT設定
-└── package.json
-```
-
-## 主要 Chrome API
-
-| API                | 用途               | 権限                   |
-| ------------------ | ------------------ | ---------------------- |
-| `chrome.tabs`      | タブ操作           | `tabs` / `activeTab`   |
-| `chrome.storage`   | データ永続化       | `storage`              |
-| `chrome.runtime`   | メッセージング     | なし                   |
-| `chrome.scripting` | スクリプト/CSS注入 | `scripting` + host権限 |
-| `chrome.cookies`   | Cookie操作         | `cookies` + host権限   |
-| `chrome.offscreen` | DOM操作（SW内）    | `offscreen`            |
-
-→ 詳細: [references/chrome-api.md](references/chrome-api.md)
-
-## Manifest V3 制限事項
-
-| 制限               | 対処法                           |
-| ------------------ | -------------------------------- |
-| 30秒タイムアウト   | `chrome.alarms` でウェイクアップ |
-| DOMアクセス不可    | `chrome.offscreen` を使用        |
-| 永続化なし         | `chrome.storage.session` を使用  |
-| eval()禁止         | 事前にバンドル                   |
-| リモートコード禁止 | 全コードをバンドル               |
-
-→ 詳細: [references/manifest-v3.md](references/manifest-v3.md)
+→ API の権限・上限・落とし穴: [references/chrome-api.md](references/chrome-api.md)
+→ MV3 の制約: [references/manifest-v3.md](references/manifest-v3.md)
 
 ## 権限変更時の注意
 
@@ -114,9 +53,3 @@ project/
 - [ ] Manifest V3 制限を考慮した実装
 - [ ] 開発モードで動作確認済み
 - [ ] ビルドエラーがない
-
-## External Resources
-
-- [WXT 公式](https://wxt.dev)
-- [Chrome Extension Docs](https://developer.chrome.com/docs/extensions)
-- [Chrome API Reference](https://developer.chrome.com/docs/extensions/reference)

@@ -22,42 +22,17 @@ A guide for simplifying and refining code while preserving functionality.
 
 ## Core Principles
 
-### 1. Preserve Functionality
+- **Preserve functionality**: change how, never what. Run the existing tests before and after.
+- **Apply project standards**: follow configured standards (CLAUDE.md, AGENTS.md, .editorconfig, linters) over personal preference.
+- **Clarity over brevity**: no nested ternaries or overly compact one-liners; remove comments that only restate the code. Do not over-simplify (clever solutions, merged concerns, removed helpful abstractions, harder debugging).
+- **Focus scope**: only refine recently modified code unless a broader scope is explicitly requested.
 
-Change how the code does it, never what it does. Run the existing tests before and after.
+## Equivalence Traps
 
-### 2. Apply Project Standards
-
-Follow the project's configured standards (CLAUDE.md, AGENTS.md, .editorconfig, linters) over personal preference.
-
-### 3. Enhance Clarity
-
-- Avoid nested ternary operators; prefer switch or if/else chains
-- Avoid overly compact one-liners; choose clarity over brevity
-- Remove comments that only restate obvious code
-
-### 4. Maintain Balance
-
-Avoid over-simplification that could:
-
-- Reduce code clarity or maintainability
-- Create overly clever solutions that are hard to understand
-- Combine too many concerns into single functions
-- Remove helpful abstractions that improve organization
-- Make the code harder to debug or extend
-
-### 5. Focus Scope
-
-Only refine code that has been recently modified or touched, unless explicitly instructed to review a broader scope.
-
-## Refactoring Patterns
-
-See [references/refactoring-patterns.md](references/refactoring-patterns.md) for the pattern table, behavior-changing equivalence traps, and review feedback format.
+See [references/refactoring-patterns.md](references/refactoring-patterns.md) for the list of simplifications that look equivalent but change behavior; check it before applying a change.
 
 ## Done Criteria
 
-- [ ] All tests pass after refactoring
-- [ ] No functionality changed
+- [ ] All tests pass after refactoring; no functionality changed
 - [ ] Code follows project standards
-- [ ] No nested ternaries, overly compact one-liners, or new unnecessary abstractions
 - [ ] Comments updated where logic changed

@@ -1,12 +1,10 @@
 # Loop Protocol
 
-The producer-critic loop: the producer (you, the main agent) advances the work to a checkpoint, the critic (a different model) reviews it read-only, the producer reconciles and revises, and the loop repeats until a stop condition is met.
-
-This is a **gated checkpoint loop**, not two agents running at the same wall-clock moment. The value comes from a different model inspecting the producer's current artifact at the right moment, not from simultaneous execution.
+The producer advances the work to a checkpoint, the critic (a different model) reviews it read-only, the producer reconciles and revises, and the loop repeats until a stop condition is met. It is a gated checkpoint loop, not concurrent execution.
 
 ## Checkpoints
 
-Consult the critic at high-leverage moments, the same ones the native Rubber Duck targets. Do not consult on every trivial edit.
+Consult the critic at high-leverage moments; not on every trivial edit. Small, obvious changes need zero consultations (report `0 rounds`).
 
 - **After planning, before implementing**: the plan or design is drafted but no code is written yet.
 - **Mid-implementation**: a risky or central piece of the implementation is in place and worth a check before building further on top of it.
@@ -14,8 +12,6 @@ Consult the critic at high-leverage moments, the same ones the native Rubber Duc
 - **After repeated failures**: the same approach has failed two or more times and a second perspective is needed before retrying.
 - **Before a hard-to-reverse decision**: architecture, deployment, schema, or security choices.
 - **After executing a change to external or shared state**: a repository, service, or published document has already been touched. Deterministic gates confirm the artifact still passes, but they do not compare declared counts, status notes, and plan documents against what was actually produced, so this is where silent drift between the record and reality surfaces.
-
-Small, obvious changes need zero consultations. Skipping the critic is a valid outcome — report it as `0 rounds`.
 
 ## What the Critic Cannot Catch
 
@@ -30,10 +26,7 @@ The critic's field of view is exactly the packet you send, so checkpoint choice 
 
 ## One Round
 
-1. **Produce**: the producer advances the artifact to the next checkpoint.
-2. **Critique**: send the critic packet to a read-only reviewer on a different model family. On round 2+, use the revision-round packet shape (prior findings + what changed).
-3. **Reconcile**: classify findings with the reviewer rubric, de-duplicate, and reject low-signal notes explicitly. Later rounds tend to surface defects that predate the change under review. Record one as an out-of-scope deferred item, with the evidence that it predates the change, only when the current work neither builds on it nor makes it materially worse; otherwise it stays blocking.
-4. **Revise**: the producer applies fixes for blocking findings itself, then evaluates the stop condition.
+Produce to the checkpoint, send the packet (round 2+: revision-round shape) to a read-only reviewer on a different family, reconcile (classify, de-duplicate, reject low-signal notes explicitly), then revise yourself and evaluate the stop condition. Later rounds tend to surface defects that predate the change: record one as an out-of-scope deferred item, with evidence that it predates the change, only when the current work neither builds on it nor makes it materially worse; otherwise it stays blocking.
 
 ## Stop Conditions
 
@@ -64,20 +57,12 @@ A dispatch that comes back empty, truncated, off-topic, or lost inside the harne
 
 Discard the dispatch, do not count it toward the fail-safe, and retry once. If the retry is also unusable, fall back per [model lanes](./model-lanes.md); if that fails too, stop the checkpoint as `BLOCKED`. Report how many dispatches were discarded, because a checkpoint that shows one clean round while three came back empty is not the same checkpoint.
 
-The native Rubber Duck has no fixed round count — it consults by judgment at checkpoints. The max-rounds fail-safe exists only because this loop is driven explicitly and could otherwise oscillate. Prefer the result-based stop (PASS) over the count-based one.
-
-Out-of-scope deferred items are not part of `PASS_WITH_NOTES`. They carry no verdict, so list them separately in the final report and keep the notes the producer accepted distinguishable from the defects this loop chose not to own.
+The native Rubber Duck has no fixed round count; the max-rounds fail-safe exists only because this loop is driven explicitly. Prefer the result-based stop (PASS) over the count-based one. Out-of-scope deferred items carry no verdict: list them separately from the notes the producer accepted.
 
 ## When the Loop Does Not Converge
 
-If the round-3 check shows oscillation, or the hard cap is reached with blocking findings still open:
+If the round-3 check shows oscillation, or the hard cap is reached with blocking findings still open: stop, report the unresolved blocking findings, per-round counts, what was tried, and the best artifact, and surface the disagreement to the user with a concrete recommendation rather than forcing a low-confidence change to clear the critic.
 
-- Stop the loop. Do not silently keep iterating.
-- Report the unresolved blocking findings, the per-round blocking counts, what was tried, and the producer's current best artifact.
-- Surface the disagreement to the user with a concrete recommendation, rather than forcing a low-confidence change just to clear the critic.
+A blocking count that refuses to fall while new findings keep landing in the same risk class means the design is unsound there, not that the critic is noisy. Say so instead of reclassifying findings downward until a stop condition is reached.
 
-A loop whose blocking count refuses to fall while new findings keep landing in the same risk class is telling you the design is unsound in that area, not that the critic is noisy. Say that in the report instead of reclassifying findings downward until a stop condition is reached.
-
-## Multiple Lanes
-
-At a single checkpoint you may run more than one critic lane in parallel (for example a security lane and an architecture lane). That parallelism is across critics within one round, not the producer and critic running at the same time. Merge their findings during reconcile before deciding the stop condition.
+Parallel critic lanes at one checkpoint are merged during reconcile before the stop condition is decided.

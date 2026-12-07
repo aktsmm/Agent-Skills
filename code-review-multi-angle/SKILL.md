@@ -20,12 +20,9 @@ metadata:
 
 ## When to Use
 
-- 使う: コード変更をマージ前・コミット前・PR 前にレビューしたいとき
-- 使う: `/review` 的な不具合レビューと `/security-review` 的なセキュリティレビューを一度に見たいとき
-- 使う: 「多角的にレビュー」「厳しめにレビュー」「重大な見落としがないか見て」と依頼されたとき
+- 使う: コード変更をマージ前・コミット前・PR 前に、不具合とセキュリティを一度に多角的にレビューしたいとき（「多角的にレビュー」「厳しめにレビュー」「重大な見落としがないか」）
 - 使う: 「レビューして修正」「fix」「直して」など、レビュー後の修正まで明示されたとき
-- 使わない: 文体、ドキュメント、記事、workflow customization の構造レビュー。その場合は専用 prompt / agent / skill を使う
-- 使わない: リリース前の本格 QA、プロダクト全体の反復改善、release / publish / version sync。それらは `refine-product-100` を使う
+- 使わない: 文体、ドキュメント、記事、workflow customization の構造レビュー、リリース前 QA、release / publish / version sync（このスキルの対象外）
 
 ## Mode
 
@@ -60,57 +57,31 @@ fix mode では、見つけた問題を 1 回のレビューで次に分類す�
 
 同じ対象を少なくとも 3 つの独立した観点で見る。
 
-### 1. Correctness and Regression
-
-- 仕様・既存挙動・境界条件を壊していないか
-- null / empty / missing / duplicate / out-of-order / concurrent input で破綻しないか
-- public API、schema、CLI contract、output format の互換性を壊していないか
-- エラー処理不足で crash、data loss、partial update が起きないか
-
-### 2. Security and Trust Boundary
-
-- injection、path traversal、SSRF、unsafe deserialization、prototype pollution がないか
-- 認証・認可・権限境界・tenant / repo / workspace boundary を越えていないか
-- secret、token、PII、内部 URL、stack trace をログや出力へ漏らしていないか
-- untrusted input が LLM prompt、tool routing、shell command、URL、file path に混ざっていないか
-
-### 3. Reliability, Operations, and Maintainability
-
-- retry、timeout、idempotency、cleanup、rollback、resume が必要な箇所で抜けていないか
-- performance impact が測定可能に悪化していないか
-- build artifact、generated file、大量 diff による誤検出を避けているか
-- 既存パターン・近傍実装・テスト方針から外れていないか
+1. **Correctness and Regression**: 仕様・既存挙動・境界条件（null / empty / duplicate / concurrent）、public API・schema・CLI・output の互換性、エラー処理不足による crash / data loss / partial update
+2. **Security and Trust Boundary**: injection、path traversal、SSRF、unsafe deserialization、認証認可・tenant / repo / workspace 境界、secret / PII / 内部 URL / stack trace の漏えい、untrusted input の LLM prompt・tool routing・shell・URL・path への混入
+3. **Reliability, Operations, and Maintainability**: retry / timeout / idempotency / cleanup / rollback / resume の抜け、測定可能な性能悪化、generated file・大量 diff による誤検出、既存パターン・テスト方針からの逸脱
 
 ## Noise Filter
 
-報告してよいのは、読者が実際に直す価値のある finding だけ。Critical / High / Medium / Low に分類し、Low も根拠と修正価値があるなら出す。
+報告してよいのは、読者が実際に直す価値のある finding だけ。Critical / High / Medium / Low に分類する（Low も根拠と修正価値があれば出す）。
 
-報告しないもの。
+報告しないもの: style・format・命名・好みの設計、軽微な grammar / コメント改善、「できれば」レベルの best practice、要求成果に影響しない refactor。
 
-- style、format、命名、好みの設計
-- grammar、spelling、コメント文の軽微な改善
-- 「できれば」「一般的には」レベルの best practice
-- 修正しても要求成果に影響しない refactor
-
-迷った finding は報告しない。代わりに `Assumptions / Not Reviewed` に短く残す。
+迷った finding は報告せず `Assumptions / Not Reviewed` に短く残す。
 
 ## Critic Review
 
-非自明な変更、security finding、複数ファイル変更、または fix mode では、利用可能な rubber duck / critic 経路でレビュー結果をもう一度確認する。
+非自明な変更、security finding、複数ファイル変更、または fix mode では、利用可能な rubber duck / critic 経路（native Rubber Duck、read-only subagent、別モデル critic）でレビュー結果をもう一度確認する。
 
-- 利用可能なら native Rubber Duck、`duck-critic` skill、read-only subagent、別モデル critic のいずれかを使う
 - critic は read-only とし、修正や状態変更を任せない
-- critic の指摘は重複排除し、実際に採用したものだけ findings または fixes に反映する
-- critic 経路が使えない場合は、自分で second-pass review を行い、使えなかった理由を `Verification` に書く
+- 指摘は重複排除し、採用したものだけ findings または fixes に反映する
+- 使えない場合は自分で second-pass review を行い、理由を `Verification` に書く
 
 ## Verification
 
-可能な範囲で、finding を出す前に read-only または低リスクの確認を行う。
+finding を出す前に、周辺コード・既存テスト・call site・schema・設定を確認し、必要なら compile / typecheck / lint / focused test を実行する。実行できない場合は理由と代替確認を明記する。
 
-- 周辺コード、既存テスト、call site、schema、README、設定を確認する
-- 必要なら compile / typecheck / lint / focused test を実行する
-- 実行できない場合は、理由と代替確認を明記する
-- review-only ではコードを編集しない。ファイル作成・修正・削除も行わない
+- review-only ではファイル作成・修正・削除を行わない
 - fix mode では、critic review 後に最小修正を行い、focused validation を実行する
 
 ## Output Format
@@ -153,10 +124,7 @@ fix mode では、見つけた問題を 1 回のレビューで次に分類す�
 
 ## Completion Criteria
 
-- 対象差分または指定範囲を特定した
-- 3 つ以上の観点で確認した
-- finding は actionable なものだけに絞り、Critical / High / Medium / Low に分類した
-- 非自明なレビューまたは fix mode では critic review を行った、または代替 second-pass を明記した
-- 可能な範囲で根拠確認または focused validation を行った
-- review-only ではコードを変更していない
-- fix mode では最小修正後に focused validation を行った
+- 対象範囲を特定し、3 つ以上の観点で確認した
+- finding は actionable なものだけに絞り、重大度を付けた
+- 非自明なレビューまたは fix mode では critic review（または代替 second-pass）を行った
+- 根拠確認または focused validation を行った（review-only ではコード無変更）

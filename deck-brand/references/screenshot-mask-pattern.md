@@ -82,7 +82,7 @@ def label(draw, x, y, text, fill=(0xC9, 0xD1, 0xD9), size=12, bold=False):
 - Sidebar structure (Home / My work / Automations / Search / Sessions)
 - Composer UI controls (Mode dropdown, Model dropdown, Reasoning effort)
 - Official template names (Issue triage / Changelog draft etc.)
-- Built-in skill names (docx / excalidraw / expense-report)
+- Built-in skill names listed in the UI
 - Action buttons (Run / Open / Ready to merge / Fix / Review)
 
 ## Insert into PPTX

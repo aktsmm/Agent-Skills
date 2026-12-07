@@ -11,8 +11,7 @@ metadata:
 
 # Retro User
 
-Turn verified evidence into a minimal update to user-level customization. Share
-the learning workflow, not the write permissions of different hosts.
+Turn verified evidence into a minimal update to user-level customization. Write permissions are per host.
 
 ## Host and Mode Gate
 
@@ -57,13 +56,11 @@ the learning workflow, not the write permissions of different hosts.
    interruption, repeated commands, and long runs as observations, not conclusions.
    Stop and request input when none is available.
 2. **Extract learnings.** Write `Learning / Evidence / Impact` for each candidate;
-   prioritize by impact and recurrence (P1/P2/P3). Consider design/SSOT/idempotency,
-   workflow, prompt/context design, and error patterns. Stop for unsupported,
+   prioritize by impact and recurrence (P1/P2/P3). Stop for unsupported,
    one-off, already-covered, environment-only, typo-only, or non-actionable items.
 3. **Choose the owner.** Confirm the selected host profile, personal scope, file
-   ownership and writability. Prefer the most specific existing file/section.
-   Instructions hold principles, Skills task procedures, agents role separation,
-   and hooks deterministic behavior. Explain the target choice.
+   ownership and writability. Prefer the most specific existing file/section and
+   explain the target choice.
 4. **Run the safety gate.** Check the proposed rule against one different case
    where it should apply and one nearby case where it must not. Narrow it or
    hand it off if either check fails. Keep only non-sensitive evidence and
@@ -88,7 +85,7 @@ the learning workflow, not the write permissions of different hosts.
 
 - Prefer one specific owner. A cross-cutting principle may update several
   independently owning files as a tiny, self-contained judgment in each; do not
-  copy a long block or make another Skill a required dependency.
+  copy a long block or create a cross-asset dependency.
 - Prefer existing integration over a new file. Create a new file only when no
   existing role fits; explain its proposed path and `Target Rationale`.
 - Files under 50 lines usually need no change or only a minimal edit unless
@@ -96,13 +93,11 @@ the learning workflow, not the write permissions of different hosts.
 
 ## Output
 
-Use `## Learnings`, `## Changes`, `## Target Rationale`, and
-`## Review Checkpoint`. Identify the target host and mode, evidence and impact,
-applied versus proposed changes, target file or handoff owner, validation and
-unverified checks, and actions not performed.
-
-The checkpoint confirms authorized safe-auto or explicit gated approval,
+Sections: `## Learnings`, `## Changes`, `## Target Rationale`, `## Review Checkpoint`.
+State target host and mode, evidence and impact, applied vs proposed changes,
+target file or handoff owner, validation and unverified checks, and actions not
+performed. The checkpoint confirms authorization (safe-auto or explicit approval),
 selected-host scope, no duplicates, writable targets, safety/scope checks, no
-memory target, and no Codex mirror edit. State source-sync needs separately.
-List at most three scoped read-only follow-ups; honor holds and visibility and
-never turn a suggestion into wider authoring, commit/push, or distribution work.
+memory target, no Codex mirror edit; source-sync needs are stated separately.
+List at most three scoped read-only follow-ups; never turn a suggestion into
+wider authoring, commit/push, or distribution work.

@@ -14,19 +14,12 @@ Plus at least one:
 - It accumulates its own evidence: logs, packet captures, vendor or support replies, an external case ID.
 - Its owners differ from the people who normally attend the recurring meeting, for example a vendor support team or a different customer department.
 
-If the required condition fails, keep it in the meeting note. If only the required condition holds, use `next-actions/ongoing/`.
-
-## Do Not Split
-
-- A one-off question answered inside a single meeting.
-- Work that already fits the next meeting's homework folder.
-- A topic created only because the name sounds like a project. Empty threads are worse than a long meeting note, because a reader assumes a folder holds current state.
+If the required condition fails, keep it in the meeting note. If only the required condition holds, use `next-actions/ongoing/`. Do not split a one-off question answered in one meeting, work that fits the next meeting's homework folder, or a topic that merely sounds like a project: an empty thread misleads readers into assuming the folder holds current state.
 
 ## Naming
 
-- `pj_{topic}/`, where `{topic}` is kebab-case: `pj_dns-resolution-case`, `pj_tenant-consolidation`.
-- No date prefix. A thread is identified by topic, and the start date stops being useful as soon as the thread moves.
-- Do not put an external case ID in the folder name. Case IDs change owners and formats; record them inside `README.md` instead.
+- `pj_{topic}/`, `{topic}` in kebab-case (`pj_dns-resolution-case`). No date prefix.
+- Do not put an external case ID in the folder name (IDs change owners and formats); record it in `README.md`.
 
 ## Layout
 
@@ -37,8 +30,7 @@ pj_{topic}/
   _evidence/                     <- optional: raw logs, captures, vendor replies as received
 ```
 
-- Keep raw evidence unedited under `_evidence/` and put interpretation in the dated files.
-- Do not nest another meeting-notes structure inside the thread. Dated files at the thread root stay readable.
+Keep raw evidence unedited under `_evidence/`, interpretation in the dated files, and no nested meeting-notes structure.
 
 ## README Required Sections
 
@@ -70,17 +62,10 @@ Move an existing topic into a thread when either trigger fires: the topic has be
 
 ## Closing a Thread
 
-A thread stays open until someone closes it, so the end has to be defined or the workspace fills with folders that still look active.
-
 - Close when the underlying case is resolved, the work is cut over, or the topic is dropped. No open actions and no timeline entry for two meeting cycles makes it a closure candidate: raise it instead of letting it sit.
-- On closure, put the outcome and the closing date in the `README.md` current-state line, and set every open action to `done` or `dropped`.
-- Keep the folder where it is and do not delete it. Move closed threads under `_archive/` only once active threads become hard to scan, and repair inbound links afterward.
-- If the topic reopens, reuse the original folder. A second thread for the same topic splits the history and neither side is complete.
+- On closure, put the outcome and closing date in the `README.md` current-state line and set every open action to `done` or `dropped`.
+- Keep the folder in place (move under `_archive/` only once active threads become hard to scan, repairing inbound links). If the topic reopens, reuse the original folder; a second thread splits the history.
 
 ## Done Criteria
 
-- `README.md` exists and its current-state line names the current owner.
-- Every dated file in the thread is reachable from `README.md`.
-- No meeting note written after the split restates the thread's status.
-- Inbound links still resolve after a migration.
-- A closed thread states its outcome and closing date, and has no action left in an open state.
+`README.md` exists and its current-state line names the current owner; every dated file is reachable from it; no later meeting note restates thread status; inbound links resolve after a migration; a closed thread states outcome and closing date with no open action.

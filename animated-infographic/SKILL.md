@@ -69,9 +69,8 @@ metadata:
 
 ## Timing Rules
 
-- GIFの総再生時間がAPI latencyと一致するとは限らない。自動で同一視しない。
-- 複数requestの合計は、並列か直列かを表示する。
-- 比較対象の測定境界が違う場合は、`model speed`ではなく`observed end-to-end time`として扱う。
+- GIFの総再生時間はAPI latencyと一致するとは限らない。複数requestの合計は並列か直列かを表示する。
+- 比較対象の測定境界が違う場合は`model speed`ではなく`observed end-to-end time`として扱う。
 - 推定費用、正解率、token数もsource artifactと照合し、asset単体で誤読しない注記を入れる。
 
 ## Done Criteria

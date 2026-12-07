@@ -12,70 +12,13 @@ Common issues and solutions for VS Code extension development.
 
 ## Extension Not Loading
 
-| Symptom                     | Cause                                       | Solution                                                                                                                                                                             |
-| --------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Extension never activates   | Wrong `main` path or `engines.vscode` floor | Since VS Code 1.74, contributed commands/views/languages activate implicitly; add `activationEvents` only for other triggers (for example `onStartupFinished`, `workspaceContains:`) |
-| "Extension is not active"   | Wrong activation trigger                    | Avoid `"*"`; use the narrowest event that covers the entry point                                                                                                                     |
-| Works in dev, not installed | Build output not included                   | Check `.vscodeignore`, ensure `out/` is included                                                                                                                                     |
-
-### Debug Activation
-
-```typescript
-// Add at top of activate() while debugging, or route this through your logger.
-const output = vscode.window.createOutputChannel("My Extension");
-output.appendLine("Extension activating...");
-output.show(true);
-```
+- Since VS Code 1.74, contributed commands/views/languages activate implicitly; add `activationEvents` only for other triggers (for example `onStartupFinished`, `workspaceContains:`). Avoid `"*"`.
+- Works in dev but not installed: check `.vscodeignore` and that `out/` is included.
+- Command not found / fails: IDs must match between package.json and `registerCommand()`; on `engines.vscode` < 1.74 add `onCommand:<id>`; otherwise check `activate()` errors in the Extension Host log.
+- Shortcut does nothing: `when` clause too restrictive or conflicting binding (Ctrl+K Ctrl+S to search the key combination).
 
 Prefer Output Channel logs for extension diagnostics. Use **Help** → **Toggle Developer Tools** → **Console** only for temporary investigation or webview/runtime errors that are not reaching your logger.
 
-## Command Not Found
-
-| Symptom                   | Cause                        | Solution                                                                                                        |
-| ------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| "command not found"       | ID mismatch                  | Ensure same ID in package.json and registerCommand()                                                            |
-| Command not in palette    | Missing contributes.commands | Add command definition to package.json                                                                          |
-| Command defined but fails | Extension not activated      | On `engines.vscode` < 1.74, add `onCommand:<id>`; otherwise check `activate()` errors in the Extension Host log |
-
-### Verify Command Registration
-
-```typescript
-// In activate()
-const output = vscode.window.createOutputChannel("My Extension");
-const commands = await vscode.commands.getCommands();
-output.appendLine(
-  `Registered: ${commands.filter((c) => c.includes("myExt")).join(", ")}`,
-);
-```
-
-## Keyboard Shortcuts Not Working
-
-| Symptom               | Cause                             | Solution                           |
-| --------------------- | --------------------------------- | ---------------------------------- |
-| Shortcut does nothing | `when` clause too restrictive     | Remove or broaden `when` condition |
-| Works sometimes       | Context-dependent `when`          | Check active editor, focus state   |
-| Conflict with other   | Another extension/VS Code uses it | Use unique key combination         |
-
-### Check for Conflicts
-
-1. **Ctrl+K Ctrl+S** → Open Keyboard Shortcuts
-2. Search for your key combination
-3. Look for conflicts (multiple entries)
-
-### Common `when` Issues
-
-```json
-// ❌ Doesn't work in editor
-"when": "!inputFocus"
-
-// ✅ Works everywhere
-"when": ""  // or omit entirely
-
-// ✅ Only in editor with text focus
-"when": "editorTextFocus"
-```
-
-## Packaging Issues
 
 | Symptom                                                          | Cause                                               | Solution                                                                                                |
 | ---------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -95,12 +38,8 @@ See [Publishing → Common Errors](publishing.md#common-errors).
 
 ## Runtime Errors
 
-| Symptom                                 | Cause                   | Solution                                                              |
-| --------------------------------------- | ----------------------- | --------------------------------------------------------------------- |
-| "Cannot find module"                    | Dependency not bundled  | Add to dependencies (not devDependencies) or bundle                   |
-| API undefined                           | Wrong VS Code version   | Check `engines.vscode` matches API used                               |
-| Permission denied                       | Restricted API          | Check extension permissions/capabilities                              |
-| `CancellationToken.None` does not exist | Assumed from other SDKs | Create and dispose a `CancellationTokenSource`, then pass its `token` |
+- "Cannot find module": dependency not bundled; put it in `dependencies` (not `devDependencies`) or bundle. API undefined: `engines.vscode` older than the API used.
+- `CancellationToken.None` does not exist in the VS Code API (assumed from other SDKs): create and dispose a `CancellationTokenSource` and pass its `token`.
 
 ### Persistent State Across Windows
 
@@ -115,13 +54,6 @@ When an extension mirrors state between a file and `globalState`, treat persiste
 Test empty/corrupt/meta-less snapshots, valid revision-backed empty deletes, mirror failure ordering, stale-window conflicts, lock recovery, and failed atomic replacement preserving the previous target.
 
 ### Check VS Code API Version
-
-```json
-// package.json - specify minimum VS Code version
-"engines": {
-  "vscode": "^1.80.0"
-}
-```
 
 Do not assume the installed editor version exists as an `@types/vscode` package. Stable/preview editor builds can be ahead of the npm type release and `npm install` then fails with `ETARGET`. Check `npm view @types/vscode version`, use the newest published types that contain the APIs you need, and set `engines.vscode` to the **lowest supported API version**, not automatically to the developer's current editor version.
 
@@ -147,50 +79,13 @@ If your extension lists custom agents in a picker, exclude agents whose frontmat
 
 - Cache agent discovery and invalidate it from a file watcher on `**/*.agent.md` (and `**/AGENTS.md`); raise any scan cap well above a handful of files, and warm the cache on activation so the first picker open is not empty.
 
-## Quick Fixes Summary
-
-```bash
-# Clean rebuild
-rm -rf out/ node_modules/
-npm install
-npm run compile
-
-# Reset installed extension
-code --uninstall-extension publisher.extension-id
-npx @vscode/vsce package
-code --install-extension ./extension-1.0.0.vsix
-
-# Check what's in your VSIX
-npx @vscode/vsce ls
-```
-
 ## Webview 真っ白 / SyntaxError
 
-| 症状                               | 原因                                 | 解決策                                        |
-| ---------------------------------- | ------------------------------------ | --------------------------------------------- |
-| 画面真っ白                         | JavaScript SyntaxError               | Webview DevTools Console でエラー確認         |
-| `Invalid regular expression: /^*/` | 正規表現のバックスラッシュが消えた   | テンプレート内で二重エスケープ (`\\d`, `\\s`) |
-| `Unexpected token`                 | minify時にクォートが崩れた           | `data-action` + イベント委譲パターンに変更    |
-| ボタンが反応しない                 | inline `onclick` が CSP で拒否される | `document.addEventListener` で委譲            |
+画面真っ白は JavaScript SyntaxError を疑い、Webview DevTools Console で確認する。`Invalid regular expression: /^*/` は正規表現のバックスラッシュ消失（テンプレート内で二重エスケープ）、`Unexpected token` は minify 時のクォート崩れ（`data-action` + イベント委譲へ）、ボタン無反応は inline `onclick` が CSP で拒否されている（`addEventListener` で委譲）。
 
 詳細と対策は [Webview](webview.md#inline-script-gotchas) を参照。確認は **Developer: Toggle Developer Tools** の Console（active frame を Webview に切り替える）で行い、ビルド出力 `out/extension.js` で該当行を検索する。
 
 ## 命名の不一致
 
-| 症状                   | 原因                             | 解決策                                    |
-| ---------------------- | -------------------------------- | ----------------------------------------- |
-| 設定が効かない         | 設定キーがコードと不一致         | package.json と getConfiguration() を統一 |
-| フォルダ単位の値が届かない / 未設定を検出できない | resource スコープの設定を resource なしで読んだ。`get()` は未設定でも manifest の既定値を返す | `getConfiguration(section, workspaceFolderUri)` で読み、ユーザーが設定したかの判定は `inspect()` で行う |
-| コマンドが見つからない | コマンドIDがpackage.jsonと不一致 | 全箇所で同じIDを使用                      |
-
-### 命名一貫性チェック
-
-```bash
-# package.json のコマンド/設定キーを抽出
-grep -E '"myExt\.' package.json
-
-# ソースコードの使用箇所を検索
-grep -r "myExt\." src/
-```
-
-公開前に統一することを強く推奨（公開後は既存ユーザーの設定が壊れる）。
+- 設定が効かない / コマンドが見つからない: 設定キー・コマンド ID が package.json とコードで不一致。全箇所で同じ ID を使い、公開前に統一する（公開後は既存ユーザーの設定が壊れる）。
+- フォルダ単位の値が届かない / 未設定を検出できない: resource スコープの設定を resource なしで読んだ。`get()` は未設定でも manifest の既定値を返すので、`getConfiguration(section, workspaceFolderUri)` で読み、ユーザーが設定したかの判定は `inspect()` で行う。

@@ -16,8 +16,4 @@ Pick the simplest pattern that fits; combine only when one pattern cannot expres
 | IR Architecture      | Deterministic transformation; append-only current-state extraction | [ir-architecture.md](ir-architecture.md)               |
 | Combining Patterns   | Real workflows that need more than one of the above                | [combining-patterns.md](combining-patterns.md)         |
 
-## References
-
-- [Building Effective Agents - Anthropic](https://www.anthropic.com/engineering/building-effective-agents)
-- [Workflows and Agents - LangChain](https://docs.langchain.com/oss/python/langgraph/workflows-agents)
-- [vscode-ai-toolkit Patterns](https://github.com/microsoft/vscode-ai-toolkit)
+Reference: [Building Effective Agents - Anthropic](https://www.anthropic.com/engineering/building-effective-agents)

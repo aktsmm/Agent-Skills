@@ -17,19 +17,13 @@ metadata:
 
 ## When to Use
 
-- 「動くスライドを作って」「アニメーション付きのスライドにして」
-- 「動く HTML スライドを作って」「ブラウザで発表する動くスライドを」（HTML まで、.pptx なし）
-- 「変形（Morph）でつながるスライドにして」「モーショングラフィックスのパワポを作って」
-- 「この HTML スライドを pptx に」「このアニメーションを保ったまま PowerPoint にできる？」
-- 「明るいスライドで動きのある資料を」「ベージュ系のやわらかい動くスライドで」（見た目は step 0 で必ず確認する）
-- A talk outline (e.g. ①〜④) plus "cool conference-style design, with motion"
+- 動くスライド / 動く HTML スライド / アニメーション付き / 変形（Morph）でつながる / モーショングラフィックスのパワポ / HTML スライドを pptx に（HTML まで・.pptx まで）
+- 見た目（ライト・ダーク・ソフト等）は step 0 で必ず確認する
 
 ## When NOT to Use
 
-- MP4 / 動画ファイルとして書き出す動画づくり — this skill delivers HTML (and .pptx when chosen) only
-- テンプレートや既存資料の体裁に合わせて作る静的な資料（アニメーションなし）
-- 構成・アウトラインだけを考えたいとき（スライドはまだ作らない）
-- ワークショップ・研修の進行用資料（ワーク、タイムテーブル、配布物中心）
+- MP4 / 動画ファイルの書き出し（HTML と、選んだ場合の .pptx だけを納品する）
+- アニメーションなしの静的な資料、構成・アウトラインだけの相談、ワークショップ進行用資料
 
 ## Workflow
 
@@ -110,8 +104,6 @@ Work in `working/<deck>/` (scratch) and publish finished files to `output/`. Kee
 - **Dots stay off the footnote:** the dot-wave band ends above the footnote / source line — band bottom
   ≤ footnote top − 0.15 in (footnotes sit at y ≥ 6.8 in on the 7.5 in canvas, so the band ends by ≈ 6.65 in).
   `check_motion_pptx.py` WARNs when a dot wave overlaps linked text.
-- Inspired by modern tech-conference sessions — **never copy** Microsoft or third-party slides,
-  templates, illustrations or logos.
 - **Links and emphasis (colour):** `link` (blue + underline) is for links only, never for emphasis.
   Keyword emphasis = `emph` (a green) in bold, no underline, never the link colour. Kickers, card headings
   and labels stay `accent`, but on a slide that has a link they use `text` or `emph`. Decorative blue
@@ -151,35 +143,17 @@ Work in `working/<deck>/` (scratch) and publish finished files to `output/`. Kee
 確認のお願い: PowerPoint のスライドショーで動きと変形を確認してください。
 ```
 
-HTML まで (Q0):
-
-```
-✅ 動く HTML スライドを作成しました（N 枚）
-テーマ: ライト＆クリーン（白に近い背景＋青アクセント）／動き: 標準／発表の場: 学生・初学者向け（1.75 倍）／背景の波: あり
-- HTML: output/<deck>.html（← → キー・◀ ▶ ボタンで遷移）
-- ストーリーボード / 制作指示書: output/storyboard.md, output/production-brief.md
-アイコン: <使用したもの> / カタログに無いもの: <あれば>
-確認のお願い: ブラウザで開いて、← → で動きを確認してください。
-PowerPoint（.pptx）が必要になったら、同じ制作指示書から後で作れます。
-```
+HTML まで (Q0): same format, but list only the HTML (`output/<deck>.html`, ← → キー・◀ ▶ ボタンで遷移) and storyboard / brief lines, ask the user to check motion in a browser with ← →, and say a .pptx can be made later from the same brief.
 
 ## Guardrails
 
-- Always run step 0 (Q0–Q6 in one confirmation) before the storyboard, even for 「おまかせで」; never fall
-  back to a default look or reuse a previous deck's theme without asking.
-- With Q5 = 見本を出す, do not start the storyboard before the user's OK on the sample.
-- Do not skip the user's OK on the HTML (step 3) — on both routes, before converting or delivering.
-- When Q0 = HTML まで, never convert to .pptx (no scene spec, `scene_to_pptx.py`, `check_motion_pptx.py`)
-  unless the user asks for a PowerPoint later; then run steps 4–6 from the same brief.
-- Compute contrast with code (`check_theme_contrast.py`, plus `check_motion_pptx.py` for .pptx); fix every
-  contrast WARN on body text before delivery, or tell the user which text stays below 4.5:1 and why.
-- Free-text or template themes take inspiration only — never copy third-party/Microsoft templates,
-  logos, illustrations or exact brand palettes.
+- Never skip step 0 (Q0–Q6 in one confirmation), even for 「おまかせで」; never reuse a previous deck's theme without asking. With Q5 = 見本を出す, wait for the sample OK before the storyboard.
+- Do not skip the user's OK on the HTML (step 3) on either route. When Q0 = HTML まで, never convert to .pptx unless the user asks later; then run steps 4–6 from the same brief.
+- Compute contrast with code; fix every contrast WARN on body text before delivery, or tell the user which text stays below 4.5:1 and why.
+- Never copy third-party/Microsoft templates, slides, logos, illustrations or exact brand palettes (free-text/template themes take inspiration only); icons only from the user's catalog.
 - Never claim an effect was preserved when it was substituted; list all substitutions.
-- Do not invent facts, numbers or quotes for the talk; mark opinion as opinion; cite with URLs.
-- Do not copy Microsoft or third-party slide assets; icons only from the user's catalog.
-- Run the link audit (qa.md §4) before delivery on both routes and show the user both lists; fix every
-  missing link and every non-link text in the link colour.
+- Do not invent facts, numbers or quotes; mark opinion as opinion; cite with URLs.
+- Run the link audit (qa.md §4) before delivery on both routes and show the user both lists; fix every missing link and every non-link text in the link colour.
 - Write deliverables only under `working/` and publish to `output/`; never overwrite the user's files.
 - If `check_motion_pptx.py` reports FAIL, fix the spec and rebuild — do not deliver a failing deck.
 

@@ -14,10 +14,8 @@ Use this skill for all X/Twitter browser operations: browsing and analysis, foll
 
 ## When to Use
 
-- User asks for X/Twitter follower, following, mutual follower, or verified follower analysis.
-- User asks to rank X/Twitter accounts by followers, export CSV/Markdown/HTML, or build a dashboard from collected X data.
-- User asks to organize bookmarks, create/rename/delete bookmark folders, or move bookmarks between folders.
-- User asks to operate X/Twitter in the browser.
+- X/Twitter follower, following, mutual follower, or verified follower analysis; ranking accounts by followers; CSV/Markdown/HTML export or dashboard from collected X data.
+- Organizing bookmarks (create/rename/delete folders, move bookmarks); operating X/Twitter in the browser.
 
 ## Do Not Use
 
@@ -41,9 +39,8 @@ Use this skill for all X/Twitter browser operations: browsing and analysis, foll
 
 - Before treating a draft as ready to post or entering it in the browser, measure it with a `twitter-text` v3-compatible parser using the official configuration: https://raw.githubusercontent.com/twitter/twitter-text/master/config/v3.json
 - Require `valid === true` and `weightedLength <= maxWeightedTweetLength` from that configuration for a standard post. For another composer/account format, verify actual constraints instead of treating 280 as universal.
-- Let the parser apply URL transformation and emoji parsing. An HTTP(S) URL uses `transformedURLLength` (currently 23), while ZWJ emoji and variation selectors must not be counted by visible glyphs or `String.length`.
-- If a compatible parser or configuration is unavailable, report the draft as length-unverified rather than claiming it is ready to post.
-- Do not install dependencies globally merely to validate a draft.
+- Let the parser apply URL transformation (`transformedURLLength`, currently 23) and emoji parsing; do not count by visible glyphs or `String.length`.
+- If a compatible parser or configuration is unavailable, report the draft as length-unverified rather than claiming it is ready to post. Do not install dependencies globally merely to validate a draft.
 
 ## Bookmark Management
 
@@ -91,24 +88,13 @@ X changes DOM structure and GraphQL response shapes without notice. Re-verify th
 
 ## Ranking and Output
 
-- Sort descending by `legacy.followers_count` / `followers_count`.
-- Rank only known counts; display missing counts explicitly, never as zero.
-- Output rank, display name, handle, follower count, and profile URL.
-- For Top 100, verify there are at least 100 rows; if fewer, say how many were collected.
-- For HTML dashboards, keep styling minimal; polished visual artifact design is out of scope.
-- Return analysis in chat unless files are requested or needed by the task; record source views, bounds, missing fields, and coverage alongside any exported rows.
-- For PowerShell-generated HTML, embed JSON safely: use `ConvertTo-Json -Compress`, place it in `<script type="application/json">`, and escape JSON `<`, `>`, and `&` as `\u003c`, `\u003e`, and `\u0026`. Do not HTML-encode JSON as `&quot;` before `JSON.parse`.
+- Sort descending by `followers_count`; rank only known counts and display missing counts explicitly, never as zero. For Top 100, say how many rows were actually collected if fewer.
+- Return analysis in chat unless files are requested; record source views, bounds, missing fields, and coverage alongside any exported rows.
+- For PowerShell-generated HTML, embed JSON via `ConvertTo-Json -Compress` in `<script type="application/json">` and escape JSON `<`, `>`, `&` as `\u003c`, `\u003e`, `\u0026`. Do not HTML-encode JSON as `&quot;` before `JSON.parse`.
 
 ## Verification Checklist
 
-Before final delivery, check:
-
-- Acting account verified before mutation.
-- Target handle and source paths used.
-- Collected counts for all mutual, verified mutual, and non-verified mutual.
-- Duplicate user IDs removed.
-- Partial-stop output includes the resume checkpoint.
-- Top rows are sorted by follower count descending.
-- CSV/Markdown/HTML files open and contain the expected row counts.
-- For HTML: `JSON.parse` succeeds, stats are not `-`, card/table DOM rows render, and browser console/page errors are zero.
-- Edge cases: zero results, fewer than 100 results, and missing follower counts are handled visibly rather than silently.
+- Acting account and target handle/source paths verified; duplicate user IDs removed; partial-stop output includes the resume checkpoint.
+- Counts reported for all mutual, verified mutual, and non-verified mutual; top rows sorted descending.
+- Exported files open with the expected row counts. For HTML: `JSON.parse` succeeds, stats are not `-`, rows render, console/page errors are zero.
+- Zero results, fewer than 100 results, and missing follower counts are handled visibly.

@@ -1,6 +1,6 @@
 ---
 name: export-copilot-session-dialogue
-description: "Interaction flow: セッション中の対話フロー・使用ツール・手順を構造化して出力。Use when: dialogue, tool flow, handoff, 手順再現。作業ログは export-session-log、再利用知見は export-knowledge を使う"
+description: "Interaction flow: セッション中の対話フロー・使用ツール・手順を構造化して出力。Use when: dialogue, tool flow, handoff, 手順再現。作業ログ・再利用知見の抽出は対象外"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0

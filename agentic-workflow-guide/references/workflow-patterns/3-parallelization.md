@@ -32,17 +32,7 @@ runSubagent(agentName: "Notes Generator", description: "Notes: speaker notes",  
 # Then verify every output (Gate below) before the next step.
 ```
 
-### Dependency Table Template
-
-Use this table in the Orchestrator's Step definition to document parallelization safety:
-
-```markdown
-| Agent           | Input               | Output               | COM | Conflict |
-| --------------- | ------------------- | -------------------- | --- | -------- |
-| Review          | region_info.json    | region_reviewed.json | No  | None     |
-| Build PPTX      | classification.json | output.pptx          | Yes | None     |
-| Notes Generator | classification.json | notes.json           | No  | None     |
-```
+Document parallelization safety in the Orchestrator's step as a table of Agent / Input / Output / COM / Conflict.
 
 ### Gate Pattern (Wait for All)
 

@@ -36,7 +36,3 @@ python <skill-dir>/scripts/video_watch.py "<url-or-path>" --start 2:15 --end 2:4
 ## Copilot Consumption Pattern
 
 Follow the artifact read order and evidence-boundary rule in SKILL.md Core Workflow steps 3-4.
-
-## Review Checkpoints
-
-SKILL.md Rubber Duck Checkpoints owns the review loop. Stop at PASS or PASS_WITH_NOTES, with at most 2 critic rounds per checkpoint unless the user asks for more.

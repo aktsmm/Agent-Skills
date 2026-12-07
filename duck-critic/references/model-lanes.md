@@ -72,11 +72,10 @@ Never block the loop on model choice. If the user gave no model instruction, res
 
 ## Calibration After Missed Defects
 
-- Do not attribute a missed defect to model weakness from the current scheduler assignment; retain historical runtime identity as unknown when receipts are absent.
-- To separate model and rubric effects, compare baseline/candidate models against baseline/revised rubrics on the same frozen inputs and neutral brief in fresh contexts. Hide expected labels and producer verdicts; disclose reconstructed-baseline limitations.
-- Include known defective cases and scoped controls. Score objective blocker misses separately from unsupported objections and subjective art judgments; rejecting every control is not a successful reviewer.
-- For image reviews, establish that the actual images were opened, not merely listed as paths. Bind findings to image/source hashes, viewport/scale/language, rubric version and affected regions; inaccessible images are an evidence gap, not a pass.
-- Cap the pilot before dispatch and compare actionable findings, latency and observed usage. A small calibration supports a bounded rollout, not universal superiority; preserve unknown prices and metadata.
+- Do not attribute a missed defect to model weakness from the current scheduler assignment; keep historical runtime identity `unknown` when receipts are absent.
+- To separate model and rubric effects, compare models and rubrics separately on the same frozen inputs in fresh contexts, hiding expected labels and producer verdicts. Include known defective cases and scoped controls; score objective blocker misses separately from unsupported objections.
+- For image reviews, establish that the actual images were opened (not merely listed as paths) and bind findings to image hashes, viewport/scale/language and rubric version; inaccessible images are an evidence gap, not a pass.
+- A small calibration supports a bounded rollout, not universal superiority.
 
 ## Context Independence
 
@@ -90,4 +89,4 @@ Model diversity is only one axis of independence. The other is instruction indep
 | `standard` | Normal implementation or test review                            | Findings by severity plus next actions                    |
 | `deep`     | Multi-file, architecture, deploy, security, or repeated failure | Lane-specific critique with explicit assumptions and gaps |
 
-Default to `standard`. Use `deep` only when the extra cost is justified. Use `quick` for a bounded low-risk judgment or deterministic gate audit; do not dispatch an LLM merely to repeat an established low-risk checker, and do not pick a more expensive model or add lanes for trivial edits just to increase confidence.
+Default to `standard`. Use `deep` only when the extra cost is justified; use `quick` for a bounded low-risk judgment or deterministic gate audit. Do not dispatch an LLM merely to repeat an established low-risk checker, or add lanes/expensive models for trivial edits.

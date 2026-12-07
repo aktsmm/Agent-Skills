@@ -27,22 +27,7 @@ from the extension's base minimum. Detect/gate the optional API and test the
 unavailable-feature path without breaking existing functionality; disclose both
 requirements rather than silently raising the entire extension floor.
 
-```javascript
-// .vscode-test.mjs
-import { defineConfig } from "@vscode/test-cli";
-import { readFileSync } from "node:fs";
-
-const range = JSON.parse(readFileSync("package.json", "utf8")).engines?.vscode;
-if (typeof range !== "string" || !/^\^\d+\.\d+\.\d+$/.test(range)) {
-  throw new Error("This config requires a simple caret engine range.");
-}
-
-export default defineConfig({
-  files: "out/test/**/*.test.js",
-  version: range.slice(1),
-  mocha: { ui: "tdd", timeout: 20000 },
-});
-```
+In `.vscode-test.mjs`, parse `package.json` `engines.vscode`, require a simple `^major.minor.patch` range (throw otherwise), and use `version: range.slice(1)`, `files: "out/test/**/*.test.js"`, Mocha `ui: "tdd"`.
 
 In a custom runner, pass the same derived value as `runTests({ version })` and set Mocha `failZero: true` so an empty test glob fails.
 
@@ -113,15 +98,7 @@ For shared manifest, installer, updater or scanner changes, add a focused regres
 - Size Extension Host fixtures by what the assertion discriminates, not by the production limit. Building a multi-megabyte payload inside the host can trip the `Extension host is unresponsive` watchdog even when the suite still passes; shrink the fixture until it is fast and still exercises the branch.
 - On Windows, `@vscode/test-electron` can fail before extension activation while VS Code setup holds the global `vscode-updating` mutex. A downloaded archive is not an Inno Setup installation: use `downloadAndUnzipVSCode`, verify the executable resolves inside the dedicated `.vscode-test` cache, set **only that copy's** `product.json#win32VersionedUpdate` to `false`, re-read it to confirm the value, and pass its `vscodeExecutablePath` to `runTests`. Archive layouts may add a build-hash directory before `resources/app/product.json`; resolve candidate realpaths under the cache root, require exactly one candidate, require a JSON object with a boolean `win32VersionedUpdate`, and never patch the machine installation.
 
-```typescript
-for (const folderArgs of [[extensionDevelopmentPath], []]) {
-  await runTests({
-    extensionDevelopmentPath,
-    extensionTestsPath,
-    launchArgs: [...folderArgs, "--disable-extensions"],
-  });
-}
-```
+Run `runTests` twice, once with the extension folder as a launch argument and once with none (empty window), with `--disable-extensions`.
 
 Treat the archive patch as test infrastructure with static guards: assert cache containment, the single-candidate product lookup, and both workspace/empty-window launches. The main-process log can still print a harmless instance-mutex warning; completion is decided by extension-host assertions and exit code.
 

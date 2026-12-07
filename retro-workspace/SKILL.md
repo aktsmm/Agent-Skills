@@ -15,9 +15,7 @@ metadata:
 
 ## When to Use
 
-- 使う: バグ解決後 / 再発時 / workspace 設計ギャップ発見時
-- 使う: 既存手順より安全・再現可能・高速な script / task / helper へ昇格すべき改善を見つけたとき
-- 使う: `.github/**`、`AGENTS.md`、repo 固有 instructions / agents / hooks、scripts、tasks への反映
+- 使う: バグ解決後 / 再発時 / workspace 設計ギャップ発見時、既存手順を script / task / helper へ昇格すべきとき、`.github/**`・`AGENTS.md`・repo 固有 instructions / agents / hooks・scripts・tasks へ反映するとき
 - 使わない: typo のみ / 環境固有問題のみ / user-wide settings / installed Skill mirrors / reusable Skill authoring（対象外の知見は反映せずhandoffする）
 
 ## 入力
@@ -56,8 +54,7 @@ metadata:
 - Use an isolated clean checkout for authorized Git mutations; preserve unrelated dirty, avoid blanket staging/autostash, and group owning-scope edits. Refresh ledger IDs before appending and verify uniqueness after an authorized commit. Do not add unrequested commits/pushes.
 - For an explicitly authorized push, fetch, inspect the permitted ahead range and integrate behind/divergence in the clean execution checkout first; never use force or stale tracking refs.
 - After moving a multi-paragraph Markdown section, verify heading order, exactly one occurrence of the moved heading and its first content line, and `git diff --check`; delete-plus-insert moves can otherwise leave an omission or duplicate.
-- 圧縮は AI が判断できる最小情報を主目的にし、人間向け可読性は二次とする
-- 正常・例外・停止時の判断を変えない不要・自明・重複の説明は先に削除し、必要な残りだけ圧縮する。根拠 URL・非自明な手順・承認範囲・未検証要件・停止／復旧条件・必要な実例・metadataは残す。履歴は古さだけで削らず、原文の保存を確認し、未保存の追記は保持する
+- 圧縮は AI が判断できる最小情報を主目的にする。正常・例外・停止時の判断を変えない不要・自明・重複の説明は先に削除し、必要な残りだけ圧縮する。根拠 URL・非自明な手順・承認範囲・未検証要件・停止／復旧条件・必要な実例・metadataは残す。履歴は古さだけで削らず、原文の保存を確認し、未保存の追記は保持する
 - 同じ Learning / Evidence / Impact を言い換えて繰り返さず、1 論点 1 塊でまとめる
 - `AGENTS.md` と `.github/copilot-instructions.md` のような入口ファイルは役割過多を先に疑う。ただし詳細を別資産へ移すときは、入口に1行のポインタを残す（リンクがないと発見されない。入口サイズを理由に先送りしない）
 - script / task 化は、再利用価値・検証可能性・影響範囲の狭さが揃う場合を優先する
@@ -70,15 +67,12 @@ metadata:
 
 ### 1. 知見抽出
 
-- 設計原則、workflow、context、automation 改善、繰り返し指示の既定化を優先して拾う
 - 一度の否定的観測（「その機能は無い」）を規則にしない。認証状態、拡張のアクティブ化、モードを潰してから確定し、潰しきれないなら観測条件を添えて残す
 - 1 件ごとに Learning / Evidence / Impact を作る
 
 ### 2. 変更案作成
 
-- 優先度: Impact x Recurrence（P1/P2/P3）
-- まず既存 workspace 資産へ統合できるかを確認する
-- script / task 化が適切なら既存 runner や script directory を優先する
+- 優先度: Impact x Recurrence（P1/P2/P3）。まず既存 workspace 資産（既存 runner / script directory を含む）へ統合できるかを確認する
 - レポート/HTML化で実画面を扱う場合は、actual UI screenshots と生成した evidence view を明示的に分け、Teams/チャット等の共有画面は投稿先・ユーザー・チャネル・URL周辺をマスクしてから反映する
 - entry file では追加より先に圧縮を検討し、`AGENTS.md` と `.github/copilot-instructions.md` の役割差分を崩さない
 - safe-auto では最小差分で反映し、review-only と Gate 停止時だけ提案に留める
@@ -90,12 +84,12 @@ metadata:
 
 ### 3.5. 肥大化チェック（反映後）
 
-不要・自明・重複だけを先に除き、通常・例外・停止の判断を変えずに圧縮・分離する。根拠、非自明な手順、scope、必須例、metadata、承認、未検証要件、失敗・復旧条件、未保存メモは保持し、古さだけで履歴を削らない。入口から分離した資産へは発見用の短い参照を残す。
+不要・自明・重複だけを先に除き、通常・例外・停止の判断を変えずに圧縮・分離する（Edit Rules の保持対象を維持）。入口から分離した資産へは発見用の短い参照を残す。
 変更箇所と適用scopeを読み戻し、関連するvalidationを実行する。未実行・能力不足は`NOT_RUN`とし、編集できたことだけで動作確認済みにしない。
 
 ## Next Candidates
 
-List up to three scoped read-only follow-ups: dirty authoring/private-push/distribution gaps. Use the owning workflow, honor holds/visibility, and never widen scope or execute suggestions.
+最大3件の scope 内 read-only 後続案（dirty authoring / private push / distribution の未了）を挙げる。保留・visibility を守り、scope 拡大や提案の実行はしない。
 
 ## Example Report
 

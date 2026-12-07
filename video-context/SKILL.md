@@ -20,41 +20,23 @@ metadata:
 - YouTube / 社内勉強会 / Teams / X 向けの素材を時短で量産したい
 - 顧客向けに出すなら **TTS は Azure Speech 正規版に差し替える** (既定は edge-tts 無料エンドポイント)
 
-## Input Sources (any of these works)
+## Input Sources
 
-| 入力             | 取り方                      |
-| ---------------- | --------------------------- |
-| ブログ/記事 URL  | `web_fetch` で本文取得      |
-| 貼り付けテキスト | そのまま要約                |
-| PR / commit diff | `gh pr view` + `gh pr diff` |
-| 議事録・設計メモ | ファイル読み込み            |
-| リリースノート   | URL or Markdown             |
-| 自由プロンプト   | LLM に直接構成依頼          |
-
-→ ソース取得後の処理は共通(LLM が `notes/script.json` を書く)。
+ブログ/記事 URL（本文取得）、貼り付けテキスト、PR / commit diff（`gh pr view` + `gh pr diff`）、議事録・設計メモ、リリースノート、自由プロンプトのいずれも可。ソース取得後は共通で、LLM が `notes/script.json` を書く。
 
 ## Stack (all free, local)
 
-| 役割                | ツール                                         |
-| ------------------- | ---------------------------------------------- |
-| 台本生成            | LLM (このスキル呼び出し元)                     |
-| スライド            | Pillow (BIZ UDGothic 等)                       |
-| ナレーション        | `edge-tts` (Edge の Neural 音声・無料・非公式) |
-| 動画合成            | `ffmpeg` (`imageio-ffmpeg` 同梱バイナリ可)     |
-| 字幕                | `.srt` 自動生成                                |
-| **アバター (任意)** | **SadTalker** (GPU推奨) + ffmpeg 楕円マスク    |
+台本は LLM、スライドは Pillow（BIZ UDGothic 等）、ナレーションは `edge-tts`（非公式・無料）、動画合成は `ffmpeg`（`imageio-ffmpeg` 同梱バイナリ可）、字幕は `.srt` 自動生成、アバター（任意）は SadTalker（GPU 推奨）+ ffmpeg 楕円マスク。
 
 ## Quick Workflow (no avatar)
 
-```powershell
-pip install edge-tts imageio-ffmpeg pillow
-# 1. 入力からscript.json生成 (LLM)
-# 2. 動画生成
-python scripts\build_video.py --project <project-dir>
-# → output\final.mp4 + final.srt
-```
+依存の導入は [references/setup.md](references/setup.md)。台本スキーマは [references/script-schema.md](references/script-schema.md)。
 
-詳細: [references/script-schema.md](references/script-schema.md) / [references/setup.md](references/setup.md)
+```powershell
+# 1. 入力から notes/script.json を生成 (LLM)
+# 2. 動画生成 → output\final.mp4 + final.srt
+python scripts\build_video.py --project <project-dir>
+```
 
 ## Avatar Mode (talking-head in corner)
 
