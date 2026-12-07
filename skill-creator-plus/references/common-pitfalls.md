@@ -127,6 +127,10 @@ A scaffolded helper (`scripts/helper.py`) is often documented later under a diff
 
 Prettier un-nests bullets and code blocks indented 2 spaces under a numbered list item, splitting one numbered workflow into separate lists on save. Indent content under numbered items by 3 spaces.
 
+### Protected Office Assets
+
+A bundled `.pptx` / `.docx` / `.xlsx` template installed into a synced folder (OneDrive) can be encrypted in place by organization information protection. It then starts with the OLE header `D0 CF 11 E0`, python-pptx and similar libraries raise a generic "package not found", and the packaged copy in the skill repo is still fine. Ship such assets under a neutral extension (for example `template.pptx.dat`, same ZIP bytes, marked binary in `.gitattributes`), and make the loader check the OLE header before writing any output so it stops with a clear message instead of leaving partial files. Never strip or bypass the protection.
+
 ## Review Smells
 
 - The description cannot be understood without reading the whole body.
