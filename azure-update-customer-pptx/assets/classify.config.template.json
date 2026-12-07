@@ -1,0 +1,8 @@
+{
+  "appendixRules": [
+    { "pattern": "IoT Hub|IoT Central", "label": "IoT" },
+    { "pattern": "Azure Government|China", "label": "Non-target cloud" }
+  ],
+  "retirementStaysAppendix": [],
+  "priority1Pattern": "Virtual Machines|Azure Monitor|Entra"
+}

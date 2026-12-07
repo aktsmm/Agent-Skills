@@ -9,3 +9,4 @@ Moved from SKILL.md "Previous Delivery Diff (必須)".
 3. 今回 Fetch 範囲を `created ge <previousEndDate+1> and created le <today>` にする。Days ベースの fallback ではなく、前回終端を必ず使う。
 4. **必須の二重チェック**: Azure Updates MCP の `*_get_recent_azure_updates` で `created ge <previousEndDate> and created le <newStartDate-1>` を投げて 0 件になることを確認する（境界日で漏れが出やすい）。
 5. 見つけた抜け item を `{date}/logs/diff-check.md` に「id / title / created / 追加 or 次回持ち越し」で残す。
+6. 次回へ持ち越す item は `manifest/deferred-updates.json` に残す（形式と扱い: [Digest-first Flow › Deferral ledger](digest-first-flow.md#deferral-ledger)）。

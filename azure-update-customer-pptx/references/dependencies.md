@@ -24,6 +24,8 @@ or mutate global packages. PowerPoint remains required for PDF export, rendering
 Python-engine customer distribution additionally uses pinned `pypdf` to extract the actual PDF text; it is
 not a build dependency, but the distribution gate fails closed when it is unavailable.
 Pipeline and verifier wrappers require PowerShell 7 (`pwsh`); Windows PowerShell 5.1 is not supported.
+The Digest-first scripts (`scripts/python/digest_first/`) use the same pinned `python-pptx` and `lxml` and the same
+workspace `.venv` rule; they do not call PowerPoint.
 
 ## Orchestration pattern
 

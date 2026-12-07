@@ -1,13 +1,14 @@
 ---
 name: azure-update-customer-pptx
 description: >-
-  Build a customer-facing Azure Update PowerPoint from Azure Updates MCP results,
-  including customer classification, Japan region stamps, UPDATE Points, speaker
-  notes, and Verify-Pptx gate checks. Use when creating or updating an Azure
-  Update / Azure アップデート customer deck, bootstrapping a new Azure Update PPTX
-  workspace, reviewing Deploy Region support, or re-applying manifest JSON to an
-  existing deck.
-argument-hint: "Date folder, customer config/profile, Azure Updates IDs/range, or workspace root"
+  Build a customer-facing Azure Update PowerPoint from Azure Updates MCP results
+  or a published Update Digest, including customer classification, Japan region
+  stamps, featured updates, UPDATE Points, speaker notes, and Verify-Pptx gate
+  checks. Use when creating or updating an Azure Update / Azure アップデート
+  customer deck, bootstrapping a new Azure Update PPTX workspace, reviewing
+  Deploy Region support, re-applying manifest JSON, or finalizing a Digest-based
+  deck.
+argument-hint: "Date folder, customer config/profile, Azure Updates IDs/range, source (MCP or Digest), or workspace root"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -25,13 +26,14 @@ Portable MCP-first toolkit for turning Azure Updates into a customer-facing Azur
 - Fetching Azure Updates by MCP and classifying them for a customer
 - Designing or validating a customer-specific PowerPoint template before automation
 - Rebuilding / enriching an existing date folder from manifest JSON
+- Building a deck from per-update Digest slides, adding the featured-updates section, section dividers, or a deferral ledger (Digest-first mode)
 - Fixing labels, notes, region stamps, UPDATE Points, or gate failures in this workflow
 
 ## When Not To Use
 
 - General PowerPoint editing or design-only cleanup
 - Non-Microsoft or non-Azure update decks
-- Workflows that do not use Azure Updates MCP or MCP-sourced manifest JSON
+- Workflows that use neither Azure Updates MCP nor Digest slides (MCP-sourced manifest JSON or Digest slide JSON)
 - One-off extraction from an arbitrary existing PPTX without this manifest contract
 
 ## Execution Model
@@ -48,6 +50,7 @@ If any workspace contract file is missing, do not build. Run Bootstrap first, th
 4. **Fetch/Prepare**: date folder exists but manifests are missing or stale. Use Azure Updates MCP to write `fetched-updates.json`, then run `Prepare-CustomerPptx.ps1`.
 5. **Build/Re-apply**: manifests and template contract are ready. Run `Run-CustomerPptxPipeline.ps1` or `-SkipBuild` for manifest-only changes.
 6. **Repair**: Verify fails. Fix only the failed slice, then rerun the same gate.
+7. **Digest-first**: per-update slides come from a published Update Digest rather than MCP-authored text. Separate mode; the COM and `build.engine` paths above stay unchanged. Use [Digest-first Flow](references/digest-first-flow.md) for window, reconciliation, deferral ledger and gate level, then `scripts/python/digest_first/classify_updates.py` and `finalize_deck.py` ([Finalize and Featured](references/finalize-and-featured.md)). Section order is `weekly-first` unless the featured config sets `points-first`.
 
 Build engine selection: missing `build.engine` means `com`. Use `python` only for contract-v1 templates;
 it fails closed and never silently falls back to COM. See [Python Build Engine](references/python-build-engine.md).
@@ -127,6 +130,7 @@ Skill `agents/` is the role-definition source; workspace copies are derived. Rul
 
 - Preflight/template: `pre-check.md`, `template-lifecycle.md`, `template-requirements.md`
 - Content/validation: `mcp-sourced-content.md`, `validation-rules.md`, `slide-structure.md`, `one-update-slide-pattern.md`, `region-stamp.md`, `delivery-diff.md`
+- Digest-first mode: `digest-first-flow.md`, `finalize-and-featured.md`
 - Operation/migration: `customer-profile.md`, `agents-overview.md`, `dependencies.md`, `migration-map.md`
 
 ## Done Criteria
@@ -142,3 +146,4 @@ Skill `agents/` is the role-definition source; workspace copies are derived. Rul
 - Immediately before customer delivery, `Test-PptxDistribution.ps1` passes for the exact PPTX/PDF pair; Python-engine delivery also requires nonempty PDF text extraction and customer-safe body checks.
 - Quality review passes: no unresolved placeholders, duplicate honorifics, visible customer-specific terms outside cover/metadata, malformed bullets, weak notes, or Appendix visibility mismatch
 - Rubber-duck / critic review is completed or explicitly skipped with a reason for nontrivial customer-delivery decks
+- Digest-first mode: the default gate in [Digest-first Flow](references/digest-first-flow.md#gate-level) passes; strict audit steps that were not run are reported as not run, never as PASS
