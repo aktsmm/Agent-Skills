@@ -110,8 +110,7 @@ Choose exactly one:
 
 - Edit only under `<private-repo>/.github/skills/<skill>/`.
 - For each affected skill, even when only bundled files change, check its entry's `description` (what it does, when it applies and where it stops) and `argument-hint` (actual inputs, modes, and optionality) against the resulting workflow. Correct mismatches in the same diff, including a missing hint for a user-invocable skill; leave aligned fields and unrelated skills alone. In review-only or dry-run, propose corrections without edits. Do not change invocation flags just to fix wording.
-- Skills index: after skill edits, if the repo ships a README generator with a check mode, run the check; when stale (including drift that predates this run), regenerate with the generator, never by hand, and commit it separately from the skill commit. Details: [Authoring Rules](references/authoring-rules.md#apply-details).
-- New-skill frontmatter and formatter-drift handling: see [Authoring Rules](references/authoring-rules.md#apply-details).
+- Skills index: after skill edits, if the repo ships a README generator with a check mode, run the check; when stale (including drift that predates this run), regenerate with the generator, never by hand, and commit it separately from the skill commit. Details, including new-skill frontmatter and formatter-drift handling: [Authoring Rules](references/authoring-rules.md#apply-details).
 - Add `references/` only when detail would bloat `SKILL.md`, and link each new reference from the entry (one Key References row, plus trigger words in `description` / `When to Use` when users can ask for the capability). Never defer that link for entry-size reasons; detail stays in the reference.
 
 ### 4. Bloat Check

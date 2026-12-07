@@ -6,7 +6,7 @@
 - A single negative observation is not a rule. Before writing "the feature is absent here", rule out authentication state, activation, mode and environment; otherwise record the observation's conditions rather than an absolute.
 - Compaction targets the minimum information the model needs to act; human readability is secondary.
 - Use this refactor order: delete text unnecessary for normal/exception/stop decisions -> merge/compact needed text -> move long detail to `references/` -> add missing guidance. Age alone does not obsolete history; confirm its original is preserved before removal and retain unsaved notes.
-- Do not add generic or obvious process advice; prefer gotchas, verification checks, and failure-avoidance rules that change future behavior.
+- Do not add generic or obvious process advice, or what a capable model already knows (standard API usage, textbook practice); prefer gotchas, verification checks, and failure-avoidance rules that change future behavior. Keep fast-changing product/platform specs until verified stale.
 - Preserve non-obvious decision criteria, gotchas, done criteria, and failure-avoidance rules.
 - Do not repeat the same `Learning / Evidence / Impact` in different wording.
 - Classify every learning so none stays unprocessed. An out-of-scope learning is `handoff` when its recommended destination is confirmed and `確認待ち` otherwise, never `見送り` merely for being out of scope. A `review-only` proposal is `提案のみ`, never reported as reflected.

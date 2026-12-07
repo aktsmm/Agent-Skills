@@ -19,6 +19,7 @@ Use this order every time:
 - Repeated best practices already stated elsewhere in the same SKILL
 - Session-specific notes that are not reusable
 - Long examples that do not change behavior
+- Text a capable model already knows: standard API/library tutorials, install steps, textbook best practice. Keep fast-changing product or platform specs until verified stale
 
 ### Merge Candidates
 
@@ -95,3 +96,11 @@ For always-loaded entry files such as `copilot-instructions.md` and `AGENTS.md`,
 - Compare scope, permissions, requirements, prohibitions, exceptions, and verification or stop conditions before and after edits. State applicability within rules; later steps must not silently override routing or constraints.
 - Compare decisions for applicable normal, exception, and stop cases. Separate authorized behavior changes from compression; retained keywords alone do not prove equivalence.
 - Treat character and line counts as cost indicators, not proof of quality. Review short assets too; preserve explicit validator limits without deleting non-obvious requirements just to meet them.
+
+## Bulk Review
+
+When trimming many skills at once:
+
+- Split owned files so delegates never overlap; each prompt states the keep criteria (safety gates, environment-specific gotchas, verification/recovery conditions, executed scripts) and forbids git writes.
+- Pre-audit saving estimates are provisional; decide delete/keep only after reading each full file.
+- After deleting or renaming a reference file, search the skill for its name and fix or drop the entry link. Scan added lines for other skills' names, secrets and absolute paths.
