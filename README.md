@@ -25,12 +25,12 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [animated-infographic](animated-infographic/) | Create reproducible animated infographic GIFs from structured data or measured results, with audience-language labels, explicit timing semantics, representative-frame QA, and a... |
 | [archify](archify/) | Create polished, validated architecture, workflow, sequence, data-flow, and lifecycle/state diagrams as explorable standalone HTML with inline SVG, dark/light themes, optional t... |
 | [ascii-banner](ascii-banner/) | Generate ASCII-art text banners for terminals, READMEs, and CLI startup messages |
-| [azure-advisor-report](azure-advisor-report/) | Generate Azure environment monthly report (Markdown + PowerPoint) from Azure Advisor and Cost Management API |
+| [azure-brief-report](azure-brief-report/) | Azure の Cost Management と Advisor を読み取り専用で収集し、1〜8 環境の月次 Brief Report（Markdown / PowerPoint / PDF）を顧客向けに生成・検証する。Use when: Azure 利用状況の月次レポート、定例会議用の Brief、コスト増減の原因切り分け、Advisor 推奨の優... |
 | [azure-env-builder](azure-env-builder/) | [Alpha] Experimental Azure environment builder for infrastructure and deployment design |
 | [azure-infra-validation](azure-infra-validation/) | Build and validate Azure infrastructure in a lab or sandbox using Azure CLI and official Microsoft docs |
 | [azure-screenshot-mask](azure-screenshot-mask/) | Mosaic (or, when a requester wants answers kept readable, fill with labeled light gray only the values of) environment-sensitive areas (tenant name, user avatar, subscription na... |
 | [azure-troubleshooting](azure-troubleshooting/) | Investigate Azure incidents and service degradations with a read-only workflow using Azure CLI, Resource Health, Activity Log, metrics, resource logs, and official Microsoft docs |
-| [azure-update-customer-pptx](azure-update-customer-pptx/) | Build a customer-facing Azure Update PowerPoint from Azure Updates MCP results, including customer classification, Japan region stamps, UPDATE Points, speaker notes, and Verify-... |
+| [azure-update-customer-pptx](azure-update-customer-pptx/) | Build a customer-facing Azure Update PowerPoint from Azure Updates MCP results or a published Update Digest, including customer classification, Japan region stamps, featured upd... |
 | [biz-ops-setup](biz-ops-setup/) | Set up or operate a business operations workspace for activity reports, tasks, and customer routing; workIQ is optional |
 | [book-writing-workspace](book-writing-workspace/) | Operate a reusable technical book manuscript workspace with writing structure, reader persona SSOT, review rules, and optional Markdown to Re:VIEW/PDF support |
 | [browser-bookmark-organizer](browser-bookmark-organizer/) | Safely audit, classify, deduplicate, and reorganize Chrome or Edge browser bookmarks/favorites while preserving toolbar shortcuts, active profiles, and observable sync state. Us... |
