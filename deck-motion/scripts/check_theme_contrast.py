@@ -5,14 +5,17 @@ Run it on every palette before the user sees it: a fixed preset, a palette
 derived from a free-text description, or one mapped from the user's template.
 
 Rules (references/themes.md):
-  text, muted, accent, accent2, link  vs bg and vs surface  >= 4.5:1
-  chart colours vs surface (bars, lines)                     >= 3.0:1
+  text, muted, accent, accent2, link, emph  vs bg and vs surface  >= 4.5:1
+  chart colours vs surface (bars, lines)                           >= 3.0:1
+  link == emph    -> FAIL (emphasis would look like a link)
+  link == accent  -> WARN (accent is used as text for kickers / headings)
+  emph missing    -> WARN (add a green-family emph that differs from link)
 
 Usage:
     python check_theme_contrast.py light-clean
     python check_theme_contrast.py theme.json     # explicit keys, or {"preset": ..., overrides}
     python check_theme_contrast.py theme.json --json
-Exit code 0 = every pair passes, 1 = at least one pair fails.
+Exit code 0 = no FAIL (WARNs allowed), 1 = at least one FAIL.
 """
 import argparse
 import json
@@ -21,14 +24,15 @@ from pathlib import Path
 
 from deck_theme import PRESETS, contrast, resolve_theme
 
-TEXT_KEYS = ("text", "muted", "accent", "accent2", "link")
+TEXT_KEYS = ("text", "muted", "accent", "accent2", "link", "emph")
 TEXT_MIN, CHART_MIN = 4.5, 3.0
 
 
 def load(arg):
     if arg in PRESETS:
         return resolve_theme({"preset": arg})
-    return resolve_theme(json.loads(Path(arg).read_text(encoding="utf-8")))
+    theme = json.loads(Path(arg).read_text(encoding="utf-8"))
+    return resolve_theme(theme.get("deck", {}).get("theme", theme))  # a whole scene spec works too
 
 
 def hexval(v):
@@ -49,6 +53,17 @@ def evaluate(theme):
         ratio = contrast(hexval(colour), surface)
         rows.append({"pair": f"chart[{i}] on surface", "ratio": round(ratio, 2),
                      "min": CHART_MIN, "pass": ratio >= CHART_MIN})
+    link, emph, accent = (hexval(theme[k]) if theme.get(k) else None for k in ("link", "emph", "accent"))
+    if link and emph and link == emph:
+        rows.append({"pair": "link == emph", "pass": False,
+                     "note": "emphasis colour must differ from the link colour"})
+    if link and accent and link == accent:
+        rows.append({"pair": "link == accent", "pass": True, "warn": True,
+                     "note": "accent is used as text; pick a distinct link colour, or use text/emph "
+                             "for headings on slides with a link"})
+    if not emph:
+        rows.append({"pair": "emph missing", "pass": True, "warn": True,
+                     "note": "add an emph token (green family, != link) for keyword emphasis"})
     return rows
 
 
@@ -63,7 +78,10 @@ def main():
         print(json.dumps({"passed": ok, "pairs": rows}, ensure_ascii=False, indent=2))
     else:
         for r in rows:
-            print(f"{'PASS' if r['pass'] else 'FAIL'}  {r['pair']:<24} {r['ratio']:>5}:1 (>= {r['min']})")
+            if "ratio" not in r:
+                print(f"{'WARN' if r['pass'] else 'FAIL'}  {r['pair']:<24} {r['note']}")
+            else:
+                print(f"{'PASS' if r['pass'] else 'FAIL'}  {r['pair']:<24} {r['ratio']:>5}:1 (>= {r['min']})")
         print("OVERALL:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
 

@@ -35,24 +35,26 @@ metadata:
 
 Work in `working/<deck>/` (scratch) and publish finished files to `output/`. Keep the user's outline order and wording; do not invent claims.
 
-0. **Finish, look and motion hearing (every time)** — before anything else, ask the six questions below
-   (Q0–Q5) in **one** confirmation (use the host's question tool when it has one, otherwise one
-   message). Never skip it and never pick a look silently — not even for 「おまかせで」.
+0. **Finish, look and motion hearing (every time)** — before anything else, ask the seven questions below
+   (Q0–Q6) in **one** confirmation, in table order (Q6 sits right after Q3 because it sets the speed;
+   use the host's question tool when it has one, otherwise one message). Never skip it and never pick a look silently — not even for 「おまかせで」.
 
    | # | Topic | Question | Options |
    |---|---|---|---|
    | Q0 | 仕上がり | どこまで作りますか？ | HTML まで（動く HTML スライドで完成。ブラウザで発表・共有）/ PowerPoint まで（HTML で確認後、編集できる .pptx に変換。アニメーション・変形付き） |
    | Q1 | テイスト | スライドのテイストを選んでください。当てはまらなければ自由な言葉でも構いません（例:「〇〇のチャートみたいなテイスト」） | ライト＆クリーン（白に近い背景＋青）/ ダーク・カンファレンス（濃紺）/ ソフト・ウォーム（ベージュ系）/ テンプレートに合わせる（手持ちの .pptx/.potx の配色） |
    | Q2 | 参考イメージ | 参考にしたい雰囲気・資料・サイトがあれば自由に（空欄可） | open text, optional |
-   | Q3 | 動きの量 | 動きの量はどのくらいにしますか？ | 控えめ / 標準 / 派手め |
+   | Q3 | 動きの量 | 動きの量はどのくらいにしますか？（パーツが出てくる速さは、次の「発表の場」で決めます） | 控えめ（1 枚 2 つまで。フェード中心）/ 標準（3 つまで。ワイプやズームも）/ 派手め（4 つまで。動きの道筋や大きめの変形も） |
+   | Q6 | 発表の場 | どんな場で発表しますか？パーツが出てくる速さを合わせます。ほかの倍率は自由に書けます（例:「1.25 倍」） | 対面・慣れた聴衆（既定の速さ、slow 1.0）/ オンライン（Teams の画面共有など、1.5 倍の長さ、slow 1.5）/ 学生・初学者向け（オンラインを含む、1.75 倍の長さ、slow 1.75） |
    | Q4 | 背景の波 | 背景にドットの波（ゆっくりループ）を入れますか？ | 入れる / 入れない |
    | Q5 | 見本 | 最初に表紙 1 枚だけの見本で色味を確認しますか？ | 見本を出す / 出さない |
 
    Turn the answers into tokens with [references/themes.md](references/themes.md) (preset, free text,
    or template), run `scripts/check_theme_contrast.py` on the result and fix every FAIL, then state the
    theme in one line (「テーマ: …」). Q0 sets the route: HTML まで → steps 1–3, then 5H and 6H (no .pptx);
-   PowerPoint まで → steps 1–6. Q3 → the motion-amount table in the production brief; Q4 = 入れない →
-   no `dots` shape and no background loop. If the user leaves Q1 to you, pick the preset that fits the
+   PowerPoint まで → steps 1–6. Q3 → the motion-amount table in the production brief; Q6 →
+   `deck.motion.slow` (1.0 / 1.5 / 1.75, or the number the user wrote) in the brief, the scene spec and the
+   HTML; Q4 = 入れない → no `dots` shape and no background loop. If the user leaves Q1 to you, pick the preset that fits the
    audience and say which and why in that line.
 0b. **Sample (only when Q5 = 見本を出す)** — build `working/<deck>/theme-sample.html` as described in
    [references/html-slides.md](references/html-slides.md), publish it to `output/`, show it, and
@@ -81,8 +83,9 @@ Work in `working/<deck>/` (scratch) and publish finished files to `output/`. Kee
      between slides share the same `!!name`.
    - Count-up, blur, typewriter → nearest native effect. **List every substitution to the user.**
 5. **QA** — follow [references/qa.md](references/qa.md): `scripts/check_motion_pptx.py` (reload,
-   well-formed XML, transition + effect counts per slide, `!!` pairs, `a:ea`, text-contrast WARNs),
-   LibreOffice render to PNG for layout and readability in the chosen theme. LibreOffice does not play
+   well-formed XML, transition + effect counts per slide, `!!` pairs, `a:ea`, text-contrast and link-hygiene WARNs),
+   LibreOffice render to PNG for layout and readability in the chosen theme, then the link audit (qa.md §4 —
+   show the user the list of links and of link-looking text without a link). LibreOffice does not play
    animations or Morph — the XML check is the proof; ask the user to confirm in PowerPoint Slide Show.
 6. **Deliver** — copy `deck.pptx`, `deck.html`, `storyboard.md`, `production-brief.md` to `output/`
    under new names (never overwrite an existing file), check each file exists, then confirm with the output format below.
@@ -93,7 +96,7 @@ Work in `working/<deck>/` (scratch) and publish finished files to `output/`. Kee
    slide's motion plays (entrances, Morph-like glides, the dot-wave loop when chosen); contrast checked
    with code against the chosen theme (`scripts/check_theme_contrast.py`, plus any colour used in
    `deck.html` outside the tokens); a screenshot of each slide (headless browser) for overflow,
-   Japanese line breaks and readability.
+   Japanese line breaks and readability; finally the link audit (qa.md §4) — show the user both lists.
 6H. **Deliver (HTML only)** — copy `deck.html`, `storyboard.md`, `production-brief.md` to `output/`
    under new names, check each file exists, then confirm with the HTML-only output format below. Say that
    a PowerPoint can still be made later from the same brief if asked.
@@ -103,16 +106,24 @@ Work in `working/<deck>/` (scratch) and publish finished files to `output/`. Kee
 - **Colours come only from step 0** — token sets and mapping procedures are in
   [references/themes.md](references/themes.md). There is no default look.
 - Layout language for every theme: small uppercase kicker, thin accent bar, rounded cards in the
-  theme's card style, dot-wave background when chosen. Inspired by large tech-conference sessions —
-  **never copy** Microsoft or third-party slides, templates, illustrations or logos.
+  theme's card style, dot-wave background when chosen.
+- **Dots stay off the footnote:** the dot-wave band ends above the footnote / source line — band bottom
+  ≤ footnote top − 0.15 in (footnotes sit at y ≥ 6.8 in on the 7.5 in canvas, so the band ends by ≈ 6.65 in).
+  `check_motion_pptx.py` WARNs when a dot wave overlaps linked text.
+- Inspired by modern tech-conference sessions — **never copy** Microsoft or third-party slides,
+  templates, illustrations or logos.
+- **Links and emphasis (colour):** `link` (blue + underline) is for links only, never for emphasis.
+  Keyword emphasis = `emph` (a green) in bold, no underline, never the link colour. Kickers, card headings
+  and labels stay `accent`, but on a slide that has a link they use `text` or `emph`. Decorative blue
+  (bar, outlines, dots, a hero number away from the link line) may stay. Details: themes.md.
 - Contrast: body text ≥ 4.5:1 against bg and surface, large titles ≥ 3:1 — checked with code.
 - Fonts: Segoe UI (latin) + Meiryo (`a:ea`); title 32–40 pt, body ≥ 18 pt, footnote 11 pt. A template's
   fonts replace these when the user chose テンプレートに合わせる.
-- Motion: by the Q3 amount (table in the production brief); 標準 = entrances ≈1.0–1.1 s (base 0.6 s ×
-  `deck.motion.slow` 1.75), 0.15 s stagger, 2.4 s background loop (not × `slow`), Morph 1.5–2 s.
-- Speed: for students, beginners or online sharing (e.g. Teams screen share), parts should appear
-  1.5–2× slower than a fast default. Confirm it in one line (e.g. 「パーツの出方は既定の 1.75 倍の長さに
-  します。速さはこれでよいですか？」) and adjust only `slow`; HTML and .pptx both use base `dur` × `slow`.
+- Motion: by the Q3 amount (table in the production brief); 標準 = entrances base 0.5–0.8 s ×
+  `deck.motion.slow` from Q6 (e.g. 0.6 s × 1.75 ≈ 1.05 s), 0.15 s stagger, background wave 2.4 s per
+  sweep, auto-reverse (片道 2.4 秒・往復 4.8 秒; not × `slow`), Morph 1.5–2 s.
+- Speed comes from Q6 (対面 1.0 / オンライン 1.5 / 学生・初学者 1.75, or the user's multiplier), with no
+  separate confirmation; change only `slow` — HTML and .pptx both use base `dur` × `slow`.
 
 ## Icons and sources
 
@@ -121,12 +132,15 @@ Work in `working/<deck>/` (scratch) and publish finished files to `output/`. Kee
 - If an icon is not in the catalog, say "<product> のアイコンはカタログにありません" — do not draw a
   line-art substitute or use a look-alike.
 - Every cited source appears on the slide with its URL as a real hyperlink (`link` in the spec).
+- Every URL, domain (github.com/…, aka.ms/…), source item and SNS handle (X `@handle` →
+  `https://x.com/<handle>`) gets a link; nothing else does. In the pptx spec that is a `link` on the
+  run; in HTML an `<a href>`.
 
 ## Output format (chat)
 
 ```
 ✅ 動くスライドを作成しました（N 枚）
-テーマ: ライト＆クリーン（白に近い背景＋青アクセント）／動き: 標準／背景の波: あり
+テーマ: ライト＆クリーン（白に近い背景＋青アクセント）／動き: 標準／発表の場: 学生・初学者向け（1.75 倍）／背景の波: あり
 - PowerPoint: output/<deck>.pptx — 文字・図形は編集可、アニメーション M 個、変形（Morph）K 箇所、背景ループ（波ありの場合）
 - HTML 版: output/<deck>.html（← → で遷移）
 - ストーリーボード / 制作指示書: output/storyboard.md, output/production-brief.md
@@ -141,7 +155,7 @@ HTML まで (Q0):
 
 ```
 ✅ 動く HTML スライドを作成しました（N 枚）
-テーマ: ライト＆クリーン（白に近い背景＋青アクセント）／動き: 標準／背景の波: あり
+テーマ: ライト＆クリーン（白に近い背景＋青アクセント）／動き: 標準／発表の場: 学生・初学者向け（1.75 倍）／背景の波: あり
 - HTML: output/<deck>.html（← → キー・◀ ▶ ボタンで遷移）
 - ストーリーボード / 制作指示書: output/storyboard.md, output/production-brief.md
 アイコン: <使用したもの> / カタログに無いもの: <あれば>
@@ -151,7 +165,7 @@ PowerPoint（.pptx）が必要になったら、同じ制作指示書から後�
 
 ## Guardrails
 
-- Always run step 0 (Q0–Q5 in one confirmation) before the storyboard, even for 「おまかせで」; never fall
+- Always run step 0 (Q0–Q6 in one confirmation) before the storyboard, even for 「おまかせで」; never fall
   back to a default look or reuse a previous deck's theme without asking.
 - With Q5 = 見本を出す, do not start the storyboard before the user's OK on the sample.
 - Do not skip the user's OK on the HTML (step 3) — on both routes, before converting or delivering.
@@ -164,6 +178,8 @@ PowerPoint（.pptx）が必要になったら、同じ制作指示書から後�
 - Never claim an effect was preserved when it was substituted; list all substitutions.
 - Do not invent facts, numbers or quotes for the talk; mark opinion as opinion; cite with URLs.
 - Do not copy Microsoft or third-party slide assets; icons only from the user's catalog.
+- Run the link audit (qa.md §4) before delivery on both routes and show the user both lists; fix every
+  missing link and every non-link text in the link colour.
 - Write deliverables only under `working/` and publish to `output/`; never overwrite the user's files.
 - If `check_motion_pptx.py` reports FAIL, fix the spec and rebuild — do not deliver a failing deck.
 
@@ -173,8 +189,8 @@ PowerPoint（.pptx）が必要になったら、同じ制作指示書から後�
 |---|---|
 | `scripts/scene_to_pptx.py` | Scene spec (JSON/YAML) → editable pptx with native animations + Morph |
 | `scripts/deck_theme.py` | Theme presets and contrast maths shared by the scripts |
-| `scripts/check_motion_pptx.py` | Static QA of animation/transition XML per slide + text-contrast WARNs |
-| `scripts/check_theme_contrast.py` | Step 0 contrast check of a preset or token set |
+| `scripts/check_motion_pptx.py` | Static QA of animation/transition XML + text contrast per slide + link / dot-wave WARNs |
+| `scripts/check_theme_contrast.py` | Step 0 contrast check of a preset or token set (incl. `link` ≠ `emph`) |
 | `examples/sample-agent-security.json` | Tested 4-slide sample (エージェント時代のデータセキュリティ), dark-conference |
 | `examples/sample-agent-security-light.json` | The same 4 slides in light-clean |
 | `references/themes.md` | Step 0 presets, free-text and template mapping, contrast rule |

@@ -17,6 +17,10 @@ Speed: deck.motion.slow (e.g. {"motion": {"slow": 1.75}}) multiplies every entra
 emphasis dur (and the 0.5 s default). Looping effects (repeat set) keep their absolute
 dur; delay and Morph dur are not scaled. Absent -> 1.0 (old specs play as before); 1.75
 is the recommended value (references/scene-spec.md).
+
+`link` is for hyperlinks only (runs with "link" are underlined); keyword emphasis uses
+`emph` (bold, no underline). A theme without dots_alpha gets a bg-aware opacity:
+0.18 on a light bg, 0.36 on a dark one.
 """
 import argparse
 import json
@@ -80,6 +84,7 @@ def style_run(run, st, deck):
     latin.addnext(ea)  # schema order: latin, ea, cs ... hlinkClick
     if st.get("link"):
         run.hyperlink.address = st["link"]
+        f.underline = st.get("underline", True)  # blue + underline = links only
 
 
 def fill_text(tf, s, deck):
@@ -144,7 +149,7 @@ def add_dot_wave(slide, s, deck):
     cols, rows = s.get("cols", 40), s.get("rows", 6)
     x0, y0, w, h = s["x"], s["y"], s["w"], s["h"]
     color = s.get("color", deck["theme"].get("dots", deck["theme"]["accent"]))
-    alpha = s.get("alpha", deck["theme"].get("dots_alpha", 0.35))
+    alpha = s.get("alpha", deck["theme"]["dots_alpha"])
     for r in range(rows):
         for c in range(cols):
             fx = c / max(cols - 1, 1)

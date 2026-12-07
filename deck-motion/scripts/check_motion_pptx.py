@@ -12,12 +12,20 @@ Checks, per slide:
   * text contrast: each run against its own shape fill, else the topmost filled
     shape under the text box centre, else the slide background (hyperlinks use the
     theme hyperlink colour). WARN below 4.5:1, or below 3:1 for text >= 28 pt.
-    WARNs never fail the run.
+    WARNs never fail the run;
+  * dot wave kept off the footnote: WARN when a dot-wave group (name contains
+    "dots") overlaps a text shape that holds a hyperlink (the source line);
+  * link hygiene (WARN only): (a) a run without a hyperlink whose text looks like
+    a URL, a domain (github.com/..., aka.ms/...) or an @handle (e-mail addresses
+    are ignored); (b) a run without a hyperlink coloured with the theme hyperlink
+    colour; (c) on a slide that has a hyperlink, a bold non-link run of 12-47 pt
+    (kicker / label / heading) in a blue hue - use text or emph instead.
 
 Usage: python check_motion_pptx.py deck.pptx [--json]
 Exit code 0 = no FAIL (WARNs allowed), 1 = at least one FAIL.
 """
 import argparse
+import colorsys
 import json
 import re
 import sys
@@ -35,6 +43,14 @@ NS = {"p": "http://schemas.openxmlformats.org/presentationml/2006/main",
 JA = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]")
 BODY_MIN, LARGE_MIN, LARGE_PT = 4.5, 3.0, 28
 SCHEME_ALIAS = {"tx1": "dk1", "bg1": "lt1", "tx2": "dk2", "bg2": "lt2"}
+# Text that should carry a hyperlink (references/qa.md uses the same patterns).
+# re.A keeps \w and \b ASCII-only so 「詳細はgithub.comへ」 still matches.
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", re.A)
+LINKLIKE = [re.compile(r"https?://[\w./%?=&#~+:@!*'()-]+", re.A),
+            re.compile(r"(?<![\w.])@[A-Za-z0-9_]{3,}", re.A),
+            re.compile(r"\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|ms|jp|io|dev)\b(?:/[\w./%?=&#~+-]*)?",
+                       re.I | re.A)]
+LABEL_PT = (12, 48)   # bold kicker / label / heading sizes checked by rule (c)
 
 
 def theme_colours(z):
@@ -117,6 +133,69 @@ def contrast_warnings(root, theme):
     return lowest, warns
 
 
+def dots_overlap_warnings(root):
+    """WARN when a dot-wave group's box overlaps a text shape holding a hyperlink."""
+    tree = root.find("p:cSld/p:spTree", NS)
+    groups = [g for g in tree.iterfind("p:grpSp", NS)
+              if "dots" in (g.find("p:nvGrpSpPr/p:cNvPr", NS).get("name") or "").lower()]
+    linked = [sp for sp in tree.iterfind("p:sp", NS)
+              if sp.find(".//a:rPr/a:hlinkClick", NS) is not None]
+    warns = []
+    for g in groups:
+        gb = bounds(g)
+        for sp in linked:
+            tb = bounds(sp)
+            if gb and tb and gb[0] < tb[2] and tb[0] < gb[2] and gb[1] < tb[3] and tb[1] < gb[3]:
+                warns.append(f"dot wave '{g.find('p:nvGrpSpPr/p:cNvPr', NS).get('name')}' overlaps "
+                             f"linked text '{sp.find('p:nvSpPr/p:cNvPr', NS).get('name')}' "
+                             f"(dots bottom {gb[3] / 914400:.2f} in, text top {tb[1] / 914400:.2f} in)"
+                             " - end the dot band >= 0.15 in above the footnote")
+    return warns
+
+
+def linklike(text):
+    """URL / domain / @handle fragments in text (e-mail addresses ignored)."""
+    text, hits = EMAIL.sub(" ", text), []
+    for pat in LINKLIKE:
+        hits += pat.findall(text)
+        text = pat.sub(" ", text)  # a URL is not reported again as a domain
+    return hits
+
+
+def is_blue(hex_):
+    r, g, b = (int(hex_[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    hue, light, sat = colorsys.rgb_to_hls(r, g, b)
+    return 190 <= hue * 360 <= 250 and sat >= 0.35 and 0.2 <= light <= 0.85
+
+
+def link_warnings(root, theme):
+    """WARN on (a) link-like text without a link, (b) non-link text in the hyperlink
+    colour, (c) blue bold labels/headings on a slide that has a link."""
+    hlink = theme.get("hlink")
+    has_link = root.find(".//a:rPr/a:hlinkClick", NS) is not None
+    warns = []
+    for sp in root.iterfind(".//p:sp", NS):
+        name = sp.find("p:nvSpPr/p:cNvPr", NS).get("name")
+        for r in sp.iterfind(".//a:r", NS):
+            txt = (r.findtext("a:t", default="", namespaces=NS) or "").strip()
+            rpr = r.find("a:rPr", NS)
+            if not txt or (rpr is not None and rpr.find("a:hlinkClick", NS) is not None):
+                continue
+            hits = linklike(txt)
+            if hits:
+                warns.append(f"link missing: '{', '.join(hits)[:40]}' in {name} looks like a URL / "
+                             "domain / @handle - add a link (X @handle -> https://x.com/<handle>)")
+            fg = solid_fill(rpr, theme) if rpr is not None else None
+            if fg and hlink and fg[0] == hlink:
+                warns.append(f"not a link but in the link colour #{hlink}: '{txt[:16]}' in {name}"
+                             " - use text / emph")
+            elif (fg and has_link and rpr.get("b") == "1" and is_blue(fg[0])
+                  and LABEL_PT[0] <= int(rpr.get("sz", "1800")) / 100 < LABEL_PT[1]):
+                warns.append(f"blue bold label/heading '{txt[:16]}' in {name} (#{fg[0]}) on a slide"
+                             " with a link - use text or emph")
+    return warns
+
+
 def slide_parts(z):
     names = [n for n in z.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)]
     return sorted(names, key=lambda n: int(re.search(r"(\d+)", n.rsplit("/", 1)[1]).group(1)))
@@ -163,6 +242,8 @@ def check(path):
                     issues.append(f"Japanese run without a:ea: {txt[:20]}")
                     break
             lowest, warnings = contrast_warnings(root, theme)
+            warnings += dots_overlap_warnings(root)
+            warnings += link_warnings(root, theme)
             status = "FAIL" if issues else ("WARN" if warnings else "PASS")
             ok &= not issues
             rows.append({"slide": i, "status": status, "transition": trans, "effects": effects,

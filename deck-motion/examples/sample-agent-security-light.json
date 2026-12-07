@@ -154,8 +154,8 @@
      "w": 5.6,
      "h": 2.8,
      "fill": "FFFFFF",
-     "line": "0F62BE",
-     "line_w": 1.25,
+     "line": "D5DCE6",
+     "line_w": 1.0,
      "paragraphs": [
       {
        "text": "① 主体・客体の変化",
@@ -184,8 +184,8 @@
      "w": 5.6,
      "h": 2.8,
      "fill": "FFFFFF",
-     "line": "6941C6",
-     "line_w": 1.25,
+     "line": "D5DCE6",
+     "line_w": 1.0,
      "paragraphs": [
       {
        "text": "② 作り出されるデータが膨大に",
@@ -215,7 +215,7 @@
      "name": "!!bg-dots",
      "type": "dots",
      "x": -0.3,
-     "y": 5.6,
+     "y": 5.0,
      "w": 13.9,
      "h": 1.6,
      "cols": 32,
@@ -251,7 +251,7 @@
      "text": "WHAT CHANGED  03",
      "size": 14,
      "bold": true,
-     "color": "0F62BE"
+     "color": "1B2433"
     },
     {
      "name": "!!title",
@@ -289,7 +289,6 @@
      "y": 2.4,
      "w": 6.3,
      "h": 0.7,
-     "text": "▶ アタックサーフェスが拡大",
      "size": 24,
      "anim": {
       "effect": "wipe",
@@ -297,7 +296,24 @@
       "dur": 0.5,
       "trigger": "click",
       "order": 2
-     }
+     },
+     "paragraphs": [
+      {
+       "runs": [
+        {
+         "text": "▶ "
+        },
+        {
+         "text": "アタックサーフェス",
+         "color": "1A7F37",
+         "bold": true
+        },
+        {
+         "text": "が拡大"
+        }
+       ]
+      }
+     ]
     },
     {
      "name": "bullet2",
@@ -334,7 +350,7 @@
         {
          "text": "https://learn.microsoft.com/purview/",
          "link": "https://learn.microsoft.com/purview/",
-         "color": "0F62BE"
+         "color": "0969DA"
         }
        ]
       }
