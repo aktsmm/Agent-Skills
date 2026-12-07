@@ -50,11 +50,11 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [duck-critic](duck-critic/) | Run a Duck Critic producer-critic loop: you (main) keep producing the plan/code/tests and gate your own work at checkpoints with a different-model critic, revising until it passes |
 | [evaluate-waza-copilot-customizations](evaluate-waza-copilot-customizations/) | Waza で個人（~/.copilot）/ ワークスペース / 任意パスの instructions / agents / skills をセットアップ、static/runtime 評価、gate 単体実行、結果要約、report 更新まで行う。 |
 | [explain-release-changes](explain-release-changes/) | 前回リリース以降の変更を、コードを知らない人にも伝わる説明文にする。Use when: リリースノートを一般向けに書き直したい、今回の変更を人に説明したい、ブログ/SNS/社内共有向けに変更点を紹介したい、機能の移植元（姉妹repo・参考OSS等）を明記して伝えたい |
-| [export-copilot-session-dialogue](export-copilot-session-dialogue/) | Interaction flow: セッション中の対話フロー・使用ツール・手順を構造化して出力。Use when: dialogue, tool flow, handoff, 手順再現。作業ログは export-session-log、再利用知見は export-knowledge を使う |
-| [export-knowledge](export-knowledge/) | Reusable learnings: セッション中の再利用知見を構造化し、ドメイン別（microsoft / copilot など）に振り分けて出力。Use when: knowledge, lessons learned, 知見化。作業ログは export-session-log、対話再現は export-copilot-session-dialo... |
+| [export-copilot-session-dialogue](export-copilot-session-dialogue/) | Interaction flow: セッション中の対話フロー・使用ツール・手順を構造化して出力。Use when: dialogue, tool flow, handoff, 手順再現。作業ログ・再利用知見の抽出は対象外 |
+| [export-knowledge](export-knowledge/) | Reusable learnings: セッション中の再利用知見を構造化し、ドメイン別（microsoft / copilot など）に振り分けて出力。Use when: knowledge, lessons learned, 知見化。作業ログ・対話再現は対象外 |
 | [export-session-log](export-session-log/) | Export the current chat session as a structured Markdown work timeline or blog-draft seed |
 | [fact-check](fact-check/) | ファイル、選択範囲、貼り付けた本文、URL 一覧に含まれる主張・数値・引用・参照先を 3 フェーズで検証する汎用ファクトチェック。 |
-| [generate-news-x-posts](generate-news-x-posts/) | Use when: 当日ニュース、ニュースURL、時事テーマから、事実確認済みのX投稿候補を複数作る。短い日常文や下書きのリライトは rewrite-x-post を使う |
+| [generate-news-x-posts](generate-news-x-posts/) | Use when: 当日ニュース、ニュースURL、時事テーマから、事実確認済みのX投稿候補を複数作る。短い日常文や下書きのリライトはこの skill の対象外 |
 | [git-commit](git-commit/) | ディスク上の変更を作業単位でコミット（Pushなし） |
 | [git-commit-push](git-commit-push/) | ディスク上の変更を作業単位でコミット＆プッシュ |
 | [git-pull](git-pull/) | リモートからPullして変更箇所を表示 |
@@ -86,7 +86,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [review-security-structure](review-security-structure/) | Review owned or authorized code for security using structure-first evidence: AST/structure maps, call graphs, complexity, Source/Sink flow, and defensive findings |
 | [review-workflow-runtime](review-workflow-runtime/) | ワークフロー定義と参照 scripts/hooks/validators を横断し、実行時ロジック・I/O・冪等性・冗長処理・検証ゲートをレビューし、低リスク修正まで行う |
 | [review-workflow-structure](review-workflow-structure/) | ワークフロー設計資産としての agent / instruction / skill / AGENTS を横断レビューし、SSOT・整合性・構造の問題を検出する |
-| [rewrite-x-post](rewrite-x-post/) | Use when: 短い日常文、下書き、思いつき、愚痴、感想、作業ログ、近況を、本人らしさを残したX投稿候補へリライトする。ニュース起点の投稿生成は generate-news-x-posts を使う |
+| [rewrite-x-post](rewrite-x-post/) | Use when: 短い日常文、下書き、思いつき、愚痴、感想、作業ログ、近況を、本人らしさを残したX投稿候補へリライトする。ニュース起点の投稿生成はこの skill の対象外 |
 | [schedule-management](schedule-management/) | Plan, create, update, and verify personal calendar events across Outlook, Google Calendar, and TimeTree, propose meeting time windows from the user's calendar, and build a date-... |
 | [screenpresso-troubleshoot](screenpresso-troubleshoot/) | Screenpresso のシステム音声録音エラーを調査し、64 ビット側の wavemapper 登録欠落時だけ復旧する。Screenpresso の音が録れない、システム音声録音エラー、BadDeviceId calling waveOutOpen の調査・復旧を依頼されたときに使う。 |
 | [session-handoff](session-handoff/) | Create a compact handoff note for another session. Use for セッションを閉じる, 引き継ぎを作る, 伝言を作る, create/export a handoff, or resume later. Do not create another handoff when a pasted note... |
@@ -98,7 +98,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [sync-public-skills](sync-public-skills/) | Synchronize curated Agent Skills across approved repositories with policy checks and verification |
 | [teams-desktop-automation](teams-desktop-automation/) | Prepare and verify Microsoft Teams desktop chat drafts with Windows UI Automation, stopping before send. Use for Teamsチャット下書き, デスクトップTeams操作, 宛先確認, メッセージ入力, or when Teams Web/CD... |
 | [teams-photo-export](teams-photo-export/) | Export photos and inline images from Microsoft Teams chats or channel threads into dated local folders |
-| [tweet-x-csa-microsoft](tweet-x-csa-microsoft/) | X 投稿文（ポスト案・ツイート文）を、日本マイクロソフト CSA の視点でフォーマルに作る。Microsoft / Azure / VS Code / GitHub Copilot の話題向け。ニュース起点は generate-news-x-posts、短文リライトは rewrite-x-post |
+| [tweet-x-csa-microsoft](tweet-x-csa-microsoft/) | X 投稿文（ポスト案・ツイート文）を、日本マイクロソフト CSA の視点でフォーマルに作る。Microsoft / Azure / VS Code / GitHub Copilot の話題向け。ニュース起点の投稿生成と短文リライトは対象外 |
 | [update-slide-json-pdf](update-slide-json-pdf/) | Design and build a one-update-one-slide pipeline that stores each slide as schema-validated JSON, renders it to a PDF page with HTML + headless Chrome, and lets a static site me... |
 | [video-context](video-context/) | Turn any context (blog URL, pasted article, PR diff, meeting notes, release notes, raw prompt) into a narrated explainer mp4 with slides, subtitles, and optionally a talking-hea... |
 | [video-explainer](video-explainer/) | Create a narrated explainer video (MP4) with captions, BGM and SRT from documents, articles, research or demo recordings. Use to turn a deck into a video, make motion graphics,... |

@@ -1,6 +1,6 @@
 ---
 name: vscode-extension-guide
-description: "Guide for creating VS Code extensions and plugins from scratch through Marketplace publication. Use when developing a VS Code extension/plugin, adding commands or keybindings, building TreeView or Webview UI, publishing to Marketplace, implementing update/reinstall flows that replace user-owned files, or troubleshooting activation and packaging issues."
+description: "Guide for creating VS Code extensions and plugins from scratch through Marketplace publication. Use when developing a VS Code extension/plugin, adding commands or keybindings, building TreeView or Webview UI, publishing to Marketplace or renewing its PAT, exposing extension tools to Agent Host sessions, implementing update/reinstall flows that replace user-owned files, or troubleshooting activation and packaging issues."
 argument-hint: "作りたい拡張機能、追加したい機能、困っている点"
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -58,6 +58,7 @@ Keep local `.vsix` archives under `artifacts/vsix/` instead of the repository ro
 | Webview             | [references/webview.md](references/webview.md)                                                                      |
 | Testing             | [references/testing.md](references/testing.md)                                                                      |
 | Publishing          | [references/publishing.md](references/publishing.md)                                                                |
+| Agent Host Tools    | [references/agent-host-tools.md](references/agent-host-tools.md)                                                    |
 | Troubleshooting     | [references/troubleshooting.md](references/troubleshooting.md)                                                      |
 | Notifications       | [references/notification-normalization.md](references/notification-normalization.md)                                |
 | Safe Replace        | [references/safe-replace.md](references/safe-replace.md)                                                            |
@@ -101,6 +102,7 @@ Keep local `.vsix` archives under `artifacts/vsix/` instead of the repository ro
 - Return typed outcomes from shared operations; a GUI handler that catches errors and returns nothing cannot prove a tool succeeded. Keep committed IDs/success when only presentation fails, return a sanitized warning and tell the caller to query rather than repeat the mutation. Configuration saved is not work executed.
 - Never pick a tool target from a name alone: resolve by exact name plus the IDs its search/list result shows (for example source and path); several matches or only a partial name return the candidates and change nothing. Schema `enum` values are not enforced at runtime, so an unrecognized value must stop the call, not widen the filter. An install refuses an existing destination unless an explicit overwrite flag is passed, then verifies the file at the destination the installer reports.
 - Before publishing an extension with LM Tools, inspect the packaged VSIX rather than trusting source files: confirm `extension/package.json` has the intended version, expected `contributes.languageModelTools` count, and no `src/`, test payloads, or sourcemaps unless intentionally shipped.
+- `vscode.lm.registerTool` tools are invisible to Agent Host sessions the extension starts (scheduled or programmatic runs). Offer them there as AHP client tools with the safeguards in [references/agent-host-tools.md](references/agent-host-tools.md); a source-only unit test does not prove the host lists them.
 
 ### Generated Sections
 

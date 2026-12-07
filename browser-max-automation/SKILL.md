@@ -26,6 +26,7 @@ Browser automation through the current runtime's supported controls.
 - **URL の生存確認は HTTP client で行うが、dead 判定だけはブラウザまでエスカレートする**。確実な消失の証拠は HTTP 404 / 410 だけ。403 は bot ブロック、timeout は一過性、SSL の `unable to get local issuer certificate` は中間 CA を返さないサーバーで起きる（ブラウザと .NET/schannel は AIA で自動補完するが Python `ssl` はしない）。`Invoke-WebRequest -Uri <url> -Method Get` またはブラウザで裏取りしてから結論を出す
 - PowerPoint / Loop / Dynamics 365 の expense entry 画面など専用の操作ルールがある UI は、この skill の対象外
 - 認証情報、秘密情報、MFA 応答をチャットで受け取らない。必要な入力はブラウザ上でユーザーに処理してもらう。ユーザー操作の後は、リカバリーコード・token・password を表示し得る画面の本文を読まず URL（`/json/list`）だけで状態を確かめる。「完了」の申告後も確定前の秘密表示画面が残っていることがある
+- 本人が承認した発行・更新で秘密値（PAT・API key 等）の表示ダイアログを扱うときは、snapshot / find / 本文読取を使わない（値が tool 出力へ出る）。textbox の値は evaluate のファイル出力へ保存し、検証後に送信先へ stdin で渡して即削除する（保存先は作業 repo 直下になり得るので残骸を確認）。値が出力に出た場合は報告し、失効・再発行を提案する。
 - 例外: CDP仮想認証機は、対象サイト・アカウント・credential運用が明示承認され、組織・サイトの認証方針が許す場合だけ使う。対応UIだけで利用可能とせず、登録済みcredentialとowned targetを確認する。登録・削除・秘密鍵取得／保存は操作と保存先を別途承認対象にし、MFA要求や拒否の回避には使わない。詳細は [references/instructions/webauthn-virtual-authenticator.md](references/instructions/webauthn-virtual-authenticator.md) を参照する
 
 ## Choose Mode First

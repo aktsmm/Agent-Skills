@@ -5,7 +5,8 @@ Publisher creation, `vsce` basics and the manifest fields follow the official [P
 ## Authentication
 
 - The CLI package is `@vscode/vsce` (`npx --yes @vscode/vsce ...`); do not use the old unscoped `vsce` package.
-- Global Azure DevOps PATs (organization = **All accessible organizations**, which Marketplace publishing has required) are retired on **2026-12-01**. Re-check the official page before relying on the PAT steps below after that date.
+- Global Azure DevOps PATs (organization = **All accessible organizations**, which Marketplace publishing has required) are being retired. The token page showed "Beginning January 27, 2027, Global PATs ... will no longer be supported" on 2026-12-08 (an earlier note said 2026-12-01, so the date moves): re-read that banner before relying on the PAT steps below, and move to Entra ID before the date.
+- A PAT is created by the account that owns the publisher, which can differ from the signed-in work account. Signs: `marketplace.visualstudio.com/manage/publishers/<id>` returns 403 and `/manage` redirects to "Create Publisher". Do not create a publisher; sign out of that profile and sign in as the owner (the owner's Azure DevOps organization holds the PAT). Renewal path: `dev.azure.com/<org>/_usersSettings/tokens` → New Token → Organization **All accessible organizations** → Expiration (30/60/90 days or `Custom defined` with a date, a year ahead was accepted) → Custom defined scopes → Show all scopes → **Marketplace > Manage** (Read and Publish tick automatically).
 - For automated publishing, prefer Microsoft Entra ID with a managed identity / workload identity federation: add the identity to the publisher (Contributor) and run `vsce publish --azure-credential` (vsce >= 2.26.1).
 - PAT settings when still used: **All accessible organizations**; **Scopes** → Show all scopes → **Marketplace > Manage** (`Publish` alone may be rejected by some publish API paths even when `verify-pat` succeeds); a 401/403 on publish is usually a single-organization token or a wrong scope.
 - **Expiration**: Pick a real future date such as `1 year`. The `Custom defined` field defaults to today's date in some Azure DevOps UIs, so a token issued without changing it is valid only for the current day — `vsce verify-pat` passes the same day, but `vsce publish` fails with `Access Denied: The Personal Access Token used has expired.` the moment the day rolls over.
@@ -167,7 +168,7 @@ are done or explicitly blocked:
 1. Package the VSIX under `artifacts/vsix/`.
 2. Inspect the VSIX contents or run the repo-specific package integrity test.
 3. Run the **Isolated Install Gate** above against the generated VSIX; do not modify the normal user profile.
-4. Follow the repository's single publication route. For tag-triggered CI, first validate the candidate commit with an explicit non-publishing branch run, then push its matching tag and let CI publish and attach the same VSIX. Do not publish locally first and make CI collide with an existing version.
+4. Follow the repository's single publication route. For tag-triggered CI, first validate the candidate commit with an explicit non-publishing branch run, run `verify-pat` with the local credential (a failure predicts the CI secret failing, since a non-publishing run never reaches the publish step), then push its matching tag and let CI publish and attach the same VSIX. Do not publish locally first and make CI collide with an existing version.
 5. For manual publication, publish the verified VSIX, push the matching tag and attach that VSIX to the GitHub Release; ensure the tag does not independently trigger a second publish.
 6. Keep manual workflow dispatch non-publishing by default and serialize runs capable of publishing the same package, including branch and tag routes. Check both the dispatch input and ref: a tag condition can override `publish=false`. Never move a published tag; follow the repository's version/retry policy after failure.
 7. Confirm the item page is accessible and public availability identifies the
@@ -224,6 +225,10 @@ Type the PAT directly into the terminal (never paste into chat), set `$env:VSCE_
 > ⚠️ `SetEnvironmentVariable` does **not** update already-open terminals or VS Code child processes; reload the value as shown in [Authentication](#authentication).
 
 If you control the repository workflow, a small wrapper script can validate the Process `VSCE_PAT`, fall back to the User value when VS Code still holds a stale one, and then forward `verify-pat` / `show` / `publish`.
+
+### Renew the PAT and the CI secret without exposing it
+
+The token is shown once on the creation dialog. Do not snapshot, search or read that dialog with a tool that returns page text (the value lands in the tool output). Save the textbox value to a file with the tool's file-output option, then in one command: read it, `verify-pat` with it in a process variable, only on success `gh secret set VSCE_PAT -R <owner>/<repo>` from stdin and set the User variable, and delete the file. Check the tool's working folder for leftovers (it may be the repository root). If the value did appear in tool output, say so and offer revoke and reissue. After a failed tag run, `gh run rerun <run-id> --failed` re-runs the same tag commit; never move the tag.
 
 ### If the PAT was accidentally exposed
 

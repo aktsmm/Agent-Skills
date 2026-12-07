@@ -126,6 +126,8 @@ Never assume a radio group starts empty. A group can arrive with a non-default o
 
 A masked or datepicker-backed date field can corrupt `fill()`: filling two adjacent date inputs left the second as the typed text concatenated with the picker's own value (`26/12/252026/12/25`). After filling, read every date input's value back; if one is wrong, pick the day in the open calendar instead of typing again, then re-read before saving.
 
+A `readonly` date combobox cannot be filled at all (the fill waits for "editable"): open the picker, click its next-month control until the target month shows, then click the day button by its full-date `aria-label`, and read the input value back. In an app rendered inside an iframe, run those steps through a ref-based `evaluate` on the control so `ownerDocument` points at the right frame.
+
 ## Drop target rejects the drop
 
 `browser_drop` failing with "its dragover handler did not call preventDefault()" means the element is not a drop zone (for example a plain `<textarea>`). Do not retry or dispatch synthetic drag events; find the page's own upload control (such as an "image → change" dialog with a file input behind a Choose File button) and use the normal file chooser route.
