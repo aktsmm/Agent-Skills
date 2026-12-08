@@ -14,11 +14,11 @@ The connection must stay open for the whole turn, so a fire-and-forget send (que
 
 ## Invariants
 
-- Registration is confirmed by re-subscribing and finding every tool in `activeClients`, not by the RPC reply, and by no rejected echo of the action. Send nothing until confirmed; otherwise fail before dispatch.
+- Registration is confirmed by re-subscribing and finding every tool in `activeClients`, not by the RPC reply, and by no rejected echo of the action. Send nothing until confirmed; if unconfirmed, withdraw the tools and run without them (best-effort) instead of dispatching with a half-registered set.
 - Serve only requests with your `clientId`, the run's chat and its turn (hold a call that arrives before the turn id is known). Answer every other call with a failed completion so the host does not wait for it. Registration is session-wide, not chat-wide.
 - Honor `session/inputNeededRemoved` for calls still waiting; run calls one at a time; abort running work and withdraw at the end.
 - A completion that cannot be delivered leaves the host waiting forever: retry once, then cancel the turn.
-- Gate the feature per task (off by default, settable only from the user's own editor, not from the tools it grants), keep the granted tools narrower than the Chat versions (cap, one level of nesting, read-only where possible, no write path that can grant the flag), and fail instead of falling back to a route that cannot carry the tools. Keep the existing write gates (settings, workspace trust) inside the tool.
+- Gate the feature per task (settable only from the user's own editor, not from the tools it grants; default-on only in the create form is acceptable once the grant is narrow), keep the granted tools narrower than the Chat versions (cap, one level of nesting, read-only where possible, no write path that can grant the flag), and treat the tools as best-effort: on a route or host that cannot carry them (Chat route, CLI, existing chat, registration failure) run the task without them and log why, rather than failing the scheduled run. Keep the existing write gates (settings, workspace trust) inside the tool.
 
 ## Verify
 

@@ -138,4 +138,4 @@ Playwright MCP の `file:` 拒否（`http.server` で配信）と破綻しやす
 - Verify the actual control route preserves OS foreground and user tab selection during the operation, not just before/after it; distinguish measured results from unverified behavior. Inspect saved captures for incomplete rendering.
 - Report the work target and durable result; for repeat runs, report script reuse and compare elapsed time, tool calls, and retries without omitting verification. See the [acceptance scenarios](references/instructions/ui-fallbacks.md#repeatable-workflows-and-playwright-cli).
 - 失敗時は modal / file chooser / iframe / CDP context のどこで詰まったかを報告している
-- Playwright MCP が作業 repo 直下へ書く `.playwright-mcp/`（console log / snapshot）が `.gitignore` 済みで、自分が作った未追跡分は `git clean -n` で確認して削除している。追跡済みなら `git rm -r --cached -- .playwright-mcp`（ファイルは残る）
+- Playwright MCP が作業 repo 直下へ書く `.playwright-mcp/`（console log / snapshot）が `.gitignore` 済みで、`git add -A` の前に `git status` で確認する（snapshot にはサインイン中アカウントのメールが入り、公開 repo へ push した例がある）。自分が作った未追跡分は `git clean -n` で確認して削除している。追跡済みなら `git rm -r --cached -- .playwright-mcp`（ファイルは残る）

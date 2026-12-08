@@ -1,6 +1,6 @@
 ---
 name: vscode-extension-guide
-description: "Guide for creating VS Code extensions and plugins from scratch through Marketplace publication. Use when developing a VS Code extension/plugin, adding commands or keybindings, building TreeView or Webview UI, publishing to Marketplace or renewing its PAT, exposing extension tools to Agent Host sessions, implementing update/reinstall flows that replace user-owned files, or troubleshooting activation and packaging issues."
+description: "Guide for creating VS Code extensions and plugins from scratch through Marketplace publication. Use when developing a VS Code extension/plugin, adding commands or keybindings, building TreeView or Webview UI, publishing to Marketplace (Trusted Publishing / OIDC or PAT renewal), exposing extension tools to Agent Host sessions, implementing update/reinstall flows that replace user-owned files, or troubleshooting activation and packaging issues."
 argument-hint: "作りたい拡張機能、追加したい機能、困っている点"
 user-invocable: true
 license: CC BY-NC-SA 4.0
