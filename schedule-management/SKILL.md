@@ -129,7 +129,7 @@ metadata:
    travel margins and flag unknown store hours. Resolve ambiguous holds, then
    offer viable alternatives; wait for the user's selection before moving events.
    A provisional hold for the same occasion (e.g. 【仮】 / [候補]) in any
-   destination is updated in place, not duplicated.
+   destination is updated in place, not duplicated. When a flexible window is confirmed, shrink the kept hold to the confirmed slot, drop the 【仮】 marker and delete the unchosen alternative windows in every destination.
    Setting `showAs=free` or transparency never resolves a real booking conflict.
 3. Resolve missing facility addresses and format a shared location string as
    `施設名｜〒郵便番号 住所`. Copy it into the notes as `場所` and `住所`.
@@ -171,7 +171,7 @@ metadata:
 
 ## Privacy Routing
 
-- For a private event, set the requested privacy level in each private calendar.
+- For a private event, set the requested privacy level in each private calendar. Outlook marked private hides the title from others, so it needs no cover wording; Google and TimeTree copies are owner-only, so title them by what the event is, without a 私用 prefix.
 - For a provisional hold that may be visible to others and whose purpose is personal or sensitive, use a neutral title such
   as `調整中（仮）` and leave the location blank; record its purpose only in an
   approved event body or comment. Set Outlook sensitivity to `normal` only when
