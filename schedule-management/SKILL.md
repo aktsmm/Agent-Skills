@@ -91,7 +91,7 @@ metadata:
   is unverified (invitee availability; multi-day assignment notices that
   free/busy does not show) and keep internal block titles out of the
   invitee-facing message. If every attendee's availability is readable or the
-  invitee requires a fixed length, offer fixed-length slots instead.
+  invitee requires a fixed length, offer fixed-length slots instead. Ask the owner which meetings they need not attend (optional briefings, office hours, recurring information sessions) and treat only those as free; keep meetings where the owner presents or is a required attendee busy.
 
 ## Recover an Existing Google API Connection
 
@@ -177,6 +177,7 @@ metadata:
   approved event body or comment. Set Outlook sensitivity to `normal` only when
   the user has confirmed that their sharing settings expose titles and locations
   but not the detailed body.
+  Name the state in the title (`調整中`, `【仮】`) so colleagues can tell it is a flexible hold, not a fixed block; do not use a bare `私用` title.
 - For a provisional hold on a work calendar (for example candidate windows for a
   work meeting), use a descriptive title prefixed `【仮】` (purpose and window),
   sensitivity `normal`, `showAs=tentative` and no attendees; a neutral title or
