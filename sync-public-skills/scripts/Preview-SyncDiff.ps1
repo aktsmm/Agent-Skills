@@ -30,22 +30,30 @@ $denied = @($cfg.deniedSkills)
 if ($Fetch) { foreach ($r in $PrivateRepo, $PublicRepo) { git -C $r fetch --quiet origin } }
 
 # Tracked blobs only: untracked build output (e.g. __pycache__) would show as phantom diffs.
-function Get-Blobs([string]$Repo, [string]$Prefix, [string]$Skill) {
-    $map = @{}
-    foreach ($line in (git -C $Repo ls-files -s -- "$Prefix$Skill" 2>$null)) {
+# One ls-files call per repo, grouped by first path segment: per-skill calls cost minutes on a large checkout.
+function Get-BlobIndex([string]$Repo, [string]$Prefix) {
+    $index = @{}
+    $scope = if ($Prefix) { $Prefix.TrimEnd('/') } else { '.' }
+    foreach ($line in (git -C $Repo ls-files -s -- $scope 2>$null)) {
         if ($line -match '^\d+ ([0-9a-f]{40}) \d\t(.+)$') {
             $path = $Matches[2].Substring($Prefix.Length)
-            if ($path -notmatch '\.skill-meta\.json$|__pycache__') { $map[$path] = $Matches[1] }
+            if ($path -match '\.skill-meta\.json$|__pycache__') { continue }
+            $skill = $path.Split('/')[0]
+            if (-not $index.ContainsKey($skill)) { $index[$skill] = @{} }
+            $index[$skill][$path] = $Matches[1]
         }
     }
-    $map
+    $index
 }
+function Get-Blobs($Index, [string]$Skill) { if ($Index.ContainsKey($Skill)) { $Index[$Skill] } else { @{} } }
 
 "== Repos: private=$(git -C $PrivateRepo status -sb | Select-Object -First 1) | public=$(git -C $PublicRepo status -sb | Select-Object -First 1)"
 
+$srcIndex = Get-BlobIndex $PrivateRepo '.github/skills/'
+$dstIndex = Get-BlobIndex $PublicRepo ''
 $pending = foreach ($skill in $public) {
-    $src = Get-Blobs $PrivateRepo '.github/skills/' $skill
-    $dst = Get-Blobs $PublicRepo '' $skill
+    $src = Get-Blobs $srcIndex $skill
+    $dst = Get-Blobs $dstIndex $skill
     $add = @($src.Keys | Where-Object { -not $dst.ContainsKey($_) }).Count
     $del = @($dst.Keys | Where-Object { -not $src.ContainsKey($_) }).Count
     $mod = @($src.Keys | Where-Object { $dst.ContainsKey($_) -and $src[$_] -ne $dst[$_] }).Count
