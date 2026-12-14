@@ -41,7 +41,6 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [code-review-security](code-review-security/) | 差分、PR、選択範囲、指定ファイルをセキュリティ観点で read-only レビューし、rubber duck / critic review で確認してから高信頼の脆弱性を報告する |
 | [code-simplifier](code-simplifier/) | Guide for simplifying and refining code after coding sessions |
 | [create-test-request](create-test-request/) | Use when: 会話・設計資料・回答文書から検証タスクを抽出し、別workspaceへ渡すテスト依頼文を作成する。検証後の報告・主要証跡のコピー先と、専用検証環境で許可する変更範囲を確認する。受け手は理解内容と実施項目を返し、承認後に検証する |
-| [customer-workspace](customer-workspace/) | Set up dedicated customer workspaces and coordinate meeting notes, actions, and workstreams for ongoing customer accounts. Use for 顧客ワークスペースの作成, 顧客案件の棚卸し・引き継ぎ, 議事録と宿題・案件台帳の一括反映,... |
 | [deck-brand](deck-brand/) | Build a PowerPoint deck in an existing look: Mode A builds on the user's own .pptx/.potx template (keeps master, layouts, theme, Japanese EA fonts); Mode B keeps a reference dec... |
 | [deck-motion](deck-motion/) | Make moving slides: storyboard, a motion-graphics production brief (Markdown), an HTML deck with arrow-key motion transitions, and optionally an editable .pptx with native Power... |
 | [deck-plan](deck-plan/) | Plan a high-quality PowerPoint deck before any file is built: brief, source handling, section architecture, slide-by-slide plan, production brief, and review/revision prompts, i... |
@@ -70,9 +69,10 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [packet-capture-analysis](packet-capture-analysis/) | Use when analyzing pcap or pcapng files, triaging network captures, labeling IPs with evidence, generating PNG charts, or writing packet analysis reports. Keywords: pcap, pcapng... |
 | [peer-feedback](peer-feedback/) | 同僚への半期ピアフィードバック下書きを自動生成する。workIQ で 1:1 チャット・グループチャット・メンション・共通会議・メール・SPO の履歴を収集し、6項目テンプレートに沿ってポジティブかつプロモーション志向で起票する。Use when: ピアフィードバック, フィードバック下書き, 同僚評価, 半期フィードバック, 360度フィードバック。 |
 | [permission-max](permission-max/) | Reduce repeated permission prompts across Microsoft Scout, Copilot CLI, and host tool confirmations with user-approved settings and explicit before/after verification |
+| [poc-workspace](poc-workspace/) | Create and manage single-topic PoC, validation, investigation, or comparison workspaces (formerly named project-workspace), including meeting notes in an existing one. Use for a... |
 | [power-automate-ops](power-automate-ops/) | Operate and verify Microsoft Power Automate cloud flows in the browser, and migrate them between environments |
 | [powerpoint-automation](powerpoint-automation/) | Create a new PPTX from a manuscript, outline, or content.json; convert articles into slides, translate or rebuild a deck, or edit an open deck with COM. Use for actual PPTX prod... |
-| [project-workspace](project-workspace/) | Create and manage topic-specific project workspaces for validation, investigation, PoC, comparison, or workstreams, including meeting notes in an existing project. Use for a pro... |
+| [project-workspace](project-workspace/) | Set up dedicated project workspaces and coordinate meeting notes, actions, and workstreams for ongoing customer accounts and internal projects or V-Teams (formerly named custome... |
 | [prompt-to-skill-reconcile](prompt-to-skill-reconcile/) | Prompt ファイル (.prompt.md) から Skill へ移行した後に、ワークスペース内の instructions / agents / README / Skill 本文 / スクリプトに残る旧 Prompt 前提の参照と運用手順を点検し、承認後に最小修正する。Use when: Prompt から Skill に移行した、migrat... |
 | [receipt-expense-workflow](receipt-expense-workflow/) | Company expense receipt workflow. OCR, rename, sort, summarize, and prepare receipt images/PDFs/videos for D365 expense mapping and attachment |
 | [receipt-tax-ocr](receipt-tax-ocr/) | Organize receipt images and subscription invoice/receipt PDFs for Japanese sole-proprietor or side-business bookkeeping: extract evidence, rename files, and update monthly memos... |

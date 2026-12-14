@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 $initializer = Join-Path $PSScriptRoot 'Initialize-CustomerWorkspace.ps1'
 $skillRoot = Split-Path -Parent $PSScriptRoot
 $names = @('inbox', 'convert-meeting-minutes', 'extract-questions', 'triage-workstream-update')
-$testRoot = Join-Path ([IO.Path]::GetTempPath()) ('customer-workspace-setup-' + [guid]::NewGuid().ToString('N'))
+$testRoot = Join-Path ([IO.Path]::GetTempPath()) ('project-workspace-setup-' + [guid]::NewGuid().ToString('N'))
 
 function Assert-Condition {
     param([bool]$Condition, [string]$Message)

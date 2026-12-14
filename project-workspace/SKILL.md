@@ -1,111 +1,137 @@
 ---
 name: project-workspace
-description: "Create and manage topic-specific project workspaces for validation, investigation, PoC, comparison, or workstreams, including meeting notes in an existing project. Use for a project workspace, cost comparison workspace, or project meeting notes. Triggers on プロジェクトワークスペース, 検証フォルダ, PoC ワークスペース, トピック別作業フォルダ, プロジェクトの議事メモ. Not for ongoing customer account operations or book manuscripts."
-argument-hint: "プロジェクト名・検証テーマ、または既存プロジェクトの議事メモ"
+description: "Set up dedicated project workspaces and coordinate meeting notes, actions, and workstreams for ongoing customer accounts and internal projects or V-Teams (formerly named customer-workspace). Use for プロジェクトワークスペース, 顧客ワークスペースの作成, customer workspace, 顧客案件・社内 PJ の棚卸し・引き継ぎ, 議事録と宿題・案件台帳の一括反映, 会議前の準備メモ, or record maintenance without a matching workspace-local workflow. Not for general questions, single-topic PoC/validation workspaces, or single updates already covered by a local workflow."
+argument-hint: "顧客名または社内 PJ / V-Team 名と作成先、または既存ワークスペースで行う作業（議事録・案件整理・引き継ぎ）"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
   author: yamapan (https://github.com/aktsmm)
 ---
 
-# Project Workspace Skill
+# Project Workspace
 
-Use this skill when the user asks to create, open, prepare, or organize a topic-specific project workspace, or to record a meeting in an existing project. Use a customer-specific workflow for customer account operations, and a transcription workflow when the source media still needs transcription.
+For routine intake, minutes, questions, or single-workstream updates, follow the workspace's established workflow when one applies; do not process the same input twice. Use this procedure for setup, cross-record coordination, and handoffs, or to maintain records when no local workflow covers the request.
 
-## Default location
+## Workspace Type
 
-- When an active VS Code workspace is provided and the user is adding or organizing assets for the current task, use that workspace as the default target even without repo markers. Do not redirect it to an external project root.
-- When that workspace already manages a customer's ongoing work, add requested validation evidence under the confirmed topic and link to its existing status and actions. Do not create a second project workspace or parallel task ledger unless a separate workspace is explicitly requested.
-- Use the configured project root only when the user requests a separate project workspace or no active workspace target is available.
-- In CLI / Scout without active-workspace context, ask for a target folder when CWD does not identify a workspace. Do not infer an external project location.
-- Use Windows-style paths with backslashes.
+Decide the type before writing; ask if the request does not say.
 
-## Folder naming
+| Type | Use when | Difference |
+| ---- | -------- | ---------- |
+| Customer | A customer account or customer-facing engagement | Apply the sharing boundary: keep internal notes, local paths, and commercial terms out of customer-shareable content. |
+| Internal PJ / V-Team | An internal project, V-Team, or community with no customer recipient | No customer-sharing restriction; the sharing boundary is the team. `_customer/profile.md` holds the project or team context, and `-CustomerName` takes the project name (the scripts keep their `Customer` names for compatibility). |
 
-- Prefer concise kebab-case English folder names, for example:
-  - `azure-monitor-workspace-validation`
-  - `joule-validation`
-  - `customer-meeting-prep`
-- If the user provides a Japanese or informal topic name, convert it to a clear English folder slug.
-- If a folder already exists, reuse it instead of creating a duplicate. If the requested name is ambiguous or would collide with an unrelated folder, ask before proceeding.
+Rules below say "customer" for the customer type; for an internal type, read them as the project or team and skip customer-sharing constraints.
 
-## Creation flow
+## Choose a Mode First
 
-1. Determine the intended project topic and folder slug.
-2. Resolve the target using Default location. Reuse an active workspace for in-place work; create a new folder under the configured project root only when a separate project workspace is requested.
-3. Default to creating a lightweight project package, not just an empty folder, when the request is for validation, investigation, PoC, comparison, customer explanation, screenshot collection, or when the user asks for viewpoints/criteria.
-4. If the user explicitly asks for only a folder, create the folder only and report the path.
-5. For large moves, renames, or destructive cleanup, follow dry-run -> confirmation -> execution.
+Resolve the customer workspace from the request or active workspace; if ambiguous, confirm the target before writing. Generic workspace files alone do not identify a customer workspace.
+Protect existing managed assets such as `.github/copilot-instructions.md`, `.github/skills/`, legacy prompt files, `workspace-summary.md`, `_customer/profile.md`, `_inbox/`, and `workstreams/`.
+An aggregate operations workspace may contain a lightweight `Customers/{id}/` profile, task list, inbox, and meetings. Do not initialize a full customer workspace over those records; ask for a separate target if dedicated customer management is needed.
 
-## Meeting notes in an existing project
+| Mode             | Use when                                      | First action                                                           |
+| ---------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
+| Setup            | New setup requested, target clear, and no managed structure exists | Create the scaffold and capture routing facts.              |
+| Operate          | A managed workspace receives new information  | Update the canonical record for the input.                             |
+| Review / Handoff | Status, ownership, or continuity is requested | Read current indexes first and report sources, owner, and next action. |
 
-- Locate the project's existing meeting note or retrospective and update it; otherwise use a dated note in its notes folder if one exists, or alongside its existing records. Do not initialize a new project, create a customer workspace, or add meeting folders to the default package just for one meeting.
-- Record the meeting date, source (link to the original transcript or attachment when available), confirmed discussion and decisions, open questions, and follow-up actions. Assign owners and deadlines only when explicitly agreed; mark uncertain names, figures, and speech-recognition output as unverified.
-- Keep restricted source material in its existing authorized location. Do not copy confidential slides or raw transcripts into a shareable summary; distinguish what a participant proposed from an agreed commitment or outcome.
-- Verify that the note exists in the owning project and that unresolved questions and next actions are visible there or linked to an existing action record. Avoid a parallel task ledger.
+- Do not rerun the initializer or use `-Force` in an existing workspace unless overwriting generated assets is explicitly requested.
+- Existing records are authoritative. Add only explicitly requested missing assets; never replace live notes, tasks, or workstream records with templates.
 
-## Default project package
+---
 
-When creating a validation, investigation, PoC, or comparison workspace, create these artifacts by default unless the user asks otherwise:
+## Setup a New Workspace
 
-```text
-README.md
-validation-plan.md
-notes\findings.md
-screenshots\README.md
-screenshots\01-source-or-baseline
-screenshots\02-validation
-screenshots\03-customer-story
-exports
+```powershell
+# Basic
+.\scripts\Initialize-CustomerWorkspace.ps1 -CustomerName "Contoso Inc"
+
+# Full options
+.\scripts\Initialize-CustomerWorkspace.ps1 `
+  -CustomerName "Contoso Inc" `
+  -ContractType "Ongoing support" `
+  -ContractPeriod "2025/04 - 2028/03" `
+  -KeyContacts "John Doe (Infra Lead)"
 ```
 
-Adapt folder names to the topic when obvious. For example, a two-product comparison can use product-specific screenshot folders plus a comparison/customer-story folder.
+If PowerShell is unavailable, create the same folders, copy each complete `assets/workspace-skills/<name>/` into `.github/skills/<name>/` including bundled resources, and render `assets/copilot-instructions.md` and the required templates with the supplied routing facts. Do not create prompt files.
 
-If the user mentions cost, pricing, TCO, FinOps, billing, or comparing the cost of multiple options, also create `cost-comparison.md` with assumptions, measured usage, unit prices, formulas, screenshots/evidence, and final comparison notes.
+Automatic selection does not authorize setup. Run the initializer only for a requested setup with a clear target. It stops by default when managed assets exist; use `-Force` only for an explicitly approved replacement of generated skills and templates. Setup creates four workspace-local operating skills with their resources and routing instructions, and no prompt files.
 
-## Validation plan quality bar
+## Setup Intake
 
-`validation-plan.md` should be useful immediately, even before the user provides detailed requirements. Include:
+Capture only routing facts: workspace scope, sharing boundary, own-team aliases, key roles, meeting cadence, and primary inputs. Leave detailed technical inventory to later inbox and meeting records.
 
-- Purpose and expected output.
-- Key questions or hypotheses to validate.
-- Scope and explicit non-goals.
-- Environment and prerequisites to prepare.
-- Step-by-step validation scenarios.
-- Evidence plan, including screenshot targets and naming convention.
-- Provenance for source material and screenshots; keep originals distinct from edited or shareable copies.
-- Comparison or decision criteria when there are multiple options.
-- Customer value story: what benefit the customer should understand from the validation.
-- Actual measurement scenarios for claims that require evidence. Do not stop at conceptual comparison when the user asks to "actually compare", "verify", "measure", or "cost compare".
-- Risks, caveats, and open questions.
-- Official references for Microsoft/Azure topics.
+## Canonical Records
 
-For Microsoft/Azure topics, verify important product facts with official Microsoft Learn, Azure pricing, or other Microsoft official sources before writing them into the artifact, and include source URLs.
+| Need                               | Canonical record                    |
+| ---------------------------------- | ----------------------------------- |
+| Navigation and handoff             | `README.md`, `workspace-summary.md` |
+| Raw updates and open questions     | `_inbox/`, `_questions/`            |
+| Customer context                   | `_customer/profile.md`              |
+| Meetings and follow-up             | `meeting-notes/`, `next-actions/`   |
+| Ongoing scope and detailed history | `workstreams/`, `pj_{topic}/`       |
+| Deliverables and reusable learning | `research-reports/`, `_knowledge/`  |
 
-## Cost comparison plans
+`Initialize-CustomerWorkspace.ps1` creates the managed scaffold and its templates. Create workstream folders, meeting notes, next actions, project threads, and material folders only when the operating workflow requires them.
+Leave cross-customer activity reports and global task indexes in the owning operations workspace; link to them when needed instead of copying them into a customer record.
 
-When the task includes cost comparison, the plan must define how cost will be measured or estimated, not only list pricing pages. Include:
+## Research Reports and Knowledge Ledger
 
-- The comparable workload or scenario.
-- What data each option actually stores or processes. If the services are not same-data alternatives, state that explicitly.
-- Usage drivers and units for each option, such as GB ingested, GB retained, metric samples, time series, queries, exports, or add-on services.
-- Baseline unit prices from official pricing sources or Azure Retail Prices API, with region, currency, and retrieval date.
-- Test runs that separate baseline, high-volume, and high-cardinality or high-retention cases where relevant.
-- Formulas for converting measured usage into daily/monthly estimates.
-- Evidence to collect, such as Cost Management screenshots, usage queries, pricing calculator/API output, and portal screenshots.
-- A note that actual billing can lag and should be reconciled with Cost Management after charges are reflected.
+Use `research-reports/` for generated Markdown deliverables; keep the workspace root for entry files and controls. Use `_knowledge/` only for compact, reusable learnings when the user explicitly requests extraction or generalization. Apply [Knowledge Ledger Rules](references/knowledge-ledger-rules.md) before writing either.
 
-For Azure Monitor workspace versus Log Analytics workspace specifically, do not frame the comparison as putting identical data into both. Use the same monitored workload, send logs to Log Analytics workspace and Prometheus metrics to Azure Monitor workspace, then compare the actual cost drivers: log ingestion/retention for Log Analytics workspace versus metric samples/cardinality/query behavior for Azure Monitor workspace.
+## Optional Material Folders
 
-## Reporting
+Separate immutable originals, internal edits and shareable copies; use `_received/`, `_working/` and `_provided/` unless the user specifies another destination. Import accessible originals before relying on summaries. Renaming is not anonymization; restricted source content must stay out of recipient files, including hidden slides and notes. Apply [Customer Material Lifecycle](references/material-lifecycle.md) before moving or renaming files.
 
-- Report the final path first.
-- Mention if an existing folder was reused.
-- Keep the response concise in Japanese.
+---
 
-## Guardrails
+## Operate an Existing Workspace
 
-- Do not move or delete existing files unless explicitly requested or needed to fix a mistaken placement made in the current task.
-- Do not store secrets or credentials in project files.
-- Do not store user-machine-specific absolute paths in this private repo skill; keep those in local configuration or local installed skill copies.
-- For Microsoft/Azure validation plans, verify important facts with official Microsoft Learn/Azure pricing information and include source URLs in artifacts when applicable.
+| Input or request                          | Action                                                                                           |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Short chat, email, or unstructured update | Preserve it in `_inbox/` and classify it.                                                        |
+| Meeting memo or Teams AI record           | Create or update one meeting note and extract questions/actions in the same operation.           |
+| Clear update for one confirmed workstream | Update its README with the source link and state change.                                         |
+| New, ambiguous, or multi-workstream input | Record it in `workstreams/_candidates.md` and ask for confirmation.                              |
+| Time-bounded follow-up                    | Track it in `next-actions/`; use `ongoing/` only when no next-meeting date is known.             |
+| Pre-meeting preparation                   | Build one prep memo in the next-actions `research/` folder per [Meeting Prep Rules](references/meeting-prep-rules.md). |
+| Status review or handoff                  | Read `workspace-summary.md`, the portfolio, active actions, and open questions before reporting. |
+
+Keep source records authoritative: summaries and workstreams link to meeting notes and inbox entries instead of duplicating them.
+
+## Track Work
+
+- A workstream README owns its current status, owner, actions, and timeline; the portfolio is its index. Create a workstream only after its name and scope are confirmed.
+- When a customer follow-up continues an existing question or delivered answer, keep the original exchange visible and append the follow-up chronologically in the owning deliverable or thread. If later evidence resolves an existing `要確認`, append the resolution and evidence to that owning entry instead of creating a parallel source record. For month-bound `_questions` ledgers, append to the current month and reference the original entry instead of rewriting the prior month.
+- Put customer-agreed homework, self-initiated proposals, and supplementary research in separate `next-actions/` folders. Task headers link back to their meeting source, while customer-shareable meeting tables exclude local task paths.
+- Use only `candidate`, `not-started`, `in-progress`, `blocked`, `done`, or `dropped`. Before assigning `not-started` or `done`, inspect task-linked external work locations; workspace absence does not prove a deliverable is missing. When external progress and artifacts confirm completion, update the canonical action record and indexes in the same operation. Do not copy external artifacts unless the material lifecycle requires it. A `blocked` record names the current owner and its transition condition.
+- When the customer record also lives in a linked external case folder, reflect each progress, decision, schedule or answered requirement there in the same turn without being asked, following that folder's own rules (raw item to the month's inbox, answered items checked off in the month's questions, current state and next dates in the summary). Never copy internal figures (hours, contracts, amounts) there, check off only items the customer actually answered, and note unverified provenance.
+- When work is delegated to another session or tool, record the request (what, sent time, `未受領`) on the owning board. On receipt, import the result per [Customer Material Lifecycle](references/material-lifecycle.md) before summarizing it.
+- Create `pj_{topic}/` only when the topic spans multiple meetings and meets the detailed project-thread split conditions.
+
+## Meeting Notes Quality Gate
+
+Before calling meeting notes done (details: [Meeting Minutes Rules](references/meeting-minutes-rules.md) and the bundled convert workflow):
+
+- Mark uncertain names, times, product names, prices, and support boundaries `要確認`; record the transcript range and keep uncorroborated AI follow-ups provisional (no confirmed owners, deadlines, or deliverables).
+- Omit credentials and token-bearing image URLs from saved source text. After saving, ask for a Teams meeting/recap/recording URL if absent; record supplied links without asking again, and distinguish link capture from full-content verification.
+- Extract open questions and follow-up work into `_questions/{YYYY-MM}.md` and `next-actions/` in the same operation.
+- Keep local paths, internal links, internal speculation, and commercial terms out of customer-shareable content; keep one working note (`*_internal.md` only for clearly internal meetings, on request, or when sensitive content cannot be safely separated, not merely for unverified details).
+- Where sharing is allowed, highlights contain only confirmed items and use one `双方 (両者で調整)` bucket. Keep requested WorkIQ context source-linked and separate from decisions.
+
+---
+
+## Done Criteria
+
+- Setup: the managed scaffold exists and routing facts are captured.
+- Operate: the canonical record, related question/action ledger, and relevant index reflect the input without duplicate source content.
+- Review / Handoff: the report identifies authoritative sources, current owner, next action, and unresolved questions.
+
+## Key References
+
+[Inbox](references/inbox-rules.md) · [Meeting Minutes](references/meeting-minutes-rules.md) · [Workspace Summary](references/workspace-summary-rules.md) · [Workstream Portfolio](references/workstream-portfolio-rules.md) · [Knowledge Ledger](references/knowledge-ledger-rules.md) · [Material Lifecycle](references/material-lifecycle.md) · [Meeting Prep](references/meeting-prep-rules.md) · [Project Thread](references/project-threads.md)
+
+## Assets
+
+`assets/` contains scaffold sources, not live customer records; generated workspace skills, instructions, and templates may evolve independently (back-port only when explicitly requested). It holds `_templates/`, four self-contained operating skills in `workspace-skills/`, and `copilot-instructions.md` (routing rules). `scripts/Test-CustomerWorkspaceSetup.ps1` runs isolated scaffold, resource, and existing-record protection checks; `scripts/Test-ReceivedMaterialPlacement.ps1` is a read-only root audit for unclassified received-material candidates.
