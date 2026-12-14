@@ -1,0 +1,78 @@
+# Production Media QA and Recovery
+
+Apply to long educational episodes and repeated/batch production. Use existing
+project tools where available; the bundled PoC builder does not implement these
+gates, state transitions or provenance checks automatically.
+
+## Before Expensive Rendering
+
+1. Freeze a source/configuration revision. Regenerate intermediate JSON after
+   source/parser changes; reconcile expected slide/audio counts and semantic IDs.
+2. Render every slide through the production renderer and inspect the actual
+   PNGs/contact sheets at readable scale. Check long Japanese labels, tables,
+   missing-image placeholders, empty cells, title clipping and avatar/subtitle
+   reserved areas. Font metrics and heuristic QA alone do not prove readability.
+3. Inspect all quiz/thinking/reveal screens, not just the first. Screenshot
+   highlights, guide numbers/colors, narration and readable source text must
+   identify the same claim; inspect the final overlay, not only the base slide.
+4. Check authored and generated spoken text before TTS. Use longest-match-first
+   phrase readings; flag unapproved Latin residue for Japanese VOICEVOX, and keep
+   display terminology separate. Do not conceal a source issue with normalization.
+5. Render one representative pilot through TTS, composition and final mixing.
+   Review title/body/end credits, actual audio, mouth/blink poses and timing
+   before launching the remaining episodes.
+
+## Validate the Media, Not Just Metadata
+
+- Check actual decodable duration, audible loudness and unexpected silence; a
+  present audio stream may contain a silent fallback. Keep analysis logs:
+  suppressing ffmpeg info output can hide `silencedetect`/`volumedetect` results.
+- Compare source-WAV waveform offsets against decoded final-MP4 audio early and
+  late across multiple segments, with actual scene starts, subtitle cues and
+  bounded thinking holds. Equal total duration/cue counts cannot exclude growing
+  drift. Do not hide drift by shifting only subtitles or widening tolerances.
+- Use a common presentation timeline for video, padded audio, captions and avatar
+  motion. Verify a suspected concat/encoder cause with a bounded reproduction
+  before asserting it; a plausible explanation is not a proven fix.
+- Inspect actual final-MP4 frames at exact short-cue starts and through thinking
+  holds/reveals; a fixed positive offset can land in the next scene. Combine
+  periodic samples with sparse boundary frames or bounded extraction batches,
+  and reconcile exported frames with the requested manifest.
+- Subtitle content must cover the complete narration, wrapped/split rather than
+  truncated. Distinguish sidecar, embedded and burned-in captions; file existence
+  does not establish on-video readability. Derive public chapters from verified
+  final scene starts, not estimated reading time.
+- Count complete PCM frames: a WAV header may advertise data absent from the
+  payload. Reject premature EOF/partial frames and sample-count mismatches;
+  publish a completed output atomically, not a partly written deliverable.
+- State review coverage precisely. ASR is machine evidence, not human listening;
+  report checked intervals and ambiguities. A failed/missing-argument validator
+  run is not a passing validation of the intended input, even if a report says so.
+
+## Provenance and Bounded Rework
+
+Bind source, render/voice configuration and output hashes in a manifest before
+cleanup/reuse. Hashing old files afterward proves identity, not origin. Without
+verifiable provenance, regenerate media; do not invent an unsafe reuse switch.
+After an evidence-export failure, retain a successfully rendered matching MP4
+and retry only the failed export. After actual content changes, rebuild affected
+outputs and review changed images plus affected neighbors; do not inherit stale
+PASS results from a different revision.
+
+## Resumable Batch State
+
+- Run multi-hour jobs independently of the agent session, with PID/command-line
+  ownership, append-only logs and machine-readable per-episode state. Verify
+  liveness and progress, not PID existence alone; stale PIDs can be reused.
+- Use explicit states: planned -> rendering -> pending review -> reviewed, with
+  failure/retry states. Rendering success creates pending-review evidence, never
+  a reviewed/done marker. Promotion requires final-media QA tied to current hashes.
+- If reviewers run concurrently, claim one episode with an atomic exclusive
+  lock/expiring lease, produce attributable evidence, then complete/fail/release
+  the claim. Reconcile stale leases against artifact and process state.
+- Before retrying, reconcile expected episodes, artifacts, revisions and current
+  ownership. An empty worker reply is not success; retry only unresolved work.
+  Keep render/review approvals separate from permission to upload or publish.
+- Resolve ffmpeg/ffprobe via configuration/PATH, not a versioned installer folder.
+  Profile build versus avatar composition before optimizing; historical GPU
+  timing/driver claims are not portable prerequisites.

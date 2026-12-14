@@ -179,7 +179,7 @@ Default BGM (`auto`) is the bright synthesized `pop` loop (no copyright concerns
 ### Step 9: Verify and deliver
 
 - Probe the result (H.264 1920x1080 30 fps, AAC 48 kHz stereo, duration equals the HTML total): `mix.py` prints it. **Prove the audio is audible, not just present**: `ffmpeg -i out.mp4 -af volumedetect -vn -f null -` (mean about -20 dB) and `-af ebur128` (about -16 LUFS); a stream that exists can still be silent.
-- Extract 3-4 frames from the **final** MP4 and look at them (captions, highlights, logos). Check that each named product shows its real icon (no generic glyph standing in) and list any that fell back.
+- Extract frames from the **final** MP4 at scene/short-hold boundaries as well as representative interiors; a fixed cue offset can sample the next scene. Inspect captions/highlights/logos, compare early/late source-audio alignment (total duration alone cannot exclude drift), and report sampled versus unreviewed coverage. List named products whose real icon fell back.
 - Report which narration lines were checked by `review_narration.py` and which a person has listened to; do not call the pronunciation verified from an ASR pass alone.
 - Copy deliverables to `./output/` (or the user's folder): MP4, SRT, editable HTML, contact sheet, plus storyboard and plan (and brief for pattern B). Move outdated dated versions to an archive folder after listing them (never delete originals or work folders), and remove your temporary files (not the user's).
 - Report with **absolute paths**, what was verified, and what was assumed. Say explicitly which file has the sound (the MP4) and that the editable HTML preview is silent. Mention sources used and anything the user should double-check.

@@ -1,6 +1,33 @@
 # YouTube Auto-Upload
 
-定期配信を「人手ゼロ」で回すための YouTube Data API v3 連携。
+定期配信の YouTube Data API v3 連携。制作の自動化と、外部公開操作の承認は分離する。
+
+## Approval and State Gate
+
+- Upload, metadata/caption changes, scheduling, publication, playlist changes and
+  deletion require approval of exact target/content/state. Stage new videos as
+  private for verification before separately approved publication/scheduling;
+  do not infer consent from permission to render.
+- Record file/revision hashes, video IDs, privacy, `publishAt`, duration and
+  processing state. Reconcile interrupted requests before retrying an insert.
+- After upload and after the last metadata mutation, verify using
+  `videos.list(part="status,contentDetails,processingDetails")`: expected
+  visibility/schedule, nonzero duration matching the final local MP4, successful
+  processing and no failure/rejection. A Studio row/video ID alone proves neither
+  transferred bytes nor completed processing. A zero duration while still
+  processing is pending, not automatic permission to delete/re-upload.
+- Inspect update payloads: a helper resending `privacyStatus: private` can
+  unpublish a public video; a status update omitting the prior schedule can clear
+  it. Preserve/reassert only approved values, then re-read the final API state.
+- Scheduling uses private + RFC3339 UTC `publishAt` and is limited to videos
+  never previously public; check current API requirements and audit restrictions.
+- Re-upload creates a new video, never replaces the existing body. Retire/delete
+  old items only with explicit approval. Reconcile playlist membership/order with
+  current valid video IDs; deleted videos may leave ghost playlist items. If
+  position updates do not stick, verify the playlist's manual sort setting.
+- Read current project quotas and official method costs before a batch. Do not
+  copy historical insert-cost numbers or switch API/browser route implicitly;
+  preserve per-item progress and report partial completion.
 
 ## いつ使うか
 
@@ -23,6 +50,9 @@ pip install google-api-python-client google-auth-oauthlib google-auth-httplib2
 ```
 
 ## 公開予約コード (核)
+
+The function below illustrates a **separately approved scheduling request**,
+not the initial private-upload gate. Do not invoke it for an unapproved release.
 
 ```python
 from google.oauth2.credentials import Credentials
@@ -74,7 +104,9 @@ def upload(yt, mp4: Path, title: str, description: str, tags: list[str],
 
 ## 字幕 (captions) を API でアップロード
 
-正確な `.srt` を載せたいときは **Studio の字幕エディタ UI を使わない**。UI は「セル→ファイルをアップロード→形式選択→**ネイティブ file chooser**→公開」の多段で、ブラウザ自動化だと file chooser がレンダラーをブロックして詰まりやすい。Data API なら冪等で堅牢。
+API接続が既に承認済みで正確な `.srt` を載せたい場合はData APIを使える。
+Studio UIも利用可能だが、ネイティブfile chooserで詰まる場合があるため、保存後の
+手動トラック本文/タイミングを読み戻す。UI不調だけを理由に新規API権限を取得しない。
 
 **スコープが別**: 動画 insert は `youtube.upload` だが、**captions は `youtube.force-ssl` が必要**。captions も使うなら token をその両スコープで取り直す。
 
@@ -101,7 +133,7 @@ def upload_caption(yt, video_id, srt_path, lang="ja", name="日本語", replace=
 ```
 
 - `sync=False` + `.srt` のタイムコードをそのまま使う（`sync=True` は字幕本文だけ渡して YT 側で時刻推定する別用途）。
-- アップロード後の確認は `captions().list`。手動トラックは `ja/standard/<name>`、自動は `ja/asr/` として両方並ぶ（共存して良い）。
+- アップロード後は `captions().list` で言語・手動トラック名・処理状態を確認し、承認済みの取得手段で本文と時刻も照合する。自動字幕との共存はよいが、ASRトラックだけでは供給SRTの保存証拠にならない。
 - クォータ: `captions.insert` = 400 units/本（通常バケット 10,000 units/日から消費）。
 
 ## カスタムサムネは別の認証ゲート
@@ -162,7 +194,9 @@ def srt_to_chapters(srt_path: Path, headings: list[str]) -> str:
     return "\n".join(lines)
 ```
 
-YouTube は概要欄に `00:00 〜` 形式があると**自動でチャプター分割**してくれる。
+上の関数は未完成の例で、そのままでは全章が `00:00` になるため公開に使用しない。
+実MP4の場面開始を検証し、同期確認済みSRTなどから実時刻を割り当てる。
+YouTubeの現行チャプター要件も確認し、表示された章を保存後に読み戻す。
 
 ## 失敗時のフェイルセーフ
 
@@ -193,4 +227,4 @@ requests.post(TEAMS_WORKFLOW_URL, json={"type": "message", "attachments": [
 - 元記事 URL を概要欄に必ず掲載
 - 本文丸読みは避けて要約 + 引用範囲に留める
 - 顧客名・社内情報を含めない
-- 月1本は手動レビュー入れる(全自動だと誤情報リスクが蓄積)
+- 全動画で実メディアと内容のレビューを完了してから公開する。月1本の抜き取りだけで全話の承認を代替しない。

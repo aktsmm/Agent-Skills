@@ -1,7 +1,7 @@
 ---
 name: youtube-studio-upload
-description: "Upload videos (.mp4) and timed subtitles (.srt) to YouTube Studio through a visible dedicated browser session with viewer-friendly titles, chaptered descriptions, channel verification, and durable Content-list readback. Use for YouTube アップロード, YouTube Studio 投稿, 動画公開, 字幕アップロード, or upload to YouTube. Not for YouTube Data API bulk automation, live streaming, or channel administration."
-argument-hint: "動画パス (.mp4), 字幕 (.srt 任意), 対象チャンネル名, 公開範囲 (Unlisted/Private/Draft/Public), ログイン ID (任意)"
+description: "Upload videos (.mp4) and timed subtitles (.srt) to YouTube Studio through a visible dedicated browser, with chaptered descriptions, channel verification, completed-media checks and visibility/schedule readback. Use for YouTube アップロード, YouTube Studio 投稿, 動画公開, 字幕アップロード, 公開予約, アップロード確認, or upload to YouTube. Not for video production, YouTube Data API bulk automation, live streaming, or channel administration."
+argument-hint: "動画パス (.mp4), 字幕 (.srt 任意), 対象チャンネル名, 公開範囲 (Unlisted/Private/Draft/Public), 予約日時・タイムゾーン (任意), ログイン ID (任意)"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -23,7 +23,8 @@ Upload one or more `.mp4` videos and optional `.srt` subtitle files through YouT
 - **Confirm before publishing**: Before uploading, confirm in one round: (1) target video file(s) and `.srt` files, (2) target channel name, (3) visibility (`Unlisted` / `Private` / `Draft` / `Public`; default recommendation `Unlisted`), and (4) audience setting (`Not made for kids`). Never select `Public` without explicit approval.
 - **Verify active channel before every upload**: A single Google account often owns multiple channels (personal + Brand Accounts). Read `#entity-name` in YouTube Studio and verify it matches the requested channel before opening the upload dialog.
 - **Serialize form writes**: Fill title, description, audience radio, and language dropdown one action at a time — never batch text input or editing clicks in parallel.
-- **Durable verification**: Never declare success from clicking `Save` / `Publish` alone. Reload the Studio Content list (`/videos/upload`) and verify each video's title, video ID (`youtu.be/<id>`), and saved visibility state.
+- **Durable verification**: Require a completed file-body transfer and processing, nonzero playable duration, and saved title/video ID/visibility (and exact scheduled time/timezone when applicable) after reload; an upload link or cached Content row alone is not success. Recheck after every later metadata change; unresolved processing remains pending.
+- **State-preserving edits**: Before changing an existing video's metadata, record visibility and schedule; preserve them unless the user approves a change. Never delete or re-upload a suspect draft without approval and state reconciliation.
 - **Artifact cleanup**: Remove temporary browser snapshots/console logs generated in the working directory (such as `.playwright-mcp/` files created during the run) so signed-in metadata does not leak into synced folders or repos.
 
 ## Workflow
@@ -31,8 +32,8 @@ Upload one or more `.mp4` videos and optional `.srt` subtitle files through YouT
 1. **Collect inputs & approval**: Confirm video/SRT file paths, target channel, visibility, audience setting, and sign-in email (if not already authenticated). Draft viewer-friendly YouTube copy — avoid dry internal-spec titles; use a clear problem-first hook, scannable chapters (`0:00 ...`) matching verified scene starts, concise highlights, official doc links, and relevant hashtags — and keep titles within 100 characters.
 2. **Launch or reuse dedicated headed browser**: Start a dedicated CDP-enabled browser profile (e.g., port `9222`, separate `--user-data-dir`) pointing to `https://studio.youtube.com`. Close any startup sync-confirmation dialog tab so the Studio tab is active.
 3. **Authenticate & verify channel**: If redirected to Google Sign-In, enter the known email and hand off password/passkey/MFA to the user. Once in Studio, inspect `#entity-name` (and the account switcher if mismatched) to confirm the exact target channel and record `<channelId>`.
-4. **Upload each video & `.srt` caption**: Navigate directly to `https://studio.youtube.com/channel/<channelId>/videos/upload?d=ud`, upload the `.mp4`, fill title/description/audience, **set Video Language under "Show more" in Step 1** (required to enable subtitle upload in Step 2), advance to Step 2 and attach the `.srt` with timing, verify checks pass, then set the approved visibility and save/publish.
-5. **Read back & clean up**: Navigate to `https://studio.youtube.com/channel/<channelId>/videos/upload`, read back the published rows (`ytcp-video-row`), remove session snapshot/log files, and report the verified `https://youtu.be/<id>` URLs.
+4. **Upload each video & `.srt` caption**: Navigate directly to `https://studio.youtube.com/channel/<channelId>/videos/upload?d=ud`, upload the `.mp4`, fill title/description/audience, **set Video Language under "Show more" in Step 1** (required to enable subtitle upload in Step 2), advance to Step 2 and attach the `.srt` with timing. Keep the dialog until file transfer is complete; finish only with the approved visibility/schedule.
+5. **Read back & clean up**: Reload `https://studio.youtube.com/channel/<channelId>/videos/upload`, inspect the saved rows and final playable media/processing state, reopen captions to confirm the manual language track, and compare schedule/visibility with the approval. If an already-authorized read-only API connection exists, use its status/duration as corroboration rather than a stale UI row; do not acquire API permissions implicitly. Remove session snapshot/log files and report verified URLs separately from pending/failed items.
 
 ## Key References
 

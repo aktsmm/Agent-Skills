@@ -1,7 +1,7 @@
 ---
 name: video-context
-description: "Turn any context (blog URL, pasted article, PR diff, meeting notes, release notes, raw prompt) into a narrated explainer mp4 with slides, subtitles, and optionally a talking-head avatar, using a free local stack (Pillow + edge-tts + ffmpeg, optional SadTalker). Use for 動画化, 解説動画作って, ブログを動画に, 記事を動画化, PRを動画で説明, 議事録を動画化, context to video. Not for HTML motion-graphics scenes, narrating a demo recording, or translating or revising an existing video."
-argument-hint: "入力(URL/テキスト/PR/メモ)、言語(JP/EN)、長さ目安、アバター要否、出力先パス"
+description: "Turn source material into narrated slide-based MP4s, including YouTube educational series, certification lessons and quizzes, with subtitles and optional VOICEVOX mascot or avatar. Use for 動画化, ブログを動画に, 記事を動画化, PRを動画で説明, 議事録を動画化, 資格解説動画, YouTube教材, 模擬試験動画, ずんだもん動画, or context to video. Not for HTML motion graphics, demo-recording commentary, translation/revision of existing videos, or browser-only uploads."
+argument-hint: "入力(URL/テキスト/PR/メモ)、視聴者・言語、単発/シリーズと尺、声(TTS/VOICEVOX)・アバター要否、出力先、公開操作の承認範囲(任意)"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -19,6 +19,13 @@ metadata:
 - リリースブログ / PR 説明 / 議事録 / 設計メモ / リリースノート / 学習コンテンツを短尺動画化したい
 - YouTube / 社内勉強会 / Teams / X 向けの素材を時短で量産したい
 - 顧客向けに出すなら **TTS は Azure Speech 正規版に差し替える** (既定は edge-tts 無料エンドポイント)
+
+## Production Gates
+
+- Educational series: freeze episode count, role, target length, sources and package completion criteria before scripts/rendering; use [educational-series.md](references/educational-series.md) for product-scope and quiz review. Short PoC defaults below do not override an agreed course.
+- Review every production PNG and narration before a long render, then inspect actual final-MP4 frames and audio/timeline evidence; JSON/Auto QA or file existence is insufficient. Use [production-qa.md](references/production-qa.md).
+- Keep local rendering/review separate from upload, schedule, publication, deletion, paid resources and changed quality criteria; external mutations require approval of exact target/content/state. A render completion marker is never a review approval.
+- These extended checks are workflow requirements, not bundled implementations: discover the project's renderer/validators first; do not assume project-only fields or scripts exist here.
 
 ## Input Sources
 
@@ -97,6 +104,8 @@ python scripts\ellipse_overlay.py --project <project-dir>
 - **字幕焼き込み**: ffmpeg `subtitles=final.srt` フィルタで動画に焼く ([ffmpeg-advanced-filters.md](references/ffmpeg-advanced-filters.md))
 - **BGM 追加**: 別 mp3 を低音量でミックス ([ffmpeg-advanced-filters.md](references/ffmpeg-advanced-filters.md))
 - **章/コース化** (学習教材): script.json を章単位に分割、共通イントロ/アウトロ
+- **資格教材・模試の設計/審査**: [educational-series.md](references/educational-series.md)
+- **長尺・連続制作の実メディアQA/再開**: [production-qa.md](references/production-qa.md)
 - **多言語版**: `voice` 切替 + script を翻訳
 - **チャンネル固定キャラ生成**: SDXL でマスコット作って seed 保存 ([avatar-generation-sdxl.md](references/avatar-generation-sdxl.md))
 - **VOICEVOX + 公式キャラ立ち絵**: ずんだもん等の「ゆるふわ解説」チャンネル向け、PSDレイヤー差分で本格リップシンク ([voiced-mascot.md](references/voiced-mascot.md))
@@ -112,3 +121,4 @@ python scripts\ellipse_overlay.py --project <project-dir>
 - [ ] `final.srt` がナレーションと同期
 - [ ] 入力ソースの著作権を侵害していない (本文丸読みでなく要約 + 引用範囲)
 - [ ] (アバター時) GPU メモリ溢れ無く完走、口パクが極端にズレていない
+- [ ] 長尺/教材は全PNG・問題/解説・実MP4のレビューが現在の入力/出力ハッシュに対応し、生成済みと承認済みを区別している

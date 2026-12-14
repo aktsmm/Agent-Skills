@@ -97,16 +97,25 @@ def extract(layer, prefix=""):
         for child in layer:
             extract(child, prefix + layer.name + "__")
         return
-    img = layer.composite()
-    if img is None: return
+    img = layer.composite(force=True, layer_filter=lambda _: True)
+    if img is None:
+        raise ValueError(f"Cannot composite required layer: {layer.name}")
+    img = img.convert("RGBA")
+    if img.getchannel("A").getbbox() is None:
+        raise ValueError(f"Empty required layer: {layer.name}")
     canvas = Image.new("RGBA", canvas_size, (0,0,0,0))
-    canvas.paste(img, layer.offset, img if img.mode == "RGBA" else None)
+    canvas.alpha_composite(img, dest=layer.offset)
     canvas.save(f"layers/{prefix}{layer.name}.png")
 
 for L in psd: extract(L)
 ```
 
-`canvas.paste(img, layer.offset, ...)` の **第3引数(mask)を忘れない**: 透過がずれる。
+Preserve the PSD canvas/offsets and composite RGBA once; using the same RGBA image
+as a paste mask multiplies alpha and weakens translucent edges. Explicitly include
+intentionally hidden required layers: `force=True` alone may still filter them.
+Select intended layers before extraction; do not silently substitute empty mouth
+or eye layers. Keep shared originals and use episode-local repair overrides.
+Inspect all six mouth/blink poses and actual speaking/hold/blink MP4 frames.
 
 ## 簡易リップシンクアルゴリズム
 
@@ -188,10 +197,12 @@ VOICEVOX は英単語のスペルを誤読する。だが **スライド表示�
 | 場面                                          | 表記                                                                                   |
 | --------------------------------------------- | -------------------------------------------------------------------------------------- |
 | **ナレ原稿(narration)**                       | **カタカナで書く** (`ギット`, `ギットハブ`, `プッシュ`)                                |
-| **スライド見出し・箇条書き(heading/bullets)** | **英語そのまま** (`Git`, `GitHub`, `push`, `pull`)                                     |
-| **初出時のナレ補足**                          | 「ギットハブ。スペルは ジー アイ ティー エイチ ユー ビー なのだ」と1回だけ読み方を明示 |
+| **スライド見出し・箇条書き(heading/bullets)** | 日本語で意味を示す。製品名・コード・公式用語の対応が必要な箇所は英語を保持する |
+| **初出時のナレ補足**                          | 意味・読みを自然な日本語で補足する。不要な英語スペル読み上げはしない |
 
-一般的に日本語混じりで英語のまま書く慣習がある用語(`Git`, `GitHub`, `Pull Request`, `README`, `LICENSE`, `commit`, `push`, `pull`, `branch`, `clone`, `fork`, `Issue`, `Actions`, `Copilot` 等) は **スライドでは英語推奨**。視覚的に読みやすい。
+日本語教材では機能・分類の意味を日本語主で伝え、必要に応じて英語を括弧で添える。
+製品名・コマンド・識別子は保持できるが、カタカナ化だけで意味の説明を代替しない。
+英語併記で表やカードが溢れることがあるため、用語変更後はPNGを再確認する。
 
 頻出辞書例 (シリーズ・チャンネルごとに専用辞書を持つこと):
 
@@ -202,7 +213,8 @@ VOICEVOX は英単語のスペルを誤読する。だが **スライド表示�
 - README → ナレ「リードミー」/ スライド「README」
 
 シリーズ用の読み辞書を 1 ファイルで管理する (例: `<content-workspace>/_shared/voicevox-readings.md`)。
-変換スクリプト (script.md → script.json) 側で **ナレフィールドだけカタカナ化適用、bullets/headingは英語のまま** にする実装が安全。
+読み辞書はナレフィールドだけに適用し、表示文言は別管理する。複合語を先に変換し、
+原稿と生成ナレ両方の未承認英字残りを本生成前に確認する。
 
 ## 漢字の誤読対策 (必須)
 
@@ -252,13 +264,18 @@ VOICEVOX は文脈で漢字も誤読する。**用言・接続詞・副詞・同
 
 **ルール:**
 
-- クイズ問題スライドの `bullets` には **必ず選択肢A〜Dを書く**
+- クイズ問題スライドは `bullets` または実装済みの選択肢フィールドに **必ず全選択肢を書く**
 - 表示テキスト例: `A. git push` / `B. git add` / `C. git commit` / `D. git pull`
 - 解説スライドの bullets は **正解の根拠を3点** (なぜ正解 / 他がなぜ違う / 試験頻度)
-- **問題スライドの直後にシンキングタイムスライド (3-2-1 カウントダウン) を自動挿入**
+- 通常の確認問題で別画面方式を選んだ場合は、**問題直後にシンキングタイムスライドを挿入**
   - 構造: 問題スライド → thinking スライド (3-5秒) → 解説スライド
   - ナレ例: `シンキングタイム! ......さん、にー、いち。それじゃあ、正解を発表するぞ!`
   - 変換スクリプトで「heading が Q で始まり 正解 を含まない quiz」の後に自動挿入
+
+既存画面の thinking hold を指定する方式では別画面を挿入しない。
+模試/一問一答は [educational-series.md](educational-series.md) の順序・公開タイミングを
+優先する。選択肢は bullets または実装済みの question/choices 等の可視フィールドで
+保持するが、生成PNGで全問の問題文と全選択肢が見えることが必須。
 
 **重要な追加ルール (ep01/ep02の事故より):**
 
@@ -266,7 +283,7 @@ VOICEVOX は文脈で漢字も誤読する。**用言・接続詞・副詞・同
 - `render_thinking()` は `heading` と `bullets` を描画し、その下にカウントダウンを置く。
 - 問題スライドだけでなく thinking スライドも目視確認する。視聴者は thinking 中に問題を見返すため。
 - ページ番号はカウントダウンと重なりやすいので、thinking レイアウトでは右下など安全な位置へ逃がす。
-- QA対象: 最初の quiz 問題スライド + その直後の thinking スライド。
+- QA対象: 全 quiz/thinking/解説PNGと、対応する実MP4フレーム。
 
 ## OPタイトルのプレースホルダー事故を防ぐ
 
@@ -284,7 +301,7 @@ VOICEVOX は文脈で漢字も誤読する。**用言・接続詞・副詞・同
 
 フル生成は20分動画だと数十分かかる。生成後にOPやクイズの表示不具合を見つけると、TTS・動画・アバター合成をやり直すことになる。
 
-フルビルド前に、最低限次をPNGで目視確認する:
+フルビルド前に全PNGを目視確認する。特に次は欠かさない:
 
 | PNG             | 確認内容                                                                                 |
 | --------------- | ---------------------------------------------------------------------------------------- |
@@ -471,9 +488,11 @@ print(f"[ok] {len(segs)} segments built")
 
 上の「生成前PNG QAゲート」に加え、`audio_01.wav` を再生して `slide_01.png` の見出しと文脈が合うか、`slide_(末尾).png` が空白でないかを確認する。
 
-### ルール5: 「修正→全部再生成」を避ける中間キャッシュ
+### ルール5: 検証可能な中間物だけ再利用
 
-スライド画像と音声は分離して `.png/.wav` で持つ。動画 concat だけ失敗したなら、画像/音声は再利用して concat だけリトライ。20分のフル再生成を毎回やらない。
+PNG/WAVを分離して保持するが、再利用には入力・設定・出力ハッシュを結ぶ既存の
+provenanceが必要。concatだけの失敗なら照合済み中間物から再開し、不明なら再生成。
+詳しくは [production-qa.md](production-qa.md)。
 
 ## スライド生成の3軸チェックリスト (ep01教訓)
 
@@ -512,7 +531,7 @@ CJK 文字と ASCII 文字が混在するときの可読性ルール:
 
 ### 検証フロー
 
-フル動画生成 (20-30分) する前に **1スライドだけ手動 PNG 出力 → 目視チェック**:
+最初に最密スライドで試作し、合格後に全スライドPNGを本番レンダラーで生成・目視する:
 
 ```python
 # Quick sanity check before full build
@@ -520,7 +539,7 @@ render_slide(test_slide, "test.png", page=1, total=1, brand="test")
 # Open test.png and verify: no tofu / no overlay collision / spaces in JP-EN
 ```
 
-これだけで「フル生成→違和感→全部やり直し (合計 60-90分ロス)」が防げる。
+この試作だけで全話QAを代替しない。全PNG合格後に実MP4の音声・映像・同期を確認する。
 
 ## 関連 reference
 

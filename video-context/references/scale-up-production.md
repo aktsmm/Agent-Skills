@@ -139,7 +139,11 @@ out = args.project / "output"
 }
 ```
 
-`status` は `draft` → `ready` → `scheduled` → `published` で遷移。
+Separate local production from remote release: `draft` -> `rendering` ->
+`pending_review` -> `reviewed`; upload/schedule/publish need independent approval
+and remote readback. Keep failures/retries explicit. Render success must not
+promote a reviewed/done marker. See [production-qa.md](production-qa.md) for
+revision hashes, reviewer leases and session-independent jobs.
 
 ## 重複防止 DB
 
@@ -161,7 +165,9 @@ CREATE TABLE topics_used (
 python scripts\orchestrate.py --from 2 --to 5 --upload
 ```
 
-中で各 episode に対して `build_video.py` → `add_avatar.py` → `ellipse_overlay.py` → (任意で) `upload_youtube.py` を順に呼ぶ。`orchestrate.py` と `upload_youtube.py` は本スキル未同梱で、チャンネル側に自作する想定。
+中で各 episode に対して `build_video.py` → `add_avatar.py` → `ellipse_overlay.py` を順に呼ぶ。
+`--upload` は承認済みファイル/チャンネル/公開範囲に限る独立ゲートとし、レンダー完走から
+自動で公開許可を推定しない。`orchestrate.py` と `upload_youtube.py` は本スキル未同梱。
 
 ## 旧 PoC の扱い
 
