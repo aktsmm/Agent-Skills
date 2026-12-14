@@ -88,6 +88,11 @@ python-pptx で既存 pptx を読んで書き換えると、フォントサイ�
 - numbered steps や複数 section を 1 paragraph に詰め込む
 - thumbnail の overview だけで visual QA を完了扱いにする
 
+### Numbered In-Place Revisions and Shape-Grid Tables
+
+- **Original-number revision order**: When editing an existing deck from instructions keyed to pre-edit slide numbers (`1..N`), complete number-based text/note edits before deletions, insertions, or section moves (keep a fixed `orig_index -> sldId` map, insert new slides back-to-front, and renumber visible pages last). If a slide edited in an earlier pass (for example, adding a status/appendix badge) is duplicated as a template for a new slide, explicitly remove those inherited shapes from the duplicate.
+- **Shape-grid tables (non-native rectangles)**: Existing decks often draw tables as independent rectangle shapes rather than native PowerPoint tables, so text never reflows across columns. When raising fonts (`<12pt -> 12pt`) or adjusting column widths, recalculate every column boundary together (`left + width == next_left`, rightmost column ends at the exact table right edge), check inline badge overlap with adjacent columns, expand wrapped row heights (updating bottom borders/citations), and re-verify the re-rendered PNG.
+
 ### Rebuild Discipline
 
 - Before rebuilding a deck, pick one canonical output filename. Do not keep producing `backup`, `clean`, `formatted`, `final`, and PDF variants in parallel.
