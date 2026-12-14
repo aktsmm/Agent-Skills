@@ -41,7 +41,7 @@ You (the main conversation) are the **producer** and keep owning the plan, code,
 
 - Put the packet in a file and name its exact path in the `task` prompt; a read-only agent can read it, and a long inline packet is avoided.
 - Pass `model` explicitly when supported and permitted by the current host policy. Otherwise use the allowed fallback and report unverified identity rather than assuming a different-family critic.
-- **Model discovery**: read the `Found N models:` line in `%APPDATA%\Code\logs\<timestamp>\agenthost.log` (newest folder), and the `Changing model to:` line for the producer's own model. Do not probe with an invalid `model` value: in this harness an unknown model name did not error and the call still ran on a default model (measured 2026-10-18), so it yields no list and no proof that the requested model was used.
+- **Model discovery**: read the `Found N models:` line in `%APPDATA%\Code\logs\<timestamp>\agenthost.log` (newest folder), and the `Changing model to:` line for the producer's own model. If `agenthost.log` is absent, resolve available models from the `task` tool's live `model` enum and confirm effective runtime identity from the active session's `events.jsonl` (`session.tool_baseline` / `assistant.message` for the producer; `subagent.completed` `model` and `explicitModelOverride` for the critic). Do not probe with an invalid `model` value: in this harness an unknown model name did not error and the call still ran on a default model (measured 2026-10-18), so it yields no list and no proof that the requested model was used.
 - Display names in the log (for example `GPT-6.1 Sol`) are not always the identifier `task` accepts; use the lowercase hyphenated form, and treat an unverified family as unconfirmed rather than assuming it.
 - Verify the critic stayed read-only the same way as in the VS Code section below.
 
@@ -67,7 +67,7 @@ A `runSubagent` critic does not see the producer's conversation, but it is not a
 
 ### Verify the critic stayed read-only
 
-`read-only` is a packet instruction, not a capability the harness enforces. A write-capable critic subagent will edit files outside the review target and drop scratch files at the workspace root. Fingerprint the artifact set before dispatch and compare after, and include untracked paths: a status listing alone hides mutation of a file that was already modified.
+`read-only` is a packet instruction, not a capability the harness enforces. A write-capable critic subagent will edit files outside the review target and drop scratch files at the workspace root. Fingerprint the artifact set before dispatch and compare after, and include untracked paths: a status listing alone hides mutation of a file that was already modified. Run and complete the post-dispatch fingerprint comparison strictly before any producer revision — never in the same parallel tool batch as producer edits, or your own edits taint the audit diff.
 
 An unexplained delta after dispatch means the round is contaminated. Identify what the critic created or changed, restore only that without clobbering pre-existing edits, and re-run against the original artifact or a write-incapable route before reconciling any finding from that round.
 

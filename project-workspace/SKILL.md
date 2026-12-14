@@ -37,6 +37,7 @@ An aggregate operations workspace may contain a lightweight `Customers/{id}/` pr
 
 - Do not rerun the initializer or use `-Force` in an existing workspace unless overwriting generated assets is explicitly requested.
 - Existing records are authoritative. Add only explicitly requested missing assets; never replace live notes, tasks, or workstream records with templates.
+- When a parent folder hosts an umbrella workspace alongside sibling project workspaces: require positive project ownership before auto-saving (format markers identify format, not destination, and editor-context updates must verify the open file resolves inside the owning workspace); compress and remove any retired unpacked `.github/` or `AGENTS.md` under `_archive/` so nested instruction discovery does not load stale rules; preserve `/**/` before nested script paths when scoping `applyTo` globs; and before deleting a local `.github/skills/<name>` copy as redundant, verify an equivalent skill exists in user/global skill directories and no project-only validator or asset is lost.
 
 ---
 
