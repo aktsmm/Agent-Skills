@@ -60,7 +60,7 @@ private skill repo（SSOT）から public / EMU private / GIM internal へ、行
 - `.skill-meta.json` は local-only metadata として、dirty 判定 / stage / push / public diff から除外する
 - shared file（`.github/skills/README.md`、`assets/**`、自動生成の `.github/skills/LICENSE`）は skill commit と分離する。broad sync 後に `LICENSE` だけ generated drift が残ったら内容を確認し、意図どおりなら sync/index commit へ分ける
 - sync-only 実行中は README / assets / index / SKILL 本文を編集しない
-- broad の前に、public にだけある assets の削除予定を確認する。README が参照する asset は削除せず、private source へ戻すか、参照ごと廃止するかを確認する
+- broad の前に、public にだけある内容の削除予定を確認する。assets に加え、README / CHANGELOG も `.github/skills/` 直下の同名ファイルで上書きされ、public へ直接コミットした追記（改名告知など）は private に無ければ消える。`Preview-SyncDiff.ps1` はスキル単位の差分しか見ないので、実行前に `git diff --no-index --stat` 等で public の README / CHANGELOG と private source を比べ、public にだけある行は private source へ戻してから同期する。誤って消えたら、同期 commit の該当 hunk を逆 patch（`git apply --directory=.github/skills`）で private へ戻し、commit・push して再同期する（履歴は書き換えない）。README が参照する asset は削除せず、private source へ戻すか、参照ごと廃止するかを確認する
 - public safety audit: 想定外の skill 漏れ込みや、想定外の削除が出たら停止して原因を確認する
 - Stop for ambiguous remotes, unconfirmed selected content, unexpected deletion or audit failure. Complete explicitly authorized all-mode intake/private push before distribution; snapshot primary-only rejects selected dirty/unpushed content. Preserve unrelated dirty; broad/all retains branch/clean/current/classification.
 - 手動コピーや一時 sync script を作らず、正式 runner の `Sync-AndPush.ps1` とその scope parameter を使う
