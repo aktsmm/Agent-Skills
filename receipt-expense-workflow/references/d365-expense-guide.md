@@ -104,6 +104,10 @@ Upload 後は toast だけで成功扱いにしない。`Receipts -> Edit` の�
 
 ファイルは `Browse` のファイル選択ダイアログ経由で渡す。hidden input への直接セットは D365 側がファイルを認識しない。
 
+### Files Outside the Workspace
+
+Playwright の upload は許可された workspace 配下（と `.playwright-mcp`）しか読めず、チャット添付や Downloads などは `File access denied` になる。拒否をコピーや別経路で迂回せず、ユーザーの取り込み依頼（または常設の取り込み方針）がある場合だけ、該当案件フォルダーへコピー → 標準名へリネーム → SHA-256 照合 → upload の順に進める。同名の既存ファイルは上書きしない。upload 後に対象行の `Receipts attached = Yes` を確認してから、ユーザーが今回渡した原本だけを削除する。削除できなければ残して報告する。
+
 ### Line-Level Receipt Matching
 
 D365 は report-level receipt と line-level receipt を別に扱う。report header の `Receipts = Yes` だけでは完了にせず、各 expense line の `Receipts attached = Yes` を確認する。
