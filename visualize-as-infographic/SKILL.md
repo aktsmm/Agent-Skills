@@ -44,8 +44,8 @@ Turn a conversation summary, topic, file, skill, or workflow into 2-3 polished i
 
 1. Create the output folder.
 2. Create independent HTML files. Do not pack multiple patterns into one HTML.
-3. Render with Playwright. Prefer Python Playwright if available. A helper script is provided: [render_infographics.py](./scripts/render_infographics.py). If Playwright MCP blocks `file://`, serve the output folder with `python -m http.server <port>`.
-4. Use viewport-size clipping, not `fullPage`, when decorative elements can overflow the poster. `fullPage` may capture off-canvas decoration and create white margins.
+3. Render to PNG. Prefer Python Playwright ([render_infographics.py](./scripts/render_infographics.py)); if Playwright MCP blocks `file://`, serve the output folder with `python -m http.server <port>`. When Playwright is unavailable, render via headless Chromium/Edge (`--headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --window-size=<w>,<h+140> --screenshot=<tmp>`) and crop `<tmp>` to exact `<w>x<h>`.
+4. Clip to the exact viewport rather than `fullPage`, which can capture off-canvas decoration and add white margins.
 5. Use `domcontentloaded` plus a short fixed wait if external fonts make `load` or `networkidle` hang.
 6. Use `device_scale_factor=1` when the PNG must be the stated size. Use `2` only when high-density output is desired and the larger pixel dimensions are acceptable.
 7. Prefer `container-type: inline-size` when only width-relative units such as `cqw` are needed. With `container-type: size`, give the wrapper a definite block size or an intrinsic fallback: full size containment ignores descendants when resolving an auto block size, so the wrapper can collapse to an empty-box height while a descendant's `scrollHeight` stays nonzero.
@@ -66,9 +66,9 @@ Turn a conversation summary, topic, file, skill, or workflow into 2-3 polished i
 - Card text fits without cramped line breaks.
 - Contrast is readable on the final PNG, not just in HTML.
 - Generic English UI does not remain in a Japanese artifact unless it is part of a quoted product surface.
-- Numeric values and caveats agree with their source artifact, and an image shared alone cannot confuse illustrative playback with measured latency.
-- A blank or short capture is treated as a defect to diagnose, not an empty design. Check the wrapper's computed height before blaming the content.
-- The final answer refers to the current infographic request, not an older topic from the conversation.
+- Numeric values, counts, and caveats agree with both the primary report and any accompanying manuscript (do not plot unverified run ordering, unverified per-mode splits, or numbers updated in prose but left stale in HTML); an image shared alone cannot confuse illustrative playback with measured latency.
+- Blank or short captures are diagnosed via the wrapper's computed height, not accepted as empty designs.
+- The final answer refers to the current infographic request, not an older conversation topic.
 
 ## Completion Report
 

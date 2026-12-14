@@ -69,6 +69,24 @@ draw = ImageDraw.Draw(image)
 draw.rectangle([x1, y1, x2, y2], outline="red", width=3)
 ```
 
+## PDF Report Redaction Before Rasterizing
+
+When publishing pages from an exported PDF report, redact sensitive strings (subscription display name, GUID, tenant domain, email) on a **working copy** of the PDF with PyMuPDF (`fitz`) before rendering to PNG, rather than mosaicking rasterized text:
+
+```python
+import fitz
+
+doc = fitz.open(work_pdf)
+for page in doc:
+    for target in redact_terms:
+        for rect in page.search_for(target):
+            page.add_redact_annot(rect, fill=(0.92, 0.94, 0.96))
+    page.apply_redactions()
+    page.get_pixmap(dpi=200).save(out_png)
+```
+
+Keep the original evidence PDF untouched, and visually inspect the rendered PNG for wrapped identifiers or headers missed by `search_for`.
+
 ## Practical Tips
 
 - Script is most useful for repeatable batches; for one or two images a normal annotation tool is enough.

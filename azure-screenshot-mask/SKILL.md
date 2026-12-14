@@ -1,7 +1,7 @@
 ---
 name: azure-screenshot-mask
-description: "Mosaic (or, when a requester wants answers kept readable, fill with labeled light gray only the values of) environment-sensitive areas (tenant name, user avatar, subscription name / ID, resource group, internal hostnames) on Azure Portal screenshots before publishing to blogs, Qiita, Medium, slides, or demos. Use when sanitizing screenshots, masking env info, or preparing portal captures for public sharing. Keywords: Azure Portal, screenshot, mask, mosaic, gray fill, sanitize, tenant, subscription, public publishing, blur, redact."
-argument-hint: "対象スクリーンショット (PNG / フォルダ) と、追加でマスクしたい領域があれば領域名や座標"
+description: "Mosaic (or, when a requester wants answers kept readable, fill with labeled light gray only the values of) environment-sensitive areas (tenant name, user avatar, subscription name / ID, resource group, internal hostnames) on Azure Portal screenshots or exported PDF report pages before publishing to blogs, Qiita, Medium, slides, or demos. Use when sanitizing screenshots, masking env info, or preparing portal/report captures for public sharing. Keywords: Azure Portal, screenshot, PDF report, mask, mosaic, gray fill, sanitize, tenant, subscription, public publishing, blur, redact."
+argument-hint: "対象画像またはPDF (PNG / PDF / フォルダ) と、追加でマスクしたい領域・語句"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -90,5 +90,5 @@ before / after比較では、確認済みbboxへ赤枠を付ける。マスク�
 ## Tips
 
 - viewportを揃え、代表画像で決めた座標を再利用しても全画像を目視する。
-- 単発の塗りつぶしで済む場合は通常の画像注釈ツールを使う。詳細は [Advanced Azure Screenshot Masking](references/advanced-masking.md) を参照する。
-- 対象は Azure Portal キャプチャ。本文のサニタイズや pcap 由来の画像は対象外。
+- 単発の塗りつぶしは通常の画像注釈ツールで足りる。PDF レポートを画像化して載せるときは、画像化後のモザイクより先に作業コピーの PDF 上で対象語句を redact してから PNG へ書き出す（[PDF Redaction](references/advanced-masking.md#pdf-report-redaction-before-rasterizing)）。
+- 対象は Azure Portal キャプチャとレポート画面。本文のサニタイズや pcap 由来の画像は対象外。
