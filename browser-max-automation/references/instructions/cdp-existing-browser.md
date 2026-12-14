@@ -45,6 +45,7 @@ If CDP startup may already be automated, inspect its owner before adding another
 - When a helper connects from Node, pass `http://127.0.0.1:<port>` rather than `localhost`. `localhost` can resolve to IPv6 `::1` while the CDP endpoint listens on IPv4, so PowerShell reaches it but Node `fetch` fails with `fetch failed`.
 - Pass the verified endpoint and owned target explicitly to helpers. Test that CLI options reach the client instead of being replaced by defaults; preserve documented environment fallback for callers without explicit options. Disable profile re-resolution after binding, and reject missing/drifted targets rather than picking the first domain match.
 - On a shared authenticated browser, bind an explicitly owned work tab and address every raw-CDP call by that exact target ID. Re-check URL, route, and query before writes. Cleanup must preserve dirty or user-owned tabs and the last tab of a shared browser.
+- On first launch of a new Edge `--user-data-dir` profile, `edge://sync-confirmation-dialog/` can open as the foreground tab and leave the target tab at `document.visibilityState === "hidden"` (causing clicks to time out). Close that dialog tab by target ID if still listed; treat `No such target id` as already dismissed and re-list targets before acting.
 
 ## Background Work Tab
 

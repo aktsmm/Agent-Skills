@@ -111,6 +111,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [write-tests](write-tests/) | コードを分析し、テストを段階的に生成・実行 |
 | [x-post-research](x-post-research/) | Research public X posts from keywords, hashtags, OR queries, domains, or known post URLs, then verify linked primary sources, official docs, repositories, benchmarks, and releva... |
 | [x-twitter-browser-ops](x-twitter-browser-ops/) | X/Twitter browser analysis and explicitly approved mutations. Use for follower/following/mutual/verified analysis, X saved-post folder management, content/profile operations, or... |
+| [youtube-studio-upload](youtube-studio-upload/) | Upload videos (.mp4) and timed subtitles (.srt) to YouTube Studio through a visible dedicated browser session with viewer-friendly titles, chaptered descriptions, channel verifi... |
 <!-- public-skills-table:end -->
 
 ## Usage / 使い方
