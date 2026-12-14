@@ -117,7 +117,7 @@ prompt / instruction / skill / hook / reusable script 自体に再発要因が�
 
 `release` mode かつ配布対象が明示されたソフトウェア配布物だけに適用する。ドキュメント等は skip。
 
-1. versionの公開済み有無を確認し、既存ならpatch以上を上げ、metadata、lockfile、表示、CHANGELOG、release notesを同期する。
+1. versionの公開済み有無を確認し、既存ならpatch以上を上げ、metadata、lockfile、表示、CHANGELOG、release notesを同期する。bump・commit・push の前に、公開と同じ認証・権限で公開できることを確認する（既公開版への publish が返す `already exists` は権限確認の前に返るため認証の証明にならない。レジストリ固有の検証コマンドか、公開権限を持つと確認済みの ID を使う）。
 2. typecheck、lint、test、audit後にbuild/packし、artifactの存在・サイズ・時刻とtarball内容を確認する。stash/checkout/一括編集のあとは `git ls-files --eol -m` で改行を確認し、最終のbuild/packの前に作業コピーの改行規約を戻す。
 3. 明示release intentがある場合だけ commit → push → publish → GitHub Releaseへ進む。draft作成にenvironment承認ゲートがある場合も、明示release intentでのみ承認し、公開前にdraft資産のSHA256SUMS・APIのdigest・updater feedを照合する。
 4. registry/APIと掲載ページでversion、tag、Release、添付を確認し、送信成功と公開反映を区別する。stale表示だけで再publishしない。

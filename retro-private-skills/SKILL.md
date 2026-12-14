@@ -1,7 +1,7 @@
 ---
 name: "retro-private-skills"
 description: "Reflect reusable learnings into a private Agent Skills repository, align affected skills' frontmatter with their workflows, keep the generated skills index README current, and commit/push in safe-auto. Use for private skill retro, private SKILL.md or frontmatter fixes, or explicit skill intake. Not for editing installed skills or live workspace or user-wide assets."
-argument-hint: "反映したい知見・変更内容、対象スキル、取り込み元（intake 時）、任意: private repo パス、safe-auto / review-only / dry-run"
+argument-hint: "任意: 対象範囲・知見・証跡、対象スキル、取り込み元（intake 時）、private repo パス、safe-auto / PLAN / review-only / dry-run"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -22,7 +22,7 @@ Reflect reusable learnings from a session, incident, diff, error, or prompt into
 
 ## Inputs
 
-Accept one or more of: error log, Git diff, conversation summary, terminal history, target skill name, private repo path, or mode (`safe-auto`, `review-only`, `dry-run`, `プレビュー`). If none are present, stop with `入力不足` and ask for the missing input.
+Use the available session history as evidence. Error logs, diffs, summaries, or terminal history can supplement it. Ask for missing input only when there is no usable evidence for the requested retro.
 
 ## Hard Scope Gate
 
@@ -60,7 +60,7 @@ After resolution, verify that `.github/skills/` exists. If not, stop with `priva
 ## Mode
 
 - Default: `safe-auto`
-- `review-only`, `dry-run`, or `プレビュー`: propose target changes and stop before editing
+- `PLAN`, `review-only`, `dry-run`, or `プレビュー`: propose target changes and stop before editing
 - In `safe-auto`, edit directly when scope is clear, the safety gate passes, and the change is small or medium
 - Confirm unclear scope, new privileges/destinations/visibility/defaults, destructive deletion or uncertain sensitive data. Otherwise use safe-auto without reapproval; read-only and holds take precedence.
 - In `safe-auto`, create a focused local commit and push it in the same run. There is no ahead-count threshold: several PCs share this repo, so a local commit left behind means the next machine starts from a stale tree. Invoking this skill counts as the push approval. To keep a draft local instead, use `review-only` or `dry-run`.
@@ -69,7 +69,8 @@ After resolution, verify that `.github/skills/` exists. If not, stop with `priva
 
 ## Routing Rules
 
-1. Extract each item into `Learning / Evidence / Impact`.
+1. Review the full available history of the relevant task by default, from its earliest context. Honor any narrower scope and state gaps in coverage. Look across phases for user corrections, recurring friction, and verified fixes.
+   - Extract `Learning / Evidence / Impact` for each item. Check current guidance and implementation for what remains unreflected. When revising a plan, carry forward prior candidates and their applied, approved, or deferred status.
 2. Prioritize by `Impact x Recurrence` as P1/P2/P3.
 3. Inspect existing private skills before creating anything.
 4. Route to the most specific existing owner, including related owners not named by the user when they address the same request or learning; never expand into unrelated cleanup or new goals.

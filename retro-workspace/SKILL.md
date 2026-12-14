@@ -1,7 +1,7 @@
 ---
 name: retro-workspace
 description: "Reflect reusable learnings into the selected workspace's authorized instructions and automation assets, such as AGENTS.md, copilot-instructions.md, scoped instructions, scripts, tasks, and manual-only (disable-model-invocation) workspace skills. Use only for an explicit workspace/repo retro request: retro workspace, repo retro, ワークスペース知見反映. Not for user-wide settings, installed Skill mirrors, or reusable Skill authoring."
-argument-hint: "反映したい学び、エラーログ/git diff/会話要約、対象 workspace、mode（safe-auto / review-only / dry-run）"
+argument-hint: "任意: 対象範囲・知見・ログ・差分、対象 workspace、safe-auto / PLAN / review-only / dry-run"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -20,7 +20,7 @@ metadata:
 
 ## 入力
 
-エラーログ / Git diff / 会話履歴 / ターミナル履歴のいずれか 1 つ以上。なければ追加要求して停止。
+参照できる会話履歴を入力に含める。必要に応じてエラーログ、Git diff、ターミナル履歴で補い、判断に使える証拠がなければ追加情報を求める。
 
 ## Workspace 検出（反映先決定）
 
@@ -35,7 +35,7 @@ metadata:
 ## Mode
 
 - 既定は `safe-auto`。workspace scope が明確で、既存資産への小〜中規模更新で済む場合は確認なしで反映してよい
-- `review-only` / `確認だけ` / `dry-run` / `プレビュー` が明示された場合だけ、変更案の提示で停止する
+- `PLAN` / `review-only` / `確認だけ` / `dry-run` / `プレビュー` が明示された場合だけ、変更案の提示で停止する
 - Confirm only unclear scope, new privileges/destinations/visibility/defaults, destructive deletion or uncertain sensitive data. Bounded fixes need no reapproval; code/hooks widening permissions still do.
 
 ## Scope Gate
@@ -68,8 +68,9 @@ metadata:
 
 ### 1. 知見抽出
 
+- 範囲指定がなければ、対象作業の最初から参照可能な履歴を工程順に確認し、ユーザーの訂正、繰り返した手戻り、検証できた解決策を拾う。履歴に欠ける範囲は明記する。
 - 一度の否定的観測（「その機能は無い」）を規則にしない。認証状態、拡張のアクティブ化、モードを潰してから確定し、潰しきれないなら観測条件を添えて残す
-- 1 件ごとに Learning / Evidence / Impact を作る
+- 1 件ごとに Learning / Evidence / Impact を作り、現行の指示と実装を照合して未反映のものを残す。再PLANでは前回の候補と反映済み・承認済み・保留の状態を引き継ぐ。
 
 ### 2. 変更案作成
 

@@ -164,11 +164,6 @@ Skill names now follow `output-role` (`deck-*` for slide decks, `video-*` for vi
 | `explainer-video-generic` | [video-explainer](video-explainer/) | 解説動画づくり |
 | `context-to-video` | [video-context](video-context/) | 文章から動画化 |
 | `release-hype-video` | [video-hype](video-hype/) | リリース告知動画 |
-| `project-workspace` | [poc-workspace](poc-workspace/) | PoC・検証・比較の作業フォルダー（1テーマで終わる作業） |
-| `customer-workspace` | [project-workspace](project-workspace/) | 顧客案件・社内 PJ / V-Team の継続管理（受信箱・議事録・宿題・ワークストリーム） |
-
-**Note:** `project-workspace` now points to the former `customer-workspace` (ongoing operations), not the former `project-workspace` (PoC / validation; now `poc-workspace`). The two names were swapped.
-`project-workspace` は旧 `customer-workspace`（継続管理）を指します。旧 `project-workspace`（PoC・検証）は `poc-workspace` に変わりました。名前が入れ替わっています。
 
 New: [deck-motion](deck-motion/) (動くスライド: アニメーション・変形付き). Details are in [CHANGELOG.md](CHANGELOG.md).
 

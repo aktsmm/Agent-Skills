@@ -1,7 +1,7 @@
 ---
 name: retro-user
 description: "Reflect verified incident or session learnings into personal Copilot or Codex instructions and configuration. Invoke explicitly for Retro User, user-wide retrospective, 個人設定の知見反映, or global customization improvements. Not for workspace rules or private Skill source authoring."
-argument-hint: "学び・ログ・diff・会話要約、対象ホスト（copilot / codex）、mode（safe-auto / PLAN / review-only / dry-run）"
+argument-hint: "任意: 対象範囲・知見・証跡、対象ホスト（copilot / codex）、safe-auto / PLAN / review-only / dry-run"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -51,13 +51,17 @@ Turn verified evidence into a minimal update to user-level customization. Write 
 
 ## Workflow
 
-1. **Collect evidence.** Require at least one log, diff/commit, conversation,
-   terminal history, existing asset, or incident description. Treat nonzero exit,
-   interruption, repeated commands, and long runs as observations, not conclusions.
-   Stop and request input when none is available.
+1. **Collect evidence.** Review the full available history of the relevant task
+   by default. Honor narrower scope and report gaps. Look across phases for
+   user corrections, recurring friction, and verified fixes. Use logs, diffs,
+   or existing assets to corroborate them. Treat failed, interrupted, repeated,
+   or long runs as observations. Ask for input only if no usable evidence exists.
 2. **Extract learnings.** Write `Learning / Evidence / Impact` for each candidate;
    prioritize by impact and recurrence (P1/P2/P3). Stop for unsupported,
    one-off, already-covered, environment-only, typo-only, or non-actionable items.
+   Compare candidates with current user-level instructions and settings for the
+   selected host. When revising a plan, carry forward prior candidates and their
+   applied, approved, or deferred status.
 3. **Choose the owner.** Confirm the selected host profile, personal scope, file
    ownership and writability. Prefer the most specific existing file/section and
    explain the target choice.
