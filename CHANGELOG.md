@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-14
+
+### Renamed (names swapped)
+
+The names of two workspace skills were swapped so that each name matches its scope. `project-workspace` now means something different from before.
+
+| Old name | New name | Scope |
+| --- | --- | --- |
+| `project-workspace` | `poc-workspace` | Single-topic PoC, validation, investigation, or comparison folders |
+| `customer-workspace` | `project-workspace` | Ongoing customer accounts and internal projects / V-Teams (inbox, minutes, actions, workstreams) |
+
+- If you installed the old `project-workspace`, reinstall it as `poc-workspace`; updating in place would silently give you the ongoing-operations skill.
+- `project-workspace`: adds a Customer vs Internal PJ / V-Team workspace type (no customer-sharing restrictions for internal work). The old trigger words "customer workspace" and "顧客ワークスペース" still work. The `Initialize-CustomerWorkspace.ps1` and `Test-CustomerWorkspaceSetup.ps1` scripts keep their names for compatibility.
+- `poc-workspace`: keeps the triggers "PoC ワークスペース" and "検証フォルダ".
+
 ## 2026-12-04
 
 ### Renamed
