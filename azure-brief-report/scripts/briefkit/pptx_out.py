@@ -24,6 +24,7 @@ from .config import Config
 from .formatting import percentage
 from .model import EnvReport, Insights, service_trend_table
 from .rules import japanese_problem, per_environment_counts
+from .summarize import advisor_category_validated
 
 DEFAULT_TEMPLATE = Path(__file__).resolve().parents[2] / "assets" / "template.pptx.dat"
 OLE_HEADER = b"\xd0\xcf\x11\xe0"  # an Office file wrapped by information protection is no longer a ZIP package
@@ -195,6 +196,9 @@ def group_rows(insights: Insights, env: EnvReport, category: str) -> list[list[s
     rows = [[f"{env.label}の主な推奨", "件数", "High"]]
     for group in env.summary["advisor"][category]["groups"][:5]:
         rows.append([japanese_problem(insights.ruleset, group["problem"]), f"{group['count']}件", f"{group['highCount']}件"])
+    if len(rows) == 1:
+        label = "推奨なし（取得済み）" if advisor_category_validated(env.summary, category) else "推奨なし（未検証・要再収集）"
+        rows.append([label, "0件", "0件"])
     return rows
 
 
@@ -378,12 +382,20 @@ def build_presentation(config: Config, insights: Insights, report_date: date, ch
             deck.footer(slide)
             deck.set_note(note)
 
+    cost_verified = all(advisor_category_validated(summary, "Cost") for summary in summaries)
     right_size_action = (
-        f"1. 低使用率VMを{count_phrase(insights, 'right_size', '、')}で棚卸しし、停止・サイズ変更候補を確定"
+        (
+            f"1. 低使用率VMを{count_phrase(insights, 'right_size', '、')}で棚卸しし、停止・サイズ変更候補を確定"
+            + ("" if cost_verified else "（一部環境は Cost 収集未検証のため再収集後に確認）")
+        )
         if sum(right_size)
-        else "1. 低使用率VMの推奨は0件。現時点では停止・サイズ変更候補なし"
+        else (
+            "1. 低使用率VMの推奨は0件。現時点では停止・サイズ変更候補なし"
+            if cost_verified
+            else "1. 低使用率VMは0件表示だが Cost 収集が未検証のため再収集後に確認"
+        )
     )
-    category_slides(S.COST_OPT_TITLE, S.COST_OPT_SUBTITLE, "Cost", 2.6, 4.3, [right_size_action, "2. 予約インスタンスは利用率・期間・台数をAzure Portalの最新推奨で精査", "3. 未接続ディスクはバックアップ・復旧要件を確認してから削除を検討"], PALE_GREEN, GREEN, S.COST_OPT_NOTE)
+    category_slides(S.COST_OPT_TITLE, S.COST_OPT_SUBTITLE, "Cost", 2.6, 4.3, [right_size_action, "2. 予約インスタンスは利用率・期間・台数をAzure Portalの最新推奨で精査", "3. 未接続ディスクは所有者・親リソース・タグ・削除ロック・復旧要件を確認して見直しを検討"], PALE_GREEN, GREEN, S.COST_OPT_NOTE)
     category_slides(S.SECURITY_TITLE, S.SECURITY_SUBTITLE, "Security", 2.65, 4.35, [f"1. 更新管理: {count_phrase(insights, 'updates', ' / ')}の対象VMと既存パッチ運用を確認", f"2. Encryption at host: {count_phrase(insights, 'encryption', ' / ')}を優先度順に是正", "3. Guest Configuration、診断ログ、ストレージアクセス制御を運用標準へ組み込む"], PALE_RED, RED, S.SECURITY_NOTE)
     category_slides(S.RELIABILITY_TITLE, S.RELIABILITY_SUBTITLE, "Reliability", 2.65, 4.35, [f"1. VM/ディスクのゾーン不整合: {count_phrase(insights, 'zones', ' / ')}を可用性要件に照らして確認", "2. ストレージのゾーン冗長化とSoft Deleteを、データ保護要件と復旧計画に合わせて評価", "3. VM Scale Sets FlexとAvailability Zonesは構成変更の影響を整理して計画的に検討"], PALE_ORANGE, ORANGE, S.RELIABILITY_NOTE)
     category_slides(S.OPEX_TITLE, S.OPEX_SUBTITLE, "OpEx", 2.65, 4.35, [f"1. VM Insights: {total_phrase(insights, 'vm_insights')}の可視化要件を確認", f"2. 明示的アウトバウンド: {count_phrase(insights, 'outbound', ' / ')}で出口設計を確認", "3. Trusted Launch、Firewallメトリクス、Connection Monitorを運用Runbookへ反映"], PALE_BLUE, BLUE, S.OPEX_NOTE)

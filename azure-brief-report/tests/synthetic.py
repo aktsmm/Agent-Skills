@@ -74,6 +74,7 @@ def write_run(run_dir: Path, config: Config, as_of: str = "2026-12-08", collecte
             environments[environment.key].update({
                 "provenance": "recorded", "collectedAtUtc": collected_at, "window": window,
                 "categoryCollectedAtUtc": {name: collected_at for name in ("cost", *CATEGORIES)},
+                "advisorPages": {name: 1 for name in CATEGORIES},
                 "identitySha256": environment.identity_digest,
             })
     manifest = {

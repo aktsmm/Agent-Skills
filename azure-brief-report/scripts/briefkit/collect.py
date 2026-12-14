@@ -52,15 +52,30 @@ def archive_environment_raw(raw_dir: Path, environment_key: str) -> list[Path]:
     return existing
 
 
-def collect_advisor_pages(url: str, access_token: str) -> dict:
+def _extract_next_link(page: dict) -> str | None:
+    if "nextLink" not in page or page["nextLink"] is None:
+        return None
+    value = page["nextLink"]
+    if not isinstance(value, str) or not value.strip():
+        raise arm.ArmError("Advisor returned a malformed nextLink; refusing to treat pagination as complete.")
+    return value
+
+
+def collect_advisor_pages(url: str, access_token: str) -> tuple[dict, int]:
     first_page = arm.arm_request("GET", url, access_token)
-    recommendations = list(first_page.get("value", []))
-    next_link = first_page.get("nextLink")
+    if not isinstance(first_page, dict) or not isinstance(first_page.get("value"), list):
+        raise arm.ArmError("Advisor returned a page without a value list; refusing to treat it as zero recommendations.")
+    recommendations = list(first_page["value"])
+    pages = 1
+    next_link = _extract_next_link(first_page)
     while next_link:
         page = arm.arm_request("GET", next_link, access_token)
-        recommendations.extend(page.get("value", []))
-        next_link = page.get("nextLink")
-    return {"value": recommendations}
+        if not isinstance(page, dict) or not isinstance(page.get("value"), list):
+            raise arm.ArmError("Advisor returned a continuation page without a value list; refusing to use partial data.")
+        recommendations.extend(page["value"])
+        next_link = _extract_next_link(page)
+        pages += 1
+    return {"value": recommendations}, pages
 
 
 def collect_cost_pages(url: str, access_token: str, body: dict) -> tuple[dict, int]:
@@ -106,11 +121,14 @@ def collect_environment(
     category_times = {"cost": datetime.now(timezone.utc).isoformat()}
 
     advisor_status = {}
+    advisor_pages = {}
     for category in arm.ADVISOR_CATEGORIES:
         filter_expression = urllib.parse.quote(f"Category eq '{category}'", safe="")
         advisor_url = f"{base}/providers/Microsoft.Advisor/recommendations?api-version={arm.ADVISOR_API_VERSION}&$filter={filter_expression}"
-        write_json(raw_dir / advisor_name_for(category), collect_advisor_pages(advisor_url, token))
+        advisor_payload, pages = collect_advisor_pages(advisor_url, token)
+        write_json(raw_dir / advisor_name_for(category), advisor_payload)
         advisor_status[category] = "succeeded"
+        advisor_pages[category] = pages
         category_times[category] = datetime.now(timezone.utc).isoformat()
     return {
         "status": "succeeded",
@@ -122,4 +140,5 @@ def collect_environment(
         "cost": "succeeded",
         "costPages": cost_pages,
         "advisor": advisor_status,
+        "advisorPages": advisor_pages,
     }

@@ -117,7 +117,48 @@ def test_collect_environment_writes_cost_and_every_advisor_category(tmp_path: Pa
     monkeypatch.setattr(arm, "arm_request", fake_request)
     status = collect.collect_environment("az", environment, __import__("datetime").date(2026, 6, 1), __import__("datetime").date(2026, 12, 9), tmp_path, raw_cost_name("prod"), lambda category: raw_advisor_name("prod", category))
     assert status["status"] == "succeeded" and set(status["advisor"]) == set(arm.ADVISOR_CATEGORIES)
+    assert status["advisorPages"]["Cost"] == 2
     assert (tmp_path / raw_cost_name("prod")).exists()
     cost_file = json.loads((tmp_path / raw_advisor_name("prod", "Cost")).read_text(encoding="utf-8"))
     assert any(item["properties"]["shortDescription"]["problem"] == "second page" for item in cost_file["value"])
     assert sum("CostManagement" in url for _, url in calls) == 1
+
+
+def test_collect_advisor_pages_rejects_missing_value_on_first_page(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(arm, "arm_request", lambda method, url, token, body=None: {"nextLink": None})
+    with pytest.raises(arm.ArmError, match="value list"):
+        collect.collect_advisor_pages("https://example.invalid/advisor", "token")
+
+
+def test_collect_advisor_pages_rejects_missing_value_on_continuation_page(monkeypatch: pytest.MonkeyPatch) -> None:
+    pages = iter([
+        {"value": [{"properties": {"impact": "Low"}}], "nextLink": "https://example.invalid/advisor?page=2"},
+        {"error": "truncated"},
+    ])
+    monkeypatch.setattr(arm, "arm_request", lambda method, url, token, body=None: next(pages))
+    with pytest.raises(arm.ArmError, match="continuation page"):
+        collect.collect_advisor_pages("https://example.invalid/advisor", "token")
+
+
+@pytest.mark.parametrize("bad_payload", [{}, {"value": None}, {"value": "not-a-list"}])
+def test_parse_advisor_rejects_missing_or_invalid_value(bad_payload: dict) -> None:
+    with pytest.raises(RawDataError, match="value list"):
+        parse_advisor(bad_payload)
+
+
+@pytest.mark.parametrize("bad_next", [False, 0, [], {}, "", "   "])
+def test_collect_advisor_pages_rejects_malformed_next_link_on_first_page(monkeypatch: pytest.MonkeyPatch, bad_next) -> None:
+    monkeypatch.setattr(arm, "arm_request", lambda method, url, token, body=None: {"value": [], "nextLink": bad_next})
+    with pytest.raises(arm.ArmError, match="malformed nextLink"):
+        collect.collect_advisor_pages("https://example.invalid/advisor", "token")
+
+
+@pytest.mark.parametrize("bad_next", [False, 0, [], {}, ""])
+def test_collect_advisor_pages_rejects_malformed_next_link_on_continuation_page(monkeypatch: pytest.MonkeyPatch, bad_next) -> None:
+    pages = iter([
+        {"value": [], "nextLink": "https://example.invalid/advisor?page=2"},
+        {"value": [], "nextLink": bad_next},
+    ])
+    monkeypatch.setattr(arm, "arm_request", lambda method, url, token, body=None: next(pages))
+    with pytest.raises(arm.ArmError, match="malformed nextLink"):
+        collect.collect_advisor_pages("https://example.invalid/advisor", "token")

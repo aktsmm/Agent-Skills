@@ -16,7 +16,7 @@
 
 ## 数値
 
-- Advisor の推奨件数は取得時点の値。コスト削減見込額は Advisor の推定値で概算。最新は Azure Portal を正本とする。
+- Advisor の推奨件数は取得時点の値。全 4 カテゴリ（Operational Excellence を含む）のうち 0 件のカテゴリは「未取得」と混同しないよう「0件（推奨なし）」として明示する。コスト削減見込額は Advisor の推定値で概算。最新は Azure Portal を正本とする。
 - 予約インスタンス（RI）の推奨は、検索期間と期間の組み合わせごとに重複して返ることがある。件数は大きい方のグループ（`max_group`）で数える。
 - 通貨は取得データから決める。単一通貨でなければ生成しない。月途中の値は「実績」と「月末換算（参考値）」を分け、確定請求額と書かない。月初の数日は月末換算が不安定なので参考値と明記する。
 - 前月比は、前月確定値と同日に再取得した値で比べる。比較の基準と取得日を表示する。
@@ -27,7 +27,9 @@
 - 取得した実データに基づいて書く。「XX が N 件（Advisor 取得値）」のように数値を添える。
 - 原因は仮説と書く。「〜が原因です」ではなく「〜の可能性があります。確認を推奨します」。裏付けのない断定（「このリソースは不要です」）をしない。
 - 推奨アクションは「確認」「計画」「実施」の粒度が分かる動詞で書く。削除・変更の断定は避ける。
+- コスト削減候補や `change-notes.json` は削除実行ではなく「要確認」「親リソースから確認」「見直し候補」へ安全側に分類する。`Do Not Delete` タグ、削除ロック、Backup / Recovery Services vault、Activity Log Alerts、NetworkWatcher、managed resource group（AKS の `MC_*` 等）は削除候補にしない。
 - 利用中と確認されたリソースを、コストが高いだけで削除候補にしない。維持、SKU・容量の見直し、利用量の監視に留める。
+- 月途中の発生済みコスト（MTD）には削除済み・削除中・soft-delete 保持中（Backup vault の `scheduledPurgeTime` 待ち等）のリソース分も残る。現存リソースの削除状態と課金停止タイミングは別個に確認し、Cost Management の反映遅延を考慮した利用日別コストで削減効果を確かめる。裏付けが不十分なら削減額は未確認とする（顧客向け成果物には個別リソース名を書かず、サービス種別・状態・区分で表現する）。
 - 必要に応じて Well-Architected Framework の柱（Reliability / Security / Cost Optimization / Operational Excellence / Performance Efficiency）を添える。補助軸であり、実測値の代わりにしない。
 - 成果物に仮説を載せるときは `change-notes.json` の `caveat` で未確認の点を明記し、確認方法を `confirmations` に書く。
 

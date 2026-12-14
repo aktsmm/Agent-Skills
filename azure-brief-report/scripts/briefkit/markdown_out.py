@@ -8,6 +8,7 @@ from .change_notes import change_notes_markdown
 from .config import Config
 from .formatting import percentage
 from .model import Insights, service_change_hypothesis, service_trend_table
+from .summarize import advisor_category_validated
 from . import strings_ja as S
 
 CATEGORIES = ("Cost", "Security", "Reliability", "OpEx")
@@ -45,9 +46,25 @@ def render_markdown(config: Config, insights: Insights, report_date: date, chang
     advisor_rows = table_header("カテゴリ", labels, with_total)
     for category in CATEGORIES:
         advisors = [summary["advisor"][category] for summary in summaries]
-        cells = [f"{item['total']}件 (High {item['high']})" for item in advisors]
+        cells = [
+            "0件 (未検証・要再収集)"
+            if item["total"] == 0 and not advisor_category_validated(summary, category)
+            else f"{item['total']}件 (High {item['high']})"
+            for summary, item in zip(summaries, advisors)
+        ]
         if with_total:
-            cells.append(f"{sum(item['total'] for item in advisors)}件 (High {sum(item['high'] for item in advisors)})")
+            total_count = sum(item["total"] for item in advisors)
+            total_high = sum(item["high"] for item in advisors)
+            any_unverified_zero = any(
+                item["total"] == 0 and not advisor_category_validated(summary, category)
+                for summary, item in zip(summaries, advisors)
+            )
+            if total_count == 0 and any_unverified_zero:
+                cells.append("0件 (未検証・要再収集)")
+            elif any_unverified_zero:
+                cells.append(f"{total_count}件 (High {total_high}・一部未検証)")
+            else:
+                cells.append(f"{total_count}件 (High {total_high})")
         advisor_rows.append(table_line([category, *cells]))
 
     security_updates = insights.counter_total("updates")

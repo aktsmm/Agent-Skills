@@ -17,9 +17,9 @@ from .arm import ADVISOR_CATEGORIES
 from .config import Config
 from .dates import data_as_of
 from .forbidden_patterns import GUID_PATTERN, find_deliverable_hits
-from .paths import RAW_SUBDIRECTORY, artifact_names, raw_advisor_name, raw_cost_name
+from .paths import RAW_SUBDIRECTORY, SUMMARY_CATEGORY_NAMES, artifact_names, raw_advisor_name, raw_cost_name
 from .publish import sha256_file
-from .summarize import input_digests
+from .summarize import advisor_category_validated, input_digests
 
 MODES = ("full", "no-pdf", "replay")
 
@@ -114,6 +114,43 @@ def verify(config: Config, as_of: date, run_dir: Path, deliverables_dir: Path, m
             category_dates[key] = "missing" if set(stamps) != expected_categories else sorted({data_as_of(value, config).isoformat() for value in stamps.values()})
     category_dates_ok = all(value == [expected_date] for value in category_dates.values())
     identity_ok = replay and not recorded or all(env_summaries[key].get("identitySha256") == environment.identity_digest for key, environment in zip(keys, config.environments))
+    unverified_zeros: list[str] = []
+    if not replay:
+        manifest_envs = manifest.get("environments") or {}
+        raw_root = run_dir / RAW_SUBDIRECTORY
+        for key in keys:
+            manifest_env = manifest_envs.get(key) if isinstance(manifest_envs, dict) else None
+            env_advisor = (env_summaries.get(key) or {}).get("advisor")
+            for category in ADVISOR_CATEGORIES:
+                summary_cat = SUMMARY_CATEGORY_NAMES.get(category, category)
+                raw_path = raw_root / raw_advisor_name(key, category)
+                raw_count: int | None = None
+                if raw_path.exists():
+                    try:
+                        raw_payload = load_json(raw_path)
+                        if isinstance(raw_payload, list):
+                            raw_count = len(raw_payload)
+                        elif isinstance(raw_payload, dict) and isinstance(raw_payload.get("value"), list):
+                            raw_count = len(raw_payload["value"])
+                    except Exception:
+                        raw_count = None
+                cat_entry = env_advisor.get(summary_cat) if isinstance(env_advisor, dict) else None
+                summary_total = cat_entry.get("total") if isinstance(cat_entry, dict) else None
+                if raw_count is None or not isinstance(summary_total, int) or isinstance(summary_total, bool):
+                    unverified_zeros.append(f"{key}:{summary_cat}(malformed)")
+                elif raw_count != summary_total:
+                    unverified_zeros.append(f"{key}:{summary_cat}(count-mismatch)")
+                elif raw_count == 0 and not advisor_category_validated(manifest_env or {}, summary_cat):
+                    unverified_zeros.append(f"{key}:{summary_cat}")
+
+    advisor_zero_note = ""
+    if not replay and unverified_zeros:
+        parts = []
+        if any("(count-mismatch)" in item or "(malformed)" in item for item in unverified_zeros):
+            parts.append("Raw/summary Advisor count mismatch or malformed data: re-run analyze_azure_usage.py and build_report.py (or recollect if raw is corrupt).")
+        if any(not item.endswith(")") for item in unverified_zeros):
+            parts.append("An empty Advisor category lacks strict collection proof (advisorPages): recollect the affected environment (same day) or the full run before distribution.")
+        advisor_zero_note = " ".join(parts)
 
     checks = [
         check("environment-status", all(value == "succeeded" for value in environment_statuses.values()), environment_statuses, {key: "succeeded" for key in keys}),
@@ -124,6 +161,7 @@ def verify(config: Config, as_of: date, run_dir: Path, deliverables_dir: Path, m
         check("environment-identity", identity_ok, identity_ok, True, "" if identity_ok else "The tenant or subscription in the config differs from the one the data was collected from."),
         check("collected-date-consistency", True if replay and not recorded else set(collected_dates.values()) <= {expected_date}, "unknown (legacy)" if not recorded else collected_dates, expected_date),
         check("category-date-consistency", True if replay and not recorded else category_dates_ok, "unknown (legacy)" if not recorded else category_dates, [expected_date], "Every cost and Advisor category must be collected on the data-as-of date."),
+        check("advisor-zero-verified", True if replay else not unverified_zeros, "skipped (replay)" if replay else unverified_zeros, [], advisor_zero_note),
         check("window-consistency", True if replay and not recorded else len(set(windows.values())) == 1, "unknown (legacy)" if not recorded else windows, "one identical window"),
         check("currency-single", len(currencies) == 1, currencies, "exactly one currency"),
         check("markdown-data-date", expected_date in markdown, expected_date in markdown, True),

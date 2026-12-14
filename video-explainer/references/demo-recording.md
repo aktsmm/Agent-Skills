@@ -49,4 +49,5 @@ python "$S/scripts/clip_sheet.py" "$W/clips/*.mp4" --out "$W/sheets" [--warn-mb 
 - Whole-environment diagrams and consoles can show other projects' names: crop to the scope the video is about.
 - Files handed over by others can be mislabeled (two captures had swapped names): decide by viewing each image, not by file name, and record the mismatch.
 - Use only screens whose visible state supports the narration; do not claim "all commands succeeded" over a screen showing a refused command.
+- Pair narrow or smaller real captures (e.g. an opened email pane) side-by-side with a companion screen instead of stretching them full-width. When combining captures from separate runs, blur any summary count in the secondary screen that disagrees with the primary run's numbers, and explain masked personal sender fields as the mechanism ("connected user account, masked") instead of leaving an unexplained blur.
 - **Zoom motion**: push into the part the narration is about with the `zoomFrame` helper in `engine-guide.md`; hold still on the part the viewer must read. `focus()` rectangles assume the unzoomed layout, so drop them on zoomed screens.

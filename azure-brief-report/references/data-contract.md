@@ -38,7 +38,8 @@ Advisor カテゴリの対応:
     "prod": {"status": "succeeded", "provenance": "recorded", "collectedAtUtc": "...",
              "categoryCollectedAtUtc": {"cost": "...", "Cost": "...", "Security": "...", "...": "..."},
              "window": {"from": "2026-06-01", "toExclusive": "2026-12-08"},
-             "cost": "succeeded", "costPages": 1, "advisor": {"Cost": "succeeded", "...": "..."}}
+             "cost": "succeeded", "costPages": 1, "advisor": {"Cost": "succeeded", "...": "..."},
+             "advisorPages": {"Cost": 1, "Security": 1, "HighAvailability": 1, "OperationalExcellence": 1}}
   }
 }
 ```

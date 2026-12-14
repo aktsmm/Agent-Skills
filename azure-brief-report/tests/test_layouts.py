@@ -112,3 +112,70 @@ def test_other_high_row_shows_on_the_priority_slide_when_enabled(tmp_path: Path)
     build_presentation(config, insights, AS_OF, None, output)
     presentation = Presentation(str(output))
     assert "Unmapped critical finding" in " ".join(slide_texts(presentation.slides[-1]))
+
+
+def test_zero_recommendation_category_renders_explicit_empty_row(tmp_path: Path) -> None:
+    config = make_config(("a", "b"))
+    run_dir = write_run(tmp_path / "run", config)
+    opex_path = run_dir / "raw" / "advisor-a-opex.json"
+    opex_path.write_text(json.dumps({"value": []}), encoding="utf-8")
+    summary = build_summary(run_dir, config)
+    insights = build_insights(summary, config, DATA_AS_OF, load_ruleset(config))
+    output = tmp_path / "deck.pptx"
+    build_presentation(config, insights, AS_OF, None, output)
+    presentation = Presentation(str(output))
+    opex_slides = [slide for slide in presentation.slides if slide_texts(slide) and "オペレーショナルエクセレンス" in slide_texts(slide)[0]]
+    assert len(opex_slides) == 1
+    tables = [
+        [[cell.text.strip() for cell in row.cells] for row in shape.table.rows]
+        for shape in opex_slides[0].shapes
+        if shape.has_table
+    ]
+    assert len(tables) == 2
+    assert tables[0][1] == ["推奨なし（取得済み）", "0件", "0件"]
+    assert len(tables[1]) >= 2
+    assert any(row[1].endswith("件") and row[1] != "0件" for row in tables[1][1:])
+    assert all(row[0] not in {"推奨なし（取得済み）", "推奨なし（未検証・要再収集）"} for row in tables[1][1:])
+
+
+def test_zero_recommendation_reused_run_without_advisor_pages_marks_unverified(tmp_path: Path) -> None:
+    config = make_config(("a",))
+    run_dir = write_run(tmp_path / "run", config)
+    manifest_path = run_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["environments"]["a"].pop("advisorPages", None)
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    (run_dir / "raw" / "advisor-a-opex.json").write_text(json.dumps({"value": []}), encoding="utf-8")
+    summary = build_summary(run_dir, config)
+    insights = build_insights(summary, config, DATA_AS_OF, load_ruleset(config))
+    output = tmp_path / "deck.pptx"
+    build_presentation(config, insights, AS_OF, None, output)
+    presentation = Presentation(str(output))
+    opex_slides = [slide for slide in presentation.slides if slide_texts(slide) and "オペレーショナルエクセレンス" in slide_texts(slide)[0]]
+    assert len(opex_slides) == 1
+    tables = [
+        [[cell.text.strip() for cell in row.cells] for row in shape.table.rows]
+        for shape in opex_slides[0].shapes
+        if shape.has_table
+    ]
+    assert tables[0][1] == ["推奨なし（未検証・要再収集）", "0件", "0件"]
+
+
+def test_unverified_zero_cost_suppresses_no_candidate_claim(tmp_path: Path) -> None:
+    config = make_config(("a",))
+    run_dir = write_run(tmp_path / "run", config)
+    manifest_path = run_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["environments"]["a"].pop("advisorPages", None)
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    (run_dir / "raw" / "advisor-a-cost.json").write_text(json.dumps({"value": []}), encoding="utf-8")
+    summary = build_summary(run_dir, config)
+    insights = build_insights(summary, config, DATA_AS_OF, load_ruleset(config))
+    output = tmp_path / "deck.pptx"
+    build_presentation(config, insights, AS_OF, None, output)
+    presentation = Presentation(str(output))
+    cost_slides = [slide for slide in presentation.slides if slide_texts(slide) and "コスト最適化" in slide_texts(slide)[0]]
+    assert len(cost_slides) == 1
+    body = " ".join(slide_texts(cost_slides[0]))
+    assert "現時点では停止・サイズ変更候補なし" not in body
+    assert "再収集後に確認" in body

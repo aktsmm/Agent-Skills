@@ -119,8 +119,25 @@ def parse_cost(payload: dict) -> dict:
     }
 
 
+RAW_ADVISOR_CATEGORY = {SUMMARY_CATEGORY_NAMES.get(c, c): c for c in ADVISOR_CATEGORIES}
+
+
+def advisor_category_validated(env_summary: dict, summary_category: str) -> bool:
+    advisor_pages = env_summary.get("advisorPages")
+    raw_category = RAW_ADVISOR_CATEGORY.get(summary_category, summary_category)
+    if not isinstance(advisor_pages, dict):
+        return False
+    pages = advisor_pages.get(raw_category)
+    return isinstance(pages, int) and not isinstance(pages, bool) and pages >= 1
+
+
 def parse_advisor(payload: dict | list) -> dict:
-    items = payload if isinstance(payload, list) else payload.get("value", [])
+    if isinstance(payload, list):
+        items = payload
+    elif isinstance(payload, dict) and isinstance(payload.get("value"), list):
+        items = payload["value"]
+    else:
+        raise RawDataError("Advisor payload has no valid value list; refusing to treat it as zero recommendations.")
     impacts: dict[str, int] = defaultdict(int)
     groups: dict[str, list[dict]] = defaultdict(list)
     for item in items:
@@ -176,6 +193,7 @@ def build_summary(run_dir: Path, config: Config) -> dict:
             "window": status.get("window") or manifest["collectionWindow"],
             "collectedAtUtc": status.get("collectedAtUtc") or manifest["collectedAtUtc"],
             "categoryCollectedAtUtc": status.get("categoryCollectedAtUtc"),
+            "advisorPages": status.get("advisorPages"),
             "identitySha256": status.get("identitySha256"),
             "provenance": "recorded" if recorded else "legacy",
         }

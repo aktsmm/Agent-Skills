@@ -127,3 +127,71 @@ def test_verify_rejects_customer_specific_forbidden_terms_without_echoing_them(t
     result = verify(config, AS_OF, run_dir, deliverables)
     assert "customer-safe" in [item["name"] for item in result["checks"] if not item["pass"]]
     assert "ZZ-Internal-Marker" not in json.dumps(result) and "ZZ-Internal-Marker" not in (deliverables / "validation" / "verify-brief-report.json").read_text(encoding="utf-8")
+
+
+def test_unverified_zero_advisor_blocks_distribution_and_marks_markdown(tmp_path: Path) -> None:
+    config = make_config(("a",))
+    run_dir = write_run(tmp_path / "run", config)
+    manifest_path = run_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["environments"]["a"].pop("advisorPages", None)
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    (run_dir / "raw" / "advisor-a-opex.json").write_text(json.dumps({"value": []}), encoding="utf-8")
+    summary = build_summary(run_dir, config)
+    (run_dir / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+    insights = build_insights(summary, config, DATA_AS_OF, load_ruleset(config))
+    markdown = render_markdown(config, insights, AS_OF, None)
+    assert "| OpEx | 0件 (未検証・要再収集) |" in markdown
+    deliverables = make_deliverables(tmp_path, config, summary, run_dir)
+    full_result = verify(config, AS_OF, run_dir, deliverables, mode="full")
+    assert full_result["status"] == "FAIL"
+    assert "advisor-zero-verified" in [item["name"] for item in full_result["checks"] if not item["pass"]]
+    replay_result = verify(config, AS_OF, run_dir, deliverables, mode="replay")
+    assert replay_result["status"] == "REPLAY_PASS"
+
+
+def test_verify_reads_advisor_pages_from_manifest_not_tampered_summary(tmp_path: Path) -> None:
+    config = make_config(("a",))
+    run_dir = write_run(tmp_path / "run", config)
+    manifest_path = run_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["environments"]["a"].pop("advisorPages", None)
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    (run_dir / "raw" / "advisor-a-opex.json").write_text(json.dumps({"value": []}), encoding="utf-8")
+    summary = build_summary(run_dir, config)
+    # Tamper derived summary to falsely claim advisorPages proof while manifest has none
+    summary["environments"]["a"]["advisorPages"] = {"OperationalExcellence": 1}
+    (run_dir / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+    deliverables = make_deliverables(tmp_path, config, summary, run_dir)
+    result = verify(config, AS_OF, run_dir, deliverables, mode="full")
+    assert result["status"] == "FAIL"
+    assert "advisor-zero-verified" in [item["name"] for item in result["checks"] if not item["pass"]]
+
+
+def test_mixed_verified_and_unverified_zero_marks_partial_total(tmp_path: Path) -> None:
+    config = make_config(("a", "b"))
+    run_dir = write_run(tmp_path / "run", config)
+    manifest_path = run_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["environments"]["a"].pop("advisorPages", None)
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    (run_dir / "raw" / "advisor-a-cost.json").write_text(json.dumps({"value": []}), encoding="utf-8")
+    summary = build_summary(run_dir, config)
+    insights = build_insights(summary, config, DATA_AS_OF, load_ruleset(config))
+    markdown = render_markdown(config, insights, AS_OF, None)
+    assert "0件 (未検証・要再収集)" in markdown
+    assert "一部未検証)" in markdown
+
+
+def test_verify_rejects_raw_vs_summary_advisor_count_mismatch(tmp_path: Path) -> None:
+    config = make_config(("a",))
+    run_dir = write_run(tmp_path / "run", config)
+    summary = build_summary(run_dir, config)
+    # Tamper derived summary to report 0 even though raw advisor-a-opex.json is non-empty and manifest has advisorPages=1
+    summary["environments"]["a"]["advisor"]["OpEx"]["total"] = 0
+    summary["environments"]["a"]["advisor"]["OpEx"]["groups"] = []
+    (run_dir / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+    deliverables = make_deliverables(tmp_path, config, summary, run_dir)
+    result = verify(config, AS_OF, run_dir, deliverables, mode="full")
+    assert result["status"] == "FAIL"
+    assert "advisor-zero-verified" in [item["name"] for item in result["checks"] if not item["pass"]]
