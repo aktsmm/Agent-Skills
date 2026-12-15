@@ -43,7 +43,7 @@ metadata:
 - URL: ステータス確認と本文照合。パス・ファイル名は `Test-Path` / `Get-ChildItem`。コマンド例は `Get-Command`、`--version`、安全な read-only 実行
 - Microsoft / Azure / Microsoft 365: 公式 Docs と公式コードサンプル。GitHub 関連: GitHub Docs、リポジトリ metadata、README、Releases。一般 Web: 公式ドキュメント・公式ブログ・公式リリースノート
 
-製品名・ブランド名・ポータル名・ロール名は現行の正式名称かを確認する。rename や `classic` / `new` が見えたら overview / what-is / product page を追加で確認する。
+製品名・ブランド名・ポータル名・ロール名は現行の正式名称かを確認する。rename や `classic` / `new` が見えたら overview / what-is / product page を追加で確認する。発表直後の Preview 機能で将来計画・対象拡大・内部仕組みの不在を判定するときは、公式 Docs 概要だけで「予定なし」と断定せず、リリース告知や公式発表ブログまで追加確認し、現行仕様（Docs）と将来計画（公式ブログ）を分けて判定する。
 
 ### Phase 3: 判定と報告
 
