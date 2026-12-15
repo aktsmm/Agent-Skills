@@ -22,8 +22,14 @@ gates, state transitions or provenance checks automatically.
    Review title/body/end credits, actual audio, mouth/blink poses and timing
    before launching the remaining episodes. Compare a reduced-size sequence of
    adjacent frames for repeated layouts, tiny code and competing avatar motion.
-   For local review, offer chapter jumps and labeled versions when useful.
-   Test the first and last jump against actual playback after a rebuild.
+   For local review, label variants and test the first and last chapter jumps
+   in playback after rebuilding. Switch visual variants at the same playhead
+   using identical audio. Flag omitted layers and show the final composition
+   with the intended avatar and captions before approving the layout.
+6. Compare speech rates on the same excerpt, matching by cue when durations
+   differ. Record the chosen rate and affected lines. For explanation-only
+   changes, retime just those lines once from the baseline, keep thinking
+   holds fixed and verify both durations at normal player speed.
 
 ## Validate the Media, Not Just Metadata
 
@@ -37,7 +43,7 @@ gates, state transitions or provenance checks automatically.
 - Use a common presentation timeline for video, padded audio, captions and avatar
   motion. Verify a suspected concat/encoder cause with a bounded reproduction
   before asserting it; a plausible explanation is not a proven fix. After a
-  reading fix, rebuild dependent timing, lip sync, captions and chapter links.
+  reading or pace change, rebuild dependent timing, lip sync, captions and chapter links.
   Compare affected audio windows decoded from the final mix with corrected
   source clips, then listen for the intended words. When sample counts agree
   but track ends differ, inspect timestamps after resampling and padding.
