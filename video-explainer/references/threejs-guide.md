@@ -10,17 +10,21 @@ Use `assets/template_engine_3d.html` (prepared with `scripts/setup_3d.mjs`) when
 | **3D motion** | Concept intros, architecture flythroughs, launch/showcase explainers where spatial depth and camera motion carry the story | `assets/template_engine_3d.html` |
 | **Hybrid** | Opening hero + architecture overview in 3D, paired with flat 2D scenes for numbers, tables, or zoomed screenshots | `assets/template_engine_3d.html` (omit `draw3d` on 2D scenes) |
 
-### Built-in 3D Look Presets (`const LOOK = ...`)
+### Built-in 3D Look Presets (`const LOOK = ...`) & FX Tiers (`const FX = ...`)
 
-- **`'dark-neon'`**: Deep space navy (`#060B19`), glowing nodes, emissive rim light, frosted dark caption cards. Best for AI, security, cloud infrastructure, and developer topics.
-- **`'clean-studio'`**: Bright studio background (`#F4F7FB`), matte layered plates and cards, crisp navy typography. Best for business workflows, executive overviews, and architecture decks.
+- **Look (`LOOK`)**:
+  - **`'dark-neon'`**: Deep space navy (`#060B19`), glowing nodes, emissive rim light, frosted dark caption cards. Best for AI, security, cloud infrastructure, and developer topics.
+  - **`'clean-studio'`**: Bright studio background (`#F4F7FB`), matte layered plates and cards, crisp navy typography. Best for business workflows, executive overviews, and architecture decks.
+- **FX Tier (`FX`)**:
+  - **`'standard'` (default, fast)**: Smooth 3D `TubeGeometry` links, lit 3D nodes, and leader-line HUD callouts with minimal render overhead.
+  - **`'rich'` (showcase quality)**: Adds screen bloom glow (`dark-neon`), inline Fresnel holographic rim shaders, pulsing ground rings, floating ambient space dust (`ambientParticles3d`), and radial backdrop vignette. Heavy post-effects are **automatically skipped during `check` and `render.mjs mp4 --draft`** so iteration stays fast.
 
 ## 2. Setup in Step 4
 
 Run `setup_3d.mjs` once per work folder. It verifies Three.js `r170` against its pinned SHA-256, writes `<work_dir>/vendor/three.global.js` + `THREE-LICENSE.txt` (works both via `render.mjs` HTTP server and `file://` double-click), and copies `template_engine_3d.html`:
 
 ```bash
-node "$S/scripts/setup_3d.mjs" "$W" --html "$W/{slug}.html" --preset dark-neon
+node "$S/scripts/setup_3d.mjs" "$W" --html "$W/{slug}.html" --preset dark-neon --fx standard   # or --fx rich
 python3 "$S/scripts/check_env.py" --lang ja --mode 3d
 ```
 
@@ -60,9 +64,11 @@ Great 3D explainers come from **camera choreography + spatial metaphor**, not sp
 | `camTiltUp(st.camera, t, startSec, dur, { from, to, target })` | Reveal layers by tilting from top-down into 3D perspective |
 | `stageFloor(st, { y, size, divisions })` | Look-matched perspective grid floor |
 | `plate3d(st, { x, y, z, w, h, d, color, rise, opacity })` | Floating translucent tier plate with wireframe edge |
-| `node3d(st, { pos:[x,y,z], size, color, shape:'box'\|'octa'\|'sphere'\|'cylinder', glow, scale, t })` | Lit 3D node with subtle deterministic hover |
-| `flowLink3d(st, { from, to, arc, color, progress, packets, speed, t })` | Curved 3D link with glowing data packets moving along the curve |
+| `node3d(st, { pos:[x,y,z], size, color, shape:'box'\|'octa'\|'sphere'\|'cylinder', glow, scale, t })` | Lit 3D node (adds Fresnel rim & ground pulse ring when `FX === 'rich'`) |
+| `flowLink3d(st, { from, to, arc, radius, color, progress, packets, speed, t })` | Curved 3D `TubeGeometry` pipe with glowing data packets + halo |
+| `ambientParticles3d(st, t, { count, spread, seed, force })` | Deterministic floating dust particles (automatic in `FX === 'rich'`; disable per scene with `particles: false`) |
 | `st.project(x, y, z)` | Returns `{ x, y, z, visible }` in `1920x1080` 2D coordinates for crisp HUD labels |
+| `callout3d(ctx, st, [x,y,z], [bx,by], label, { sub, color, progress })` | Projects `[x,y,z]` and draws target ring + animated 2-segment leader line + safe-area-clamped HUD card |
 
 ## 6. Fast 15 fps Draft Preview -> 24 fps Final Cut
 

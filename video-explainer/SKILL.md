@@ -38,14 +38,14 @@ request
 | File | Role |
 |---|---|
 | `assets/template_engine.html` | 2D Canvas editor/engine (24 fps default). Edit only `VIDEO`, `C`, `SCENES`. Includes playback, timing, SRT/VTT/TXT, WebCodecs MP4 export (`VIDEO.uiLang: 'ja'` for Japanese UI) |
-| `assets/template_engine_3d.html` | 3D & Hybrid editor/engine (Three.js stage + 2D HUD, `LOOK`: `'dark-neon'`\|`'clean-studio'`, camera & flow helpers) |
+| `assets/template_engine_3d.html` | 3D & Hybrid editor/engine (`LOOK`: `'dark-neon'`\|`'clean-studio'`, `FX`: `'standard'`\|`'rich'`, `callout3d`, camera & tube-flow helpers) |
 | `assets/readings.ja.tsv`, `readings.en.tsv` | Pronunciation fixes for TTS only (auto-picked by `VIDEO.lang`); project extras in `readings_extra.tsv`. `assets/risky.ja.tsv` lists multi-reading kanji |
 | `scripts/check_env.py` | Checks python/numpy/ffmpeg/node/Playwright/browser/WebGL (`--mode 3d\|hybrid`)/TTS deps |
-| `scripts/setup_3d.mjs` | Prepares `<work_dir>/vendor/three.global.js` (Three.js r170, SHA-256 verified) + copies `template_engine_3d.html` |
-| `scripts/render.mjs` | `check`, `still`, `sheet`, `mp4` (`--draft` = fast 15 fps 960x540; default 24 fps 1080p) |
+| `scripts/setup_3d.mjs` | Prepares `<work_dir>/vendor/three.global.js` (Three.js r170, SHA-256 verified) + copies `template_engine_3d.html` (`--fx standard\|rich`) |
+| `scripts/render.mjs` | `check` (errors, safe area, text overlap, blank 3D), `still`, `sheet`, `mp4` (`--draft` = fast 15 fps 960x540, skips rich FX; default 24 fps 1080p) |
 | `scripts/narration.py` | `prepare`, `synth` (per-line TTS), `split` (external batch audio), `fit` |
-| `scripts/mix.py` | silent MP4 + narration WAVs + BGM (`auto`=`pop`, `pad`, `tech`, `none`, or file) -> MP4 + SRT |
-| `scripts/bgm_styles.py` | Synthesized BGM loops for `mix.py --bgm pop\|tech` |
+| `scripts/mix.py` | silent MP4 + narration WAVs + BGM + motion-synced UI SFX (`--sfx auto\|off`) -> MP4 + SRT |
+| `scripts/bgm_styles.py` | Synthesized BGM loops (`pop`\|`tech`) and procedural UI SFX (`whoosh`/`pop`/`chime`/`tick`/`riser`) |
 | `scripts/review_narration.py` | Pronunciation review: risky words per line, optional ASR check, `listen.wav` |
 | `scripts/icons.py` | `import` (user set), `extract` (pptx), `fetch` (web/product icon), `sheet`, `embed` (refuses empty SVGs) |
 | `scripts/clip_sheet.py` | Contact sheets of demo recordings (pattern C) |
@@ -82,7 +82,7 @@ Default to A. "Monthly/brief" -> B. Recording files or real-product screenshots 
 1. **Source**: files, pasted text, URLs, or a topic to research (sole source of facts).
 2. **Audience and goal**: who watches, what they should understand/do afterwards.
 3. **Length / count**: default one video of 1.5-3 minutes; split longer topics.
-4. **Visual mode, look & tone**: **2D diagram** (default, dense info/tables/screens), **Hybrid** (3D Three.js key scenes + 2D detail), or **3D motion** (Three.js throughout). For 3D/Hybrid pick look: **Dark Neon** or **Clean Studio**. Tone defaults to calm, professional and positive (`references/storyboard.md`).
+4. **Visual mode, look, FX & tone**: **2D diagram** (default, fastest), **Hybrid** (3D key scenes + 2D detail), or **3D motion** (Three.js throughout). For 3D/Hybrid pick look (**Dark Neon** or **Clean Studio**) and FX tier (**`standard`** fast default, or **`rich`** bloom/Fresnel/dust; `--draft` auto-skips heavy FX). Tone defaults to calm, professional and positive (`references/storyboard.md`).
 5. **Language, voice, pace, BGM**: default = request language; pick from available TTS backends (`edge` free default, `openai`, `azure` incl. DragonHD, `voicevox` local; `references/tts-backends.md`); pace `normal` (0.88x; `slow` 0.80x, `fast` 1.0x); BGM `pop` (`pad`, `tech`, or file).
 6. **Visibility**: default = customer/public-safe (no confidential data, private personal data, or unverified claims about people).
 7. **Checkpoints**: where to pause for approval (default: storyboard only, then build through to MP4).
@@ -124,9 +124,9 @@ Create `$W/{slug}_brief.md` from [references/production-brief.md](references/pro
 
 ### Step 4: Build the HTML
 
-1. **2D mode**: `cp assets/template_engine.html $W/{slug}.html`. **3D / Hybrid mode**: `node "$S/scripts/setup_3d.mjs" "$W" --html "$W/{slug}.html" --preset dark-neon` (or `--preset clean-studio`; also run `check_env.py --mode 3d`).
-2. Edit per [references/engine-guide.md](references/engine-guide.md) (and [references/threejs-guide.md](references/threejs-guide.md) for 3D): `VIDEO` (title, **unique slug with date**, `lang`, `uiLang`, `fps: 24`), `C`, `SCENES`. Do not touch section 2 (engine). In 3D scenes, compute everything as a pure function of `t` and `L(i)` (no `THREE.Clock` or `Math.random()`; use `rng(seed)`) and keep text/icons in the 2D HUD via `st.project(x,y,z)`.
-3. Copy narration verbatim from the storyboard. Anchor captions and animation to narration lines: `at: 'L0'`, `L(i)`, so timing survives the later fit to audio.
+1. **2D mode**: `cp assets/template_engine.html $W/{slug}.html`. **3D / Hybrid mode**: `node "$S/scripts/setup_3d.mjs" "$W" --html "$W/{slug}.html" --preset dark-neon --fx standard` (use `--preset clean-studio` or `--fx rich` as chosen; run `check_env.py --mode 3d`).
+2. Edit per [references/engine-guide.md](references/engine-guide.md) (and [references/threejs-guide.md](references/threejs-guide.md) for 3D): `VIDEO` (title, **unique slug with date**, `lang`, `uiLang`, `fps: 24`), `C`, `SCENES`. Do not touch section 2 (engine). In 3D scenes, compute everything purely from `t`, `L(i)`, and `rng(seed)` (never `THREE.Clock` or `Math.random()`) and keep labels/icons crisp via `callout3d()` / `st.project()`.
+3. Copy narration verbatim from storyboard; anchor captions, motion (`spring`, `countUp`), and optional `sfx` cues to `L(i)`.
 4. Remove the sample scenes and the word "Sample".
 5. **Logos/icons (use official ones actively)**: give every named product/service/company its real logo/icon from [references/icons.md](references/icons.md) (user set, vendor set, product page icon; record license notes). Generic `icon()` is only for abstract concepts (approve, person, search), never a named product. Try every source in order before falling back and report any fallbacks. Check sheet; `icons.py embed`; draw with `oi(ctx, 'id', cx, cy, size)`.
 6. **Date**: use user's local date for `VIDEO.slug` suffix and `VIDEO.date`; end with "as of {date}".
@@ -141,7 +141,7 @@ node "$S/scripts/render.mjs" still "$W/{slug}.html" --t 12.5 --out "$W/f.png" # 
 # optional fast motion preview (960x540 @ 15 fps): node "$S/scripts/render.mjs" mp4 "$W/{slug}.html" --draft --out "$W/draft.mp4"
 ```
 
-`check` renders every 0.1 s and reports render errors, NaN, safe-area text overflow, blank 3D WebGL stages, and narration overruns. Open `sheet.png` with the image viewer to inspect layout, text readability, and 3D framing. For zoomed screenshots also render `still` frames at each zoom keyframe time. If "motion preview" is a checkpoint, hand `sheet.png` (and `draft.mp4` for 3D motion) to the user and wait.
+`check` renders every 0.1 s and reports render errors, NaN, safe-area overflow, same-scene text overlaps, blank 3D WebGL stages, and narration overruns. Open `sheet.png` to inspect layout, readability, and 3D framing; for zoomed screenshots also render `still` frames at each zoom keyframe. If "motion preview" is a checkpoint, hand `sheet.png` (and `draft.mp4` for 3D) to the user and wait.
 
 ### Step 6: Narration (fit timing to real audio)
 
@@ -174,13 +174,12 @@ node "$S/scripts/render.mjs" mp4 "$W/{slug}.html" --out "$W/{slug}.mp4"      # 1
 
 Rendering takes roughly 1-1.8x the video length at 24 fps (more with 3D or embedded recordings). Run long renders in the background. If the toolchain is unavailable, give the user the HTML: open in current Chrome/Edge and press "Export MP4 (silent)".
 
-### Step 8: Mix BGM and finish
+### Step 8: Mix BGM, SFX and finish
 
 ```bash
-python "$S/scripts/mix.py" --video "$W/{slug}.mp4" --placement "$W/narr/placement.json" --out "$W/{Title}_YYYYMMDD.mp4" [--bgm auto|pad|pop|tech|none|file.mp3] [--lang en]
+python "$S/scripts/mix.py" --video "$W/{slug}.mp4" --placement "$W/narr/placement.json" --out "$W/{Title}_YYYYMMDD.mp4"
 ```
-
-Default BGM (`auto`) is the bright synthesized `pop` loop (no copyright concerns); `pad` is a calm pad that can feel sleepy and `tech` is driving (ask in the brief if the tone should differ); a user-supplied file is allowed (user holds the rights; never fetch commercial music). BGM ducks 8 dB under speech, final mix -16 LUFS, SRT written next to the MP4 (long lines are split into cues).
+Optional flags: `--bgm auto|pad|pop|tech|none|file.mp3`, `--sfx auto|off` (default `auto` mixes subtle transition/accent UI SFX), `--lang en`. Default BGM (`auto` = synthesized `pop`) has no copyright concerns (`pad` calm, `tech` driving, or user-owned file; never fetch commercial music). BGM ducks 8 dB under speech, final mix -16 LUFS, SRT written alongside.
 
 ### Step 9: Verify and deliver
 

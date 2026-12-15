@@ -2,7 +2,7 @@
 """Mix narration (per-line WAVs) and background music into a silent MP4, and write an SRT subtitle file.
 
   python mix.py --video video.mp4 --placement narr/placement.json --out "Title_20261124.mp4"
-                [--bgm auto|pad|pop|tech|none|music.mp3] [--duck-db 8] [--bgm-db -30] [--lufs -16] [--split-mb 190] [--lang en]
+                [--bgm auto|pad|pop|tech|none|music.mp3] [--sfx auto|off] [--sfx-db -24] [--duck-db 8] [--bgm-db -30] [--lufs -16] [--split-mb 190] [--lang en]
 
 - Narration is placed at the start times in placement.json (written by narration.py fit).
 - BGM: `auto` (default) = `pop` = bright 120 BPM; `pad` = soft synthesized pad (92 BPM, calm, can feel sleepy); `tech` = driving 128 BPM (all generated, no copyright concerns). Pass a file to loop/cut it instead (you must hold the rights).
@@ -167,6 +167,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--video', required=True); ap.add_argument('--placement', required=True); ap.add_argument('--out', required=True)
     ap.add_argument('--bgm', default='auto'); ap.add_argument('--bgm-db', type=float, default=-30.0, help='BGM level where there is no narration (RMS dBFS)')
+    ap.add_argument('--sfx', choices=('auto', 'off'), default='auto', help='subtle motion-synced UI sound effects (whoosh/pop/chime/tick/riser)')
+    ap.add_argument('--sfx-db', type=float, default=-24.0, help='peak dBFS for gain=1.0 SFX cues'); ap.add_argument('--timing', help='optional timing.json fallback for SFX cues')
     ap.add_argument('--duck-db', type=float, default=8.0, help='extra BGM reduction under narration (dB)'); ap.add_argument('--voice-db', type=float, default=-20.0)
     ap.add_argument('--lufs', type=float, default=-16.0); ap.add_argument('--srt'); ap.add_argument('--split-mb', type=float, default=0, help='split the result into parts if larger than this many MB')
     ap.add_argument('--lang', help='subtitle wrapping language (default: from narr/manifest.json, else en)')
@@ -238,7 +240,31 @@ def main():
         fade_out = np.clip((n - np.arange(n)) / (4.0 * SR), 0, 1)
         bgm *= (env * fade_in * fade_out)[:, None]
 
-    mix = bgm + voice[:, None]
+    sfx_bus = np.zeros((n, 2), np.float32)
+    sfx_count = 0
+    if a.sfx != 'off':
+        import bgm_styles
+        sfx_cues = pl.get('sfx')
+        if sfx_cues is None and a.timing and os.path.exists(a.timing):
+            sfx_cues = json.load(open(a.timing, encoding='utf-8')).get('sfx')
+        if sfx_cues is None and pl.get('scenes'):
+            sfx_cues = [{'t': sc['start'], 'kind': 'whoosh', 'gain': 0.75} for sc in pl['scenes'][1:]]
+        cache_sfx = {}
+        base_amp = 10 ** (a.sfx_db / 20)
+        for ev in (sfx_cues or []):
+            kind = str(ev.get('kind') or 'pop')
+            if kind not in cache_sfx:
+                cache_sfx[kind] = bgm_styles.sfx(kind)
+            wv = cache_sfx[kind]
+            s = int(round(float(ev.get('t', 0.0)) * SR))
+            if s < 0 or s >= n:
+                continue
+            e = min(n, s + len(wv))
+            gain = max(0.0, min(2.0, float(ev.get('gain', 1.0))))
+            sfx_bus[s:e] += wv[:e - s] * (base_amp * gain)
+            sfx_count += 1
+
+    mix = bgm + sfx_bus + voice[:, None]
     tmp = os.path.splitext(a.out)[0] + '.__mix.wav'
     write_wav(tmp, mix * 0.7)
     af = f'loudnorm=I={a.lufs}:TP=-1.5:LRA=11,aresample={SR}'
@@ -259,6 +285,8 @@ def main():
 
     info = media_info(a.out)
     print(f"Wrote MP4 with audio: {a.out} ({info.get('duration', 0):.1f} s, {info.get('size_mb', 0):.1f} MB)")
+    if sfx_count:
+        print(f'SFX cues mixed: {sfx_count} (--sfx off to disable)')
     print(f'Subtitles: {srt}')
     print(f"video: {info.get('vcodec')} {info.get('width')}x{info.get('height')} {info.get('fps')}fps | audio: {info.get('acodec')} {info.get('sample_rate')} Hz {info.get('channels')}")
     if a.split_mb and info.get('size_mb', 0) > a.split_mb:

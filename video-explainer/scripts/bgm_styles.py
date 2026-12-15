@@ -130,11 +130,66 @@ def loop(style):
     return _build(style)
 
 
+SFX_KINDS = ('whoosh', 'pop', 'chime', 'tick', 'riser')
+
+
+def sfx(kind='pop', seed=19):
+    """Synthesize a short stereo UI sound effect (float32, shape (n, 2), 48 kHz, peak ~0.9). No external samples."""
+    k = kind if kind in SFX_KINDS else 'pop'
+    rng = np.random.default_rng(seed)
+    if k == 'whoosh':
+        dur = 0.30; n = int(dur * SR); t = _t(n)
+        nz = rng.standard_normal(n).astype(np.float32)
+        # Swept band-pass feel via difference of two moving-average low-passes + gentle pitch air
+        lp1 = _lowpass(nz, 18) - _lowpass(nz, 95)
+        env = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 1.6
+        air = np.sin(np.cumsum(2 * np.pi * (180 + 520 * np.sin(np.pi * t / dur)) / SR)) * 0.18
+        sig = (lp1 * 1.4 + air) * env
+        pan = np.linspace(-0.35, 0.35, n)
+        st = np.stack([sig * (1 - np.maximum(0, pan)), sig * (1 + np.minimum(0, pan))], 1)
+    elif k == 'pop':
+        dur = 0.085; n = int(dur * SR); t = _t(n)
+        f = 165 + 340 * np.exp(-t * 48)
+        body = np.sin(np.cumsum(2 * np.pi * f / SR)) * np.exp(-t * 34) * np.minimum(1, t / 0.003)
+        click = np.sin(2 * np.pi * 1150 * t) * np.exp(-t * 140) * 0.25
+        sig = body + click
+        st = np.stack([sig, sig], 1)
+    elif k == 'chime':
+        dur = 0.56; n = int(dur * SR); t = _t(n)
+        att = np.minimum(1, t / 0.006)
+        l = (0.65 * np.sin(2 * np.pi * 1046.5 * t) * np.exp(-t * 5.2)
+             + 0.40 * np.sin(2 * np.pi * 1568.0 * t) * np.exp(-t * 6.5)
+             + 0.18 * np.sin(2 * np.pi * 2093.0 * t) * np.exp(-t * 9.0)) * att
+        r = (0.65 * np.sin(2 * np.pi * 1048.5 * t) * np.exp(-t * 5.2)
+             + 0.40 * np.sin(2 * np.pi * 1571.0 * t) * np.exp(-t * 6.5)
+             + 0.18 * np.sin(2 * np.pi * 2096.0 * t) * np.exp(-t * 9.0)) * att
+        st = np.stack([l, r], 1)
+    elif k == 'tick':
+        dur = 0.032; n = int(dur * SR); t = _t(n)
+        sig = np.sin(2 * np.pi * 1750 * t) * np.exp(-t * 150) * np.minimum(1, t / 0.0015)
+        st = np.stack([sig, sig], 1)
+    else:  # riser
+        dur = 0.72; n = int(dur * SR); t = _t(n); u = t / dur
+        f = 220 * (3.2 ** (u ** 1.4))
+        tone = np.sin(np.cumsum(2 * np.pi * f / SR)) * 0.45
+        shimmer = (_lowpass(rng.standard_normal(n).astype(np.float32), 14) - _lowpass(rng.standard_normal(n).astype(np.float32), 70)) * 0.55
+        env = (u ** 1.8) * np.clip((1 - u) / 0.06, 0, 1)
+        sig = (tone + shimmer) * env
+        st = np.stack([sig * 0.95, sig * 1.0], 1)
+    fade = min(120, len(st) // 4)
+    if fade > 1:
+        st[-fade:] *= np.linspace(1, 0, fade)[:, None]
+    pk = float(np.abs(st).max()) or 1.0
+    return (st / pk * 0.9).astype(np.float32)
+
+
 if __name__ == '__main__':
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
-    x = np.tile(loop(sys.argv[1]), (2, 1))
-    x = x / np.abs(x).max() * 0.8
+    arg = sys.argv[1]
+    raw = sfx(arg.split(':', 1)[1]) if arg.startswith('sfx:') else np.tile(loop(arg), (2, 1))
+    pk = float(np.abs(raw).max()) or 1.0
+    x = np.clip(raw / pk * 0.8, -1.0, 1.0)
     with wave.open(sys.argv[2], 'wb') as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((x * 32767).astype('<i2').tobytes())

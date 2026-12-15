@@ -621,8 +621,8 @@ def cmd_pace(a):
 def cmd_fit(a):
     al = {l['key']: l for l in json.load(open(os.path.join(a.work, 'audio_lines.json'), encoding='utf-8'))}
     tm = html_timing(a.html, strip_fit=True)
-    fit, place, T = {}, [], 0.0
-    for sc in tm['scenes']:
+    fit, place, scenes_out, sfx_out, T = {}, [], [], [], 0.0
+    for sc_idx, sc in enumerate(tm['scenes']):
         lines = []
         prev_end = None
         for ln in sc['lines']:
@@ -639,14 +639,34 @@ def cmd_fit(a):
         need = (prev_end + tail) if prev_end is not None else sc['duration']
         dur = round(max(sc['duration'], need) if a.keep or prev_end is None else need, 2)
         fit[sc['id']] = {'duration': dur, 'lines': lines}
+        scenes_out.append({'id': sc['id'], 'title': sc['title'], 'start': round(T, 3), 'duration': dur})
+        if sc_idx > 0 and sc.get('transitionSfx', True) is not False:
+            sfx_out.append({'t': round(T, 3), 'kind': 'whoosh', 'gain': 0.75, 'scene': sc['id'], 'auto': True})
+        for ev in (sc.get('rawSfx') or []):
+            at_raw = ev.get('at', 0)
+            if isinstance(at_raw, str) and at_raw.startswith('L') and at_raw[1:].isdigit():
+                li = int(at_raw[1:])
+                sec = lines[li]['at'] if 0 <= li < len(lines) else 0.0
+            else:
+                try:
+                    sec = float(at_raw or 0.0)
+                except (TypeError, ValueError):
+                    sec = 0.0
+                if sec > dur:
+                    clamped = max(0.0, dur - 0.12)
+                    print(f"WARNING SFX cue '{ev.get('kind') or 'pop'}' at {sec:.2f}s in {sc['id']} exceeds fitted duration {dur:.2f}s (prefer 'L0'/'L1' anchors); clamped to {clamped:.2f}s")
+                    sec = clamped
+            sec = max(0.0, min(max(0.0, dur - 0.12), sec))
+            sfx_out.append({'t': round(T + sec, 3), 'kind': ev.get('kind') or 'pop', 'gain': float(ev.get('gain', 1.0)), 'scene': sc['id']})
         T += dur
+    sfx_out.sort(key=lambda x: x['t'])
     fitobj = {'source': 'narration', 'gap': a.gap, 'tail': a.tail, 'mode': 'keep' if a.keep else 'tight', 'scenes': fit}
     s = open(a.html, encoding='utf-8').read()
     if '/*FIT-BEGIN*/' not in s:
         sys.exit('The HTML has no /*FIT-BEGIN*/ ... /*FIT-END*/ block (rebuild it from the template).')
     s = re.sub(r'/\*FIT-BEGIN\*/.*?/\*FIT-END\*/', lambda m: '/*FIT-BEGIN*/const FIT = ' + json.dumps(fitobj, ensure_ascii=False) + ';/*FIT-END*/', s, flags=re.S)
     open(a.html, 'w', encoding='utf-8').write(s)
-    json.dump({'total': round(T, 3), 'lines': place}, open(os.path.join(a.work, 'placement.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump({'total': round(T, 3), 'lines': place, 'scenes': scenes_out, 'sfx': sfx_out}, open(os.path.join(a.work, 'placement.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f'Timing fitted to the narration audio (total {T:.1f} s)')
     for sc in tm['scenes']:
         f = fit[sc['id']]

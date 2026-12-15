@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Prepare a work folder for 3D / Hybrid explainer videos:
-//   node setup_3d.mjs <work_dir> [--html <work_dir/slug.html>] [--preset dark-neon|clean-studio] [--force]
+//   node setup_3d.mjs <work_dir> [--html <work_dir/slug.html>] [--preset dark-neon|clean-studio] [--fx standard|rich] [--force]
 // Resolves Three.js r170 (SHA-256 verified), writes <work_dir>/vendor/three.global.js + THREE-LICENSE.txt,
 // and optionally copies assets/template_engine_3d.html into <work_dir>.
 
@@ -142,12 +142,17 @@ async function main() {
   const a = parseArgs(process.argv.slice(2));
   const workDir = a._[0] ? path.resolve(a._[0]) : '';
   if (!workDir) {
-    console.error('Usage: node setup_3d.mjs <work_dir> [--html <work_dir/slug.html>] [--preset dark-neon|clean-studio] [--force]');
+    console.error('Usage: node setup_3d.mjs <work_dir> [--html <work_dir/slug.html>] [--preset dark-neon|clean-studio] [--fx standard|rich] [--force]');
     process.exit(2);
   }
   const preset = a.preset || 'dark-neon';
   if (!['dark-neon', 'clean-studio'].includes(preset)) {
     console.error(`Invalid --preset "${preset}". Expected dark-neon or clean-studio.`);
+    process.exit(2);
+  }
+  const fx = a.fx || 'standard';
+  if (!['standard', 'rich'].includes(fx)) {
+    console.error(`Invalid --fx "${fx}". Expected standard or rich.`);
     process.exit(2);
   }
 
@@ -169,9 +174,10 @@ async function main() {
       const tpl = path.join(SKILL_DIR, 'assets', 'template_engine_3d.html');
       let html = fs.readFileSync(tpl, 'utf8');
       html = html.replace(/const LOOK = '(dark-neon|clean-studio)';/, `const LOOK = '${preset}';`);
+      html = html.replace(/const FX\s*=\s*'(standard|rich)';/, `const FX   = '${fx}';`);
       fs.mkdirSync(path.dirname(htmlOut), { recursive: true });
       fs.writeFileSync(htmlOut, html, 'utf8');
-      console.log(`Copied 3D template (LOOK='${preset}') -> ${htmlOut}`);
+      console.log(`Copied 3D template (LOOK='${preset}', FX='${fx}') -> ${htmlOut}`);
     }
   }
 }

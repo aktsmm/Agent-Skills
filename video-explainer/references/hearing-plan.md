@@ -25,7 +25,7 @@ Use the agent's question tool (multiple choice with a recommended default first)
 |---|---|---|
 | 1 | Who is the audience? | Executives / decision makers; practitioners; general public; internal team; learners |
 | 2 | Length and count? | One video, 2-3 min; short (<= 1 min); one video, ~5 min; series of several |
-| 3 | Visual mode & look? | **2D diagram** (clean & dense, default); **Hybrid** (3D Three.js key scenes + 2D detail, recommended when spatial motion helps); **3D motion** (Three.js throughout). When 3D/Hybrid is chosen, pick look: **Dark Neon** (tech/AI space) or **Clean Studio** (bright layered cards) |
+| 3 | Visual mode & FX tier? | **2D diagram** (clean & fastest, default); **Hybrid** (3D Three.js key scenes + 2D detail); **3D motion** (Three.js throughout). When 3D/Hybrid is chosen, pick look (**Dark Neon** or **Clean Studio**) and FX tier (**`standard`** fast default, or **`rich`** with bloom, Fresnel rim & space dust; `--draft` auto-skips heavy FX) |
 | 4 | Voice and music? | Pick from backends available in this environment (`edge` free default, `openai`, `azure` incl. DragonHD, `voicevox` local) + BGM (`pop` default, `pad` calm, `tech` driving, voice only, or silent) |
 | 4b | Speaking pace? | Normal (0.88x of the voice, default); slow (0.80x); fast (the voice as synthesized). Ask together with item 4 when the voice is asked; default to normal if unanswered. |
 | 5 | Where will it be used? | Public / customer-facing (no confidential data); internal only |
@@ -88,7 +88,7 @@ Write `{slug}_plan.md` from the template, summarize it in chat, and ask whether 
 | Item | Content |
 |---|---|
 | Pattern | A: from material / B: with production brief / C: from demo recordings |
-| Visual mode & look | 2D diagram (default) / Hybrid (3D key scenes + 2D detail) / 3D motion — Look (if 3D): Dark Neon or Clean Studio |
+| Visual mode, look & FX | 2D diagram (default) / Hybrid (3D key scenes + 2D detail) / 3D motion — Look (if 3D): Dark Neon or Clean Studio; FX: `standard` (fast default) or `rich` (bloom & particles) |
 | Count and length | e.g. 1 video, ~2:30 (about 6 scenes) |
 | Source | file names / URLs (versions, dates) |
 | Tone | e.g. calm and professional; color meaning: green = company, orange = decline |

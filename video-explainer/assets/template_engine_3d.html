@@ -112,6 +112,7 @@
 
 /* ---------- 1-a. Video & 3D look settings ---------- */
 const LOOK = 'dark-neon';    // 'dark-neon' (glowing tech space) | 'clean-studio' (bright layered cards)
+const FX   = 'standard';     // 'standard' (fast default) | 'rich' (bloom, Fresnel rim, space dust, vignette; auto-off in --draft / check)
 
 const VIDEO = {
   title: 'Sample: 3D & Hybrid Explainer Video',
@@ -159,12 +160,15 @@ const SCENES = [
       { at: 5.8, text: 'Then move the camera into the active node while data flows along the path.' },
     ],
     captions: [
-      { at: 'L0', main: 'Three layers shown in space', sub: '3D stage + crisp 2D labels' },
+      { at: 'L0', main: 'Three layers shown in space', sub: '3D stage + leader-line HUD callouts' },
       { at: 'L1', main: 'Dolly in as signals traverse the pipeline', sub: '' },
+    ],
+    sfx: [
+      { at: 0.5, kind: 'pop', gain: 0.8 },
+      { at: 'L1', kind: 'whoosh', gain: 0.85 },
     ],
     draw3d(st, t) {
       stageFloor(st, { y: -2.1, size: 28, divisions: 28 });
-      // Camera dollies from wide isometric overview into the middle processing node at L(1)
       camDolly(st.camera, t, [
         [0,    [8.5, 5.4, 10.5], [0, -0.1, 0], 42],
         [L(1), [4.8, 3.8, 7.8],  [0.3, 0.4, 0], 40],
@@ -176,18 +180,17 @@ const SCENES = [
       plate3d(st, { y:  1.8, w: 6.8, d: 4.0, color: C.green, rise: IN(t, 0.7, 0.9) });
 
       node3d(st, { pos: [-2.8, -1.25, 0.4], size: 0.75, color: C.blue, shape: 'cylinder', scale: p0, t });
-      node3d(st, { pos: [ 0.2,  0.45, 0.0], size: 0.92, color: C.purple, shape: 'octa', glow: 0.4 + 0.6 * p1, scale: p0, t });
-      node3d(st, { pos: [ 2.6,  2.15, -0.3], size: 0.78, color: C.green, shape: 'box', scale: IN(t, 0.7, 0.8), t });
+      node3d(st, { pos: [ 0.2,  0.45, 0.0], size: 0.95, color: C.purple, shape: 'octa', glow: 0.5 + 0.7 * p1, scale: p0, t });
+      node3d(st, { pos: [ 2.6,  2.15, -0.3], size: 0.80, color: C.green, shape: 'box', scale: IN(t, 0.7, 0.8), t });
 
       flowLink3d(st, { from: [-2.8, -1.25, 0.4], to: [0.2, 0.45, 0.0], arc: 1.1, color: C.blue, progress: IN(t, 0.9, 0.9), packets: 4, speed: 0.55, t });
       flowLink3d(st, { from: [ 0.2,  0.45, 0.0], to: [2.6, 2.15, -0.3], arc: 1.1, color: C.gold, progress: p1, packets: 5, speed: 0.7, t });
     },
     draw(ctx, t, st) {
       act(ctx, 'Overview');
-      const a = st.project(-2.8, -0.45, 0.4), b = st.project(0.2, 1.45, 0.0), c = st.project(2.6, 3.05, -0.3);
-      if (a.visible) fx(ctx, IN(t, 0.5, 0.5), 10, () => chip(ctx, 'Ingest', clamp(a.x, 220, 1700), clamp(a.y, 120, 820), { fill: C.blueL, stroke: C.blue, color: C.blue }));
-      if (b.visible) fx(ctx, IN(t, 0.7, 0.5), 10, () => chip(ctx, 'Agent Core', clamp(b.x, 220, 1700), clamp(b.y, 120, 820), { fill: C.purpleL, stroke: C.purple, color: C.purple }));
-      if (c.visible) fx(ctx, IN(t, 0.9, 0.5), 10, () => chip(ctx, 'Verified Output', clamp(c.x, 240, 1680), clamp(c.y, 120, 820), { fill: C.greenL, stroke: C.green, color: C.green }));
+      callout3d(ctx, st, [-2.8, -1.25, 0.4], [290, 650], 'Ingest Layer', { sub: 'Telemetry & logs', color: C.blue, progress: IN(t, 0.45, 0.55) });
+      callout3d(ctx, st, [ 0.2,  0.45, 0.0], [310, 260], 'Agent Core', { sub: 'Reasoning & routing', color: C.purple, progress: IN(t, 0.7, 0.55) });
+      callout3d(ctx, st, [ 2.6,  2.15, -0.3], [1590, 220], 'Verified Output', { sub: 'Audited result', color: C.green, progress: IN(t, 0.95, 0.55) });
     },
   },
   {
@@ -198,22 +201,32 @@ const SCENES = [
     captions: [
       { at: 'L0', main: 'Use 3D for spatial structure, 2D for dense detail', sub: '' },
     ],
+    sfx: [
+      { at: 0.35, kind: 'pop', gain: 0.75 },
+      { at: 1.1, kind: 'chime', gain: 0.85 },
+    ],
     draw(ctx, t) {
       bg(ctx);
       act(ctx, 'Hybrid Detail');
       const items = [
-        ['3D Motion', 'Spatial overview, camera focus, flow', C.purple, C.purpleL],
-        ['2D HUD & Cards', 'Crisp CJK text, tables, zoomed screens', C.blue, C.blueL],
-        ['24 fps + 15 fps Draft', 'Fast preview loop, smooth final cut', C.green, C.greenL],
+        ['Standard / Rich 3D', 'Fast tubes by default; bloom & dust on demand', C.purple, C.purpleL],
+        ['Kinetic HUD & Gate', 'Leader callouts, counters & overlap check', C.blue, C.blueL],
+        ['Synced SFX + 24 fps', 'Subtle UI audio cues & fast 15 fps draft', C.green, C.greenL],
       ];
       items.forEach(([ttl, desc, col, fill], k) => {
-        const u = IN(t, 0.3 + k * 0.25, 0.6), x = 210 + k * 510;
-        fx(ctx, u, 24, () => {
-          rbox(ctx, x, 290, 460, 340, { fill: C.panel, stroke: col, lw: 3, r: 20, shadow: true });
-          chip(ctx, `0${k + 1}`, x + 70, 355, { fill, color: col });
-          text(ctx, ttl, x + 230, 455, { size: 38, weight: 800, color: C.navy, maxW: 400 });
-          text(ctx, desc, x + 230, 545, { size: 26, weight: 500, color: C.sub, maxW: 400 });
+        const u = spring(t, 0.25 + k * 0.2, 0.65, 0.16), x = 210 + k * 510;
+        fxPop(ctx, u, x + 230, 430, () => {
+          rbox(ctx, x, 250, 460, 320, { fill: C.panel, stroke: col, lw: 3, r: 20, shadow: true });
+          chip(ctx, `0${k + 1}`, x + 70, 310, { fill, color: col });
+          text(ctx, ttl, x + 230, 405, { size: 36, weight: 800, color: C.navy, maxW: 400 });
+          text(ctx, desc, x + 230, 495, { size: 25, weight: 500, color: C.sub, maxW: 400 });
         });
+      });
+      const gu = IN(t, 0.9, 1.0);
+      fx(ctx, gu, 16, () => {
+        ringGauge(ctx, 730, 710, 48, 0.5 * gu, { color: C.gold, lw: 12 });
+        text(ctx, countUp(50, t, 0.9, 1.0, { prefix: '-', suffix: '%', decimals: 0 }), 730, 710, { size: 26, weight: 800, color: C.gold });
+        text(ctx, 'Draft frame load vs 30 fps', 810, 710, { size: 30, weight: 700, color: C.navy, align: 'left' });
       });
       if (VIDEO.date) note(ctx, 'Information as of ' + VIDEO.date);
     },
@@ -236,6 +249,7 @@ const STORE_KEY = 'xv:' + VIDEO.slug + ':v1';
 const EN = {
   play: '\u25B6 Play', stop: '\u275A\u275A Pause',
   safeArea: (id, s) => `[${id}] text is outside the safe area: "${s}"`,
+  textOverlap: (id, a, b) => `[${id}] overlapping text: "${a}" vs "${b}"`,
   renderErr: (id, m) => `[${id}] render error: ${m}`,
   waitAsset: id => 'Waiting for asset: ' + id,
   nanInf: nm => nm + ' got NaN/Infinity',
@@ -271,6 +285,7 @@ const JA = {
   expCap: 'テロップを含める', expSubs: 'ナレーション字幕を焼き込む', btnMp4: 'MP4（無音）を書き出す', btnCancel: '中止',
   btnTxt: 'ナレーション原稿 TXT', btnTiming: 'タイミング JSON', btnPng: '今の画面 PNG', btnSaveSet: '調整内容を保存（JSON）', load: '読み込む',
   safeArea: (id, s) => `[${id}] 文字がセーフエリアの外に出ています: 「${s}」`,
+  textOverlap: (id, a, b) => `[${id}] 文字が重なっています: 「${a}」と「${b}」`,
   renderErr: (id, m) => `[${id}] 描画エラー: ${m}`, waitAsset: id => '素材の読み込み待ち: ' + id, nanInf: nm => nm + ' に NaN/Infinity', errAt: (id, t, m) => `[${id}] ${t} 秒: ${m}`,
   overflow: (id, k, sec, what) => `[${id}] ${k} 行目のセリフが ${sec} 秒はみ出す見込み（${what}まで）`, nextLine: '次のセリフ', sceneEnd: 'シーンの終わり', overflowShort: k => `${k} 行目がはみ出す`,
   fitLocked: '尺は合成した音声に合わせて固定されています。 ', unlock: '手で調整する', fitUnlocked: '音声に合わせた尺から変更中です。音声を付け直す前に「調整内容を保存」してください。',
@@ -300,10 +315,23 @@ const eo = x => 1 - Math.pow(1 - x, 3);
 function P(t, a, d) { if (!(d > 0)) return t >= a ? 1 : 0; return clamp((t - a) / d); }
 function IN(t, a, d = 0.5) { return eo(P(t, a, d)); }
 function OUT(t, a, d = 0.4) { return 1 - P(t, a, d); }
+/** Damped spring 0 -> ~1.06 -> 1.0 over d seconds from a (continuous at 0 and 1). */
+function spring(t, a, d = 0.65, bounce = 0.2) {
+  const u = P(t, a, d);
+  if (u <= 0 || u >= 1) return u;
+  return 1 - (1 - u) * Math.exp(-5.5 * u) * Math.cos(u * Math.PI * (1 + bounce * 3.5));
+}
 let CUR = { i: 0, id: '', dur: 0, lines: [], ends: [] };
 function L(i) { const v = CUR.lines[i]; return v == null ? 0 : v; }
 function LE(i) { const v = CUR.ends[i]; return v == null ? L(i) : v; }
 function typed(str, t, a, cps = 18) { const n = Math.floor(Math.max(0, t - a) * cps); return String(str).slice(0, n); }
+/** Animated number formatter for KPIs and metrics. */
+function countUp(target, t, a, d = 0.9, o = {}) {
+  const v = lerp(o.from || 0, target, eo(P(t, a, d))), dec = o.decimals || 0;
+  let s = v.toFixed(dec);
+  if (o.comma !== false) { const p = s.split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); s = p.join('.'); }
+  return (o.prefix || '') + s + (o.suffix || '');
+}
 /** Deterministic seeded PRNG (Mulberry32) - never use Math.random() in frame functions. */
 function rng(seed = 1) {
   let a = (seed >>> 0) || 1;
@@ -311,8 +339,13 @@ function rng(seed = 1) {
 }
 
 /* ---------- Three.js deterministic stage & motion helpers ---------- */
-let GL = null;
+let GL = null, ACTIVE_OPTS = {}, BLOOM_CV = null, TEXT_BOXES = null, TEXT_CALL_SEQ = 0;
 const STAGES3D = new Map();
+function isRichFx(opts) {
+  const o = opts || ACTIVE_OPTS || {};
+  if (CHECK || o.draft) return false;
+  return (o.fx || FX) === 'rich';
+}
 
 function ensureGl(scale = 1) {
   if (typeof THREE === 'undefined') throw new Error('Three.js not loaded. Run `node <SKILL_DIR>/scripts/setup_3d.mjs <work_dir>` first.');
@@ -328,6 +361,8 @@ function ensureGl(scale = 1) {
       octa: new THREE.OctahedronGeometry(0.62, 0),
       cylinder: new THREE.CylinderGeometry(0.5, 0.5, 1, 28),
       packet: new THREE.SphereGeometry(0.11, 14, 10),
+      halo: new THREE.SphereGeometry(0.23, 14, 10),
+      ring: new THREE.RingGeometry(0.62, 0.76, 36),
     };
     GL = { canvas, renderer, w: 0, h: 0, unit };
   }
@@ -454,57 +489,139 @@ function plate3d(st, o = {}) {
   return mesh;
 }
 
-/** 3D architectural node ('box' | 'octa' | 'sphere' | 'cylinder') with deterministic hover/glow. */
+/** Inline Fresnel rim-glow ShaderMaterial (used when FX === 'rich'). */
+function fresnelMat3d(st, col, opacity = 0.55) {
+  return st.own(new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: col }, uAlpha: { value: opacity } },
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 uColor; uniform float uAlpha; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - clamp(abs(dot(normalize(vN), normalize(vV))), 0.0, 1.0), 2.2); gl_FragColor = vec4(uColor, f * uAlpha); }',
+    transparent: true, depthWrite: false,
+    blending: LOOK === 'dark-neon' ? THREE.AdditiveBlending : THREE.NormalBlending,
+  }));
+}
+
+/** Deterministic ambient space dust particles (automatic in FX === 'rich', or call with { force: true }). */
+function ambientParticles3d(st, t, o = {}) {
+  if (!o.force && !isRichFx()) return null;
+  const n = o.count || 64, spread = o.spread || 22, r = rng(o.seed == null ? (CUR.i * 97 + 13) : o.seed);
+  const pts = new Float32Array(n * 3);
+  for (let k = 0; k < n; k++) {
+    const x0 = (r() - 0.5) * spread, y0 = (r() - 0.35) * (spread * 0.45), z0 = (r() - 0.5) * spread, ph = r() * Math.PI * 2;
+    pts[k * 3] = x0 + Math.sin(t * 0.25 + ph) * 0.25;
+    pts[k * 3 + 1] = y0 + Math.cos(t * 0.35 + ph) * 0.25;
+    pts[k * 3 + 2] = z0;
+  }
+  const g = st.own(new THREE.BufferGeometry());
+  g.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+  const m = st.own(new THREE.PointsMaterial({
+    color: new THREE.Color(o.color || (LOOK === 'dark-neon' ? C.blue : C.muted)),
+    size: o.size || (LOOK === 'dark-neon' ? 0.09 : 0.07),
+    transparent: true, opacity: o.opacity == null ? (LOOK === 'dark-neon' ? 0.55 : 0.32) : o.opacity, depthWrite: false,
+  }));
+  const cloud = new THREE.Points(g, m);
+  st.add(cloud);
+  return cloud;
+}
+
+/** 3D architectural node ('box' | 'octa' | 'sphere' | 'cylinder') with deterministic hover and optional Rich Fresnel rim. */
 function node3d(st, o = {}) {
   const sc = clamp(o.scale == null ? 1 : o.scale);
   if (sc <= 0.001) return null;
   const pos = o.pos || [0, 0, 0], sz = (o.size || 0.8) * sc, col = new THREE.Color(o.color || C.blue);
   const bob = o.t != null ? Math.sin(o.t * 2.1 + pos[0] * 0.9 + pos[2] * 0.7) * (o.bob == null ? 0.05 : o.bob) : 0;
   const geom = GL.unit[o.shape] || GL.unit.box;
-  const glow = o.glow == null ? 1 : o.glow;
+  const glow = o.glow == null ? 1 : o.glow, rich = isRichFx();
   const mat = st.own(new THREE.MeshStandardMaterial({
-    color: col, emissive: col, emissiveIntensity: st.theme.emissiveGain * glow, roughness: 0.25, metalness: 0.35,
+    color: col, emissive: col, emissiveIntensity: st.theme.emissiveGain * glow * (rich ? 1.25 : 1), roughness: 0.24, metalness: 0.38,
   }));
   const mesh = new THREE.Mesh(geom, mat);
   mesh.scale.setScalar(sz);
   mesh.position.set(pos[0], pos[1] + bob, pos[2]);
   if (o.shape === 'octa' && o.t != null) mesh.rotation.y = o.t * 0.6;
   st.add(mesh);
+  if (rich) {
+    const rim = new THREE.Mesh(geom, fresnelMat3d(st, col, LOOK === 'dark-neon' ? 0.72 : 0.35));
+    rim.scale.setScalar(sz * 1.10); rim.position.copy(mesh.position); rim.rotation.copy(mesh.rotation);
+    st.add(rim);
+    if (o.ring !== false) {
+      const pulse = o.t != null ? 0.85 + 0.15 * Math.sin(o.t * 2.6 + pos[0]) : 1;
+      const rmat = st.own(new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.32 * pulse, side: THREE.DoubleSide, depthWrite: false }));
+      const ring = new THREE.Mesh(GL.unit.ring, rmat);
+      ring.rotation.x = -Math.PI / 2; ring.scale.setScalar(sz * (1.05 + (1 - pulse) * 0.6));
+      ring.position.set(pos[0], pos[1] - sz * 0.48, pos[2]);
+      st.add(ring);
+    }
+  }
   return mesh;
 }
 
-/** Curved 3D link between two points with animated glowing data packets along the curve. */
+/** Curved 3D tube link between two points with animated glowing data packets along the curve. */
 function flowLink3d(st, o = {}) {
   const u = clamp(o.progress == null ? 1 : o.progress);
-  if (u <= 0.001) return null;
   const a = new THREE.Vector3(...(o.from || [0, 0, 0])), b = new THREE.Vector3(...(o.to || [1, 0, 0]));
+  if (u <= 0.02 || a.distanceTo(b) * u < 0.02) return null;
   const mid = a.clone().lerp(b, 0.5); mid.y += o.arc == null ? 0.9 : o.arc;
-  const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-  const segs = Math.max(4, Math.round(36 * u));
-  const pts = []; for (let k = 0; k <= segs; k++) pts.push(curve.getPoint((k / segs) * u));
-  const g = st.own(new THREE.BufferGeometry().setFromPoints(pts));
-  const col = new THREE.Color(o.color || C.blue);
-  const m = st.own(new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.85 }));
-  st.add(new THREE.Line(g, m));
+  const fullCurve = new THREE.QuadraticBezierCurve3(a, mid, b);
+  // Exact de Casteljau subdivision [0, u] so TubeGeometry is smooth and non-degenerate
+  const p1 = a.clone().lerp(mid, u), p2 = p1.clone().lerp(mid.clone().lerp(b, u), u);
+  const subCurve = new THREE.QuadraticBezierCurve3(a, p1, p2);
+  const rad = o.radius == null ? 0.042 : o.radius, segs = Math.max(8, Math.round(28 * u));
+  const col = new THREE.Color(o.color || C.blue), rich = isRichFx();
+  const tg = st.own(new THREE.TubeGeometry(subCurve, segs, rad, 8, false));
+  const tm = st.own(new THREE.MeshStandardMaterial({
+    color: col, emissive: col, emissiveIntensity: st.theme.emissiveGain * (rich ? 1.5 : 1.0),
+    transparent: true, opacity: 0.88, roughness: 0.3, metalness: 0.2,
+  }));
+  st.add(new THREE.Mesh(tg, tm));
 
   const nPkt = o.packets == null ? 3 : o.packets;
-  if (nPkt > 0 && u > 0.25 && o.t != null) {
-    const pmat = st.own(new THREE.MeshBasicMaterial({ color: col }));
+  if (nPkt > 0 && u > 0.18 && o.t != null) {
+    const pmat = st.own(new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    const hmat = st.own(new THREE.MeshBasicMaterial({
+      color: col, transparent: true, opacity: rich ? 0.42 : 0.25, depthWrite: false,
+      blending: LOOK === 'dark-neon' ? THREE.AdditiveBlending : THREE.NormalBlending,
+    }));
     const spd = o.speed == null ? 0.5 : o.speed;
     for (let k = 0; k < nPkt; k++) {
       const s = ((o.t * spd + k / nPkt) % 1 + 1) % 1;
       if (s > u) continue;
-      const p = curve.getPoint(s);
-      const pm = new THREE.Mesh(GL.unit.packet, pmat);
-      pm.position.copy(p);
-      st.add(pm);
+      const p = fullCurve.getPoint(s);
+      const pm = new THREE.Mesh(GL.unit.packet, pmat); pm.position.copy(p); st.add(pm);
+      const hm = new THREE.Mesh(GL.unit.halo, hmat); hm.position.copy(p); if (rich) hm.scale.setScalar(1.35); st.add(hm);
     }
   }
 }
 
-/* ---------- 2D Drawing helpers ---------- */
-function bg(ctx, col) { ctx.fillStyle = col || C.bg; ctx.fillRect(0, 0, W, H); }
+/* ---------- 2D Drawing & Kinetic HUD helpers ---------- */
+function bg(ctx, col) {
+  ctx.fillStyle = col || C.bg; ctx.fillRect(0, 0, W, H);
+  if (isRichFx()) {
+    const g = ctx.createRadialGradient(W * 0.5, H * 0.42, H * 0.1, W * 0.5, H * 0.5, W * 0.65);
+    if (LOOK === 'dark-neon') { g.addColorStop(0, 'rgba(56,189,248,0.08)'); g.addColorStop(1, 'rgba(2,5,14,0.48)'); }
+    else { g.addColorStop(0, 'rgba(255,255,255,0.45)'); g.addColorStop(1, 'rgba(15,23,42,0.06)'); }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+}
+function applyPost3d(ctx, opts) {
+  if (!isRichFx(opts)) return;
+  if (LOOK === 'dark-neon') {
+    const bw = 480, bh = 270;
+    const bc = BLOOM_CV || (BLOOM_CV = Object.assign(document.createElement('canvas'), { width: bw, height: bh }));
+    const bx = bc.getContext('2d');
+    bx.clearRect(0, 0, bw, bh);
+    bx.filter = 'contrast(1.42) brightness(1.06) blur(9px)';
+    bx.drawImage(GL.canvas, 0, 0, bw, bh);
+    bx.filter = 'none';
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha *= 0.56;
+    ctx.drawImage(bc, 0, 0, W, H); ctx.restore();
+  }
+  const vg = ctx.createRadialGradient(W * 0.5, H * 0.48, H * 0.32, W * 0.5, H * 0.5, W * 0.68);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, LOOK === 'dark-neon' ? 'rgba(2,5,14,0.44)' : 'rgba(15,23,42,0.07)');
+  ctx.save(); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
 function fx(ctx, alpha, dy, fn) { if (!(alpha > 0.001)) return; ctx.save(); ctx.globalAlpha *= clamp(alpha); ctx.translate(0, (1 - clamp(alpha)) * (dy || 0)); fn(); ctx.restore(); }
+function fxPop(ctx, u, cx, cy, fn) { if (!(u > 0.001)) return; ctx.save(); ctx.globalAlpha *= clamp(u * 1.6); ctx.translate(cx, cy); ctx.scale(u, u); ctx.translate(-cx, -cy); fn(); ctx.restore(); }
 function rrPath(ctx, x, y, w, h, r, cont) { r = Math.max(0, Math.min(r || 0, w / 2, h / 2)); if (!cont) ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function rbox(ctx, x, y, w, h, o = {}) {
   ctx.save(); rrPath(ctx, x, y, w, h, o.r == null ? 12 : o.r);
@@ -544,13 +661,85 @@ function text(ctx, str, x, y, o = {}) {
   if (o.alpha != null) ctx.globalAlpha *= clamp(o.alpha);
   let lines = String(str).split('\n'); if (o.maxW) lines = lines.flatMap(l => wrapLine(ctx, l, o.maxW));
   const y0 = o.top ? y : y - (lines.length - 1) * s * lh / 2;
+  const m = ctx.getTransform(), cs = (ctx.canvas && ctx.canvas.width) ? ctx.canvas.width / W : 1;
+  const callId = ++TEXT_CALL_SEQ, lblAll = lines.join(' ').trim().slice(0, 20);
   lines.forEach((ln, k) => {
-    ctx.fillText(ln, x, y0 + k * s * lh);
+    const yk = y0 + k * s * lh;
+    ctx.fillText(ln, x, yk);
+    if (!ln.trim()) return;
     const w = ctx.measureText(ln).width; const left = al === 'center' ? x - w / 2 : al === 'right' ? x - w : x;
-    const m = ctx.getTransform(); const sx = m.a || 1; const L0 = m.e / sx + left, R0 = L0 + w;
-    if (L0 < SAFE.x - 1 || R0 > W - SAFE.x + 1) warn(CUR.id + ':' + ln, tr('safeArea', CUR.id, ln.slice(0, 24)));
+    const corners = [[left, yk - s * 0.34], [left + w, yk - s * 0.34], [left + w, yk + s * 0.34], [left, yk + s * 0.34]];
+    let lx0 = Infinity, ly0 = Infinity, lx1 = -Infinity, ly1 = -Infinity;
+    for (const [px, py] of corners) {
+      const sx = (m.a * px + m.c * py + m.e) / cs, sy = (m.b * px + m.d * py + m.f) / cs;
+      if (sx < lx0) lx0 = sx; if (sx > lx1) lx1 = sx;
+      if (sy < ly0) ly0 = sy; if (sy > ly1) ly1 = sy;
+    }
+    if (lx0 < SAFE.x - 1 || lx1 > W - SAFE.x + 1) warn(CUR.id + ':' + ln, tr('safeArea', CUR.id, ln.slice(0, 24)));
+    if (CHECK && TEXT_BOXES && !o.overlapOk && ctx.globalAlpha >= 0.5 && lx1 - lx0 > 6 && ly1 - ly0 > 4) {
+      const bx0 = lx0 + 3, bx1 = lx1 - 3;
+      for (const prev of TEXT_BOXES) {
+        if (prev.scene !== CUR.i || prev.callId === callId) continue;
+        if (Math.min(bx1, prev.x1) - Math.max(bx0, prev.x0) > 6 && Math.min(ly1, prev.y1) - Math.max(ly0, prev.y0) > 6) {
+          const pair = [prev.lbl, lblAll].sort().join('|');
+          warn(CUR.id + ':ov:' + pair, tr('textOverlap', CUR.id, prev.lbl, lblAll));
+        }
+      }
+      TEXT_BOXES.push({ scene: CUR.i, callId, x0: bx0, y0: ly0, x1: bx1, y1: ly1, lbl: lblAll });
+    }
   });
   ctx.restore(); return lines.length;
+}
+function barGauge(ctx, x, y, w, h, ratio, o = {}) {
+  const r = Math.min(o.r == null ? h / 2 : o.r, w / 2, h / 2), u = clamp(ratio);
+  rbox(ctx, x, y, w, h, { fill: o.track || C.line, r });
+  if (u > 0.001) { ctx.save(); rrPath(ctx, x, y, w, h, r); ctx.clip(); ctx.fillStyle = o.color || C.blue; ctx.fillRect(x, y, w * u, h); ctx.restore(); }
+}
+function ringGauge(ctx, cx, cy, r, ratio, o = {}) {
+  const lw = o.lw || 14, u = clamp(ratio), a0 = -Math.PI / 2;
+  ctx.save(); ctx.lineWidth = lw; ctx.lineCap = 'round';
+  ctx.strokeStyle = o.track || C.line; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  if (u > 0.003) { ctx.strokeStyle = o.color || C.blue; ctx.beginPath(); ctx.arc(cx, cy, r, a0, a0 + Math.PI * 2 * u); ctx.stroke(); }
+  ctx.restore();
+}
+/** 3D-to-2D leader-line HUD callout: projects worldPos [x,y,z] and connects an elbow line to a crisp card at boxPos [bx,by]. */
+function callout3d(ctx, st, worldPos, boxPos, label, o = {}) {
+  if (!st) return;
+  const u = o.progress == null ? 1 : clamp(o.progress);
+  if (u <= 0.01) return;
+  const p = st.project(worldPos[0], worldPos[1], worldPos[2]);
+  if (!p.visible) return;
+  const col = o.color || C.blue, s = o.size || 26, sub = o.sub || '', subS = Math.round(s * 0.78);
+  const maxTextW = Math.min(o.maxW || 420, W - SAFE.x * 2 - 64);
+  ctx.save();
+  ctx.font = `700 ${s}px ${FONT}`;
+  const mainLines = String(label).split('\n').flatMap(l => wrapLine(ctx, l, maxTextW));
+  const w1 = mainLines.reduce((m, l) => Math.max(m, ctx.measureText(l).width), 0);
+  ctx.font = `500 ${subS}px ${FONT}`;
+  const subLines = sub ? String(sub).split('\n').flatMap(l => wrapLine(ctx, l, maxTextW)) : [];
+  const w2 = subLines.reduce((m, l) => Math.max(m, ctx.measureText(l).width), 0);
+  const cw = Math.min(W - SAFE.x * 2 - 16, Math.max(w1, w2) + 44);
+  const mainH = mainLines.length * s * 1.28, subH = subLines.length ? subLines.length * subS * 1.28 + 6 : 0;
+  const ch = Math.round(mainH + subH + 22);
+  const bx = clamp(boxPos[0], SAFE.x + cw / 2 + 8, W - SAFE.x - cw / 2 - 8);
+  const by = clamp(boxPos[1], SAFE.y + ch / 2 + 8, Math.max(SAFE.y + ch / 2 + 8, 835 - ch / 2));
+  const edgeX = bx < p.x ? bx + cw / 2 : bx - cw / 2;
+  const elbowX = lerp(p.x, edgeX, 0.55);
+
+  ctx.globalAlpha *= u;
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, Math.PI * 2); ctx.stroke();
+  const lu = clamp(u * 1.25);
+  ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(p.x, p.y);
+  if (lu <= 0.5) { const q = lu * 2; ctx.lineTo(lerp(p.x, elbowX, q), lerp(p.y, by, q)); }
+  else { const q = (lu - 0.5) * 2; ctx.lineTo(elbowX, by); ctx.lineTo(lerp(elbowX, edgeX, q), by); }
+  ctx.stroke();
+
+  rbox(ctx, bx - cw / 2, by - ch / 2, cw, ch, { fill: C.capFill || C.panel, stroke: col, lw: 2, r: 12, shadow: true });
+  const topPad = by - ch / 2 + 11;
+  text(ctx, label, bx, topPad + mainH / 2, { size: s, weight: 700, color: col, maxW: maxTextW, lineH: 1.28 });
+  if (sub) text(ctx, sub, bx, topPad + mainH + 6 + subH / 2, { size: subS, weight: 500, color: C.sub, maxW: maxTextW, lineH: 1.28 });
+  ctx.restore();
 }
 function chip(ctx, label, x, y, o = {}) {
   const s = o.size || 26; ctx.save(); ctx.font = `700 ${s}px ${FONT}`; const w = ctx.measureText(label).width + s * 1.2; ctx.restore();
@@ -684,6 +873,7 @@ function glHasPixels() {
 }
 function drawScene(ctx, i, t, alpha, opts) {
   const S = SCENES[i]; CUR = { i, id: S.id, dur: DUR[i], lines: LAT[i], ends: LEND[i] };
+  const prevOpts = ACTIVE_OPTS; ACTIVE_OPTS = opts || {};
   ctx.save(); ctx.globalAlpha = alpha;
   let st = null;
   try {
@@ -691,6 +881,7 @@ function drawScene(ctx, i, t, alpha, opts) {
       ensureGl(CHECK ? 0.25 : RENDER_SCALE);
       st = getStage3d(i, S);
       st._clearFrame();
+      if (isRichFx(opts) && S.particles !== false) ambientParticles3d(st, t);
       if (S.draw3d) S.draw3d(st, t);
       st.camera.aspect = W / H;
       st.camera.updateProjectionMatrix();
@@ -698,10 +889,11 @@ function drawScene(ctx, i, t, alpha, opts) {
       GL.renderer.render(st.scene, st.camera);
       if (CHECK && CHECK_3D_SEEN && !CHECK_3D_SEEN.has(i) && glHasPixels()) CHECK_3D_SEEN.add(i);
       ctx.drawImage(GL.canvas, 0, 0, W, H);
+      applyPost3d(ctx, opts);
     }
     if (S.draw) S.draw(ctx, t, st);
   } catch (e) { if (CHECK) throw e; console.error(e); warn('err:' + S.id + e.message, tr('renderErr', S.id, e.message)); }
-  finally { if (st) st._clearFrame(); }
+  finally { if (st) st._clearFrame(); ACTIVE_OPTS = prevOpts; }
   if (opts.captions !== false) drawCaption(ctx, i, t);
   ctx.restore();
 }
@@ -731,12 +923,16 @@ function drawGuides(ctx, T) {
   text(ctx, `${SCENES[i].id} ${SCENES[i].title}  ${t.toFixed(1)}s / ${DUR[i].toFixed(1)}s`, W - SAFE.x, 30, { size: 20, weight: 600, color: 'rgba(251,146,60,0.9)', align: 'right' });
 }
 function renderFrame(ctx, T, opts = {}) {
+  if (CHECK) TEXT_BOXES = [];
+  const prevOpts = ACTIVE_OPTS; ACTIVE_OPTS = opts || {};
   ctx.save(); bg(ctx); const { i, t } = locate(T);
   if (i > 0 && t < XF && opts.crossfade !== false) { drawScene(ctx, i - 1, DUR[i - 1] + t, 1, opts); drawScene(ctx, i, t, eio(t / XF), opts); }
   else drawScene(ctx, i, t, 1, opts);
   if (opts.subs) drawSubs(ctx, T);
   if (!opts.clean) drawGuides(ctx, T);
   ctx.restore();
+  ACTIVE_OPTS = prevOpts;
+  TEXT_BOXES = null;
 }
 
 /* ---------- Asset sync ---------- */
@@ -843,7 +1039,18 @@ function allLines() { const out = []; SCENES.forEach((S, i) => (S.narration || [
 function tc(s, sep) { s = Math.max(0, s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = Math.floor(s) % 60, ms = Math.round((s - Math.floor(s)) * 1000); const p = (v, n = 2) => String(v).padStart(n, '0'); return `${p(h)}:${p(m)}:${p(x)}${sep}${p(Math.min(ms, 999), 3)}`; }
 function makeSrt(vtt) { const L2 = allLines(); let o = vtt ? 'WEBVTT\n\n' : ''; L2.forEach((l, k) => { const nx = L2[k + 1]; const end = Math.min(l.end + 0.2, nx ? nx.abs - 0.05 : TOTAL); o += (vtt ? '' : (k + 1) + '\n') + tc(l.abs, vtt ? '.' : ',') + ' --> ' + tc(Math.max(end, l.abs + 0.5), vtt ? '.' : ',') + '\n' + l.text + '\n\n'; }); return vtt ? o : o.replace(/\n/g, '\r\n'); }
 function makeTxt() { let o = VIDEO.title + '\n\n'; SCENES.forEach((S, i) => { o += tr('scriptHead', `${S.id} ${S.title}`, tc(START[i], ',').slice(3, 8)) + '\n'; (S.narration || []).forEach(n => { o += n.text + '\n'; }); o += '\n'; }); return o; }
-function timingJson() { return { title: VIDEO.title, slug: VIDEO.slug, lang: VIDEO.lang || 'en', fps: VIDEO.fps, total: TOTAL, fit: !!(FIT && fitLocked()), scenes: SCENES.map((S, i) => ({ id: S.id, title: S.title, start: START[i], duration: DUR[i], hold: S.hold || 0, lines: (S.narration || []).map((n, k) => ({ idx: k, at: LAT[i][k], abs: START[i] + LAT[i][k], estEnd: START[i] + LAT[i][k] + estDur(n.text), text: n.text })) })) }; }
+function collectSfx() {
+  const out = [];
+  SCENES.forEach((S, i) => {
+    if (i > 0 && S.transitionSfx !== false) out.push({ t: Math.round(START[i] * 1000) / 1000, kind: 'whoosh', gain: 0.75, scene: S.id, auto: true });
+    (S.sfx || []).forEach(ev => {
+      const sec = capAt(S, i, ev);
+      out.push({ t: Math.round((START[i] + clamp(sec, 0, DUR[i])) * 1000) / 1000, kind: ev.kind || 'pop', gain: ev.gain == null ? 1 : ev.gain, scene: S.id });
+    });
+  });
+  return out.sort((a, b) => a.t - b.t);
+}
+function timingJson() { return { title: VIDEO.title, slug: VIDEO.slug, lang: VIDEO.lang || 'en', fps: VIDEO.fps, fx: FX, total: TOTAL, fit: !!(FIT && fitLocked()), sfx: collectSfx(), scenes: SCENES.map((S, i) => ({ id: S.id, title: S.title, start: START[i], duration: DUR[i], hold: S.hold || 0, transitionSfx: S.transitionSfx !== false, rawSfx: (S.sfx || []).map(ev => ({ at: ev.at, kind: ev.kind || 'pop', gain: ev.gain == null ? 1 : ev.gain })), lines: (S.narration || []).map((n, k) => ({ idx: k, at: LAT[i][k], abs: START[i] + LAT[i][k], estEnd: START[i] + LAT[i][k] + estDur(n.text), text: n.text })) })) }; }
 function download(data, name, type) { const blob = data instanceof Blob ? data : new Blob([data], { type: type || 'text/plain;charset=utf-8' }); const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
 function baseName() { return VIDEO.slug; }
 

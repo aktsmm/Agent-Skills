@@ -34,6 +34,9 @@ The `/*FIT-BEGIN*/ ... /*FIT-END*/` line is rewritten by `narration.py fit`. Do 
     { at: 'L0', main: 'Caption', sub: 'Detail (optional)' },
     { at: 'L1', main: 'Next caption' },
   ],
+  sfx: [                                                   // optional UI audio accents mixed by mix.py (--sfx auto)
+    { at: 'L0', kind: 'pop', gain: 0.8 },                  // kinds: 'whoosh' | 'pop' | 'chime' | 'tick' | 'riser'
+  ],
   media: [                                                 // optional: demo recordings
     { id: 'demo1', src: 'clips/demo1.mp4', from: 0.5, start: 3.0, rate: 1.5 },
   ],
@@ -58,12 +61,14 @@ The `/*FIT-BEGIN*/ ... /*FIT-END*/` line is rewritten by `narration.py fit`. Do 
 | Function | Meaning |
 |---|---|
 | `IN(t, a, d=0.5)` | 0 -> 1 over `d` seconds from `a` (ease-out) |
+| `spring(t, a, d=0.65, bounce=0.2)` | damped spring 0 -> ~1.06 -> 1.0 (use with `fxPop` for lively card/chip entrances) |
 | `OUT(t, a, d=0.4)` | 1 -> 0 |
 | `P(t, a, d)` | linear 0 -> 1 |
 | `eio(x)` / `eo(x)` | ease-in-out / ease-out |
 | `lerp(a, b, u)` | interpolate |
 | `L(i)` / `LE(i)` | start / end of narration line i in this scene |
 | `typed(str, t, a, cps)` | typewriter substring |
+| `countUp(target, t, a, d, {from, decimals, prefix, suffix, comma})` | animated KPI / metric number string |
 
 ## Drawing helpers
 
@@ -71,7 +76,9 @@ The `/*FIT-BEGIN*/ ... /*FIT-END*/` line is rewritten by `narration.py fit`. Do 
 |---|---|
 | `bg(ctx, color?)` | fill background |
 | `fx(ctx, alpha, dy, () => {...})` | fade in while rising by `dy` |
-| `text(ctx, str, x, y, {size, weight, color, align, maxW, lineH, top})` | text; `\n` breaks lines; `maxW` wraps (CJK per character with line-break rules, Latin per word); out-of-safe-area text is reported by `check` |
+| `fxPop(ctx, u, cx, cy, () => {...})` | scale & fade around `(cx, cy)` (pairs with `spring()`) |
+| `text(ctx, str, x, y, {size, weight, color, align, maxW, lineH, top, overlapOk})` | text; `\n` breaks lines; `maxW` wraps; `check` flags both safe-area overflow and same-scene text overlaps (`overlapOk: true` opts out for decorative backdrops) |
+| `barGauge(ctx, x, y, w, h, ratio, {color, track, r})` / `ringGauge(ctx, cx, cy, r, ratio, {color, track, lw})` | animated progress bar and circular gauge |
 | `rbox(ctx, x, y, w, h, {fill, stroke, lw, r, shadow, dash})` | rounded rectangle |
 | `line`, `arrow` (`progress` animates growth) | lines and arrows |
 | `chip`, `bubble` | pill label, speech bubble |
