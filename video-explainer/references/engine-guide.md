@@ -1,6 +1,6 @@
 # Editing the template (assets/template_engine.html)
 
-`template_engine.html` is a Canvas 2D explainer-video editor. Edit only section **1 (VIDEO, C, SCENES)** at the top of the script. Leave **2 (engine)** alone.
+`template_engine.html` is a Canvas 2D explainer-video editor (default `24 fps`; `render.mjs mp4 --draft` outputs a fast `15 fps` 960x540 preview). For 3D or Hybrid videos (Three.js stage + 2D HUD), use `assets/template_engine_3d.html` and see `references/threejs-guide.md`. Edit only section **1 (VIDEO, C, SCENES)** at the top of the script. Leave **2 (engine)** alone.
 
 ## Where to edit
 

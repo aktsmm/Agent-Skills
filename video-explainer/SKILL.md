@@ -1,7 +1,7 @@
 ---
 name: video-explainer
-description: "Create a narrated explainer video (MP4) with captions, BGM and SRT from documents, articles, research or demo recordings. Use to turn a deck into a video, make motion graphics, add narration or commentary to a recording, translate a video or revise a scene. Not for slide decks themselves, still images, podcasts, live-action editing, video summaries/transcripts, or a quick slideshow-style mp4 with an avatar. 日本語: 「解説動画を作って」「動画化して」「資料・記事・ニュースを動画に」「デモ録画に解説とナレーションを付けて」「動画の英語版・日本語版を作って」「動画のシーンを直して」。"
-argument-hint: "題材・元ネタ(資料/URL/メモ/デモ録画)、視聴者、長さ目安、言語(ja/en等)、声(TTS)、話す速さ(fast/normal/slow)、出力先"
+description: "Create a narrated explainer video (MP4, 24 fps default, 15 fps draft preview) with captions, BGM and SRT from docs, articles, research or demo recordings, in 2D diagram, 3D motion (Three.js), or Hybrid mode. Use to turn a deck/article into a video, build 2D/3D motion graphics, add narration to a recording, translate a video or revise a scene. Not for static slide decks, still images, podcasts, live-action editing, or video transcripts. 日本語: 「解説動画を作って」「動画化して」「3Dアニメーションで動画に」「デモ録画にナレーションを付けて」「動画のシーンを直して」。"
+argument-hint: "題材・元ネタ(資料/URL/メモ/デモ録画)、見せ方(2D/3D/ハイブリッド・Dark Neon/Clean Studio)、視聴者、長さ目安、言語、使えるTTS音声、出力先"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -21,11 +21,11 @@ Builds a narrated explainer video from source material, locally:
 request
   -> brief (one multiple-choice round) -> production plan ......... user approves
   -> read / research the source (docs, notes, web, demo recordings)
-  -> storyboard (screen, captions, narration per scene) ........... user approves (if chosen)
-  -> HTML animation (copy assets/template_engine.html, edit VIDEO / C / SCENES)
-  -> check (render errors, safe-area overflow, contact sheet)
+  -> storyboard (screen, spatial/camera direction, narration) ..... user approves (if chosen)
+  -> HTML animation (2D template_engine.html, or 3D/Hybrid template_engine_3d.html via setup_3d.mjs)
+  -> check (render errors, safe area, WebGL non-blank, sheet; optional 15 fps --draft MP4)
   -> narration: TTS one line at a time -> real durations -> fit the HTML timing
-  -> MP4 (headless Chromium renders every frame -> ffmpeg H.264)
+  -> MP4 (headless Chromium renders every frame @ 24 fps default -> ffmpeg H.264)
   -> mix BGM (ducking, -16 LUFS) -> MP4 with audio + SRT
 ```
 
@@ -37,25 +37,28 @@ request
 
 | File | Role |
 |---|---|
-| `assets/template_engine.html` | Editor/engine template. Only `VIDEO`, `C`, `SCENES` are edited. Playback, timing, SRT/VTT/TXT export, in-browser MP4 export included. English UI, Japanese UI via `VIDEO.uiLang: 'ja'` |
-| `assets/readings.ja.tsv`, `readings.en.tsv` | Pronunciation fixes applied to the TTS script only (auto-picked by `VIDEO.lang`); add project-specific names in a separate `readings_extra.tsv`. `assets/risky.ja.tsv` lists context-dependent kanji for the pronunciation review |
-| `scripts/check_env.py` | Verifies python/numpy/ffmpeg/node/Playwright/browser/TTS deps and prints fixes |
-| `scripts/render.mjs` | `check`, `still`, `sheet` (contact sheet), `mp4` |
+| `assets/template_engine.html` | 2D Canvas editor/engine (24 fps default). Edit only `VIDEO`, `C`, `SCENES`. Includes playback, timing, SRT/VTT/TXT, WebCodecs MP4 export (`VIDEO.uiLang: 'ja'` for Japanese UI) |
+| `assets/template_engine_3d.html` | 3D & Hybrid editor/engine (Three.js stage + 2D HUD, `LOOK`: `'dark-neon'`\|`'clean-studio'`, camera & flow helpers) |
+| `assets/readings.ja.tsv`, `readings.en.tsv` | Pronunciation fixes for TTS only (auto-picked by `VIDEO.lang`); project extras in `readings_extra.tsv`. `assets/risky.ja.tsv` lists multi-reading kanji |
+| `scripts/check_env.py` | Checks python/numpy/ffmpeg/node/Playwright/browser/WebGL (`--mode 3d\|hybrid`)/TTS deps |
+| `scripts/setup_3d.mjs` | Prepares `<work_dir>/vendor/three.global.js` (Three.js r170, SHA-256 verified) + copies `template_engine_3d.html` |
+| `scripts/render.mjs` | `check`, `still`, `sheet`, `mp4` (`--draft` = fast 15 fps 960x540; default 24 fps 1080p) |
 | `scripts/narration.py` | `prepare`, `synth` (per-line TTS), `split` (external batch audio), `fit` |
-| `scripts/mix.py` | silent MP4 + narration WAVs + BGM (`auto` = `pop` default, `pad` calm, `tech` driving, or a file) -> MP4 with audio + SRT |
-| `scripts/bgm_styles.py` | Upbeat synthesized BGM loops used by `mix.py --bgm pop\|tech` |
-| `scripts/review_narration.py` | Pronunciation review: risky words per line, optional ASR check (Whisper is just one example), `listen.wav` of the lines to hear |
-| `scripts/icons.py` | `import` (user icon set), `extract` (pptx), `fetch` (web, product page icon), `sheet`, `embed` (refuses empty SVGs) |
+| `scripts/mix.py` | silent MP4 + narration WAVs + BGM (`auto`=`pop`, `pad`, `tech`, `none`, or file) -> MP4 + SRT |
+| `scripts/bgm_styles.py` | Synthesized BGM loops for `mix.py --bgm pop\|tech` |
+| `scripts/review_narration.py` | Pronunciation review: risky words per line, optional ASR check, `listen.wav` |
+| `scripts/icons.py` | `import` (user set), `extract` (pptx), `fetch` (web/product icon), `sheet`, `embed` (refuses empty SVGs) |
 | `scripts/clip_sheet.py` | Contact sheets of demo recordings (pattern C) |
-| `references/hearing-plan.md` | Brief questions, production-plan template |
-| `references/storyboard.md` | How to write the storyboard + template |
-| `references/engine-guide.md` | Template editing guide and drawing helpers |
+| `references/hearing-plan.md` | Brief questions and production-plan template |
+| `references/storyboard.md` | Storyboard rules + template |
+| `references/engine-guide.md` | 2D template editing guide and drawing helpers |
+| `references/threejs-guide.md` | 3D & Hybrid guide: `setup_3d.mjs`, Dark Neon / Clean Studio looks, camera & flow helpers, deterministic `t` |
 | `references/narration-bgm.md` | Narration, readings, BGM, mixing details |
-| `references/tts-backends.md` | edge-tts / OpenAI / Azure / VOICEVOX / custom command / external audio |
-| `references/icons.md` | Finding and using logos and icons (own set, web, license notes) |
-| `references/production-brief.md` | Optional production-brief document (pattern B) |
-| `references/demo-recording.md` | Building from demo recordings and real-product screenshots (masking scope, zoom) |
-| `references/revisions.md` | Revising a finished video: request -> shortest command path |
+| `references/tts-backends.md` | `edge` / `openai` / `azure` (incl. DragonHD) / `voicevox` / `command` / external audio |
+| `references/icons.md` | Finding and using logos/icons (own set, web, license notes) |
+| `references/production-brief.md` | Optional production brief (pattern B) |
+| `references/demo-recording.md` | Demo recordings and real screenshots (masking scope, zoom) |
+| `references/revisions.md` | Revising a finished video: shortest command path |
 | `references/prompts.md` | Ready-made prompts for agents without this skill |
 | `references/troubleshooting.md` | Limits and common failures |
 
@@ -76,16 +79,16 @@ Default to A. "Monthly/brief" -> B. Recording files or real-product screenshots 
 
 ## Decisions to collect (Step 1)
 
-1. **Source**: files, pasted text, URLs, or a topic to research. The video's facts come only from this.
-2. **Audience and goal**: who watches, what should they think/do afterwards.
+1. **Source**: files, pasted text, URLs, or a topic to research (sole source of facts).
+2. **Audience and goal**: who watches, what they should understand/do afterwards.
 3. **Length / count**: default one video of 1.5-3 minutes; split longer topics.
-4. **Tone**: default calm, professional and positive (lead with what works and what to do next; limits become next steps, see `references/storyboard.md`); match a reference video/HTML if supplied.
-5. **Language, voice, pace, BGM**: default = language of the request; TTS backend `edge` (free, no key); speaking pace `normal` (0.88x of the voice; `slow` 0.80x, `fast` 1.0x); BGM `pop` (bright, kept under the voice).
-6. **Visibility**: default = may be shown to customers/public: no confidential data, no personal data about private individuals, no unverified claims about people.
+4. **Visual mode, look & tone**: **2D diagram** (default, dense info/tables/screens), **Hybrid** (3D Three.js key scenes + 2D detail), or **3D motion** (Three.js throughout). For 3D/Hybrid pick look: **Dark Neon** or **Clean Studio**. Tone defaults to calm, professional and positive (`references/storyboard.md`).
+5. **Language, voice, pace, BGM**: default = request language; pick from available TTS backends (`edge` free default, `openai`, `azure` incl. DragonHD, `voicevox` local; `references/tts-backends.md`); pace `normal` (0.88x; `slow` 0.80x, `fast` 1.0x); BGM `pop` (`pad`, `tech`, or file).
+6. **Visibility**: default = customer/public-safe (no confidential data, private personal data, or unverified claims about people).
 7. **Checkpoints**: where to pause for approval (default: storyboard only, then build through to MP4).
-8. **Brand assets**: logos, icons, colors (optional; otherwise find them, see `references/icons.md`).
+8. **Brand assets**: logos, icons, colors (optional; else resolve via `references/icons.md`).
 
-Do not ask what the request or attachments already answer. Ask the remaining important items **once, as multiple choice** (see `references/hearing-plan.md`), including the **opening** (3-4 options tailored to this source, recommended first, plus whether to add a title card / agenda; never default every video to a question opening); when the request could reasonably go two ways, ask that fork first instead of choosing silently.
+Skip items already answered in the request/attachments. Ask remaining items **once as multiple choice** (`references/hearing-plan.md`), including **opening** (3-4 tailored options, recommended first, plus title card / agenda; never default every video to a question opening); ask genuine forks first rather than choosing silently.
 
 ## Procedure
 
@@ -102,10 +105,10 @@ python3 "$S/scripts/check_env.py" --lang en      # fix every MISS before continu
 
 Details, questions and the plan template: [references/hearing-plan.md](references/hearing-plan.md).
 
-1. **Read** the request/attachments first; skim the source for size and structure. If a file cannot be read (encrypted, blocked), say so and ask for another copy.
-2. **Brief**: ask the still-open items (max 4) in **one** multiple-choice round using the agent's question tool (e.g. `ask_user`), else one short numbered message. Put the recommended default first. **Always include the checkpoint question and the opening-style question.**
-3. **Plan**: write `$W/{slug}_plan.md` (goal, spec, outline, checkpoints, defaults used, deliverables) and summarize it in chat. State clearly that the deliverable is an MP4 with audio and where you will pause.
-4. **Get approval** before the storyboard. A supplied topic or "go ahead" does not waive the brief and plan; only an explicit "no questions / just do it / decide for me" does. Then show a short plan anyway and proceed (still ask for a topic if there is no source or theme), and say in the report that the brief was skipped at the user's request.
+1. **Read** request/attachments first; skim source size and structure. If a file is unreadable (encrypted/blocked), report it and ask for a readable copy.
+2. **Brief**: ask open items (max 4) in **one** multiple-choice round via `ask_user` (or one numbered message), recommended default first. **Always include checkpoint and opening-style questions.**
+3. **Plan**: write `$W/{slug}_plan.md` (goal, spec, outline, checkpoints, defaults, deliverables) and summarize in chat (deliverable = MP4 with audio; state pause points).
+4. **Get approval** before storyboard. A topic or "go ahead" does not waive brief/plan; only explicit "no questions / just do it / decide for me" does (still show a short plan, ask if no source/theme, and note the skipped brief in the report).
 
 ### Step 1b: Read the source
 
@@ -113,7 +116,7 @@ Read documents fully (not only titles). For news/finance/current-events topics, 
 
 ### Step 2: Storyboard
 
-Write `$W/storyboard.md` per [references/storyboard.md](references/storyboard.md): per scene = seconds, screen, captions, narration (1-2 sentences per line). Follow a user-supplied storyboard word for word. Show it and wait for approval if "storyboard" is a checkpoint; otherwise state the key points and continue.
+Write `$W/storyboard.md` per [references/storyboard.md](references/storyboard.md): per scene = seconds, screen, captions, narration (1-2 sentences per line), and (for 3D/Hybrid) spatial layout + camera move vs 2D HUD labels ([references/threejs-guide.md](references/threejs-guide.md)). Follow a user-supplied storyboard word for word. Show it and wait for approval if "storyboard" is a checkpoint; otherwise state the key points and continue.
 
 ### Step 3 (pattern B only): Production brief
 
@@ -121,13 +124,13 @@ Create `$W/{slug}_brief.md` from [references/production-brief.md](references/pro
 
 ### Step 4: Build the HTML
 
-1. `cp assets/template_engine.html $W/{slug}.html`
-2. Edit per [references/engine-guide.md](references/engine-guide.md): `VIDEO` (title, **unique slug with date**, `lang`, `uiLang`), `C`, `SCENES`. Do not touch section 2 (engine).
+1. **2D mode**: `cp assets/template_engine.html $W/{slug}.html`. **3D / Hybrid mode**: `node "$S/scripts/setup_3d.mjs" "$W" --html "$W/{slug}.html" --preset dark-neon` (or `--preset clean-studio`; also run `check_env.py --mode 3d`).
+2. Edit per [references/engine-guide.md](references/engine-guide.md) (and [references/threejs-guide.md](references/threejs-guide.md) for 3D): `VIDEO` (title, **unique slug with date**, `lang`, `uiLang`, `fps: 24`), `C`, `SCENES`. Do not touch section 2 (engine). In 3D scenes, compute everything as a pure function of `t` and `L(i)` (no `THREE.Clock` or `Math.random()`; use `rng(seed)`) and keep text/icons in the 2D HUD via `st.project(x,y,z)`.
 3. Copy narration verbatim from the storyboard. Anchor captions and animation to narration lines: `at: 'L0'`, `L(i)`, so timing survives the later fit to audio.
 4. Remove the sample scenes and the word "Sample".
-5. **Logos/icons (use the official ones actively)**: list every product/service/company named on screen or in narration and give each its real logo/icon, from the sources in [references/icons.md](references/icons.md) (user's set, vendor icon set, product page icon; license notes recorded). Generic line icons `icon()` are only for abstract concepts (approve, person, search), never for a named product. Do not give up after one source: try each source in order before falling back, and say which names fell back. View the contact sheet; `icons.py embed`; draw with `oi(ctx, 'id', cx, cy, size)`.
-6. **Date**: use the user's local date for `VIDEO.slug` suffix and `VIDEO.date`; end with an "as of {date}" line.
-7. **Real screenshots**: move them where it helps, hold them where it matters. Use zoom/pan (`zoomFrame`, [references/engine-guide.md](references/engine-guide.md)) to push into the part each narration line is about, but let the frame rest (no motion) while the viewer must read a prompt, result or table; move again only when the narration moves on. Masking scope: [references/demo-recording.md](references/demo-recording.md).
+5. **Logos/icons (use official ones actively)**: give every named product/service/company its real logo/icon from [references/icons.md](references/icons.md) (user set, vendor set, product page icon; record license notes). Generic `icon()` is only for abstract concepts (approve, person, search), never a named product. Try every source in order before falling back and report any fallbacks. Check sheet; `icons.py embed`; draw with `oi(ctx, 'id', cx, cy, size)`.
+6. **Date**: use user's local date for `VIDEO.slug` suffix and `VIDEO.date`; end with "as of {date}".
+7. **Real screenshots**: push into the relevant region per narration line (`zoomFrame`, [references/engine-guide.md](references/engine-guide.md)), hold still while viewers read prompts/results/tables, and move only when narration moves on. Masking scope: [references/demo-recording.md](references/demo-recording.md).
 
 ### Step 5: Check (all must pass before continuing)
 
@@ -135,38 +138,41 @@ Create `$W/{slug}_brief.md` from [references/production-brief.md](references/pro
 node "$S/scripts/render.mjs" check "$W/{slug}.html" --json "$W/timing.json"
 node "$S/scripts/render.mjs" sheet "$W/{slug}.html" --out "$W/sheet.png"      # 3 frames per scene
 node "$S/scripts/render.mjs" still "$W/{slug}.html" --t 12.5 --out "$W/f.png" # full-size frame
+# optional fast motion preview (960x540 @ 15 fps): node "$S/scripts/render.mjs" mp4 "$W/{slug}.html" --draft --out "$W/draft.mp4"
 ```
 
-`check` renders every 0.1 s and reports render errors, NaN, text outside the safe area and narration expected to overrun. Open `sheet.png` with the agent's image viewer and look for overlaps, empty areas, unreadable text. For zoomed screenshots also render `still` frames at each zoom keyframe time (the sheet only shows 3 frames per scene) and confirm the target is framed and readable. If "motion preview" is a checkpoint, hand `sheet.png` to the user and wait.
+`check` renders every 0.1 s and reports render errors, NaN, safe-area text overflow, blank 3D WebGL stages, and narration overruns. Open `sheet.png` with the image viewer to inspect layout, text readability, and 3D framing. For zoomed screenshots also render `still` frames at each zoom keyframe time. If "motion preview" is a checkpoint, hand `sheet.png` (and `draft.mp4` for 3D motion) to the user and wait.
 
 ### Step 6: Narration (fit timing to real audio)
 
 Full detail: [references/narration-bgm.md](references/narration-bgm.md), backends: [references/tts-backends.md](references/tts-backends.md).
 
 ```bash
-python "$S/scripts/narration.py" prepare --html "$W/{slug}.html" --work "$W/narr" [--readings "$W/readings_extra.tsv"] [--voice NAME]
-python "$S/scripts/narration.py" synth   --work "$W/narr" --backend edge [--pace fast|normal|slow]   # one TTS call per line, cached; pace default normal
+BACKEND="edge"   # edge (default), openai, azure, voicevox, or command; add --pace slow or --pace fast if needed
+python "$S/scripts/narration.py" prepare --html "$W/{slug}.html" --work "$W/narr"
+python "$S/scripts/narration.py" synth   --work "$W/narr" --backend "$BACKEND" --pace normal
 python "$S/scripts/narration.py" fit     --html "$W/{slug}.html" --work "$W/narr"
 node "$S/scripts/render.mjs" check "$W/{slug}.html"
 ```
+Pass `--readings "$W/readings_extra.tsv"` and `--voice NAME` to `prepare` when customizing readings or voice.
 
-1. Read the "changed by readings" and "Latin words / acronyms" notes from `prepare`. Fix mispronounced names with a project `readings_extra.tsv`, then re-run `synth` (only changed lines are re-synthesized).
-2. Confirm sensitive text may be sent to the TTS service (edge/openai/azure are online). For confidential material use VOICEVOX/local `command` backends or ask.
-3. `synth` prints seconds and a pace column; look at lines flagged "unusual pace". If the user says the narration is too fast or slow, change only the pace: `narration.py pace --work "$W/narr" --pace slow` (no TTS call), then `fit`, render and mix again.
-4. `fit` writes the real durations into the HTML (`--keep` to never shorten, `--gap/--tail` to change pacing). For a scene that should show something after the last line, set `hold: seconds` on the scene.
-5. Audio from another tool: `prepare` -> synthesize `batchNN_turns.json` yourself -> `split --audio batch01=file.mp3` -> `fit`.
-6. **Review the pronunciation** before the final MP4, in two layers (details and limits in `narration-bgm.md`):
-   - **Self-review (always)**: read every `tts` line in `narr/lines.json` yourself and, for each kanji word with more than one reading (人, 行, 方, 後, 何, 生, 大人, 一言, counters, names, numbers/dates), decide the reading the voice will most likely produce versus the one the context needs. Do not trust the script's word list to be complete. Register every doubtful or wrong case in `readings_extra.tsv` as the surrounding phrase (e.g. `人が<TAB>ひとが`), not the bare character.
-   - **Script check**: `python "$S/scripts/review_narration.py" --work "$W/narr" --listen-wav "$W/narr/listen.wav"` (ASR optional). Fix misreadings via `readings_extra.tsv`, re-`synth`, `fit`.
+1. Check `prepare` notes ("changed by readings", "Latin words / acronyms"); fix mispronounced names in `readings_extra.tsv` and re-run `synth` (cached per line).
+2. Confirm sensitive text may go to online TTS (`edge`/`openai`/`azure`); use `voicevox`/local `command` or ask for confidential material.
+3. Inspect `synth` seconds/pace flags. To adjust speed without re-calling TTS: `narration.py pace --work "$W/narr" --pace slow`, then `fit`, render and mix.
+4. `fit` writes real durations into HTML (`--keep` never shortens; `--gap/--tail` tunes pacing; `hold: seconds` keeps tail time on a scene).
+5. External audio: `prepare` -> synthesize `batchNN_turns.json` -> `split --audio batch01=file.mp3` -> `fit`.
+6. **Review pronunciation** in two layers (`narration-bgm.md`):
+   - **Self-review (always)**: inspect every `tts` line in `narr/lines.json` for multi-reading kanji (人, 行, 方, 後, 何, 生, 大人, 一言, counters, names, numbers/dates); do not rely on the script's word list alone. Register doubtful cases in `readings_extra.tsv` as surrounding phrases (e.g. `人が<TAB>ひとが`), never bare characters.
+   - **Script check**: `python "$S/scripts/review_narration.py" --work "$W/narr" --listen-wav "$W/narr/listen.wav"` (ASR optional); fix via `readings_extra.tsv`, re-`synth`, `fit`.
 
 ### Step 7: Render the silent MP4
 
 ```bash
-node "$S/scripts/render.mjs" mp4 "$W/{slug}.html" --out "$W/{slug}.mp4"      # 1080p, 30 fps, H.264
-# test: --from 0 --to 5   4K: --scale 2   force encoder: --codec libx264
+node "$S/scripts/render.mjs" mp4 "$W/{slug}.html" --out "$W/{slug}.mp4"      # 1080p, 24 fps default, H.264
+# quick preview: --draft (960x540 @ 15 fps)   test: --from 0 --to 5   30fps: --fps 30   4K: --scale 2
 ```
 
-Rendering takes roughly 1.3-2x the video length (more with embedded recordings). Run long renders in the background. If the toolchain is unavailable, give the user the HTML: open in current Chrome/Edge and press "Export MP4 (silent)".
+Rendering takes roughly 1-1.8x the video length at 24 fps (more with 3D or embedded recordings). Run long renders in the background. If the toolchain is unavailable, give the user the HTML: open in current Chrome/Edge and press "Export MP4 (silent)".
 
 ### Step 8: Mix BGM and finish
 
@@ -178,20 +184,18 @@ Default BGM (`auto`) is the bright synthesized `pop` loop (no copyright concerns
 
 ### Step 9: Verify and deliver
 
-- Probe the result (H.264 1920x1080 30 fps, AAC 48 kHz stereo, duration equals the HTML total): `mix.py` prints it. **Prove the audio is audible, not just present**: `ffmpeg -i out.mp4 -af volumedetect -vn -f null -` (mean about -20 dB) and `-af ebur128` (about -16 LUFS); a stream that exists can still be silent.
-- Extract frames from the **final** MP4 at scene/short-hold boundaries as well as representative interiors; a fixed cue offset can sample the next scene. Inspect captions/highlights/logos, compare early/late source-audio alignment (total duration alone cannot exclude drift), and report sampled versus unreviewed coverage. List named products whose real icon fell back.
-- Report which narration lines were checked by `review_narration.py` and which a person has listened to; do not call the pronunciation verified from an ASR pass alone.
-- Copy deliverables to `./output/` (or the user's folder): MP4, SRT, editable HTML, contact sheet, plus storyboard and plan (and brief for pattern B). Move outdated dated versions to an archive folder after listing them (never delete originals or work folders), and remove your temporary files (not the user's).
-- Report with **absolute paths**, what was verified, and what was assumed. Say explicitly which file has the sound (the MP4) and that the editable HTML preview is silent. Mention sources used and anything the user should double-check.
+- Probe the result (H.264 1920x1080 at `VIDEO.fps` [24 fps default], AAC 48 kHz stereo, duration equals HTML total): `mix.py` prints it. **Prove audio is audible, not just present**: `ffmpeg -i out.mp4 -af volumedetect -vn -f null -` (~-20 dB mean) and `-af ebur128` (~-16 LUFS).
+- Extract frames from the **final** MP4 at scene/short-hold boundaries and interiors (fixed cue offsets can sample the next scene). Inspect captions/highlights/logos, check early/late audio sync, report sampled vs unreviewed coverage, and list named products whose icon fell back.
+- Report narration lines checked by `review_narration.py` vs listened to by a person (ASR alone never proves pronunciation).
+- Copy deliverables to `./output/` (or user folder): MP4, SRT, editable HTML (plus `$W/vendor/` with `three.global.js` and `THREE-LICENSE.txt` for 3D/Hybrid so the HTML stays runnable), contact sheet, storyboard, plan (and brief for pattern B). Archive outdated dated versions after listing them (never delete originals/work folders); clean up only your own temp files.
+- Report **absolute paths**, verified vs assumed items, sources, items to double-check, and note explicitly that the MP4 has audio while the HTML preview is silent.
 
 ## Content and rights rules
 
-- **Facts**: only from the source; attribute contested statements to who said them; put dates on time-sensitive figures; use an "as of" line.
-- **People and sensitive news**: stick to what the primary source and reputable outlets state; do not repeat unverified allegations or private details; no speculation about guilt or motives.
+- **Facts**: only from the source; attribute contested statements to who said them; date time-sensitive figures; close with an "as of" line.
+- **People and sensitive news**: stick to primary sources and reputable outlets; never repeat unverified allegations, private details, or speculation about guilt/motives.
 - **Finance**: state "news summary, not investment advice"; never predict prices.
 - **"Demo"**: call a scene a demo only if it shows a real screen recording; mark diagrams of screens "illustrative screen".
-- **Tone and caveats**: frame limits as the next step and place sample-size/environment caveats as the brief says; see `references/storyboard.md`.
-- **Naming and attribution**: product named in full (never a generic noun alone); claims attributed to the owner ("Microsoft recommends"), sources in the storyboard, no on-screen source line unless asked. See `references/storyboard.md`.
-- **Logos/icons**: nominative use only (to identify the company), unmodified, with the source/license recorded. Do not imply endorsement. Ask before publishing branded material externally.
-- **Music/voices**: synthesized BGM by default; do not imitate a real person's voice.
-- **Privacy**: TTS backends other than local ones send the narration text to a third party. Real-environment screenshots are masked before embedding, with the scope agreed with the owner (see `references/demo-recording.md`).
+- **Tone, naming & attribution**: frame limits as next steps; place caveats per the brief; name products in full (never a generic noun alone); attribute claims to the owner ("Microsoft recommends") with URLs in storyboard Sources (`references/storyboard.md`).
+- **Logos/icons**: nominative use only, unmodified, with source/license recorded; do not imply endorsement; ask before publishing branded material externally.
+- **Music/voices & privacy**: synthesized BGM by default; never imitate a real person's voice. Online TTS backends send narration text externally; mask real-environment screenshots first with owner-agreed scope (`references/demo-recording.md`).

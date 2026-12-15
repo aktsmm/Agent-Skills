@@ -42,20 +42,46 @@ function systemBrowsers() {
   ] : ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge'];
 }
 
-/** Launch headless Chromium: XV_CHROME > Playwright-managed browser > installed Chrome/Edge. */
-export async function launchBrowser(extraArgs = []) {
+const SWIFTSHADER_ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+
+/** Launch headless Chromium: XV_CHROME > Playwright-managed browser > installed Chrome/Edge.
+ *  opts.webgl: when true, verifies WebGL context creation and retries once with SwiftShader if hardware GL is unavailable. */
+export async function launchBrowser(extraArgs = [], opts = {}) {
   const { chromium } = loadPlaywright();
-  const args = ['--autoplay-policy=no-user-gesture-required', '--disable-dev-shm-usage', '--allow-file-access-from-files', ...extraArgs];
-  if (process.platform === 'linux') args.push('--no-sandbox');
+  const baseArgs = ['--autoplay-policy=no-user-gesture-required', '--disable-dev-shm-usage', '--allow-file-access-from-files', '--enable-webgl', '--ignore-gpu-blocklist', ...extraArgs];
+  if (process.platform === 'linux') baseArgs.push('--no-sandbox');
+  const glMode = (process.env.XV_GL || 'auto').toLowerCase();
+  const argSets = glMode === 'swiftshader' ? [[...baseArgs, ...SWIFTSHADER_ARGS]]
+    : opts.webgl ? [baseArgs, [...baseArgs, ...SWIFTSHADER_ARGS]] : [baseArgs];
+
   const tries = [];
   if (process.env.XV_CHROME) tries.push({ executablePath: process.env.XV_CHROME });
   tries.push({});
   for (const p of systemBrowsers()) if (fs.existsSync(p)) tries.push({ executablePath: p });
   let last;
-  for (const t of tries) {
-    try { return await chromium.launch({ headless: true, args, ...t }); } catch (e) { last = e; }
+  for (const args of argSets) {
+    for (const t of tries) {
+      let b = null;
+      try {
+        b = await chromium.launch({ headless: true, args, ...t });
+        if (opts.webgl) {
+          const pg = await b.newPage();
+          const ok = await pg.evaluate(() => {
+            const c = document.createElement('canvas');
+            const gl = c.getContext('webgl2');
+            return !!(gl && !gl.isContextLost());
+          });
+          await pg.close();
+          if (!ok) { await b.close(); last = new Error('WebGL context unavailable'); continue; }
+        }
+        return b;
+      } catch (e) {
+        if (b) { try { await b.close(); } catch {} }
+        last = e;
+      }
+    }
   }
-  throw new Error('No usable browser. Run `npx playwright install chromium`, or set XV_CHROME to a Chrome/Edge executable.\n' + (last ? last.message.split('\n')[0] : ''));
+  throw new Error('No usable browser' + (opts.webgl ? ' with WebGL' : '') + '. Run `npx playwright install chromium`, or set XV_CHROME to a Chrome/Edge executable.\n' + (last ? last.message.split('\n')[0] : ''));
 }
 
 function works(cmd) { const r = spawnSync(cmd, ['-version'], { encoding: 'utf8' }); return r.status === 0; }

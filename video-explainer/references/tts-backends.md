@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `edge` (default) | `pip install edge-tts` | free, no key, **online** (Microsoft Edge read-aloud service) | Many languages/voices (`edge-tts --list-voices`). Unofficial endpoint: it can change; upgrade the package if you get HTTP 403 (`pip install -U edge-tts`; 7.3.1 fixed a 403 seen in November 2026). Text leaves the machine |
 | `openai` | `OPENAI_API_KEY` (optional `OPENAI_BASE_URL`) | paid API, online | `--model gpt-4o-mini-tts` (default), `--voice alloy` (default), `--instructions "calm newsreader"`, `--speed 1.0`. Multilingual |
-| `azure` | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` (e.g. `japaneast`) | paid (free tier exists), online | Same neural voice names as edge (e.g. `ja-JP-NanamiNeural`); official, supported service |
+| `azure` | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | paid (free tier exists), online | Official Azure Speech (Microsoft Foundry). Supports standard Neural (`ja-JP-NanamiNeural`, e.g. `japaneast`) and expressive DragonHD voices (`ja-JP-Masaru:DragonHDLatestNeural`, `ja-JP-Nanami:DragonHDLatestNeural`). Standalone HD voices require an [HD-enabled region](https://learn.microsoft.com/ja-jp/azure/ai-services/speech-service/regions) such as `eastus`, `eastus2`, `westus2`, `southeastasia`, `westeurope`, or `swedencentral` (`japaneast`/`japanwest` do not host standalone HD TTS) |
 | `voicevox` | run a VOICEVOX engine (`VOICEVOX_URL`, default `http://127.0.0.1:50021`) | free, **local** | Japanese only; `--voice` is the style id (default 2), `--speed` sets speedScale. Check each character's license terms |
 | `command` | any CLI | depends | `--cmd 'mytts --voice {voice} --in "{text_file}" --out "{out}"'` with placeholders `{text_file}` `{out}` `{voice}` `{text}`. Output can be wav/mp3/ogg (anything ffmpeg reads). Good for local engines (Piper, Coqui, macOS `say` + conversion, ...) |
 | external audio | none | n/a | `prepare` -> make audio elsewhere -> `split` -> `fit` (see narration-bgm.md) |
@@ -15,7 +15,7 @@
 
 | Language | edge / azure default | Other examples |
 |---|---|---|
-| ja | `ja-JP-NanamiNeural` (female) | `ja-JP-KeitaNeural` (male) |
+| ja | `ja-JP-NanamiNeural` (female) | `ja-JP-KeitaNeural` (male); `azure` HD: `ja-JP-Masaru:DragonHDLatestNeural` (male), `ja-JP-Nanami:DragonHDLatestNeural` (female) |
 | en | `en-US-AriaNeural` | `en-US-AndrewMultilingualNeural`, `en-GB-SoniaNeural` |
 | zh | `zh-CN-XiaoxiaoNeural` | |
 | ko | `ko-KR-SunHiNeural` | |

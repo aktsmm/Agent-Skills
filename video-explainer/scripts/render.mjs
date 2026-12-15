@@ -4,7 +4,7 @@
 //   node render.mjs check  <video.html> [--json timing.json]
 //   node render.mjs sheet  <video.html> --out sheet.png [--times 1,5,9 | per-scene default] [--cols 3] [--subs]
 //   node render.mjs still  <video.html> --t 12.5 --out frame.png [--subs] [--no-captions]
-//   node render.mjs mp4    <video.html> --out video.mp4 [--from 0 --to 5] [--scale 1|2] [--bitrate 8M] [--subs] [--no-captions] [--codec libx264]
+//   node render.mjs mp4    <video.html> --out video.mp4 [--draft] [--fps 24] [--from 0 --to 5] [--scale 0.5|1|2] [--bitrate 8M] [--subs] [--no-captions] [--codec libx264]
 //
 // Every frame is rendered deterministically ("the picture at time t") and piped to ffmpeg (H.264, fixed fps, yuv420p, faststart),
 // so there are no dropped frames. Needs: node, ffmpeg (with any H.264 encoder), playwright(-core) and a Chromium-family browser.
@@ -61,8 +61,10 @@ async function main() {
   const abs = path.resolve(html); const root = path.dirname(abs);
   if (!fs.existsSync(abs)) { console.error('Not found: ' + abs); process.exit(2); }
   if (cmd === 'mp4' || PROXY) { try { FF = findFfmpeg(); } catch (e) { if (cmd === 'mp4') throw e; } }
+  const htmlSrc = fs.readFileSync(abs, 'utf8');
+  const usesWebGL = /\bTHREE\b|three\.global\.js|draw3d\s*\(|getContext\(\s*['"]webgl/i.test(htmlSrc);
   const srv = await serve(root); const port = srv.address().port;
-  const browser = await launchBrowser();
+  const browser = await launchBrowser([], { webgl: usesWebGL });
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const logs = [];
   page.on('pageerror', e => logs.push('pageerror: ' + e.message));
@@ -70,6 +72,8 @@ async function main() {
   let code = 0;
   try {
     await page.goto(`http://127.0.0.1:${port}/${encodeURIComponent(path.basename(abs))}?render=1`, { waitUntil: 'load' });
+    const hasXv = await page.evaluate(() => !!(window.__XV && window.__XV.ready));
+    if (!hasXv && logs.length) throw new Error('HTML failed to initialize window.__XV:\n  ' + logs.join('\n  '));
     await page.waitForFunction(() => window.__XV && window.__XV.ready, null, { timeout: 30000 });
     await page.evaluate(() => window.__XV.ready);
     const info = await page.evaluate(() => window.__XV.info());
@@ -96,18 +100,25 @@ async function main() {
       const t = parseFloat(a.t || '0'); const url = (await page.evaluate(([T, sub, cap]) => window.__XV.frames(T, 1, 1, { subs: sub, captions: cap }, 'image/png'), [t, !!a.subs, !a['no-captions']]))[0];
       const out = a.out || `still_${t}.png`; fs.writeFileSync(out, Buffer.from(url.split(',')[1], 'base64')); console.log(`Saved still: ${out} (t=${t}s)`);
     } else if (cmd === 'mp4') {
-      const fps = info.fps, scale = parseInt(a.scale || '1', 10), from = parseFloat(a.from || '0'), to = Math.min(parseFloat(a.to || String(info.total)), info.total);
-      const out = a.out || `${info.slug}.mp4`; const br = a.bitrate || (scale === 2 ? '16M' : '8M');
-      const n = Math.round((to - from) * fps); const opts = { captions: !a['no-captions'], subs: !!a.subs };
+      const isDraft = !!a.draft;
+      const fps = a.fps && a.fps !== true ? parseFloat(a.fps) : (isDraft ? 15 : info.fps);
+      const scale = a.scale && a.scale !== true ? parseFloat(a.scale) : (isDraft ? 0.5 : 1);
+      if (!(fps > 0 && isFinite(fps)) || !(scale > 0 && isFinite(scale))) throw new Error('Invalid --fps or --scale');
+      const wOut = Math.round(1920 * scale / 2) * 2, hOut = Math.round(1080 * scale / 2) * 2;
+      const effScale = wOut / 1920;
+      const from = parseFloat(a.from || '0'), to = Math.min(parseFloat(a.to || String(info.total)), info.total);
+      const out = a.out || `${info.slug}${isDraft ? '_draft' : ''}.mp4`;
+      const br = a.bitrate || (isDraft ? '2500k' : (effScale >= 2 ? '16M' : '8M'));
+      const n = Math.round((to - from) * fps); const opts = { captions: !a['no-captions'], subs: !!a.subs, fps };
       const enc = pickH264(FF, br, a.codec && a.codec !== true ? a.codec : undefined);
-      console.log(`Encoding with ${enc.name}, ${1920 * scale}x${1080 * scale} @ ${fps}fps`);
+      console.log(`Encoding${isDraft ? ' (DRAFT)' : ''} with ${enc.name}, ${wOut}x${hOut} @ ${fps}fps`);
       const ff = spawn(FF, ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-        ...enc.args, '-g', String(fps * 2), '-r', String(fps), '-vf', 'scale=in_range=pc:out_range=tv,format=yuv420p', '-color_range', 'tv', '-movflags', '+faststart', '-an', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+        ...enc.args, '-g', String(Math.max(1, Math.round(fps * 2))), '-r', String(fps), '-vf', `scale=${wOut}:${hOut}:in_range=pc:out_range=tv,format=yuv420p`, '-color_range', 'tv', '-movflags', '+faststart', '-an', out], { stdio: ['pipe', 'inherit', 'inherit'] });
       ff.stdin.on('error', () => {}); // ffmpeg exit is reported via the close code below
-      const t0 = Date.now(); const batch = 15; let done = 0;
+      const t0 = Date.now(); const batch = (fps !== info.fps && !info.fpsOverride) ? 1 : 15; let done = 0;
       for (let f = 0; f < n; f += batch) {
         const T0 = from + f / fps; const k = Math.min(batch, n - f);
-        const urls = await page.evaluate(([T, k2, s, o]) => window.__XV.frames(T, k2, s, o, 'image/jpeg', 0.95), [T0, k, scale, opts]);
+        const urls = await page.evaluate(([T, k2, s, o]) => window.__XV.frames(T, k2, s, o, 'image/jpeg', 0.95), [T0, k, effScale, opts]);
         for (const u of urls) { if (!ff.stdin.write(Buffer.from(u.slice(u.indexOf(',') + 1), 'base64'))) await new Promise(r => ff.stdin.once('drain', r)); }
         done += urls.length;
         if (f % (fps * 10) < batch) process.stdout.write(`\r  ${(done / fps).toFixed(0)} / ${((to - from)).toFixed(0)} s  (${((Date.now() - t0) / 1000).toFixed(0)} s elapsed)   `);

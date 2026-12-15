@@ -351,10 +351,12 @@ def synth_openai(text, voice, a, out):
 def synth_azure(text, voice, a, out):
     key, region = os.environ.get('AZURE_SPEECH_KEY'), os.environ.get('AZURE_SPEECH_REGION')
     if not key or not region:
-        sys.exit('Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION (e.g. japaneast).')
+        sys.exit('Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION (e.g. japaneast; for :DragonHD voices use eastus, southeastasia, westeurope, etc.).')
+    if ':DragonHD' in voice and region.lower() in ('japaneast', 'japanwest'):
+        sys.exit(f'AZURE_SPEECH_REGION={region} does not host standalone DragonHD voices ({voice}). Use an HD-enabled region such as eastus, eastus2, westus2, southeastasia, westeurope, or swedencentral.')
     from xml.sax.saxutils import escape
     lang = '-'.join(voice.split('-')[:2]) or 'en-US'
-    ssml = f"<speak version='1.0' xml:lang='{lang}'><voice name='{voice}'>{escape(text)}</voice></speak>"
+    ssml = f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='{lang}'><voice name='{voice}'>{escape(text)}</voice></speak>"
     data = _http(f'https://{region}.tts.speech.microsoft.com/cognitiveservices/v1', ssml.encode('utf-8'),
                  {'Ocp-Apim-Subscription-Key': key, 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-96kbitrate-mono-mp3', 'User-Agent': 'explainer-video'})
     open(out, 'wb').write(data)

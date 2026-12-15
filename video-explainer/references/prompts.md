@@ -57,10 +57,13 @@ Using the attached video (HTML + storyboard) as the template, make episode 0 (3-
 It will be shown externally: no confidential data and no private individuals' names.
 ```
 
-## 6. 3D version (advanced)
+## 6. 3D or Hybrid version (Three.js + 2D HUD)
 
 ```
-Recreate the attached explainer video's content as a 3D presentation with Three.js.
+Build this explainer in Hybrid (or 3D) mode with Look = Dark Neon (or Clean Studio):
+- Use 3D camera motion (dolly/orbit + layered plates and data-flow packets) for the opening and architecture overview, keeping labels and official icons on the crisp 2D HUD.
+- Keep dense comparisons, tables, and screenshots in flat 2D scenes.
+- Render a 15 fps --draft preview first if motion preview is requested, then produce the 24 fps final MP4 with narration and BGM.
 ```
 
-3D looks richer but can hide the message. Start with 2D.
+See `references/threejs-guide.md` for `setup_3d.mjs`, deterministic `t` rules, and built-in camera/node helpers.

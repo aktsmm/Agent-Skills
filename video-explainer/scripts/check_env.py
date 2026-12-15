@@ -28,6 +28,7 @@ def row(name, ok, detail, fix='', required=True):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--lang', default='en'); ap.add_argument('--backend', default='edge')
+    ap.add_argument('--mode', choices=('2d', '3d', 'hybrid'), default='2d', help='require headless WebGL when 3d or hybrid')
     a = ap.parse_args()
 
     row('python', sys.version_info >= (3, 9), sys.version.split()[0], 'install Python 3.9+')
@@ -66,6 +67,10 @@ def main():
         row('playwright', pr['playwright'], 'found' if pr['playwright'] else pr['detail'], 'npm i -g playwright   (or: npm i playwright in the working folder)')
         if pr['playwright']:
             row('headless browser', pr['browser'], 'launches' if pr['browser'] else pr['detail'], 'npx playwright install chromium   (or set XV_CHROME to a Chrome/Edge executable)')
+            if pr['browser']:
+                need_gl = a.mode in ('3d', 'hybrid')
+                row('headless WebGL (3D)', bool(pr.get('webgl')), pr.get('renderer') or ('ready' if pr.get('webgl') else 'unavailable'),
+                    'set XV_GL=swiftshader or install desktop Chrome/Edge with GPU/ANGLE support', required=need_gl)
 
     if a.lang[:2] in ('ja', 'zh', 'ko'):
         cands = ['/usr/share/fonts/**/*CJK*', '/usr/share/fonts/**/*Noto*Sans*CJK*', r'C:\Windows\Fonts\YuGoth*', r'C:\Windows\Fonts\meiryo*', r'C:\Windows\Fonts\msgothic*',

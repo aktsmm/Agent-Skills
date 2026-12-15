@@ -25,8 +25,8 @@ Use the agent's question tool (multiple choice with a recommended default first)
 |---|---|---|
 | 1 | Who is the audience? | Executives / decision makers; practitioners; general public; internal team; learners |
 | 2 | Length and count? | One video, 2-3 min; short (<= 1 min); one video, ~5 min; series of several |
-| 3 | Tone? | Calm and professional; bright and upbeat; technical with many diagrams; match the reference |
-| 4 | Voice and music? | Female voice + `pop` BGM (default); male voice + `pop` BGM; calm `pad` BGM; driving `tech` BGM; voice only; no audio (captions only) |
+| 3 | Visual mode & look? | **2D diagram** (clean & dense, default); **Hybrid** (3D Three.js key scenes + 2D detail, recommended when spatial motion helps); **3D motion** (Three.js throughout). When 3D/Hybrid is chosen, pick look: **Dark Neon** (tech/AI space) or **Clean Studio** (bright layered cards) |
+| 4 | Voice and music? | Pick from backends available in this environment (`edge` free default, `openai`, `azure` incl. DragonHD, `voicevox` local) + BGM (`pop` default, `pad` calm, `tech` driving, voice only, or silent) |
 | 4b | Speaking pace? | Normal (0.88x of the voice, default); slow (0.80x); fast (the voice as synthesized). Ask together with item 4 when the voice is asked; default to normal if unanswered. |
 | 5 | Where will it be used? | Public / customer-facing (no confidential data); internal only |
 | 6 | Language? | Same as the request; English; Japanese; both |
@@ -88,13 +88,14 @@ Write `{slug}_plan.md` from the template, summarize it in chat, and ask whether 
 | Item | Content |
 |---|---|
 | Pattern | A: from material / B: with production brief / C: from demo recordings |
+| Visual mode & look | 2D diagram (default) / Hybrid (3D key scenes + 2D detail) / 3D motion — Look (if 3D): Dark Neon or Clean Studio |
 | Count and length | e.g. 1 video, ~2:30 (about 6 scenes) |
 | Source | file names / URLs (versions, dates) |
 | Tone | e.g. calm and professional; color meaning: green = company, orange = decline |
-| Language and voice | e.g. English, en-US-AriaNeural (edge-tts) |
+| Language and voice | e.g. Japanese, `ja-JP-NanamiNeural` (`edge`), or `ja-JP-Masaru:DragonHDLatestNeural` (`azure`) |
 | Speaking pace | normal (0.88x, default) / slow (0.80x) / fast (1.0x). Longer than `fast` by about 15% / 25%; lines are never cut to compensate |
 | BGM | synthesized `pop` BGM, ducked under the voice (no rights issues) |
-| Quality | Full HD 1920x1080, 30 fps |
+| Quality | Full HD 1920x1080, 24 fps default (15 fps `--draft` for quick motion preview; 30 fps optional) |
 | Logos / icons | user set > web (license recorded) > line icons |
 | Visibility | public-safe / internal |
 

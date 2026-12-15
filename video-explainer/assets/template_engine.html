@@ -115,7 +115,7 @@ const VIDEO = {
   date:  '',                 // creation date text for the closing "as of" line (e.g. 'November 24, 2026')
   lang:  'en',               // narration language: 'en' | 'ja' | 'zh' | 'ko' | 'es' ... (BCP-47 prefix; drives timing estimates, TTS defaults, preview voice)
   uiLang: 'en',              // editor UI language: 'en' | 'ja'
-  fps:   30,
+  fps:   24,                 // 24 fps default (cinematic & ~20% faster than 30; use 30 if needed; render.mjs --draft uses 15)
   images: {},                // logos/icons as data URIs: filled by scripts/icons.py embed. Draw with img() / oi()
 };
 
@@ -724,14 +724,15 @@ function bindUi() {
 rebuild();
 window.__XV = {
   ready: waitAssets().then(() => true),
-  info: () => ({ title: VIDEO.title, slug: VIDEO.slug, fps: VIDEO.fps, total: TOTAL, fit: !!FIT, scenes: SCENES.map((S, i) => ({ id: S.id, title: S.title, start: START[i], duration: DUR[i] })) }),
+  info: () => ({ title: VIDEO.title, slug: VIDEO.slug, fps: VIDEO.fps, fpsOverride: true, total: TOTAL, fit: !!FIT, scenes: SCENES.map((S, i) => ({ id: S.id, title: S.title, start: START[i], duration: DUR[i] })) }),
   check: step => checkAll(step),
   timing: () => timingJson(),
   srt: () => makeSrt(false),
   txt: () => makeTxt(),
   async frames(T0, n, scale = 1, opts = {}, type = 'image/jpeg', q = 0.92) {
-    const cv = this._cv || (this._cv = document.createElement('canvas')); cv.width = W * scale; cv.height = H * scale; const cx = cv.getContext('2d', { alpha: false });
-    const out = []; for (let k = 0; k < n; k++) { const t = T0 + k / VIDEO.fps; if (t >= TOTAL) break; await syncForRender(t); cx.setTransform(scale, 0, 0, scale, 0, 0); renderFrame(cx, t, Object.assign({ clean: true }, opts)); out.push(cv.toDataURL(type, q)); }
+    const cw = Math.max(2, Math.round(W * scale)), ch = Math.max(2, Math.round(H * scale)), stepFps = (opts && opts.fps) || VIDEO.fps;
+    const cv = this._cv || (this._cv = document.createElement('canvas')); cv.width = cw; cv.height = ch; const cx = cv.getContext('2d', { alpha: false });
+    const out = []; for (let k = 0; k < n; k++) { const t = T0 + k / stepFps; if (t >= TOTAL) break; await syncForRender(t); cx.setTransform(cw / W, 0, 0, ch / H, 0, 0); renderFrame(cx, t, Object.assign({ clean: true }, opts)); out.push(cv.toDataURL(type, q)); }
     return out;
   },
   async sheet(times, cols = 4, opts = {}) {
