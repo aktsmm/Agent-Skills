@@ -41,6 +41,7 @@ Humanize Writing の生成指示モードで使う追加指示。
 - Match wording to intent: use "can" for an optional capability, state the chosen workflow directly, and preserve genuine requirements. Do not hedge every factual statement.
 - Keep each figure focused on its intended relation; omit unrelated classification axes and author-only labels from reader-facing graphics.
 - 読者を安心させる文は、本文で確認できる条件や手順があるときだけ使う。経験、失敗、感情は分かりやすさのために創作しない
+- 全角ダッシュ（`——` / `―`）は使わず句読点や括弧でつなぎ、太字・バッククォート・斜体と重ねた装飾的な「」や `""` は外す（会話引用・UI 表示名・ラベル指定だけ残す）
 - 初稿後に「まだ AI っぽく見える理由」を短く洗い出し、必要な箇所だけ最終稿で直す
 
 ## English notes
@@ -49,7 +50,7 @@ Humanize Writing の生成指示モードで使う追加指示。
 - Do not open with: `Let's explore`, `Let's dive into`, `step-by-step guide`
 - Do not rely on: `Furthermore`, `Moreover`, `That said`, `In conclusion`, `Ultimately`
 - Avoid: `Not just X but Y`, `It's not about X, it's about Y`
-- Use at most one em dash per paragraph
+- Do not use em dashes (`—`) or double-wrapped italics+quotes (`*"..."*`); use commas, periods, semicolons, colons, or parentheses instead
 - Do not close with templated friendliness such as `I hope this helps!`
 ```
 

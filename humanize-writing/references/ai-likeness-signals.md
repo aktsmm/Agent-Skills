@@ -67,7 +67,8 @@ Humanize Writing の検出辞書。検出は厳密に、修正は文脈判断で
 | 類義語の機械置換 | `速い` を timing の意味で使う、`早い` を処理速度の意味で使う、`把握が速い` のように日本語として少し硬い近似語で止める | 速度・時期・容易さを分ける。必要なら `早く立ち上がれる` `把握しやすい` `早く成果にたどり着ける` のように意味で言い換える |
 | 整理語・予告で運ぶ | `前に出ています` `話がつながります` `見えてきます` `腑に落ちます` `いちばんしっくり来ます` `読みやすくなります` や、節冒頭の `X の理由は〜したときに見えてきます` | 前置きを削り、観察した事実や具体的な困りごとから始める。事実で終わるなら後続の整理コメントは足さない |
 | 抽象カテゴリ列挙 | `〜面` `足回り` `地図がつながる` `見取り図が手に入る` `runtime / context / tooling` だけで観察を運ぶ | 具体名詞や動作へ戻す（例: `どのファイルが入口かをつかめる`） |
-| ダッシュ連結の列挙 | `A、B、C——これらは` `場面——X、Y——では` のように、列挙や挿入を全角ダッシュ 2 本でつなぐ | 列挙は句点で切って `これらは` で続ける、挿入は括弧に入れる。見出しの副題ダッシュは文書内の既存形式にそろえる |
+| ダッシュ連結の列挙・つなぎ | `A、B、C——これらは`、`〜したい——そう思って`、`場面——X、Y——では` のような全角ダッシュ（`——` / `―`） | 句読点・接続助詞・括弧に置き換える（見出しの副題も不要ならコロンや空白へ） |
+| 二重装飾・過剰な「」 | `**「…」**` / `「\`…\`」` / `*"…"*` の二重囲い、または概念強調のための「」連発 | 二重囲いを外し、会話引用・UI 表示名・ラベル指定以外の装飾「」は削る（`text_metrics.py` で機械確認） |
 | 和文と英数字の密着 | `Factory活用` `33件` `WS資料` `2FA(2要素認証)` | 本文として読む箇所は境目に半角スペースを入れる。`GH-300` `#49` `1on1` URL は崩さない |
 | コア論点ずれ | TL;DR、振り返り、まとめで争点や答えの語彙がずれる | 3 箇所で同じ語彙を使う |
 | オチ見出し | Step/章タイトルに結果、教訓、感嘆を入れる | 見出しは動作の目的だけを名詞句か短い動詞句で書く |
@@ -119,7 +120,7 @@ Humanize Writing の検出辞書。検出は厳密に、修正は文脈判断で
 | Exploratory openers | `Let's explore`, `Let's dive into`, `Let's unpack`, `step-by-step guide` | Delete or start with the subject |
 | Pivot constructions | `Not just X but Y`, `X isn't just Y, it's Z`, `It's not about X, it's about Y` | State the point directly |
 | Parallel triples | Repeated `A, B, and C` patterns | Break some into one or two items |
-| Em-dash overuse | More than one `—` in a paragraph | Use periods or parentheses |
+| Em-dash & double quotes | Any `—` in prose/tables, or double-wrapped `*"..."*` | Replace `—` with commas, periods, semicolons, colons, or parentheses; drop italics around quotes |
 | Hedge stacking | Repeated `can`, `may`, `might`, `could`, `potentially`, `arguably` | Assert when evidence supports it |
 | Transition tells | `Furthermore,`, `Moreover,`, `Additionally,`, `That said,`, `As we've seen,` | Delete or use `Also,` sparingly |
 | Conclusion tell | `In conclusion,`, `Ultimately,`, `To sum it all up,`, `In a nutshell` | Delete |
@@ -169,7 +170,7 @@ Humanize Writing の検出辞書。検出は厳密に、修正は文脈判断で
 ## False Positive Guard
 
 - Perfect grammar, tidy headings, and readable tables are not AI tells by themselves. Professional editing and CMS templates can produce the same surface.
-- Em dashes, curly quotes, transitions, or polite openings count only when they appear with other formulaic tells.
+- Curly quotes, transitions, or polite openings count only when they appear with other formulaic tells. Em dashes (`—` / `——`) and double-wrapped quotes (`**「…」**` / `*"…"*`) are high-confidence mechanical tells and should be removed regardless.
 - Preserve specific, hard-to-fabricate details, era-bound phrasing, mixed feelings, and word choices the writer can defend.
 - For technical, legal, reference, or encyclopedic text, neutral and plain may be the right human voice. Do not inject personality where the genre calls for restraint.
 

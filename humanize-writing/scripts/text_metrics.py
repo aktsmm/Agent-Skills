@@ -25,18 +25,29 @@ EMOJI = re.compile(
 )
 SENT_END = re.compile(r"(?<=[。！？!?])|(?<=[.])(?=\s)")
 TAIL = re.compile(r"(でした|ました|です|ます|である|だった)[。！？!?]?$")
+EM_DASH = re.compile(r"—+|―+|──+")
+DOUBLE_WRAPPED = re.compile(r"\*\*「[^」\n]+」\*\*|「\*\*[^*\n]+\*\*」|「`[^`\n]+`」|\*\"[^\"\n]+\"\*")
+JP_QUOTE = re.compile(r"「[^」\n]+」")
 
 LIMITS = {
     "bold_per_1000": (2.0, 3.0),
     "bullet_ratio": (0.15, 0.25),
     "avg_sentence_chars": (45, 60),
     "commas_per_sentence": (2.0, 3.0),
+    "jp_quotes_per_1000": (8.0, 12.0),
 }
 
 
 def prose_lines(text):
+    lines = text.splitlines()
+    start = 0
+    if lines and lines[0].strip() == "---":
+        for idx in range(1, len(lines)):
+            if lines[idx].strip() == "---":
+                start = idx + 1
+                break
     fence = None
-    for line in text.splitlines():
+    for line in lines[start:]:
         match = FENCE_OPEN.match(line)
         if match:
             marker = match.group(1)
@@ -90,11 +101,18 @@ def paragraphs(lines):
 
 
 def measure(text):
-    units = list(paragraphs(list(prose_lines(text))))
+    all_lines = list(prose_lines(text))
+    no_link_all = "\n".join(BARE_URL.sub("", LINK.sub(r"\1", line)) for line in all_lines)
+    double_wrapped = len(DOUBLE_WRAPPED.findall(no_link_all))
+    no_code_all = INLINE_CODE.sub("", no_link_all)
+    em_dashes = len(EM_DASH.findall(no_code_all))
+
+    units = list(paragraphs(all_lines))
     cleaned = [(b, INLINE_CODE.sub("", BARE_URL.sub("", LINK.sub(r"\1", t)))) for b, t in units]
     chars = sum(len(t) for _, t in cleaned) or 1
     bullets = sum(1 for b, _ in cleaned if b)
     bold = sum(len(BOLD.findall(t)) for _, t in cleaned)
+    jp_quotes = sum(len(JP_QUOTE.findall(t)) for _, t in cleaned)
     sentences = [s.strip() for _, t in cleaned for s in SENT_END.split(t) if s.strip()]
     sent_lens = [len(s) for s in sentences] or [0]
     commas = [s.count("、") + s.count(",") for s in sentences] or [0]
@@ -113,6 +131,9 @@ def measure(text):
         "bullet_ratio": round(bullets / len(cleaned), 3) if cleaned else 0.0,
         "avg_sentence_chars": round(sum(sent_lens) / len(sent_lens), 1),
         "commas_per_sentence": round(sum(commas) / len(commas), 2),
+        "jp_quotes_per_1000": round(jp_quotes * 1000 / chars, 2),
+        "em_dashes": em_dashes,
+        "double_wrapped_quotes": double_wrapped,
         "emoji": len(EMOJI.findall("\n".join(t for _, t in cleaned))),
         "colon_endings": colon_ends,
         "longest_same_ending_run": longest,
@@ -127,6 +148,10 @@ def judge(metrics):
             flags.append((key, value, "warn"))
         elif value > ok:
             flags.append((key, value, "watch"))
+    if metrics["em_dashes"]:
+        flags.append(("em_dashes", metrics["em_dashes"], "warn"))
+    if metrics["double_wrapped_quotes"]:
+        flags.append(("double_wrapped_quotes", metrics["double_wrapped_quotes"], "warn"))
     if metrics["emoji"]:
         flags.append(("emoji", metrics["emoji"], "watch"))
     if metrics["colon_endings"]:

@@ -1,6 +1,6 @@
 ---
 name: humanize-writing
-description: "Remove AI-generated tone and make writing sound more human in Japanese and English. Use when reviewing drafts for AIっぽさ, humanizing article/blog text, 文体チェック, AI感を消したい, or ChatGPT tells."
+description: "Remove AI-generated tone and make writing sound more human in Japanese and English. Use when writing, revising, or reviewing blog posts, Qiita/Medium/note/Tech Community articles, or docs before publishing, or when asked for AIっぽさ, humanize, 文体チェック, AI感を消したい, or ChatGPT tells."
 argument-hint: "原稿または文体の要望、必要なら媒体・モード（監査／修正／生成指示）"
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -24,7 +24,7 @@ AI 生成っぽさを検出し、人間が書いた文章として読める形�
 
 ## Scope
 
-- 太字・箇条書き・文長・読点・文末連続は [scripts/text_metrics.py](./scripts/text_metrics.py) で数える（標準ライブラリのみ。コードブロック・表・リンク URL 除外）。しきい値は散文向けの目安であり、技術記事では `**ラベル**:` 連発などの装飾太字だけを抑え、各節の結論・判断基準の拾い読み用の太字まで機械的に削らない。
+- 太字・箇条書き・文長・読点・文末連続・ダッシュ（`—`/`——`）・二重囲い（`**「…」**`/``「`…`」``/`*"…"*`）・「」密度は [scripts/text_metrics.py](./scripts/text_metrics.py) で数える（標準ライブラリのみ。コードブロック・frontmatter・リンク URL 除外）。しきい値は散文向けの目安であり、技術記事では `**ラベル**:` 連発などの装飾太字だけを抑え、各節の結論・判断基準の拾い読み用の太字まで機械的に削らない。
 - 他の日本語校正・文体調整が同時に有効だと指示が干渉し、出力が不自然になる。併用が疑われるときは片方を止めて再実行する。
 - 詳細な tell 辞書は [references/ai-likeness-signals.md](./references/ai-likeness-signals.md) を参照する。
 - 生成指示モードの長い追加指示は [references/generation-style-prompt.md](./references/generation-style-prompt.md) を参照する。
@@ -62,7 +62,7 @@ AI 生成っぽさを検出し、人間が書いた文章として読める形�
 2. 媒体（Qiita / WordPress / note / Medium / README など）、想定読者、voice を確認する。想定読者が前提にできない専門用語だけ初出で短く補う。文例があれば、文の長さ、段落長、つなぎ語、句読点、言い切りの強さを合わせる。
 3. 次の順でスキャンする: 事実が変わっていないか → 書き手の主語と判断が見えるか → 抽象語・つなぎ語で説明しすぎていないか → 構造が均一すぎないか → 長文生成に混ざる字形崩れ（[Generation Artifacts](./references/ai-likeness-signals.md)）→ 主語がモノで動詞が比喩（壊れる・倒す・溶かす・潰す）になっていないか、`これ` `両者` `片方` が指すものを具体名詞へ戻せるか（[Japanese Signals](./references/ai-likeness-signals.md)）。
 4. 詳細 tell が必要な場合は [ai-likeness-signals.md](./references/ai-likeness-signals.md) を使う。同じ箇所に複数の tell が重なる場合は `stacking pattern` として 1 件にまとめる。
-5. 変換型では初稿後に「まだ AI っぽく見える理由」を短く洗い出し、必要な箇所だけ最終稿で直す。最後に声に出して読んで、同僚や知人にそのまま話せる文かを見る。
+5. 変換型では初稿後に「まだ AI っぽく見える理由」を洗い出して直し、**必ず [scripts/text_metrics.py](./scripts/text_metrics.py) を再実行して `em_dashes == 0` かつ `double_wrapped_quotes == 0` を確認**する（未実行のまま完了にしない）。最後に声に出して同僚にそのまま話せる文かを見る。
 6. For important drafts where same-model self-review is insufficient, run one different-model or subagent skeptic pass. Verify quoted text and line numbers against the actual draft before acting on feedback.
 
 ## Fix Order
@@ -112,6 +112,7 @@ AI 生成っぽさを検出し、人間が書いた文章として読める形�
 - 抽象語ではなく具体語で書いている
 - 自分がやったこと、AI にやらせたこと、引用したことが主語レベルで分かれている
 - 文例がある場合、その人の voice に寄っている
+- 変換後に `scripts/text_metrics.py` を再実行し、`em_dashes == 0`・`double_wrapped_quotes == 0`（および会話引用・UI 名・ラベル以外の不要な「」除去）を確認している
 - 初稿後に残った AI っぽさを 1 回だけ自己監査し、最終稿で潰している
 - 直した後も、動機・迷い・判断が必要な分だけ残っている
 
