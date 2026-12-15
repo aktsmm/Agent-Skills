@@ -104,7 +104,7 @@ Keep ordinary scoped click/fill as the default. Only choose JS click as the sing
 
 Page-coordinate mouse input (`page.mouse`) takes CSS pixels, but a saved screenshot can be scaled by the device pixel ratio. Take coordinates from `bounding_box()` or divide image coordinates by the ratio; a click at image coordinates silently lands on the wrong control.
 
-A "Copy link" button that writes the clipboard needs a real mouse press (hover, short wait, down/up) and an origin clipboard permission. Over CDP, grant it first (`Browser.grantPermissions` with clipboard read/write for that origin), then read the OS clipboard and confirm the value is a link before using it. Never log or save a secret-bearing link.
+A "Copy link" button that writes the clipboard via JS (`navigator.clipboard.writeText` or `copy` events) without exposing an input field can be captured in-page without overwriting the user's OS clipboard: wrap `navigator.clipboard.writeText` (recording the string and resolving without touching OS clipboard) in `page.evaluate` before clicking Copy. Only when native copy bypasses JS, use a real mouse press, grant origin clipboard permission over CDP (`Browser.grantPermissions`), and read back the OS clipboard to confirm the value is a link. Never log or save a secret-bearing link.
 
 A broad locator (for example `aria-label*="Attach"`) can start matching extra elements after the page state changes (a "Remove attachment" button appears once a file is attached) and then fails with a strict-mode violation. Pin the exact `aria-label` or role name.
 

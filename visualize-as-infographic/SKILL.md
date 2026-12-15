@@ -36,8 +36,8 @@ Turn a conversation summary, topic, file, skill, or workflow into 2-3 polished i
 - Do not populate comparison matrices or legends with "unverified" / "could not confirm" placeholder cells or inconclusive trial rows; verify checkable specs in primary docs first, merge redundant rows, or keep only actionable options and observed rows.
 - If text looks dense, split into another pattern rather than shrinking aggressively.
 - Use one color for one meaning. Show a second axis (e.g. measured versus expected) with line style (solid vs dashed) and a legend. Put a takeaway or decision rule in a full-width band, not as a card in a column grid.
-- Set `html, body` to exact poster `width` / `height` and `overflow: hidden`; use Noto Sans JP for Japanese poster text unless a project style says otherwise; use stable dimensions for cards, badges, rails, and panels.
-- For chapter inserts, match the book's palette and mood; do not force SNS-dark neon styling.
+- Set `html, body` to exact poster `width` / `height` and `overflow: hidden`, and put outer `padding` on `body` or an inner wrapper only (setting `padding` on `html, body` applies it to both elements and clips footer notes); use Noto Sans JP for Japanese poster text unless a project style says otherwise; use stable dimensions for cards, badges, rails, and panels, and wrap numbers + units, parentheticals, and short Japanese compounds in `white-space: nowrap` or `inline-block` spans to prevent 1–2 character orphan wraps.
+- Match visual register to the genre: for chapter inserts, match the book's calm palette; for personal or lifestyle stories, prefer warm palettes, inline SVG illustrations, or text-free generated scene art (captioned as illustrative) over heavy dark-bordered spec boxes, and when accompanying an article do not duplicate a prose Markdown table as a table PNG — make the graphic a visual chart or diagram instead.
 - Do not add signatures, account names, license text, or skill names unless the user asks. Do not render usage labels or production notes such as `X main`, `best use`, or `list + highlight` in image corners; keep them in the completion report.
 
 ## Rendering Procedure
@@ -49,7 +49,7 @@ Turn a conversation summary, topic, file, skill, or workflow into 2-3 polished i
 5. Use `domcontentloaded` plus a short fixed wait if external fonts make `load` or `networkidle` hang.
 6. Use `device_scale_factor=1` when the PNG must be the stated size. Use `2` only when high-density output is desired and the larger pixel dimensions are acceptable.
 7. Prefer `container-type: inline-size` when only width-relative units such as `cqw` are needed. With `container-type: size`, give the wrapper a definite block size or an intrinsic fallback: full size containment ignores descendants when resolving an auto block size, so the wrapper can collapse to an empty-box height while a descendant's `scrollHeight` stays nonzero.
-8. Inspect every PNG with `view_image`.
+8. Check DOM `scrollWidth` / `scrollHeight` and bottom-element bounds first, then inspect every PNG visually (`view_image`; when auditing many images across rounds, delegate bounded batches to a read-only vision subagent so the main conversation does not exhaust session image limits).
 9. Inspect at the target embed width as well as full size. A 1200px image that is readable full-size can become illegible when embedded near 360px on mobile.
 10. If any PNG has overlap, clipping, unreadable text, wrong order, unexpected margins, wrong pixel size, or excessive density, fix the HTML or renderer, rerender, and re-inspect before reporting.
 11. Clean up after finishing: stop any HTTP server, move stray PNGs from the workspace root into the output folder, keep the source HTML, and delete temporary render scripts unless they are deliverables.

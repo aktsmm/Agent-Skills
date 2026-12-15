@@ -11,9 +11,13 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 
 BOLD = re.compile(r"(?<!\*)\*\*(?=\S)(?:(?!\*\*).)+?(?<=\S)\*\*(?!\*)|(?<!_)__(?=\S)(?:(?!__).)+?(?<=\S)__(?!_)")
+BOLD_PAIR = re.compile(r"(?<!\*)\*\*([^*\n]+?)\*\*(?!\*)")
 INLINE_CODE = re.compile(r"`+[^`\n]*`+")
+HTML_COMMENT = re.compile(r"<!--[\s\S]*?-->")
+HTML_TAG = re.compile(r"</?[A-Za-z][^>\n]*>")
 LINK = re.compile(r"!?\[([^\]]*)\]\([^)\s]*[^)]*\)")
 BARE_URL = re.compile(r"https?://\S+")
 BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
@@ -38,7 +42,29 @@ LIMITS = {
 }
 
 
+def is_punct_or_symbol(ch):
+    return bool(ch) and unicodedata.category(ch)[0] in ("P", "S")
+
+
+def count_broken_bold(text):
+    """Count CommonMark **...** spans where inner punctuation touches ** next to non-space/non-punct text."""
+    broken = 0
+    for line in text.splitlines():
+        if line.strip().startswith(("#", ">")):
+            continue
+        for match in BOLD_PAIR.finditer(line):
+            inner = match.group(1)
+            before = line[match.start() - 1] if match.start() > 0 else " "
+            after = line[match.end()] if match.end() < len(line) else " "
+            opens_broken = is_punct_or_symbol(inner[0]) and not before.isspace() and not is_punct_or_symbol(before)
+            closes_broken = is_punct_or_symbol(inner[-1]) and not after.isspace() and not is_punct_or_symbol(after)
+            if opens_broken or closes_broken:
+                broken += 1
+    return broken
+
+
 def prose_lines(text):
+    text = HTML_COMMENT.sub("", text)
     lines = text.splitlines()
     start = 0
     if lines and lines[0].strip() == "---":
@@ -57,7 +83,7 @@ def prose_lines(text):
                 fence = None
             continue
         if fence is None:
-            yield line
+            yield HTML_TAG.sub("", line)
 
 
 def join_wrapped(parts):
@@ -106,6 +132,7 @@ def measure(text):
     double_wrapped = len(DOUBLE_WRAPPED.findall(no_link_all))
     no_code_all = INLINE_CODE.sub("", no_link_all)
     em_dashes = len(EM_DASH.findall(no_code_all))
+    broken_bold = count_broken_bold(no_code_all)
 
     units = list(paragraphs(all_lines))
     cleaned = [(b, INLINE_CODE.sub("", BARE_URL.sub("", LINK.sub(r"\1", t)))) for b, t in units]
@@ -134,6 +161,7 @@ def measure(text):
         "jp_quotes_per_1000": round(jp_quotes * 1000 / chars, 2),
         "em_dashes": em_dashes,
         "double_wrapped_quotes": double_wrapped,
+        "broken_bold": broken_bold,
         "emoji": len(EMOJI.findall("\n".join(t for _, t in cleaned))),
         "colon_endings": colon_ends,
         "longest_same_ending_run": longest,
@@ -152,6 +180,8 @@ def judge(metrics):
         flags.append(("em_dashes", metrics["em_dashes"], "warn"))
     if metrics["double_wrapped_quotes"]:
         flags.append(("double_wrapped_quotes", metrics["double_wrapped_quotes"], "warn"))
+    if metrics["broken_bold"]:
+        flags.append(("broken_bold", metrics["broken_bold"], "warn"))
     if metrics["emoji"]:
         flags.append(("emoji", metrics["emoji"], "watch"))
     if metrics["colon_endings"]:

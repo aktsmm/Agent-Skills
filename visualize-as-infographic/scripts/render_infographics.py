@@ -56,13 +56,15 @@ def main() -> int:
                 )
                 page.goto(html_path.as_uri(), wait_until="domcontentloaded", timeout=5000)
                 page.wait_for_timeout(700)
+                sw, sh = page.evaluate("[document.documentElement.scrollWidth, document.documentElement.scrollHeight]")
                 page.screenshot(
                     path=str(png_path),
                     full_page=False,
                     clip={"x": 0, "y": 0, "width": width, "height": height},
                 )
                 page.close()
-                print(f"rendered {png_path.name} {width}x{height}")
+                warn = f" [WARN overflow {sw}x{sh}]" if (sw > width or sh > height) else ""
+                print(f"rendered {png_path.name} {width}x{height}{warn}")
         finally:
             browser.close()
 

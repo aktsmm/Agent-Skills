@@ -52,8 +52,7 @@ Humanize Writing の検出辞書。検出は厳密に、修正は文脈判断で
 | 接続テンプレ | `〜において` `〜という側面から` `〜の観点から` `さらに` `また` `加えて` の連打 | 接続で論理を作ったように見せず、前後の関係や追加された事実を具体的に書く |
 | 予測的足場設営 | 章冒頭の `ここで大事なのは〜です` `〜が考慮すべき点です` | 予測を削り、本文へ直結させる |
 | 内部資産列挙 | `SSOT` `handbook` `playbook` `checklist` `運営メモ` の棚卸し | 公開文では一覧化せず、何がやりやすくなったかに圧縮する |
-| 判断ログ露出 | `この記事では〜として扱う` `正本として扱う` `今の読み方` `この整理がいちばん無理がありません` `私の運用では〜です` | 公開文では表、注記、本文の事実に吸収する。標準規格や公式仕様は個人解釈に弱めない。事実文で終わるなら後続コメントを削る |
-| 観測後の推測調 | 実測や引用の直後に `〜と見てよさそうです` `〜として扱うのが安全です` `〜として観測` を置き、本文の判断メモが露出している | 事実なら `〜でした` `〜と表示された`、本文上の約束なら `この記事では〜と呼びます` にする。根拠が弱い場合だけ未確認と書く |
+| 判断メモ・推測調の露出 | `この記事では〜として扱う` `正本として扱う` `今の読み方` や、実測・引用直後の `〜と見てよさそうです` `〜として観測` で判断メモが露出する | 事実なら `〜でした` `〜と表示された`、本文の定義なら `この記事では〜と呼びます` にし、標準規格や公式仕様を個人解釈に弱めない |
 | 無難な判定句 | `〜として見るのが自然です` `〜として読むほうが自然です` `〜と見るのが自然です` で締め、誰の判断かが消える | 書き手の判断なら `私は〜と読みました`、事実なら主語を戻して具体的に書く。`自然です` で丸めず、何を根拠にそう読んだかを近くに置く |
 | 検証台帳の本文化 | `確認済み` `未検証` `実機表示` `PTY lab 検証` などの台帳ラベルが本文前半で長い表になり、読者が結論に入る前に検証ログを読まされる | 本文は「確認したこと / まだ見ていないこと」を短く出し、コマンドログ・細かい条件・失敗経路は付録や注記へ逃がす |
 | 証拠台帳型の表 | 列名が`確認できたこと / 留保`だけで、読者が方式を選ぶ判断軸になっていない | 表の目的に合わせて`何を試しているか / 実運用前の確認点`など、利用判断へ直結する列名へ変える |
@@ -139,7 +138,7 @@ Humanize Writing の検出辞書。検出は厳密に、修正は文脈判断で
 - Align subjects and comparison axes in headings, lists, and contrasts serving the same role. Interfaces (Chat, CLI) and tasks (implementation, documentation) are different axes: separate them instead of joining them with "not only ... but also". Do not force unrelated sections into identical patterns.
 - Lists always collapse to 3 or 5 items. Use the number the content actually needs.
 - A short post has both a neat 3-point summary and a 2-point advice list. Return one list item to prose or keep only the needed count.
-- The opening has too much runway: disclaimers, background, glossary, digressions. Put the main claim, axis, or TL;DR first.
+- The opening has too much runway: disclaimers, background, glossary, digressions. Put the main claim, axis, or TL;DR first. In personal experience or purchase reviews, do not front-load catalog spec tables or formulas ahead of lived impressions; place candid experience, hesitation, and trade-offs first and move full spec tables to a later reference section.
 - Every heading has a one-sentence intro. Delete intros that only restate the heading.
 - A paragraph cannot say what it receives from the previous paragraph, what role it plays, or what it passes to the next paragraph. Treat it as an argument-flow gap.
 - Public-facing paragraphs explain internal structure too long. Write what became easier for the reader or operator.
@@ -194,4 +193,5 @@ Not every tell is tonal. Long-form Japanese generation occasionally substitutes 
 - Prefer wording that shows how the writer judged the situation.
 - For API / MCP / CLI results, separate observed output from model-readable formatting.
 - Remove process logs that do not help readers; keep outcomes and judgments.
+- Keep theoretical formula ratios visually and verbally separate from measured product performance, and keep one observed cross-product fit scoped to the tested combination rather than universal compatibility.
 - Do not end with instruction phrases such as `〜を意識すべき` or `〜が大事` unless the reason is already in the text.
