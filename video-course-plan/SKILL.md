@@ -1,6 +1,6 @@
 ---
 name: video-course-plan
-description: "Plan a single educational video or a course from scratch, or redesign existing teaching materials into a video syllabus with a quality audit and pilot brief. Use when asked to plan video lessons, turn a question bank into a series, 動画講座を企画, 教材を動画シリーズ化, Udemyの教材を再設計, 資格対策動画の構成, or 教育動画の改善計画. Excludes transcript-only analysis, slide-only outlines, finished scripts, rendering, editing and publishing."
+description: "Plan a single educational video or a course from scratch, or redesign existing teaching materials into a video syllabus with a quality audit and pilot brief. Use when asked to plan video lessons, turn a question bank into a series, 動画講座を企画, 教材を動画シリーズ化, オンライン講座・動画講座の教材を再設計, 既存講座の改善, 資格対策動画の構成, or 教育動画の改善計画. Excludes transcript-only analysis, slide-only outlines, finished scripts, rendering, editing and publishing."
 argument-hint: "テーマまたは資料（フォルダ・URL・動画・字幕・問題集など）、任意で対象者・到達目標・形式・尺・改善点・保存先"
 user-invocable: true
 license: CC BY-NC-SA 4.0
