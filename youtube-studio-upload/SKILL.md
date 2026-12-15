@@ -1,7 +1,7 @@
 ---
 name: youtube-studio-upload
-description: "Upload videos (.mp4) and timed subtitles (.srt) to YouTube Studio through a visible dedicated browser, with chaptered descriptions, channel verification, completed-media checks and visibility/schedule readback. Use for YouTube アップロード, YouTube Studio 投稿, 動画公開, 字幕アップロード, 公開予約, アップロード確認, or upload to YouTube. Not for video production, YouTube Data API bulk automation, live streaming, or channel administration."
-argument-hint: "動画パス (.mp4), 字幕 (.srt 任意), 対象チャンネル名, 公開範囲 (Unlisted/Private/Draft/Public), 予約日時・タイムゾーン (任意), ログイン ID (任意)"
+description: "Upload videos (.mp4) and timed subtitles (.srt) to YouTube Studio through a visible dedicated browser, with chaptered descriptions, channel verification, completed-media checks and visibility, schedule and optional playlist order verification. Use for YouTube アップロード, YouTube Studio 投稿, 動画公開, 字幕アップロード, 公開予約, アップロード確認, or upload to YouTube. Not for video production, YouTube Data API bulk automation, live streaming, or channel administration."
+argument-hint: "動画パス (.mp4), 字幕 (.srt 任意), 対象チャンネル名, 公開範囲 (Unlisted/Private/Draft/Public), 予約日時・タイムゾーン (任意), ログイン ID・切替先リストと動画順 (任意)"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -37,4 +37,4 @@ Upload one or more `.mp4` videos and optional `.srt` subtitle files through YouT
 
 ## Key References
 
-- Detailed Studio UI steps, selectors, `.srt` upload sequence, and verified browser gotchas: [references/upload-workflow.md](references/upload-workflow.md)
+- Detailed Studio UI steps, selectors, `.srt` upload sequence, batch visibility and playlist checks: [references/upload-workflow.md](references/upload-workflow.md)

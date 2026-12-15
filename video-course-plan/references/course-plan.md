@@ -16,7 +16,7 @@ State the viewer, prerequisite, promised action, format, target viewing context,
 | ID and title | Viewer question and prerequisite | Input → action → visible result | Source and reuse decision | Practice with one changed condition | Estimated minutes |
 |---|---|---|---|---|---|
 
-Give calculated totals and a split or cut decision for overloaded lessons. For a single video use time ranges for scenes. Where relevant include on-screen labels, pauses, pronunciation, captions and how figures stay legible on the target device.
+Calculate totals and decide where to split or trim overloaded lessons. Separate core runtime from playlist runtime including compilations. Count each graded question once, excluding unscored trials and repeats from coverage weights. For a single video use time ranges for scenes. Where relevant include on-screen labels, pauses, pronunciation, captions and how figures stay legible on the target device.
 
 ## Coverage and assessment
 

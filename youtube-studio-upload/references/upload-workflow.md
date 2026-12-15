@@ -50,8 +50,9 @@ Fill fields **one call at a time** (serial writes prevent contenteditable corrup
    - `a#video-title` `href` (`/video/<id>/edit` -> `https://youtu.be/<id>`)
    - `.label-span` visibility label (`公開` / `限定公開` / `非公開`)
    - `.tablecell-date` publish/upload date; for scheduling, reopen the saved exact date/time and timezone rather than inferring them from a date-only row
-4. For multi-video uploads (e.g., Japanese + English pair), repeat steps 2–5 per video and confirm all rows appear in the Content table.
-5. Delete temporary Playwright MCP snapshot/console files created during the session so signed-in account data is not left behind in the workspace.
+4. For a batch, repeat steps 2–5 per video. Before an approved bulk visibility change, match the selected IDs and count to the verified revisions. Reload after completion and check each row. If the subtitle indicator disagrees, reopen the supplied language track and check cues before retrying.
+5. For an approved playlist switch, capture the original entries including duplicates. After verifying all new videos are public, reload the viewer page and compare every ID in order. Date sorting can override insertion order. Use manual order for an approved fixed sequence. Stop before retiring old videos on any mismatch. Removing a playlist entry and deleting a video require distinct authorization.
+6. Delete temporary Playwright MCP snapshot/console files created during the session so signed-in account data is not left behind in the workspace.
 
 ## 6. Empty Drafts, Retries and Later Edits
 

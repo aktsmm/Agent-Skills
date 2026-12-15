@@ -57,6 +57,10 @@ gates, state transitions or provenance checks automatically.
   truncated. Distinguish sidecar, embedded and burned-in captions; file existence
   does not establish on-video readability. Derive public chapters from verified
   final scene starts, not estimated reading time.
+- For compilations, record source hashes and retained frame ranges. Rebase
+  captions, chapter starts and quiz holds on the cumulative retained frames
+  after cuts. Check both sides of every join for gaps, overlap or clipped
+  speech, then verify final sync and any required credits in the export.
 - Count complete PCM frames: a WAV header may advertise data absent from the
   payload. Reject premature EOF/partial frames and sample-count mismatches;
   publish a completed output atomically, not a partly written deliverable.

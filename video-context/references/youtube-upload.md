@@ -21,10 +21,14 @@
   it. Preserve/reassert only approved values, then re-read the final API state.
 - Scheduling uses private + RFC3339 UTC `publishAt` and is limited to videos
   never previously public; check current API requirements and audit restrictions.
-- Re-upload creates a new video, never replaces the existing body. Retire/delete
-  old items only with explicit approval. Reconcile playlist membership/order with
-  current valid video IDs; deleted videos may leave ghost playlist items. If
-  position updates do not stick, verify the playlist's manual sort setting.
+- For a series replacement, record each playlist entry ID separately from its
+  video ID (one video can occupy multiple slots). Verify every approved revision
+  before publishing the batch. Read back visibility, switch the approved list,
+  then reload the viewer page and compare the full ordered ID sequence including
+  duplicates. Check manual sorting if publication dates override positions.
+  Block retirement on any mismatch. Delete only explicitly approved, distinct
+  old video IDs after checking ownership and excluding all replacements.
+  Recheck the list for ghost entries. A corrected draft has its own ID and scope.
 - Read current project quotas and official method costs before a batch. Do not
   copy historical insert-cost numbers or switch API/browser route implicitly;
   preserve per-item progress and report partial completion.
@@ -113,27 +117,39 @@ Studio UIも利用可能だが、ネイティブfile chooserで詰まる場合�
 ```python
 SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]  # captions 操作に必須
 
-def upload_caption(yt, video_id, srt_path, lang="ja", name="日本語", replace=False):
+def check_caption(items, video_id, lang, name, track_id=None):
+    matches = []
+    for item in items:
+        s = item["snippet"]
+        if (s["videoId"], s["language"], s["name"]) != (video_id, lang, name):
+            continue
+        kind = str(s.get("trackKind", "")).casefold()
+        if kind == "asr":
+            continue
+        if kind != "standard":
+            raise ValueError("Inspect unexpected caption type")
+        matches.append(item)
+    if not matches and not track_id:
+        return "NO_MATCH"
+    if len(matches) != 1 or (track_id and matches[0]["id"] != track_id):
+        raise ValueError("Reconcile missing, changed or ambiguous track")
+    s = matches[0]["snippet"]
+    if s["status"] == "failed":
+        raise ValueError("Inspect caption failure before retry")
+    return "SERVING" if s["status"] == "serving" and s["isDraft"] is False else "PENDING"
+
+def insert_first_caption(yt, video_id, lang, name, srt_path):
+    # Only after approval, NO_MATCH and reconciliation of prior requests.
     from googleapiclient.http import MediaFileUpload
-    existing = yt.captions().list(part="snippet", videoId=video_id).execute().get("items", [])
-    # ASR(自動字幕)とは trackKind で区別。手動トラックだけ対象にする
-    ours = [c for c in existing
-            if c["snippet"].get("language") == lang
-            and c["snippet"].get("trackKind") != "ASR"
-            and c["snippet"].get("name") == name]
-    if ours and not replace:
-        return "EXISTS"           # 冪等: 既存ならスキップ
-    if ours and replace:
-        for c in ours:
-            yt.captions().delete(id=c["id"]).execute()
-    body = {"snippet": {"videoId": video_id, "language": lang, "name": name, "isDraft": False}}
+    snippet = dict(videoId=video_id, language=lang, name=name, isDraft=False)
     media = MediaFileUpload(srt_path, mimetype="application/octet-stream", resumable=False)
-    yt.captions().insert(part="snippet", body=body, media_body=media, sync=False).execute()
-    return "INSERTED"
+    return yt.captions().insert(part="snippet", body={"snippet": snippet},
+                                media_body=media).execute()["id"]
 ```
 
-- `sync=False` + `.srt` のタイムコードをそのまま使う（`sync=True` は字幕本文だけ渡して YT 側で時刻推定する別用途）。
-- アップロード後は `captions().list` で言語・手動トラック名・処理状態を確認し、承認済みの取得手段で本文と時刻も照合する。自動字幕との共存はよいが、ASRトラックだけでは供給SRTの保存証拠にならない。
+- 対象動画の `captions.list(part="snippet")` の全件を渡す。動画の字幕有無と食い違う場合も[字幕トラック](https://developers.google.com/youtube/v3/docs/captions)を直接確認し、一覧表示だけで再投入しない。
+- 初回の `NO_MATCH` で転送履歴もなければ、承認済みの時刻付き SRT を `captions.insert` で送る。返却 ID を保存し、再照合時は必ず渡す。中断時は先に転送結果を照合する。
+- `PENDING` は公開保留。`SERVING` でも承認済みの取得手段で字幕本文と時刻を原稿に照合する。差し替えは対象 ID と許可を確認し、同名トラックを一括削除しない。
 - クォータ: `captions.insert` = 400 units/本（通常バケット 10,000 units/日から消費）。
 
 ## カスタムサムネは別の認証ゲート
