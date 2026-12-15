@@ -32,8 +32,8 @@ Turn a conversation summary, topic, file, skill, or workflow into 2-3 polished i
 
 - Use a consistent licensed icon set for generic concepts and embed its SVG/image assets rather than loading a runtime CDN. For product identities, use permitted official assets, not generated logos.
 - Match explanatory labels to the artifact's audience language. For Japanese articles, use natural Japanese for titles, captions, status labels, and generic UI; keep product names, API fields, and other proper nouns in official form. Avoid literal labels such as `段階で採点` when `定義した基準のどの段階に近いか` is meant.
-- Read numeric claims from the source artifact or SSOT instead of retyping them. For latency, cost, accuracy, and token values, state the measurement boundary in or next to the image: per request, serial total, fresh-process end to end, estimate, or saved-result playback.
-- If an infographic depicts motion or elapsed time, state inside the asset whether movement is illustrative or timed from measurements.
+- Read numeric claims from the source artifact or SSOT instead of retyping them. State the measurement boundary (per request, serial total, end-to-end, estimate, or illustrative vs measured timing) in or next to the image.
+- Do not populate comparison matrices or legends with "unverified" / "could not confirm" placeholder cells or inconclusive trial rows; verify checkable specs in primary docs first, merge redundant rows, or keep only actionable options and observed rows.
 - If text looks dense, split into another pattern rather than shrinking aggressively.
 - Use one color for one meaning. Show a second axis (e.g. measured versus expected) with line style (solid vs dashed) and a legend. Put a takeaway or decision rule in a full-width band, not as a card in a column grid.
 - Set `html, body` to exact poster `width` / `height` and `overflow: hidden`; use Noto Sans JP for Japanese poster text unless a project style says otherwise; use stable dimensions for cards, badges, rails, and panels.
@@ -51,19 +51,18 @@ Turn a conversation summary, topic, file, skill, or workflow into 2-3 polished i
 7. Prefer `container-type: inline-size` when only width-relative units such as `cqw` are needed. With `container-type: size`, give the wrapper a definite block size or an intrinsic fallback: full size containment ignores descendants when resolving an auto block size, so the wrapper can collapse to an empty-box height while a descendant's `scrollHeight` stays nonzero.
 8. Inspect every PNG with `view_image`.
 9. Inspect at the target embed width as well as full size. A 1200px image that is readable full-size can become illegible when embedded near 360px on mobile.
-10. If any PNG has overlap, clipping, unreadable text, wrong order, unexpected margins, wrong pixel size, or excessive density, fix the HTML or renderer, render again, and re-check that PNG.
-11. Do not send final until all PNGs have completed `inspect -> fix if needed -> rerender -> re-inspect`.
-12. Clean up after finishing: stop any HTTP server, move stray PNGs from the workspace root into the output folder, keep the source HTML, and delete temporary render scripts unless they are deliverables.
+10. If any PNG has overlap, clipping, unreadable text, wrong order, unexpected margins, wrong pixel size, or excessive density, fix the HTML or renderer, rerender, and re-inspect before reporting.
+11. Clean up after finishing: stop any HTTP server, move stray PNGs from the workspace root into the output folder, keep the source HTML, and delete temporary render scripts unless they are deliverables.
 
 ## Visual QA Checklist
 
 - No text overlaps other text, icons, rails, cards, or borders.
-- No content is clipped at the image edge.
+- No content (including bottom footer notes after row/height edits) is clipped at the image edge.
 - No unintended white margins or oversized canvas from screenshot capture.
 - Pixel dimensions match the promised output size unless high-density output was explicitly chosen.
 - Step numbers and visual order match DOM / reading order. CSS grid `grid-column` / `grid-row` fixed placement ignores DOM order and is a common cause of scrambled numbering.
 - In named comparison plots, label points near their marks or connect them visibly to names at the target embed width; do not make readers decode numbered points from a distant legend alone.
-- Card text fits without cramped line breaks.
+- Card and table text fits without cramped wraps or trailing single-character orphan wraps (e.g. splitting a two-kanji compound across lines).
 - Contrast is readable on the final PNG, not just in HTML.
 - Generic English UI does not remain in a Japanese artifact unless it is part of a quoted product surface.
 - Numeric values, counts, and caveats agree with both the primary report and any accompanying manuscript (do not plot unverified run ordering, unverified per-mode splits, or numbers updated in prose but left stale in HTML); an image shared alone cannot confuse illustrative playback with measured latency.
