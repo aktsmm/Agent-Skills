@@ -42,8 +42,10 @@ metadata:
 - ワークスペース内: ファイル内容、設定、画像参照、コード
 - URL: ステータス確認と本文照合。パス・ファイル名は `Test-Path` / `Get-ChildItem`。コマンド例は `Get-Command`、`--version`、安全な read-only 実行
 - Microsoft / Azure / Microsoft 365: 公式 Docs と公式コードサンプル。GitHub 関連: GitHub Docs、リポジトリ metadata、README、Releases。一般 Web: 公式ドキュメント・公式ブログ・公式リリースノート
+- ベンチマーク・速度・精度の比較: 分母や測定対象が一致しているか確認する（例: TTFT や思考トークンを含む End-to-End 実効レートと Prefill 除外の純粋 Decode `tok/s`、次トークン一致率 `top-1 agreement` とタスク正答率を同一視していれば `Contradicted` / 要修正）。
+- 多言語・対応 OS・派生重みライセンス: 発表見出しやベースモデルの条件（Apache-2.0 等）だけで判断せず、記事が想定する言語（日本語等）・OS・対象バリアント（多言語版・ドラフタ・ファインチューン版ごとの非商用や年商上限条件）が一致するか原典で確認する。
 
-製品名・ブランド名・ポータル名・ロール名は現行の正式名称かを確認する。rename や `classic` / `new` が見えたら overview / what-is / product page を追加で確認する。発表直後の Preview 機能で将来計画・対象拡大・内部仕組みの不在を判定するときは、公式 Docs 概要だけで「予定なし」と断定せず、リリース告知や公式発表ブログまで追加確認し、現行仕様（Docs）と将来計画（公式ブログ）を分けて判定する。
+製品名・ブランド名・ポータル名・ロール名は現行の正式名称かを確認する。rename や `classic` / `new` が見えたら overview / what-is / product page を追加確認する。発表直後の Preview 機能で将来計画や内部仕組みの不在を判定するときは、公式 Docs 概要だけで「予定なし」と断定せず、リリース告知や公式発表ブログまで確認し、現行仕様（Docs）と将来計画（公式ブログ）を分けて判定する。
 
 ### Phase 3: 判定と報告
 

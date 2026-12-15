@@ -17,7 +17,12 @@ BOLD = re.compile(r"(?<!\*)\*\*(?=\S)(?:(?!\*\*).)+?(?<=\S)\*\*(?!\*)|(?<!_)__(?
 BOLD_PAIR = re.compile(r"(?<!\*)\*\*([^*\n]+?)\*\*(?!\*)")
 INLINE_CODE = re.compile(r"`+[^`\n]*`+")
 HTML_COMMENT = re.compile(r"<!--[\s\S]*?-->")
+BR_TAG = re.compile(r"<br\s*/?>", re.IGNORECASE)
 HTML_TAG = re.compile(r"</?[A-Za-z][^>\n]*>")
+REF_H2 = re.compile(
+    r"^##\s+(?:参考(?:・出典|文献|リンク|資料)?|出典(?:一覧)?|References?|Sources?|Bibliography)\s*$",
+    re.IGNORECASE,
+)
 LINK = re.compile(r"!?\[([^\]]*)\]\([^)\s]*[^)]*\)")
 BARE_URL = re.compile(r"https?://\S+")
 BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
@@ -83,7 +88,7 @@ def prose_lines(text):
                 fence = None
             continue
         if fence is None:
-            yield HTML_TAG.sub("", line)
+            yield HTML_TAG.sub("", BR_TAG.sub(" ", line))
 
 
 def join_wrapped(parts):
@@ -99,10 +104,11 @@ def join_wrapped(parts):
 def paragraphs(lines):
     """Yield (is_bullet, text) with soft wraps joined; bullet continuation lines stay in their item.
 
-    Headings, tables and quotes are skipped.
+    Headings, tables, quotes, and reference-catalog H2 sections are skipped.
     """
     buffer = []
     in_bullet = False
+    in_ref_section = False
 
     def flush():
         nonlocal buffer
@@ -112,6 +118,13 @@ def paragraphs(lines):
 
     for line in lines + [""]:
         stripped = line.strip()
+        if stripped.startswith("## "):
+            yield from flush()
+            in_bullet = False
+            in_ref_section = bool(REF_H2.match(stripped))
+            continue
+        if in_ref_section:
+            continue
         skip = stripped.startswith(("#", "|", ">"))
         bullet = bool(BULLET.match(line))
         if not stripped or skip:

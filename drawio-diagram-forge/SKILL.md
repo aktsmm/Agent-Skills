@@ -103,4 +103,4 @@ Use [Cloud Icons Reference](references/cloud-icons.md). Azure diagrams must use 
 - [ ] Manifest matches confirmed requirements and `scripts/validate_drawio.py` passes on the editable source
 - [ ] If diagram is referenced from documentation, both editable source and embeddable image are provided
 - [ ] Render review completed at the target embed width: no text overlap, clipping, or border collisions, no edges overlapping on one line, no edge endpoint buried inside a filled box, no label riding on a box or another label, no node outside the page
-- [ ] After any edge or label layout change, re-export the delivery asset for the target medium (SVG for web, PNG or the final PDF for print) and inspect it; structural validation alone does not prove visual routing quality
+- [ ] After any edge or label layout change, re-export the delivery asset for the target medium (SVG for web, PNG or final PDF for print), confirm output `LastWriteTime >= .drawio` (`Start-Process -Wait` on Windows; see [troubleshooting.md](references/troubleshooting.md)), and inspect it; structural validation alone does not prove visual routing quality
