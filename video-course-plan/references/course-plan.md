@@ -25,6 +25,18 @@ Give calculated totals and a split or cut decision for overloaded lessons. For a
 
 Identify assessment mode, question allocation and any difference from target weighting. Distinguish mandatory content from optional enrichment.
 
+## Orientation and motivation
+
+If newcomers cannot explain the problem, propose a short introduction or a
+standalone first lesson. Skip repeated setup for experienced viewers. Start
+with a small case they can reason through manually. Change one constraint to
+show why a tool helps, where it fits and when the manual method suffices.
+Distinguish the platform from a hosted offering when names overlap. For
+certifications, separate exam code from credential, level, role, prerequisites
+and assessed tasks. Return to the opening case with a low-stakes decision
+and a next step. Mark unscored demonstrations separately from unique scored
+questions. Reconcile numbering, references, recaps and totals after insertions.
+
 ## Pilot and next decision
 
 Name the risk, representative segment, scene timing, visual change and narration intent. State the independent task, expected answer and reasoning, pass condition, failure response and retest. Separate checks already run from proposed tests. List open decisions and the order of production after approval.

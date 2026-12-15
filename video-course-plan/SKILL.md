@@ -28,7 +28,7 @@ Use the latest user-designated source and existing project constraints. Ask only
 2. Map each required objective to its main lesson, example, practice and source. For existing material decide keep, update, merge, split, retire or create with a reason. Calculate gaps by objective even when lesson counts or domain weights appear balanced.
 3. Sequence prerequisite skills first. Use a recurring example when it helps, with a minimal starting state for viewers entering midway. Give each lesson a question, visible before/after result and changed-condition task. Budget demonstration, thinking and explanation time. If over budget, split at a decision boundary or move optional depth to a lab. Recalculate dependencies and totals.
 4. For quizzes, preserve single versus multiple selection and specify the required selection count or rule. Check every defensible option against stated conditions. Use original practice scenarios, plausible wrong answers and their consequences. Declare immediate feedback or delayed mock review and avoid revealing the answer in headings or voice. Reconcile counts, weights, rounding and the answer key after changes.
-5. Choose a pilot that exposes the highest learning or production risk. Define the learner task, expected reasoning, pass condition, revision if it fails and evidence still needed. A proposed test stays unverified until observed.
+5. Decide whether newcomers need an orientation lesson. Choose a pilot that exposes the highest learning or production risk. Define the task, reasoning, pass condition, revision and retest. Separate planned tests from observed results and agree when to scale.
 
 ## Deliver and check
 

@@ -2,6 +2,18 @@
 
 The storyboard is the blueprint: when, what is on screen, what is said. The quality of the video is decided here. Show it to the user before building the HTML (if it is a checkpoint).
 
+## Motion that explains a decision
+
+Write the initial state, the single changed condition and the resulting state
+beside the spoken cue. Trace a route for data flow, expand a branch for hierarchy,
+highlight matching rows for a filter, or align bars against a fixed deadline.
+Keep units, scales and unchanged values stable. Use a static comparison when
+motion adds no information. Hold the final state long enough to read it.
+Keep choices neutral and stationary during thinking time. On reveal, show why
+the result follows, including the effect of a plausible wrong choice. Inspect
+start, midpoint and settled frames at phone size for obscured labels, premature
+answers and moving overlays. Enlarge code or reduce the avatar when needed.
+
 ## Principles
 
 - **Open the way agreed in the brief**, including any title card / agenda scene (see `hearing-plan.md`). Never default to a question opening; do not open with an unframed feature list.

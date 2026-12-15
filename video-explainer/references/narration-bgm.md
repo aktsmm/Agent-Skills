@@ -48,6 +48,12 @@ python "$S/scripts/narration.py" fit   --html "$W/{slug}.html" --work "$W/narr"
 
 ## Pronunciation review (before the final MP4)
 
+When the backend exposes its predicted reading, compare it with intended
+phrases in every cue before synthesis. After a correction, check other
+occurrences and unaffected lookalikes, regenerate dependent timings and
+audition the changed spans in the final mix. Keep prediction, transcription
+and listening evidence separate.
+
 A neural voice can misread a name, a number or a context-dependent kanji (e.g. "人" read as "nin", "行番号" as "kobangō") and nothing in the build notices. Review every video:
 
 ```bash

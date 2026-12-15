@@ -50,7 +50,7 @@ request
 | `scripts/icons.py` | `import` (user set), `extract` (pptx), `fetch` (web/product icon), `sheet`, `embed` (refuses empty SVGs) |
 | `scripts/clip_sheet.py` | Contact sheets of demo recordings (pattern C) |
 | `references/hearing-plan.md` | Brief questions and production-plan template |
-| `references/storyboard.md` | Storyboard rules + template |
+| `references/storyboard.md` | Storyboard template, teaching motion and phone-size checks |
 | `references/engine-guide.md` | 2D template editing guide and drawing helpers |
 | `references/threejs-guide.md` | 3D & Hybrid guide: `setup_3d.mjs`, Dark Neon / Clean Studio looks, camera & flow helpers, deterministic `t` |
 | `references/narration-bgm.md` | Narration, readings, BGM, mixing details |

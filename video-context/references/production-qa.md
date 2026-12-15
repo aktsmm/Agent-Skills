@@ -20,7 +20,10 @@ gates, state transitions or provenance checks automatically.
    display terminology separate. Do not conceal a source issue with normalization.
 5. Render one representative pilot through TTS, composition and final mixing.
    Review title/body/end credits, actual audio, mouth/blink poses and timing
-   before launching the remaining episodes.
+   before launching the remaining episodes. Compare a reduced-size sequence of
+   adjacent frames for repeated layouts, tiny code and competing avatar motion.
+   For local review, offer chapter jumps and labeled versions when useful.
+   Test the first and last jump against actual playback after a rebuild.
 
 ## Validate the Media, Not Just Metadata
 
@@ -33,7 +36,13 @@ gates, state transitions or provenance checks automatically.
   drift. Do not hide drift by shifting only subtitles or widening tolerances.
 - Use a common presentation timeline for video, padded audio, captions and avatar
   motion. Verify a suspected concat/encoder cause with a bounded reproduction
-  before asserting it; a plausible explanation is not a proven fix.
+  before asserting it; a plausible explanation is not a proven fix. After a
+  reading fix, rebuild dependent timing, lip sync, captions and chapter links.
+  Compare affected audio windows decoded from the final mix with corrected
+  source clips, then listen for the intended words. When sample counts agree
+  but track ends differ, inspect timestamps after resampling and padding.
+  Rebuild timestamps from samples only for a continuous stream with intended
+  holds already in the PCM. Never erase intentional offsets.
 - Inspect actual final-MP4 frames at exact short-cue starts and through thinking
   holds/reveals; a fixed positive offset can land in the next scene. Combine
   periodic samples with sparse boundary frames or bounded extraction batches,

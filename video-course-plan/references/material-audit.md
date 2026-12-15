@@ -1,5 +1,15 @@
 # Auditing teaching materials
 
+## Separate the failure modes
+
+For a visual complaint, sample adjacent scenes at the intended viewing size
+and compare the narration with each reveal. Distinguish a wrong explanation
+from a diagram that hides the difference, and a correct caption from a spoken
+misreading. Plan a same-content comparison so that the change is testable.
+For a series, propose a representative segment, then one or two complete
+lessons if pacing or fatigue remains uncertain. State what feedback would
+change the template before scaling, and respect any existing review boundary.
+
 ## Count units, not exports
 
 1. Inventory the designated folder or supplied files by stable unit ID, edition, role and provenance. Reconcile video, captions, storyboard, editable source and previews as representations of one lesson. Report missing or unmatched companions. A similar filename alone cannot prove two revisions match.
