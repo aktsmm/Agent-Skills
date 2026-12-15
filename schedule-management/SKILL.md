@@ -91,7 +91,7 @@ metadata:
   is unverified (invitee availability; multi-day assignment notices that
   free/busy does not show) and keep internal block titles out of the
   invitee-facing message. If every attendee's availability is readable or the
-  invitee requires a fixed length, offer fixed-length slots instead. Ask the owner which meetings they need not attend (optional briefings, office hours, recurring information sessions) and treat only those as free; keep meetings where the owner presents or is a required attendee busy.
+  invitee requires a fixed length, offer fixed-length slots instead. Ask the owner which meetings they need not attend (optional briefings, office hours, recurring information sessions) and treat only those as free; keep meetings where the owner presents or is a required attendee busy. For an invitee outside the company, offer 2-hour windows in the owner's preference order, say that further dates will follow if none fits, and leave sending to the owner (or send only after approving the exact text).
 
 ## Recover an Existing Google API Connection
 
