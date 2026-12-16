@@ -208,9 +208,10 @@ Rules:
 - Use this fallback when Playwright `connect_over_cdp()` reaches `<ws connected>` and then times out, or when MCP cannot drive the file chooser cleanly.
 - If upload still times out on an existing draft/editor tab, open a **fresh draft** (`/drafts/new`) in a separate tab and retry there. Some long-lived unsaved drafts do not trigger upload reliably even when `DOM.setFileInputFiles` succeeds.
 
-## Azure Portal OOPIF and Trusted Event Notes
+## Child Frames and OOPIF Notes
 
-See [Azure Portal](azure-portal.md): blade content can be a separate `type=iframe` target (`sandbox-*.reactblade.portal.azure.net`); attach with `Target.attachToTarget` (`flatten: true`) and send commands with the returned `sessionId`. Blade navigation such as `openBlade()` may still require a trusted user event.
+- Same-origin child `<iframe>` apps (for example Teams Web `/v2/`): page-level `Runtime.evaluate` without `contextId` runs in the outer shell frame and returns empty matches for the app body. In Playwright MCP, pass a child-frame element ref (`f<N>e...`) as `target` to `browser_evaluate` so `el.ownerDocument` resolves inside that frame; in raw CDP, inspect `Page.getFrameTree` and evaluate with `Page.createIsolatedWorld` (`contextId`).
+- Cross-origin OOPIFs — see [Azure Portal](azure-portal.md): blade content can be a separate `type=iframe` target (`sandbox-*.reactblade.portal.azure.net`); attach with `Target.attachToTarget` (`flatten: true`) and send commands with the returned `sessionId`. Blade navigation such as `openBlade()` may still require a trusted user event.
 
 ## Authenticated API Handoff
 
