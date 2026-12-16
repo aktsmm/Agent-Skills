@@ -1,7 +1,7 @@
 ---
 name: x-post-research
-description: "Research public X posts from keywords, hashtags, OR queries, domains, or known post URLs, then verify linked primary sources, official docs, repositories, benchmarks, and relevant media. Use for X で調べて, X の反応・返信・引用, ハッシュタグ調査, キーワードで X 検索, launch reactions, or source-backed research notes. Not for posting, account operations, private posts, or continuous monitoring."
-argument-hint: "検索クエリまたは投稿 URL（返信・引用も指定可）、必要なら時間窓・件数・保存先"
+description: "Research public X posts from keywords, hashtags, OR queries, domains, post screenshots, or known post URLs, then verify linked primary sources, official docs, repositories, benchmarks, and relevant media. Use for X で調べて, X の反応・返信・引用, ハッシュタグ調査, キーワードで X 検索, launch reactions, or source-backed research notes. Not for posting, account operations, private posts, or continuous monitoring."
+argument-hint: "検索クエリ、投稿スクショ、または投稿 URL（返信・引用も指定可）、必要なら時間窓・件数・保存先"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -42,7 +42,7 @@ Use FxTwitter, a third-party service separate from X's official API, to discover
 3. Sort popularity candidates by observed likes/reposts/views after deduplication and record the observation date. Engagement is discovery evidence, not correctness.
 4. Follow primary docs, announcements, repositories, datasets, and benchmarks. Distinguish implemented behavior from roadmap/planned features, author benchmarks from independent measurements, and source claims from your inference.
 5. Separate evidence: A = primary artifact plus measurement; B = primary artifact; C = post demo/self-report; D = idea. Attribute video-only claims to the video; do not call implementation, accuracy, tokens, or costs independently verified.
-6. Inspect media before describing it: X Article title/blocks/citations, full-resolution images (`?format=jpg&name=large` when supported), and captions or representative video frames as needed. Do not infer unseen content. Preserve attribution/reuse conditions and avoid unnecessary redistribution.
+6. Inspect media before describing it: X Article title/blocks/citations, full-resolution images (`?format=jpg&name=large` when supported), and captions or representative video frames as needed. When starting from a post screenshot or embedded benchmark chart, treat visible handles/labels as search seeds rather than final values: verify ranked names, model versions, and numbers on the live leaderboard or canonical docs page, and prefer updated canonical docs over launch-card typos. Do not infer unseen content. Preserve attribution/reuse conditions and avoid unnecessary redistribution.
 7. Prefer the minimum frames showing the claim (before/operation/after). Avoid irrelevant browser chrome, stale star counts, and pre-implementation cards with no value beyond a source link. Label author-added annotations clearly or omit misleading images.
 8. If reporting repository counts, verify approximately against current repository evidence and label estimates; never promote a truncated repository name or old card into confirmed evidence.
 
