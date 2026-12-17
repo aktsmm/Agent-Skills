@@ -1,7 +1,7 @@
 ---
 name: video-context
 description: "Turn source material into narrated slide-based MP4s, including YouTube educational series, certification lessons and quizzes, with subtitles and optional VOICEVOX mascot or avatar. Use for 動画化, ブログを動画に, 記事を動画化, PRを動画で説明, 議事録を動画化, 資格解説動画, YouTube教材, 模擬試験動画, ずんだもん動画, VOICEVOX読み確認, or context to video. Not for HTML motion graphics, demo-recording commentary, translation/revision of existing videos, or browser-only uploads."
-argument-hint: "入力(URL/テキスト/PR/メモ)、視聴者・言語、単発/シリーズと尺、声(TTS/VOICEVOX)・アバター要否、読み照合時は発話JSONLと読み規則JSON、出力先、公開操作の承認範囲(任意)"
+argument-hint: "入力(URL/テキスト/PR/メモ)、視聴者・言語、単発/シリーズと尺、声(TTS/VOICEVOX)・アバター要否、読み照合は発話JSONL・規則JSON（任意で台本・確認済み発話JSONL）、出力先、公開操作の承認範囲(任意)"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -23,6 +23,7 @@ metadata:
 ## Production Gates
 
 - Educational series: freeze episode count, role, target length, sources and package completion criteria before scripts/rendering; use [educational-series.md](references/educational-series.md) for product-scope and quiz review. Short PoC defaults below do not override an agreed course.
+- **VOICEVOX**: [全発話の読み確認・試聴と立ち絵の口パク](references/voiced-mascot.md)。全発話を台本順に原文と合成用の発音かなで突き合わせ、未登録語・複合語の末尾・直後の助詞まで確認する。[自動照合](scripts/check_voicevox_readings.py) の合格だけで済ませない。修正した語は全出現を前後ごと再確認し、変更箇所を完成音声で試聴する。未確認範囲は明記する。
 - Review every production PNG and narration before a long render, then inspect actual final-MP4 frames and audio/timeline evidence; JSON/Auto QA or file existence is insufficient. Use [production-qa.md](references/production-qa.md).
 - Keep local rendering/review separate from upload, schedule, publication, deletion, paid resources and changed quality criteria; external mutations require approval of exact target/content/state. A render completion marker is never a review approval.
 - These extended checks are workflow requirements, not bundled implementations: discover the project's renderer/validators first; do not assume project-only fields or scripts exist here.
@@ -108,7 +109,6 @@ python scripts\ellipse_overlay.py --project <project-dir>
 - **長尺・連続制作の実メディアQA/再開**: [production-qa.md](references/production-qa.md)
 - **多言語版**: `voice` 切替 + script を翻訳
 - **チャンネル固定キャラ生成**: SDXL でマスコット作って seed 保存 ([avatar-generation-sdxl.md](references/avatar-generation-sdxl.md))
-- **VOICEVOX**: [全発話の読み確認・試聴と立ち絵の口パク](references/voiced-mascot.md)。合成前に [読み照合](scripts/check_voicevox_readings.py) で要確認箇所を絞る。
 - **円形アバターワイプ**: ffmpeg geq filter で円形マスク + アクセントリング ([ffmpeg-advanced-filters.md](references/ffmpeg-advanced-filters.md))
 - **YouTube 自動配信**: API で公開予約 + サムネ ([youtube-upload.md](references/youtube-upload.md))
 - **PoC → 定期配信チャンネル昇格**: ディレクトリ再設計 ([scale-up-production.md](references/scale-up-production.md))

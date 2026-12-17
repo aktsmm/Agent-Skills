@@ -162,7 +162,7 @@ Pass `--readings "$W/readings_extra.tsv"` and `--voice NAME` to `prepare` when c
 4. `fit` writes real durations into HTML (`--keep` never shortens; `--gap/--tail` tunes pacing; `hold: seconds` keeps tail time on a scene).
 5. External audio: `prepare` -> synthesize `batchNN_turns.json` -> `split --audio batch01=file.mp3` -> `fit`.
 6. **Review pronunciation** in two layers (`narration-bgm.md`):
-   - **Self-review (always)**: inspect every `tts` line in `narr/lines.json` for multi-reading kanji (人, 行, 方, 後, 何, 生, 大人, 一言, counters, names, numbers/dates); do not rely on the script's word list alone. Register doubtful cases in `readings_extra.tsv` as surrounding phrases (e.g. `人が<TAB>ひとが`), never bare characters.
+   - **Review every line** in `narr/lines.json` against the source and engine reading when available. Check polyphonic kanji, compound endings, particles, names, counters and dates beyond the word list. Add contextual phrases (`人が<TAB>ひとが`), never bare characters. Recheck each occurrence and surrounding words after edits. Listen to changed spans in the final mix and state any gaps. A script pass cannot establish pronunciation.
    - **Script check**: `python "$S/scripts/review_narration.py" --work "$W/narr" --listen-wav "$W/narr/listen.wav"` (ASR optional); fix via `readings_extra.tsv`, re-`synth`, `fit`.
 
 ### Step 7: Render the silent MP4
@@ -184,7 +184,7 @@ Optional flags: `--bgm auto|pad|pop|tech|none|file.mp3`, `--sfx auto|off` (defau
 ### Step 9: Verify and deliver
 
 - Probe the result (H.264 1920x1080 at `VIDEO.fps` [24 fps default], AAC 48 kHz stereo, duration equals HTML total): `mix.py` prints it. **Prove audio is audible, not just present**: `ffmpeg -i out.mp4 -af volumedetect -vn -f null -` (~-20 dB mean) and `-af ebur128` (~-16 LUFS).
-- Extract frames from the **final** MP4 at scene/short-hold boundaries and interiors (fixed cue offsets can sample the next scene). Inspect captions/highlights/logos, check early/late audio sync, report sampled vs unreviewed coverage, and list named products whose icon fell back.
+- Extract frames from the **final** MP4 at scene/short-hold boundaries and interiors (fixed cue offsets can sample the next scene). Inspect captions/highlights/logos and early/late sync. For questions check the last neutral frame, reveal and explanation separately. Avoid early hints and clear distractor highlights when returning to the answer. Then report sampled vs unreviewed coverage, and list named products whose icon fell back.
 - Report narration lines checked by `review_narration.py` vs listened to by a person (ASR alone never proves pronunciation).
 - Copy deliverables to `./output/` (or user folder): MP4, SRT, editable HTML (plus `$W/vendor/` with `three.global.js` and `THREE-LICENSE.txt` for 3D/Hybrid so the HTML stays runnable), contact sheet, storyboard, plan (and brief for pattern B). Archive outdated dated versions after listing them (never delete originals/work folders); clean up only your own temp files.
 - Report **absolute paths**, verified vs assumed items, sources, items to double-check, and note explicitly that the MP4 has audio while the HTML preview is silent.
