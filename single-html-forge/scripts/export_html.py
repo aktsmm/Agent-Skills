@@ -235,6 +235,8 @@ def export_formats(args) -> int:
             produced.append((staged, args.pdf))
 
         if args.png or args.slides_png:
+            if args.pdf:
+                page.emulate_media(media="screen")
             hide_png_chrome(page)
             page.evaluate("document.documentElement.classList.add('shf-exporting')")
 

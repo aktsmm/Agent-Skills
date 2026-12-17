@@ -79,7 +79,7 @@ To shrink: `--max-width 1600` (needs Pillow), crop to the part that matters, or 
 
 A poster exported at `--scale 2` renders the canvas at twice its pixel size. An image displayed 600px wide therefore wants 1200 real pixels. `embed_assets.py` reports the true dimensions so this is arithmetic rather than guesswork.
 
-The review viewer's lightbox enlarges the slide's own `<img src>`, so a screenshot shrunk to fit the slide looks the same size when clicked. Embed the full-resolution image (e.g. `--max-width 1400`) and cap its on-slide size with `width`/`height` attributes; the lightbox then shows the real pixels.
+The review viewer's lightbox (`build_review_viewer.py`) enlarges the slide's own `<img src>`, so a screenshot shrunk to fit the slide looks the same size when clicked. Embed the full-resolution image (e.g. `--max-width 1400`, staying ≤ 400 KB per image to avoid budget warnings) and cap its on-slide size with `width`/`height` attributes (or omit `width` on a wide ~16:9 canvas inside `.shf-card`); the lightbox then shows the real pixels. Neither plain `deck.html` nor inline `<svg>` opens a lightbox on click, so when preview figures (such as folder/CSV outputs, HTML reports, or app UIs) should click-enlarge during live presentation, render them as `<img>` assets and present the wrapped viewer.
 
 ## What is not embedded
 
