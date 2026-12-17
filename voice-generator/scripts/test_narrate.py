@@ -1,0 +1,139 @@
+"""Offline narration tests. No models, network or external services required."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+import wave
+
+import narrate as n
+from test_voice import tone
+import voice
+
+
+class NarrationTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.jobs = self.root / "jobs"
+        self.script = self.root / "dialogue.json"
+        self.rows = [{"voice": "voicevox:2", "text": "入口はA。", "reading": "入口はエー。"},
+                     {"voice": "voicevox:3", "text": "了解。"}]
+        self.enterContext(patch.object(voice, "ROOT", self.root))
+        self.speakers = self.enterContext(patch.object(voice, "speakers", return_value={
+            "2": ["one", "a"], "3": ["two", "b"]}))
+        self.engine = self.enterContext(patch.object(voice, "voicevox", return_value=tone()))
+
+    def run_job(self, *args):
+        self.script.write_text(json.dumps(self.rows), encoding="utf-8")
+        with patch.object(sys, "argv", ["narrate.py", "--script", str(self.script), *args]):
+            return n.run()
+
+    def test_split_preserves_quotes_and_limits(self):
+        parts = list(n.split_text("「保存」を選ぶ。「完了！」\n" + "あ"*61 + "。"))
+        self.assertEqual(parts, ["「保存」を選ぶ。", "「完了！」", "あ"*60, "あ。"])
+        self.assertEqual(list(n.split_text("始めますか！？\nはい。")), ["始めますか！？", "はい。"])
+
+    def test_mix_and_subtitles(self):
+        result = self.run_job("first", "--pause-ms", "333")
+        self.assertEqual(result["seconds"], 6.333)
+        self.assertFalse(result["asr"])
+        folder = self.jobs / "first"
+        self.assertEqual(self.engine.call_args_list[0].args, ("入口はエー。",))
+        self.assertEqual(self.engine.call_args_list[1].kwargs["speaker"], 3)
+        self.assertEqual((folder / "captions.srt").read_text(encoding="utf-8"),
+                         "1\n00:00:00,000 --> 00:00:03,000\n入口はA。\n\n"
+                         "2\n00:00:03,333 --> 00:00:06,333\n了解。\n\n")
+        with wave.open(str(folder / "audio.wav")) as mix:
+            mix.setpos(72000)
+            self.assertEqual(mix.readframes(7992), bytes(15984))
+        with self.assertRaises(voice.InputError):
+            self.run_job("first")
+
+    def test_long_output_exceeds_single_clip_limit(self):
+        self.rows = [self.rows[0]] * 120
+        self.assertEqual(self.run_job("long", "--pause-ms", "0")["seconds"], 360)
+        self.assertGreater((self.jobs / "long" / "audio.wav").stat().st_size, voice.LIMIT)
+        self.assertEqual(n.timestamp(24000*3600-1), "01:00:00,000")
+
+    def test_repair_reuses_only_verified_unchanged_cues(self):
+        self.run_job("a")
+        self.rows[0].update(text="入口はＡ。", pause_ms=400)
+        self.assertEqual(self.run_job("b", "--from", "a")["reused"], 2)
+        self.rows[0]["reading"] = "いりぐちはエー。"
+        self.assertEqual(self.run_job("c", "--from", "b")["reused"], 1)
+        self.speakers.return_value["3"][0] = "changed"
+        self.assertEqual(self.run_job("d", "--from", "c")["reused"], 1)
+        self.assertEqual(self.engine.call_count, 4)
+        (self.jobs / "d" / "0001.wav").write_bytes(b"corrupt")
+        with self.assertRaisesRegex(voice.InputError, "redo 1"):
+            self.run_job("e", "--from", "d")
+        self.assertFalse((self.jobs / "e").exists())
+        self.assertEqual(self.run_job("e", "--from", "d", "--redo", "1")["reused"], 1)
+
+    def test_invalid_input_before_render(self):
+        for row in ({"text": "a\nb"}, {"text": "a", "pause_ms": True}, {"text": "a", "typo": 1},
+                    {"text": ""}, {"text": "a"*241}, {"text": "a", "voice": "unknown"}):
+            self.rows = [row]
+            with self.assertRaises(voice.InputError):
+                self.run_job("bad", "--voice", "voicevox:2")
+        with self.assertRaises(voice.InputError):
+            self.run_job("bad", "--auto-retry")
+        self.engine.assert_not_called()
+
+    def test_failed_job_leaves_no_published_files(self):
+        self.engine.side_effect = [tone(), tone(silent=True)]
+        with self.assertRaisesRegex(voice.InputError, "Silent"):
+            self.run_job("bad")
+        self.assertEqual(list(self.jobs.iterdir()), [])
+
+    def test_asr_scoring(self):
+        cue = self.rows[0]
+        for heard in ("入口はａ!", "入口は エー"):
+            self.assertEqual(n.score(cue, heard)["status"], "match")
+        for heard in ("", "入口はビー。"):
+            self.assertEqual(n.score(cue, heard)["status"], "review")
+
+    def test_counter_spelling_and_meaningful_differences(self):
+        self.assertEqual(n.normalize("一つ、二つ"), n.normalize("1つ ２つ"))
+        self.assertNotEqual(n.normalize("十一つ"), n.normalize("十1つ"))
+        self.assertNotEqual(n.normalize("一つ"), n.normalize("2つ"))
+        self.assertNotEqual(n.normalize("1.5"), n.normalize("15"))
+        self.assertNotEqual(n.normalize("-1"), n.normalize("1"))
+
+    def test_tempo_preserves_pauses_and_sources(self):
+        self.run_job("slow")
+        with patch.object(n.shutil, "which", return_value="ffmpeg"), patch.object(
+                n, "adjust", side_effect=lambda raw, tempo: raw[:len(raw)//2]):
+            result = self.run_job("fast", "--from", "slow", "--tempo", "2")
+        self.assertEqual(result["reused"], 2)
+        self.assertEqual(result["seconds"], 3.2)
+        self.assertEqual((self.jobs / "fast" / "0001.wav").read_bytes(), tone())
+
+    def test_retry_once_only_if_generated_and_improved(self):
+        cues = [dict(id=i, engine="qwen", text="青い空", reading="青い空", action="generated")
+                for i in range(1, 6)]
+        cues[3]["action"] = "reused"
+        cues[4]["engine"] = "voicevox"
+        for cue in cues:
+            n.clip(self.root, cue).write_bytes(tone())
+        candidate = tone()[:-4] + bytes(4)
+
+        def retry(rows, path):
+            for cue in rows:
+                n.clip(path, cue).write_bytes(candidate)
+
+        render = Mock(side_effect=retry)
+        with patch.object(n, "transcribe", side_effect=[
+                {1: "青い空。", 2: "", 3: "青い", 4: "", 5: ""}, {2: "青い空", 3: "赤"}]) as asr:
+            n.review(self.root, cues, True, True, render)
+        self.assertEqual(asr.call_count, 2)
+        render.assert_called_once()
+        self.assertEqual([c["id"] for c in render.call_args.args[0]], [2, 3])
+        self.assertEqual(cues[1]["action"], "retried")
+        self.assertEqual(n.clip(self.root, cues[1]).read_bytes(), candidate)
+        self.assertEqual(n.clip(self.root, cues[2]).read_bytes(), tone())
+        self.assertEqual(cues[2]["heard"], "青い")
+        self.assertEqual(cues[2]["status"], "review")

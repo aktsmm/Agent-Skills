@@ -1,0 +1,444 @@
+"""Local Japanese narration. Inputs are UTF-8 files, outputs are private PCM WAVs."""
+import argparse
+import array
+import base64
+import hashlib
+import html
+import importlib.util
+import io
+import json
+import math
+import os
+from pathlib import Path
+import re
+import sys
+import tempfile
+from urllib.parse import urlencode
+import urllib.request as http
+import wave
+
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+ROOT = Path.home() / ".voice-generator"
+MODELS = {"design": "1.7B-VoiceDesign", "base": "0.6B-Base"}
+LIMIT = 16 * 1024 * 1024
+
+
+class InputError(ValueError):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise InputError(message)
+
+
+def name(value):
+    if not re.fullmatch("[a-z][a-z0-9_-]{0,47}", value) or re.fullmatch(
+            "con|prn|aux|nul|com[0-9]|lpt[0-9]", value):
+        raise argparse.ArgumentTypeError("Use a short lowercase label starting with a letter")
+    return value
+
+
+def local(kind, label, suffix):
+    folder = ROOT / kind
+    target = folder / (name(label) + suffix)
+    for p in (ROOT, folder, target):
+        require(p.resolve() == p.absolute() and not p.is_symlink(), "Linked storage refused")
+    require(not any((p / ".git").exists() for p in folder.parents)
+            and not (folder / ".git").exists(), "Keep private files outside Git")
+    return target
+
+
+def save(path, data):
+    ROOT.mkdir(mode=0o700, exist_ok=True)
+    path.parent.mkdir(mode=0o700, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        temp = Path(tmp.name)
+        try:
+            tmp.write(data)
+            tmp.flush()
+            os.fsync(tmp.fileno())
+            tmp.close()
+            os.link(temp, path)  # Atomic and no overwrite, including concurrent runs.
+        finally:
+            tmp.close()
+            temp.unlink(missing_ok=True)
+
+
+def read_text(path, limit=240):
+    require(path.is_file() and path.stat().st_size <= 8192, "Expected a short UTF-8 file")
+    value = path.read_text(encoding="utf-8-sig").strip()
+    require(0 < len(value) <= limit and "\0" not in value, f"Use 1–{limit} characters per cue")
+    return value
+
+
+def inspect(data, reference=False):
+    require(0 < len(data) <= LIMIT, "Invalid WAV size")
+    with wave.open(io.BytesIO(data)) as w:
+        rate, count = w.getframerate(), w.getnframes()
+        require(w.getsampwidth() == 2 and w.getnchannels() == 1 and 16000 <= rate <= 48000,
+                "Expected 16–48 kHz mono PCM16 WAV")
+        raw = w.readframes(count)
+        require(count and len(raw) == count * 2, "Empty or truncated WAV")
+    seconds = count / rate
+    if reference:
+        require(3 <= seconds <= 30, "Use 3–30 seconds for a reference")
+    samples = array.array("h", raw)
+    if sys.byteorder != "little":
+        samples.byteswap()
+    peak = max(map(abs, samples))
+    rms = math.sqrt(sum(x*x for x in samples) / count)
+    require(rms >= 32 and max(samples) > min(samples), "Silent or near-silent WAV")
+    return dict(seconds=round(seconds, 3), hz=rate, peak=peak,
+                rms_dbfs=round(20 * math.log10(rms / 32768), 1), check_peak=peak >= 32767)
+
+
+class NoRedirect(http.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def api(route, params=None, body=None):
+    url = "http://127.0.0.1:50021/" + route
+    if params is not None:
+        url += "?" + urlencode(params)
+    client = http.build_opener(http.ProxyHandler({}), NoRedirect())
+    req = http.Request(url, body, {"Content-Type": "application/json"})
+    with client.open(req, timeout=60 if body is not None else 4) as response:
+        result = response.read(LIMIT + 1)
+    require(len(result) <= LIMIT, "Oversized response")
+    return result
+
+
+def speakers():
+    return {str(s["id"]): [person["name"], s["name"]]
+            for person in json.loads(api("speakers")) for s in person["styles"]
+            if s.get("type", "talk") == "talk"}
+
+
+def voicevox(text, speaker, speed, pitch=0, intonation=1, identity=None):
+    require(0.5 <= speed <= 2 and -0.15 <= pitch <= 0.15 and 0 <= intonation <= 2,
+            "Invalid voice settings")
+    if identity is not None:
+        require(speakers().get(str(speaker)) == identity, "Voice changed, review preset")
+    else:
+        require(str(speaker) in speakers(), "Unknown talk style ID")
+    query = json.loads(api("audio_query", dict(speaker=speaker, text=text), b""))
+    query.update(speedScale=speed, pitchScale=pitch, intonationScale=intonation, outputSamplingRate=24000, outputStereo=False)
+    return api("synthesis", dict(speaker=speaker), json.dumps(query).encode())
+
+
+def load_model(device, design):
+    os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1")
+    path = ROOT / "models" / MODELS["design" if design else "base"]
+    require((path / "config.json").is_file(), "Install local model first")
+    import torch
+    from qwen_tts import Qwen3TTSModel
+
+    require(device == "cpu" or torch.cuda.is_available(), "CUDA unavailable, select CPU explicitly")
+    dtype = torch.float32 if device == "cpu" else (
+        torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16)
+    model = Qwen3TTSModel.from_pretrained(str(path), device_map=device, dtype=dtype,
+                                         attn_implementation="eager")
+    return model
+
+
+def qwen(text, device, *, instruction=None, reference=None, transcript=None):
+    model = load_model(device, bool(instruction))
+    import soundfile as sf
+    if instruction:
+        waves, rate = model.generate_voice_design(text=text, language="Japanese", instruct=instruction)
+    else:
+        audio, sr = sf.read(io.BytesIO(reference), dtype="float32")
+        waves, rate = model.generate_voice_clone(text=text, language="Japanese",
+                                                ref_audio=(audio, sr), ref_text=transcript)
+    return encode_wave(waves[0], rate)
+
+
+def encode_wave(samples, rate):
+    import soundfile as sf
+    buf = io.BytesIO()
+    sf.write(buf, samples, rate, format="WAV", subtype="PCM_16")
+    return buf.getvalue()
+
+
+def profile(label, expected=None):
+    path = local("profiles", label, ".json")
+    require(path.stat().st_size < 2 * LIMIT, "Oversized profile")
+    raw = path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    require(expected is None or digest == expected, "Profile changed. Review and create a new cast.")
+    record = json.loads(raw)
+    source = record.pop("source")
+    if source == "voicevox":
+        require(set(record) == {"speaker", "speed", "pitch", "intonation", "identity"},
+                "Invalid preset")
+    else:
+        require(source in ("design", "own"), "Unknown profile type")
+        data = base64.b64decode(record["wav"], validate=True)
+        inspect(data, True)
+        require(isinstance(record["transcript"], str) and 0 < len(record["transcript"]) <= 240,
+                "Invalid transcript")
+        record = dict(reference=data, transcript=record["transcript"])
+    return digest, record
+
+
+def cast(label, members=None):
+    path = local("casts", label, ".json")
+    if members:
+        entries = []
+        for item in members:
+            number, sep, key = item.partition("=")
+            require(sep and re.fullmatch(r"[0-9]{1,3}", number) and int(number) > 0,
+                    "Use number=profile, for example 2=guide")
+            entries.append([int(number), name(key), profile(key)[0]])
+    else:
+        require(path.stat().st_size <= 16000, "Oversized cast")
+        entries = json.loads(path.read_bytes())
+    require(1 <= len(entries) <= 99, "Use 1–99 profiles")
+    result = {}
+    for n, key, digest in entries:
+        require(type(n) is int and 1 <= n <= 999 and n not in result
+                and isinstance(digest, str) and re.fullmatch("[a-f0-9]{64}", digest),
+                "Invalid or duplicate number")
+        result[n] = (name(key), digest)
+    require(len({x[0] for x in result.values()}) == len(result), "Duplicate profile")
+    if members:
+        save(path, json.dumps(entries).encode())
+    return result
+
+
+def bundled(selectors=()):
+    """Read only packaged recordings. Never consult the user's profiles."""
+    directory = ASSETS / "voices"
+    manifest = directory / "catalog.json"
+    require(manifest.resolve() == manifest.absolute(), "Linked catalog refused")
+    catalog = json.loads(manifest.read_bytes())
+    text = catalog["transcript"]
+    require(isinstance(text, str) and 0 < len(text.strip()) <= 240, "Invalid sample transcript")
+    voices = {}
+    aliases = {}
+    for item in catalog["voices"]:
+        n, key = item["number"], name(item["key"])
+        require(type(n) is int and 1 <= n <= 999 and n not in voices and key not in aliases,
+                "Invalid or duplicate bundled voice")
+        path = directory / (key + ".wav")
+        require(path.resolve() == path.absolute(), "Linked audio refused")
+        data = load_audio(path)
+        require(hashlib.sha256(data).hexdigest() == item["sha256"], "Bundled audio mismatch")
+        inspect(data, True)
+        voices[n] = (key, item["style"], dict(reference=data, transcript=text))
+        aliases[key] = aliases[str(n)] = n
+    require(voices, "No bundled voices")
+    if not selectors:
+        return voices
+    selected = {}
+    for value in selectors:
+        alias = str(int(value)) if re.fullmatch("[0-9]{1,3}", value) else value.lower()
+        require(alias in aliases, "Unknown bundled voice. Run presets for the list.")
+        number = aliases[alias]
+        require(number not in selected, "Duplicate voice")
+        selected[number] = voices[number]
+    return selected
+
+
+def compare(label, group, text, device, selectors=None, batch_size=6):
+    dest = local("output", label, ".html")
+    require(not dest.exists(), "Choose an unused comparison name")
+    if selectors is not None:
+        entries = bundled(selectors)
+    else:
+        members = cast(group)
+        require(len(members) <= 12, "Compare up to 12 voices at a time")
+        entries = {n: (pair[0], "", profile(*pair)[1]) for n, pair in members.items()}
+    records = {n: item[2] for n, item in entries.items()}
+    if text is None:
+        require(selectors is not None, "Preview only supports bundled voices")
+        return save_player(dest, entries, {n: r["reference"] for n, r in records.items()}, True)
+    clips = {}
+    keys = [n for n, record in records.items() if "reference" in record]
+    if keys:
+        model = load_model(device, False)
+        import soundfile as sf
+        for i in range(0, len(keys), batch_size):
+            batch = keys[i:i+batch_size]
+            refs = [sf.read(io.BytesIO(records[n]["reference"]), dtype="float32") for n in batch]
+            waves, rate = model.generate_voice_clone(
+                text=[text] * len(batch), language="Japanese", ref_audio=refs,
+                ref_text=[records[n]["transcript"] for n in batch])
+            for n, samples in zip(batch, waves, strict=True):
+                clips[n] = encode_wave(samples, rate)
+    for n in entries:
+        if n not in clips:
+            clips[n] = voicevox(text, **records[n])
+    return save_player(dest, entries, clips, False)
+
+
+def save_player(dest, entries, clips, preview):
+    rows = []
+    for n, (key, style, _) in entries.items():
+        data = clips[n]
+        duration = inspect(data)["seconds"]
+        audio = base64.b64encode(data).decode("ascii")
+        rows.append(f'<article><header><b>{n:02}　{key.upper()}</b>'
+                    f'<span>{html.escape(style)}</span><small>{duration:.1f} 秒</small></header>'
+                    f'<audio controls preload="metadata" aria-label="{key}" '
+                    f'src="data:audio/wav;base64,{audio}"></audio></article>')
+    template = (ASSETS / "player.html").read_text(encoding="utf-8-sig")
+    caption = "同梱サンプル" if preview else "新しい台本で合成"
+    page = template.replace("<!--caption-->", caption).replace("<!--voices-->", "".join(rows))
+    save(dest, page.encode())
+    return dict(html=str(dest), voices=len(rows))
+
+
+def doctor():
+    status = {"voicevox": False, "models_config": {key: (ROOT / "models" / m / "config.json").is_file()
+                                                   for key, m in MODELS.items()},
+              "qwen_tts_installed": bool(importlib.util.find_spec("qwen_tts")), "torch_cuda": False}
+    try:
+        status["voicevox"] = json.loads(api("version"))
+    except (OSError, ValueError):
+        pass
+    try:
+        import torch
+        status["torch_cuda"] = torch.cuda.is_available()
+    except (ImportError, OSError):
+        pass
+    return status
+
+
+def run():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="task", required=True)
+    for task in ("doctor", "speakers", "profiles", "preset", "design", "register", "speak", "check", "cast", "compare", "presets", "preview"):
+        p = sub.add_parser(task)
+        if task == "cast":
+            p.add_argument("label", nargs="?", type=name)
+            p.add_argument("--members", nargs="+")
+        if task == "preview":
+            p.add_argument("label", type=name)
+            p.add_argument("--builtins", nargs="+", default=[])
+        if task == "compare":
+            g = p.add_mutually_exclusive_group(required=True)
+            g.add_argument("--cast", type=name)
+            g.add_argument("--builtins", nargs="*", metavar="VOICE")
+            p.add_argument("--batch-size", type=int, choices=range(1, 7), default=6)
+        if task in ("design", "speak", "compare"):
+            p.add_argument("label", type=name)
+            p.add_argument("--text", type=Path, required=True)
+            p.add_argument("--device", choices=["cuda:0", "cpu"], default="cpu")
+        if task == "design":
+            p.add_argument("--brief", type=Path, required=True)
+        if task == "preset":
+            p.add_argument("label", type=name)
+            p.add_argument("--speaker", type=int, required=True)
+            p.add_argument("--speed", type=float, default=1)
+            p.add_argument("--pitch", type=float, default=0)
+            p.add_argument("--intonation", type=float, default=1)
+        if task == "register":
+            p.add_argument("label", type=name)
+            g = p.add_mutually_exclusive_group(required=True)
+            g.add_argument("--candidate", type=name)
+            g.add_argument("--own", type=Path)
+            p.add_argument("--transcript", type=Path, required=True)
+            p.add_argument("--confirm-own", action="store_true")
+            p.add_argument("--auditioned", action="store_true", required=True)
+        if task == "speak":
+            g = p.add_mutually_exclusive_group(required=True)
+            g.add_argument("--speaker", type=int)
+            g.add_argument("--profile", type=name)
+            g.add_argument("--builtin")
+            g.add_argument("--cast", type=name)
+            p.add_argument("--number", type=int)
+            p.add_argument("--speed", type=float)
+        if task == "check":
+            p.add_argument("wav", type=Path)
+    a = parser.parse_args()
+    if a.task == "cast":
+        if not a.label:
+            require(not a.members, "Give the cast a name")
+            return sorted(p.stem for p in local("casts", "probe", ".json").parent.glob("*.json"))
+        return {f"{n:02}": pair[0] for n, pair in cast(a.label, a.members).items()}
+    if a.task == "presets":
+        return {f"{n:02}": dict(name=key, style=style) for n, (key, style, _) in bundled().items()}
+    if a.task == "preview":
+        return compare(a.label, None, None, None, a.builtins)
+    if a.task == "compare":
+        return compare(a.label, a.cast, read_text(a.text), a.device, a.builtins, a.batch_size)
+    if a.task == "speak":
+        require(bool(a.cast) == (a.number is not None), "Use --cast and --number together")
+    if a.task == "doctor":
+        return doctor()
+    if a.task == "speakers":
+        return speakers()
+    if a.task == "profiles":
+        return sorted(p.stem for p in local("profiles", "probe", ".json").parent.glob("*.json"))
+    if a.task == "check":
+        return inspect(load_audio(a.wav))
+    if a.task == "preset":
+        path = local("profiles", a.label, ".json")
+        require(0.5 <= a.speed <= 2 and -0.15 <= a.pitch <= 0.15 and 0 <= a.intonation <= 2,
+                "Invalid voice settings")
+        identity = speakers().get(str(a.speaker))
+        require(identity, "Unknown talk style ID")
+        record = dict(source="voicevox", speaker=a.speaker, speed=a.speed, pitch=a.pitch,
+                      intonation=a.intonation, identity=identity)
+        save(path, json.dumps(record).encode())
+        return record
+    if a.task == "register":
+        require(bool(a.own) == a.confirm_own, "Confirm ownership for your own recording only")
+        path = local("profiles", a.label, ".json")
+        src = a.own or local("candidates", a.candidate, ".wav")
+        data = load_audio(src)
+        info = inspect(data, True)
+        record = dict(source="own" if a.own else "design", transcript=read_text(a.transcript),
+                      wav=base64.b64encode(data).decode("ascii"))
+        save(path, json.dumps(record).encode())
+        return dict(profile=a.label, **info)
+    dest = local("candidates" if a.task == "design" else "output", a.label, ".wav")
+    require(not dest.exists(), "Choose an unused output name")
+    text = read_text(a.text)
+    if a.task == "design":
+        data = qwen(text, a.device, instruction=read_text(a.brief, 500))
+    elif a.builtin is not None:
+        require(a.speed is None, "Speed is a playback option for bundled voices")
+        _, _, record = next(iter(bundled([a.builtin]).values()))
+        data = qwen(text, a.device, **record)
+    elif a.profile or a.cast:
+        require(a.speed is None, "Set speed when creating a preset")
+        if a.cast:
+            members = cast(a.cast)
+            require(a.number in members, "No such number in cast")
+            _, record = profile(*members[a.number])
+        else:
+            _, record = profile(a.profile)
+        data = qwen(text, a.device, **record) if "reference" in record else voicevox(text, **record)
+    else:
+        require(a.speed is None or 0.5 <= a.speed <= 2, "Speed outside 0.5–2")
+        data = voicevox(text, a.speaker, 1.0 if a.speed is None else a.speed)
+    info = inspect(data)
+    save(dest, data)
+    return dict(wav=str(dest), **info)
+
+
+def load_audio(path):
+    require(path.is_file() and path.stat().st_size <= LIMIT, "Expected WAV under 16 MiB")
+    return path.read_bytes()
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(run(), ensure_ascii=True))
+    except FileExistsError:
+        sys.exit("Name already used. Choose a new label.")
+    except ModuleNotFoundError:
+        sys.exit("Missing package. Check the optional backend requirements.")
+    except FileNotFoundError:
+        sys.exit("File missing. Check the input, profile and model paths.")
+    except OSError as exc:
+        sys.exit(f"{type(exc).__name__}: check engine availability and local file access")
+    except Exception as exc:
+        # Do not echo request URLs, transcript text, or model exceptions.
+        print(str(exc) if isinstance(exc, InputError)
+              else f"{type(exc).__name__}: check inputs, labels and local engine setup", file=sys.stderr)
+        sys.exit(1)

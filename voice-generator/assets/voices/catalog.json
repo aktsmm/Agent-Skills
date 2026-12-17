@@ -1,0 +1,41 @@
+{
+  "transcript": "まずは、画面の右上を見てください。設定を開いて、音量を調整してみましょう。",
+  "voices": [
+    {
+      "number": 2,
+      "key": "kei",
+      "style": "知的なエンジニア",
+      "sha256": "e092ca5b11bb07b109ad56508ee3df0985a01255fc9b7da0168c837a99c8835d"
+    },
+    {
+      "number": 6,
+      "key": "ren",
+      "style": "爽やかな男性アナウンサー",
+      "sha256": "7a8492b0dabc007b041045e97cc889b9ffd2bae0514ce52fb337b2c1f664b9cf"
+    },
+    {
+      "number": 7,
+      "key": "yuu",
+      "style": "若手男性エンジニア",
+      "sha256": "c89853a8ed3501c29b351338f4db22b8b94d2a26fa05af1ece751b4f54effdbd"
+    },
+    {
+      "number": 5,
+      "key": "mio",
+      "style": "爽やかな女性講師",
+      "sha256": "62791f679c024d32203282ba52f09cb46f01ba8caa8869ada1e26952be76cdba"
+    },
+    {
+      "number": 9,
+      "key": "aya",
+      "style": "明るい女性エンジニア",
+      "sha256": "f5cca99554df0c7fa8f72c05b3204d3d7f164d4188e187c64ea632ddc4358c43"
+    },
+    {
+      "number": 10,
+      "key": "rin",
+      "style": "落ち着いた女性講師",
+      "sha256": "822e14aaf35eb76dffeefd72071fd686e38846086e9ce87477770ec0cd8a959a"
+    }
+  ]
+}

@@ -1,0 +1,318 @@
+"""Render a private Japanese narration or dialogue with sample-aligned subtitles."""
+import argparse
+from difflib import SequenceMatcher
+import hashlib
+import io
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unicodedata
+import wave
+
+import voice
+from voice import require
+
+RATE = 24000
+
+
+def split_text(text, limit=60):
+    for line in text.splitlines():
+        for part in re.split(r'(?<=[。！？!?])(?![」』）！？!?])|(?<=[。！？!?][」』）])(?![、。！？!?])', line):
+            part = part.strip()
+            while len(part) > limit:
+                cuts = [m.end() for m in re.finditer(r'[、，,\s]', part[:limit])]
+                cut = cuts[-1] if cuts and cuts[-1] >= limit // 3 else limit
+                yield part[:cut].rstrip()
+                part = part[cut:].lstrip()
+            if part:
+                yield part
+
+
+def parse_script(path, speaker, pause):
+    require(path.is_file() and path.stat().st_size <= 1024 * 1024, "Use a UTF-8 script up to 1 MiB")
+    raw = path.read_text(encoding="utf-8-sig")
+    if path.suffix.lower() == ".json":
+        rows = json.loads(raw)
+    else:
+        rows = [{"text": part} for part in split_text(raw)]
+    require(isinstance(rows, list) and 1 <= len(rows) <= 2000, "Expected 1–2000 cues")
+    cues = []
+    for i, row in enumerate(rows, 1):
+        require(isinstance(row, dict) and "text" in row
+                and set(row) <= {"text", "voice", "reading", "pause_ms"}, f"Invalid fields at cue {i}")
+        text = row["text"]
+        reading = row.get("reading", text)
+        for value in (text, reading):
+            require(isinstance(value, str) and 1 <= len(value) <= 240 and value.strip()
+                    and len(value.splitlines()) == 1 and "\0" not in value and "-->" not in value,
+                    f"Expected a single line of 1–240 characters at cue {i}")
+        who = row.get("voice", speaker)
+        gap = row.get("pause_ms", pause if i < len(rows) else 0)
+        require(isinstance(who, str) and who, f"Specify voice at cue {i}")
+        require(type(gap) is int and 0 <= gap <= 10000, f"Invalid pause at cue {i}")
+        cues.append(dict(id=i, voice=who, text=text.strip(), reading=reading.strip(), pause_ms=gap))
+    return cues
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def resolve(cues):
+    records, fingerprints, aliases = {}, {}, {}
+    for cue in cues:
+        key = cue["voice"]
+        if key not in records:
+            if key.startswith("profile:"):
+                digest, record = voice.profile(key[8:])
+            elif re.fullmatch(r"voicevox:[0-9]+", key):
+                number = int(key[9:])
+                identity = voice.speakers().get(str(number))
+                require(identity, "Unknown talk style ID")
+                record = dict(speaker=number, speed=1, identity=identity)
+                digest = sha(json.dumps(record).encode())
+            else:
+                if not aliases:
+                    for n, (label, _, data) in voice.bundled().items():
+                        aliases[label] = aliases[str(n)] = data
+                alias = str(int(key)) if re.fullmatch("[0-9]{1,3}", key) else key.lower()
+                require(alias in aliases, "Unknown voice. Check presets or use profile:NAME.")
+                record = aliases[alias]
+                digest = sha(record["reference"] + record["transcript"].encode())
+            records[key], fingerprints[key] = record, digest
+        cue["source_sha256"] = fingerprints[key]
+        cue["engine"] = "qwen" if "reference" in records[key] else "voicevox"
+    return records
+
+
+def renderer(records, device, batch_size):
+    model = None
+
+    def render(cues, folder):
+        nonlocal model
+        clones = []
+        for cue in cues:
+            record = records[cue["voice"]]
+            if "reference" in record:
+                clones.append(cue)
+            else:
+                clip(folder, cue).write_bytes(voice.voicevox(cue["reading"], **record))
+        if not clones:
+            return
+        if model is None:
+            model = voice.load_model(device, False)
+        import soundfile as sf
+        for start in range(0, len(clones), batch_size):
+            batch = clones[start:start + batch_size]
+            refs = [records[c["voice"]] for c in batch]
+            waves, rate = model.generate_voice_clone(
+                text=[c["reading"] for c in batch], language="Japanese",
+                ref_audio=[sf.read(io.BytesIO(r["reference"]), dtype="float32") for r in refs],
+                ref_text=[r["transcript"] for r in refs])
+            for cue, samples in zip(batch, waves, strict=True):
+                clip(folder, cue).write_bytes(voice.encode_wave(samples, rate))
+    return render
+
+
+def clip(folder, cue):
+    return folder / f'{cue["id"]:04}.wav'
+
+
+def read_file(path, limit):
+    require(path.resolve() == path.absolute() and path.is_file()
+            and path.stat().st_size <= limit, "Invalid job file")
+    return path.read_bytes()
+
+
+def reuse(source, folder, cues, redo):
+    old = {}
+    if source:
+        data = json.loads(read_file(source / "manifest.json", voice.LIMIT))
+        require(data["version"] == 1, "Unsupported job version")
+        old = {c["id"]: c for c in data["cues"]}
+    pending = []
+    for cue in cues:
+        prior = old.get(cue["id"])
+        same = prior and all(prior[k] == cue[k] for k in ("voice", "reading", "source_sha256"))
+        if same and cue["id"] not in redo:
+            raw = read_file(clip(source, cue), voice.LIMIT)
+            require(sha(raw) == prior["sha256"], f'Damaged clip. Use --redo {cue["id"]}')
+            clip(folder, cue).write_bytes(raw)
+            cue["action"] = "reused"
+        else:
+            cue["action"] = "generated"
+            pending.append(cue)
+    return pending
+
+
+def inspect_clip(path):
+    data = read_file(path, voice.LIMIT)
+    info = voice.inspect(data)
+    require(info["hz"] == RATE, "Expected 24 kHz audio")
+    return dict(sha256=sha(data), peak_warning=info["check_peak"])
+
+
+def transcribe(folder, cues, model):
+    executable = shutil.which("whisper")
+    require(executable, "Install the local OpenAI Whisper CLI and FFmpeg")
+    results = {}
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        for start in range(0, len(cues), 48):
+            batch = cues[start:start + 48]
+            cmd = [executable, "--model", str(model.resolve()), "--device", "cpu", "--fp16", "False",
+                   "--language", "ja", "--output_dir", tmp, "--output_format", "txt",
+                   "--threads", "4", "--verbose", "False", "--temperature", "0",
+                   "--temperature_increment_on_fallback", "None", "--condition_on_previous_text", "False"]
+            subprocess.run(cmd + [str(clip(folder, c)) for c in batch], check=True, timeout=3600,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            for cue in batch:
+                path = Path(tmp) / clip(folder, cue).with_suffix(".txt").name
+                results[cue["id"]] = read_file(path, 65536).decode("utf-8-sig").strip()
+    return results
+
+
+def normalize(value):
+    value = unicodedata.normalize("NFKC", value).casefold()
+    # Accept 一つ / 1つ without collapsing arbitrary kanji or multi-digit numbers.
+    digits = "一二三四五六七八九"
+    value = re.sub(r"(?<![〇零一二三四五六七八九十百千万億兆0-9])([一二三四五六七八九])(?=つ)",
+                   lambda m: str(digits.index(m[1]) + 1), value)
+    return "".join(ch for ch in value
+                   if not ch.isspace() and ch not in "。、，,!?！？「」『』（）()…・\'\"")
+
+
+def score(cue, heard):
+    actual = normalize(heard)
+    targets = {normalize(cue[k]) for k in ("text", "reading")} - {""}
+    ratio = max((SequenceMatcher(None, t, actual, autojunk=False).ratio() for t in targets), default=0)
+    return dict(heard=heard, similarity=round(ratio, 5), status="match" if actual in targets else "review")
+
+
+def review(folder, cues, model, retry, render):
+    for c in cues:
+        c.update(inspect_clip(clip(folder, c)), status="unchecked")
+    if not model:
+        return
+    heard = transcribe(folder, cues, model)
+    for c in cues:
+        c.update(score(c, heard[c["id"]]))
+    pending = [c for c in cues if c["status"] == "review" and c["action"] != "reused"
+               and c["engine"] == "qwen"]
+    if not retry or not pending:
+        return
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        trial = Path(tmp)
+        render(pending, trial)
+        checks = [inspect_clip(clip(trial, c)) for c in pending]
+        heard = transcribe(trial, pending, model)
+        for c, check in zip(pending, checks):
+            result = score(c, heard[c["id"]])
+            c["retry"] = {"initial": c["similarity"], "candidate": result["similarity"]}
+            if result["similarity"] > c["similarity"]:
+                clip(trial, c).replace(clip(folder, c))
+                c.update(check, **result, action="retried")
+
+
+def timestamp(frames):
+    seconds, ms = divmod((frames * 1000 + RATE // 2) // RATE, 1000)
+    minutes, seconds = divmod(seconds, 60)
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours:02}:{minutes:02}:{seconds:02},{ms:03}"
+
+
+def adjust(raw, tempo):
+    if tempo == 1:
+        return raw
+    result = subprocess.run(
+        ["ffmpeg", "-nostdin", "-v", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1",
+         "-i", "pipe:0", "-af", f"atempo={tempo}", "-f", "s16le", "pipe:1"],
+        input=raw, capture_output=True, timeout=120, check=True)
+    require(result.stdout and len(result.stdout) % 2 == 0, "Invalid tempo output")
+    return result.stdout
+
+
+def assemble(folder, cues, tempo):
+    frames = 0
+    subtitles = []
+    audio = folder / "audio.wav"
+    with wave.open(str(audio), "wb") as out:
+        out.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
+        for c in cues:
+            with wave.open(str(clip(folder, c)), "rb") as src:
+                start = frames
+                raw = adjust(src.readframes(src.getnframes()), tempo)
+                frames += len(raw) // 2
+                c.update(start_frame=start, end_frame=frames)
+                gap = c["pause_ms"] * RATE // 1000
+                require(frames + gap <= (2**32 - 45) // 2, "Split the script into smaller jobs")
+                out.writeframesraw(raw)
+                out.writeframesraw(bytes(2 * gap))
+                subtitles.append(f'{c["id"]}\n{timestamp(start)} --> {timestamp(frames)}\n{c["text"]}\n\n')
+                frames += gap
+    with wave.open(str(audio), "rb") as src:
+        require(src.getnframes() == frames and audio.stat().st_size == frames * 2 + 44,
+                "Final WAV length mismatch")
+    (folder / "captions.srt").write_text("".join(subtitles), encoding="utf-8", newline="\n")
+    return frames
+
+
+def run():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("name", type=voice.name)
+    p.add_argument("--script", required=True, type=Path)
+    p.add_argument("--voice")
+    p.add_argument("--tempo", type=float, default=1.0, help="Final mix only, 0.5–2.0")
+    p.add_argument("--pause-ms", type=int, default=200)
+    p.add_argument("--device", choices=["cpu", "cuda:0"], default="cpu")
+    p.add_argument("--batch-size", type=int, choices=range(1, 7), default=1)
+    p.add_argument("--from", dest="source", type=voice.name)
+    p.add_argument("--redo", type=int, nargs="+", default=[])
+    p.add_argument("--asr", type=Path, help="Trusted local Whisper .pt weights")
+    p.add_argument("--auto-retry", action="store_true")
+    args = p.parse_args()
+    dest = voice.local("jobs", args.name, "")
+    require(not dest.exists(), "Choose an unused job name")
+    require(0 <= args.pause_ms <= 10000, "Pause must be 0–10000 ms")
+    require(not args.auto_retry or args.asr, "--auto-retry requires --asr")
+    require(0.5 <= args.tempo <= 2 and (args.tempo == 1 or shutil.which("ffmpeg")),
+            "Use tempo 0.5–2.0 with local FFmpeg")
+    if args.asr:
+        require(args.asr.suffix == ".pt" and args.asr.is_file() and shutil.which("whisper")
+                and shutil.which("ffmpeg"), "Check local Whisper CLI, .pt weights and FFmpeg")
+    cues = parse_script(args.script, args.voice, args.pause_ms)
+    require(not args.redo or (args.source and all(1 <= i <= len(cues) for i in args.redo)),
+            "Use --redo with --from and valid cue numbers")
+    source = voice.local("jobs", args.source, "") if args.source else None
+    render = renderer(resolve(cues), args.device, args.batch_size)
+    voice.ROOT.mkdir(mode=0o700, exist_ok=True)
+    dest.parent.mkdir(mode=0o700, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+        folder = Path(tmp)
+        pending = reuse(source, folder, cues, args.redo)
+        render(pending, folder)
+        review(folder, cues, args.asr, args.auto_retry, render)
+        frames = assemble(folder, cues, args.tempo)
+        job = dict(version=1, source=args.source, tempo=args.tempo, hz=RATE, frames=frames, cues=cues)
+        data = json.dumps(job, ensure_ascii=False, indent=2).encode()
+        require(len(data) <= voice.LIMIT, "Split the job into smaller scripts")
+        (folder / "manifest.json").write_bytes(data)
+        require(not dest.exists(), "Choose an unused job name")
+        folder.rename(dest)
+    return dict(folder=str(dest), seconds=round(frames / RATE, 3), cues=len(cues),
+                reused=len(cues) - len(pending), asr=bool(args.asr),
+                review=[c["id"] for c in cues if c["status"] == "review"],
+                retries=[c["id"] for c in cues if "retry" in c],
+                peaks=[c["id"] for c in cues if c["peak_warning"]])
+
+
+if __name__ == "__main__":
+    try:
+        print(json.dumps(run(), ensure_ascii=False))
+    except voice.InputError as exc:
+        sys.exit(str(exc))
+    except Exception as exc:
+        sys.exit(f"Job failed ({type(exc).__name__}). Check script, files, engines and local dependencies.")

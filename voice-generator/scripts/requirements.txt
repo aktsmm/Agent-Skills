@@ -1,0 +1,3 @@
+# Optional Qwen backend only. Install matching torch and torchaudio first.
+qwen-tts==0.1.1
+soundfile>=0.12,<1

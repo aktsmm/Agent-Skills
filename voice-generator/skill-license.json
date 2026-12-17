@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "provenance": "self-authored",
+  "spdxId": "CC-BY-NC-SA-4.0",
+  "frontmatterLicense": "CC BY-NC-SA 4.0",
+  "profile": {
+    "id": "cc-by-nc-sa-4.0",
+    "registryVersion": 1,
+    "spdxId": "CC-BY-NC-SA-4.0",
+    "frontmatterLicense": "CC BY-NC-SA 4.0",
+    "evidenceFile": "LICENSE.txt",
+    "templateSha256": "e422548dc736bb97e6157edfe82a6b93f65c7488bb4fd2be9c69e8f5e18819b9",
+    "requiresAuthorAttribution": true
+  },
+  "authorAttribution": {
+    "value": "Voice Generator contributors"
+  },
+  "evidence": [
+    {
+      "path": "LICENSE.txt",
+      "sha256": "8f3923b02c417ac896b57a7a683de06e370ab7d7b99d50677dcf3132d71e77cd"
+    }
+  ],
+  "confirmationMode": "explicit-cli"
+}
