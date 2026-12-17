@@ -24,9 +24,8 @@ prerequisites and version/preview status. UI location does not establish where a
 agent runs. Explain renames at first use; unqualified product/agent names can hide
 materially different behavior.
 
-- Classify each slide as one environment, a shared principle or a comparison.
-  Show readable scope labels and narrate scope changes; label both sides of a
-  comparison. Prior slides or tiny footers do not establish local applicability.
+- Classify slides by environment, shared principle or comparison. Make scope legible on every slide and on both sides of comparisons. Narrate scope changes.
+- Review slides and narration in sequence. Flag shared examples that cover only one product after a comparison table. Check each product’s steps and result there, or an explicit gap or unknown. Allow unequal time and labeled product-specific detours.
 - Check supported/unsupported/unknown per feature. Missing docs or one failed
   observation is not proof of non-support. Qualify unresolved contradictions.
 - A capability is not necessarily a mutually exclusive mode. Separate policy
