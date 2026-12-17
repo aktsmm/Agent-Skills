@@ -120,6 +120,7 @@ Humanize Writing の検出辞書。検出は厳密に、修正は文脈判断で
 | Pivot constructions | `Not just X but Y`, `X isn't just Y, it's Z`, `It's not about X, it's about Y` | State the point directly |
 | Numbered-list scaffolding | `Three capabilities stood out: First, ... Second, ... Third, ...` repeated across multiple sections | Keep numbered lists for actual ordered steps; turn repeated `Three X` + `First/Second/Third` frames into ordinary headings or prose |
 | Brochure / slogan headings | `Why X Clicks`, `Why X Shines`, `X & Beyond`, `Zero Custom Plumbing`, `One Tool, Many Ideas` (including diagram headers) | Replace ad-copy titles with what the operator did or observed (`Why I didn't write a script`, `Other checks I tried`) |
+| Invented clock-time tropes | `2 a.m. outage alerts`, `3 a.m. pager call` when no real timestamp is cited | Use plain time-of-day phrasing (`late-night outage alerts`, `overnight incidents`) unless citing an actual incident time (also avoids literal "2:00 AM" mistranslation noise) |
 | Parallel triples | Repeated `A, B, and C` patterns | Break some into one or two items |
 | Em-dash & double quotes | Any `—` in prose/tables, or double-wrapped `*"..."*` | Replace `—` with commas, periods, semicolons, colons, or parentheses; drop italics around quotes |
 | Hedge stacking | Repeated `can`, `may`, `might`, `could`, `potentially`, `arguably` | Assert when evidence supports it |

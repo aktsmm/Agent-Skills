@@ -19,7 +19,7 @@ AI 生成っぽさを検出し、人間が書いた文章として読める形�
 - 原稿の AI っぽさ監査（レビュー型）
 - 原稿の humanize / 文体修正（変換型）
 - 最初から人間らしく書かせるための生成指示作成（生成指示型）
-- 日本語記事（Qiita / WordPress / note）、英語記事（Medium）、技術ドキュメント、README
+- 日本語記事（Qiita / WordPress / note）、英語記事（Medium / Tech Community）、技術ドキュメント、README
 - キーワード: `AIっぽさ`, `humanize`, `人間らしく`, `文体チェック`, `AI感`, `ChatGPT tells`
 
 ## Scope
