@@ -11,8 +11,11 @@ Keep units, scales and unchanged values stable. Use a static comparison when
 motion adds no information. Hold the final state long enough to read it.
 Keep choices neutral and stationary during thinking time. On reveal, show why
 the result follows, including the effect of a plausible wrong choice. Inspect
-start, midpoint and settled frames at phone size for obscured labels, premature
-answers and moving overlays. Enlarge code or reduce the avatar when needed.
+onset, midpoint and landing at phone size for obscured labels or premature
+answers. Match counts in titles, speech and graphics. Scrub suspect moves
+frame by frame. If a label doubles, keep it still and move a marker. Delay
+rounded totals until the bar reaches the tick. Enlarge code or shrink the avatar
+when needed.
 
 ## Principles
 

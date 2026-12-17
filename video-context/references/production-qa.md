@@ -24,10 +24,9 @@ gates, state transitions or provenance checks automatically.
    Review title/body/end credits, actual audio, mouth/blink poses and timing
    before launching the remaining episodes. Compare a reduced-size sequence of
    adjacent frames for repeated layouts, tiny code and competing avatar motion.
-   For local review, label variants and test the first and last chapter jumps
-   in playback after rebuilding. Switch visual variants at the same playhead
-   using identical audio. Flag omitted layers and show the final composition
-   with the intended avatar and captions before approving the layout.
+   Compare openings at the same spoken beat across episodes. Can viewers
+   identify the specific problem from each image? Flag omitted layers and
+   check final avatar and captions with player controls visible at phone size.
 6. Compare speech rates on the same excerpt, matching by cue when durations
    differ. Record the chosen rate and affected lines. For explanation-only
    changes, retime just those lines once from the baseline, keep thinking
@@ -38,6 +37,10 @@ gates, state transitions or provenance checks automatically.
 - Check actual decodable duration, audible loudness and unexpected silence; a
   present audio stream may contain a silent fallback. Keep analysis logs:
   suppressing ffmpeg info output can hide `silencedetect`/`volumedetect` results.
+- When a series shares music, compare each final mix with the approved track
+  and its level relative to speech. Use aligned stems or speech-free passages
+  where available. Report any unverified matches. Equal loudness alone cannot
+  identify a track.
 - Compare source-WAV waveform offsets against decoded final-MP4 audio early and
   late across multiple segments, with actual scene starts, subtitle cues and
   bounded thinking holds. Equal total duration/cue counts cannot exclude growing
@@ -62,6 +65,10 @@ gates, state transitions or provenance checks automatically.
 - Distinguish sidecar, embedded and burned-in captions. Inspect readability in
   playback. Derive chapters from verified final scene starts and test each
   revised link against the intended scene, including any separate preview.
+  Version playback links by media content, even if timing stays fixed. Test
+  first and last chapter jumps after rebuilding. For visual variants, label
+  both versions and verify identical audio. Switch both ways at the same
+  playhead and check the loaded file and timestamp after seeking.
 - For compilations, record source hashes and retained frame ranges. Rebase
   captions, chapter starts and quiz holds on the cumulative retained frames
   after cuts. Check both sides of every join for gaps, overlap or clipped

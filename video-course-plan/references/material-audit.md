@@ -15,7 +15,7 @@ change the template before scaling, and respect any existing review boundary.
 1. Inventory the designated folder or supplied files by stable unit ID, edition, role and provenance. Reconcile video, captions, storyboard, editable source and previews as representations of one lesson. Report missing or unmatched companions. A similar filename alone cannot prove two revisions match.
 2. For overlapping releases, prefer explicit user selection, then documented promotion or release records. Compare conflicting rows by ID, wording, option set and answer meaning. Preserve unresolved variants separately. Give confirmed counts and disputed ranges rather than silently picking the newest file.
 3. Parse question banks with a format-aware reader, including quoted line breaks. Distinguish counted rows from distinct items, selection types and domains. Compare populated choices against keys and explanations. A populated field or a working link establishes presence only.
-4. Measure actual media duration when accessible. Sum unrounded durations once per selected lesson and round only the displayed total. Separate existing runtime from projected teaching time.
+4. Measure actual media duration when accessible. Sum unrounded durations once per selected lesson and round only the displayed total. Keep actual runtime separate from estimates. Investigate sharp drops or clustering near a target. Check for missing demonstrations, counterexamples or transfer tasks and repeated reasoning. Protect thinking time. Never pad with slower speech, longer holds or repeated answers.
 
 ## Find the learning bottleneck
 

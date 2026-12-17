@@ -18,14 +18,14 @@ State the viewer, prerequisite, promised action, format, target viewing context,
 
 Keep case details that affect the decision or explain its outcome. Pair analogy labels with real artifacts at first use. Plan comparisons by shared task. In each worked example, show how each product achieves the goal, which file or control applies and when. Label product-specific exceptions, confirmed gaps and unknowns separately. Allocate time by teaching need. For layered settings, show actual paths or selectors side by side with scope labels and ask what carries over to a new project.
 
-Calculate totals and split or trim overloaded lessons. Separate core runtime from playlist runtime including compilations. Count each graded question once, excluding unscored trials and repeats from coverage weights. For a single video use time ranges for scenes. Where relevant include on-screen labels, pauses, pronunciation, captions and how figures stay legible on the target device.
+Label hard limits and estimates separately. Keep the original budget beside pilot timings. Before scaling, compare the next lesson's timed narration, demonstration and independent task with the pilot. Split or trim overload. Report core and full playlist totals separately, including compilations only in the latter. Count each graded question once, excluding unscored trials and repeats from coverage weights. For a single video use time ranges for scenes. Where relevant include on-screen labels, pauses, pronunciation, captions and how figures stay legible on the target device.
 
 ## Coverage and assessment
 
 | Objective | Official source, date and scope | Primary lesson | Demonstration | Check and expected reasoning | Gap or verification needed |
 |---|---|---|---|---|---|
 
-Identify assessment mode, question allocation and any difference from target weighting. Distinguish mandatory content from optional enrichment.
+State assessment mode, allocation, weighting gaps and optional enrichment. Check whether a pattern such as the correct option always being longest gives away the answer. Treat counts as review prompts. Preserve necessary qualifications and recheck the key and rationale after edits.
 
 ## Orientation and motivation
 
