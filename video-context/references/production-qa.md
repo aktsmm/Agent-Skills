@@ -15,6 +15,8 @@ gates, state transitions or provenance checks automatically.
 3. Inspect all quiz/thinking/reveal screens, not just the first. Screenshot
    highlights, guide numbers/colors, narration and readable source text must
    identify the same claim; inspect the final overlay, not only the base slide.
+   For settings, check that cropping and captions leave the parent path or scope
+   selector legible. A visible setting alone cannot confirm it took effect.
 4. Check authored and generated spoken text before TTS. Use longest-match-first
    phrase readings; flag unapproved Latin residue for Japanese VOICEVOX, and keep
    display terminology separate. Do not conceal a source issue with normalization.

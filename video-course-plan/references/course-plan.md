@@ -16,7 +16,7 @@ State the viewer, prerequisite, promised action, format, target viewing context,
 | ID and title | Viewer question and prerequisite | Input → action → visible result | Source and reuse decision | Practice with one changed condition | Estimated minutes |
 |---|---|---|---|---|---|
 
-Keep case details only if they change the learner's decision or explain its outcome. When using an analogy, pair each label with a real artifact at first use. For product comparisons, teach the shared task first, then show the relevant file or control and when it applies. Distinguish a verified lack of equivalent from an unverified mapping.
+Keep case details only if they change the learner's decision or explain its outcome. When using an analogy, pair each label with a real artifact at first use. For product comparisons, teach the shared task first, then show the relevant file or control and when it applies. For layered settings, ask what carries over to a new project. Plan a side-by-side view of the actual paths or selectors with their scope labels. Distinguish a verified lack of equivalent from an unverified mapping.
 
 Calculate totals and split or trim overloaded lessons. Separate core runtime from playlist runtime including compilations. Count each graded question once, excluding unscored trials and repeats from coverage weights. For a single video use time ranges for scenes. Where relevant include on-screen labels, pauses, pronunciation, captions and how figures stay legible on the target device.
 
