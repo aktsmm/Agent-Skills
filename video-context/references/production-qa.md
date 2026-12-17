@@ -53,10 +53,13 @@ gates, state transitions or provenance checks automatically.
   holds/reveals; a fixed positive offset can land in the next scene. Combine
   periodic samples with sparse boundary frames or bounded extraction batches,
   and reconcile exported frames with the requested manifest.
-- Subtitle content must cover the complete narration, wrapped/split rather than
-  truncated. Distinguish sidecar, embedded and burned-in captions; file existence
-  does not establish on-video readability. Derive public chapters from verified
-  final scene starts, not estimated reading time.
+- Before encoding, reconcile every scene, line and caption in order against the
+  current script and audio timing. Stop on missing, stale or shifted content.
+  Preserve complete text across wrapping, splits or grouped cues. Check speech
+  end separately from scene end so pauses extend captions only by design.
+- Distinguish sidecar, embedded and burned-in captions. Inspect readability in
+  playback. Derive chapters from verified final scene starts and test each
+  revised link against the intended scene, including any separate preview.
 - For compilations, record source hashes and retained frame ranges. Rebase
   captions, chapter starts and quiz holds on the cumulative retained frames
   after cuts. Check both sides of every join for gaps, overlap or clipped

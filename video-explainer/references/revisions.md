@@ -2,11 +2,13 @@
 
 Pick the shortest path that matches the request; ask for approval first only when scenes or length change a lot (state the scenes to add, the key lines and the expected length; stop at the checkpoints the user chose). Commands use `$S` (skill dir), `$W` (work folder), `{slug}` as in SKILL.md.
 
+After cutting or reordering lines, rebind each reveal, highlight and sound to the intended words, even when the old `L(i)` is still in range. Check offsets against fitted speech, then inspect the changed transitions in the final mix.
+
 | Request | Do |
 |---|---|
 | Change a narration line / caption wording | edit the HTML -> `prepare` -> `synth` (only changed lines are synthesized) -> `fit` -> `check` -> `mp4` -> `mix` |
 | Narration sounds too fast / too slow | `narration.py pace --work "$W/narr" --pace normal` or `--pace slow` (fast = 1.0x, normal = 0.88x, slow = 0.80x, or `--factor`) -> `fit` -> `check` -> `mp4` -> `mix`. No TTS call; the video gets longer when slower |
-| Faster / tighter pacing (scene rhythm) | shorten lines, `fit --gap 0.3 --tail 0.6`, shorter animation seconds -> `mp4` -> `mix` |
+| Faster / tighter pacing (scene rhythm) | If wording or order changes, update storyboard and HTML -> `prepare` -> `synth`. For timing alone reuse audio. Then `fit --gap 0.3 --tail 0.6` (preserve thinking time) -> `check` -> `mp4` -> `mix` |
 | Change an animation only | edit that scene's `draw` / `draw3d` -> `check` -> optional `mp4 --draft` (15 fps quick check) -> `mp4` (24 fps) -> `mix` (no new audio) |
 | Swap an icon / logo | `icons.py embed` -> fix the id in `draw` -> `check` -> `mp4` -> `mix` (no new audio) |
 | Quieter or no BGM | `mix.py --bgm-db -34` / `--bgm none` (reuse the silent MP4) |
