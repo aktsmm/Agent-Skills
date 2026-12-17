@@ -23,3 +23,4 @@ Use for a pre-meeting preparation request. Write one prep memo in the next-actio
 - Event dates and names taken from speech or transcripts are verified against a primary source before they are written down.
 - Keep internal drafts, speculation and unshared agendas out of customer-shareable content.
 - For findings the user will present, keep source links and separate documented facts from observations in the author's own environment (state the environment and count).
+- When assembling an all-in-one day-of workshop or onsite kit folder under `_working/`, copy rather than move canonical files, separate customer-distributable/projectable subfolders from internal-only reference notes, omit superseded prior-meeting decks, and scan distributable/projectable subfolders for zero customer/personal-path leaks.
