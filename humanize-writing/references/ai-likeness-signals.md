@@ -118,6 +118,8 @@ Humanize Writing の検出辞書。検出は厳密に、修正は文脈判断で
 | Filler openers | `In today's fast-paced world`, `It is important to note that`, `At its core` | Delete |
 | Exploratory openers | `Let's explore`, `Let's dive into`, `Let's unpack`, `step-by-step guide` | Delete or start with the subject |
 | Pivot constructions | `Not just X but Y`, `X isn't just Y, it's Z`, `It's not about X, it's about Y` | State the point directly |
+| Numbered-list scaffolding | `Three capabilities stood out: First, ... Second, ... Third, ...` repeated across multiple sections | Keep numbered lists for actual ordered steps; turn repeated `Three X` + `First/Second/Third` frames into ordinary headings or prose |
+| Brochure / slogan headings | `Why X Clicks`, `Why X Shines`, `X & Beyond`, `Zero Custom Plumbing`, `One Tool, Many Ideas` (including diagram headers) | Replace ad-copy titles with what the operator did or observed (`Why I didn't write a script`, `Other checks I tried`) |
 | Parallel triples | Repeated `A, B, and C` patterns | Break some into one or two items |
 | Em-dash & double quotes | Any `—` in prose/tables, or double-wrapped `*"..."*` | Replace `—` with commas, periods, semicolons, colons, or parentheses; drop italics around quotes |
 | Hedge stacking | Repeated `can`, `may`, `might`, `could`, `potentially`, `arguably` | Assert when evidence supports it |

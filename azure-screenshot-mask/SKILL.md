@@ -1,6 +1,6 @@
 ---
 name: azure-screenshot-mask
-description: "Mosaic (or, when a requester wants answers kept readable, fill with labeled light gray only the values of) environment-sensitive areas (tenant name, user avatar, subscription name / ID, resource group, internal hostnames) on Azure Portal screenshots or exported PDF report pages before publishing to blogs, Qiita, Medium, slides, or demos. Use when sanitizing screenshots, masking env info, or preparing portal/report captures for public sharing. Keywords: Azure Portal, screenshot, PDF report, mask, mosaic, gray fill, sanitize, tenant, subscription, public publishing, blur, redact."
+description: "Mosaic, fill with labeled light gray, or replace in-place with fictitious dummy text (e.g. ContosoApp) environment-sensitive values (tenant, avatar, subscription/resource group, hostnames, package names) on Azure Portal screenshots or PDF report pages before public sharing. Use when sanitizing screenshots or redacting captures for blogs, Qiita, Medium, Tech Community, slides, or demos. Keywords: Azure Portal, screenshot, PDF report, mask, mosaic, gray fill, dummy replacement, sanitize, redact."
 argument-hint: "対象画像またはPDF (PNG / PDF / フォルダ) と、追加でマスクしたい領域・語句"
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -25,7 +25,7 @@ Azure Portal のスクリーンショットに残る環境固有情報を、公�
 - **本文中の subscription 名 / ID / RG 名は座標が画面ごとに違う**。事前に値の有無を見て、必要な領域だけ追加で渡す
 - **モザイクは元データを破壊する**。再撮りや再生成に備えて `.bak.png` を残せる手段を用意する
 - **レビュー済みの配布セットを、自動再生成で丸ごと置き換えない**。OCR は語を分割して読む（`vm-host` と `route-client` など）ため、語単位の正規表現は見逃す。再生成するなら全枚を再 OCR と目視で再レビューしてから差し替える。粗さが気になるときは、先に生画像との差分率を測って対象を絞る（[Advanced](references/advanced-masking.md#coarseness-check-and-rebuild)）
-- **依頼元が「読めること優先」「値だけ隠す」と指定したら、ブロック モザイクでなく薄いグレー塗り＋ラベルで値だけ隠す**。隠す対象と見せる対象を先に確認し、`_v2` 等の別名で保存する（[Labeled Gray Fill](references/advanced-masking.md#labeled-gray-fill-requester-style)）
+- **依頼元が「読めること優先」「モザイクだと目立つので架空名にしたい」と指定したら、ブロック モザイクでなく薄いグレー塗り＋ラベル、またはセル背景色＋架空名（`ContosoApp` 等）のインプレース置換にする**。隠す対象と見せる対象を先に確認し、再 OCR と目視確認が済むまで `_v2` 等の別名で作業する（[Advanced](references/advanced-masking.md#coarseness-check-and-rebuild)）
 - **資源名そのものもマスク対象になりうる**。ラボ用に作った短命リソース名でも、ユニークな文字列は特定可能。本文で明示していても、画像内では先頭数文字だけ残してマスクするのが安全
 
 ## What To Mask (Checklist)

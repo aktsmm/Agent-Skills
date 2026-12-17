@@ -28,7 +28,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [azure-brief-report](azure-brief-report/) | Azure の Cost Management と Advisor を読み取り専用で収集し、1〜8 環境の月次 Brief Report（Markdown / PowerPoint / PDF）を顧客向けに生成・検証する。Use when: Azure 利用状況の月次レポート、定例会議用の Brief、コスト増減の原因切り分け、Advisor 推奨の優... |
 | [azure-env-builder](azure-env-builder/) | [Alpha] Experimental Azure environment builder for infrastructure and deployment design |
 | [azure-infra-validation](azure-infra-validation/) | Build and validate Azure infrastructure in a lab or sandbox using Azure CLI and official Microsoft docs |
-| [azure-screenshot-mask](azure-screenshot-mask/) | Mosaic (or, when a requester wants answers kept readable, fill with labeled light gray only the values of) environment-sensitive areas (tenant name, user avatar, subscription na... |
+| [azure-screenshot-mask](azure-screenshot-mask/) | Mosaic, fill with labeled light gray, or replace in-place with fictitious dummy text (e.g. ContosoApp) environment-sensitive values (tenant, avatar, subscription/resource group,... |
 | [azure-troubleshooting](azure-troubleshooting/) | Investigate Azure incidents and service degradations with a read-only workflow using Azure CLI, Resource Health, Activity Log, metrics, resource logs, and official Microsoft docs |
 | [azure-update-customer-pptx](azure-update-customer-pptx/) | Build a customer-facing Azure Update PowerPoint from Azure Updates MCP results or a published Update Digest, including customer classification, Japan region stamps, featured upd... |
 | [biz-ops-setup](biz-ops-setup/) | Set up or operate a business operations workspace for activity reports, tasks, customer routing, and autonomous collector inbox sync; workIQ is optional |
@@ -101,17 +101,18 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [teams-photo-export](teams-photo-export/) | Export photos and inline images from Microsoft Teams chats or channel threads into dated local folders |
 | [tweet-x-csa-microsoft](tweet-x-csa-microsoft/) | X 投稿文（ポスト案・ツイート文）を、日本マイクロソフト CSA の視点でフォーマルに作る。Microsoft / Azure / VS Code / GitHub Copilot の話題向け。ニュース起点の投稿生成と短文リライトは対象外 |
 | [update-slide-json-pdf](update-slide-json-pdf/) | Design and build a one-update-one-slide pipeline that stores each slide as schema-validated JSON, renders it to a PDF page with HTML + headless Chrome, and lets a static site me... |
-| [video-context](video-context/) | Turn any context (blog URL, pasted article, PR diff, meeting notes, release notes, raw prompt) into a narrated explainer mp4 with slides, subtitles, and optionally a talking-hea... |
-| [video-explainer](video-explainer/) | Create a narrated explainer video (MP4) with captions, BGM and SRT from documents, articles, research or demo recordings. Use to turn a deck into a video, make motion graphics,... |
+| [video-context](video-context/) | Turn source material into narrated slide-based MP4s, including YouTube educational series, certification lessons and quizzes, with subtitles and optional VOICEVOX mascot or avat... |
+| [video-course-plan](video-course-plan/) | Plan a single educational video or a course from scratch, or redesign existing teaching materials into a video syllabus with a quality audit and pilot brief |
+| [video-explainer](video-explainer/) | Create a narrated explainer video (MP4, 24 fps default, 15 fps draft preview) with captions, BGM and SRT from docs, articles, research or demo recordings, in 2D diagram, 3D moti... |
 | [video-hype](video-hype/) | Produce a 45-second code-rendered release hype video (1920x1080, 60 fps, synthesized music, no voice-over) from a product's changelog, plus a 280-character post. Use for 告知動画, 新... |
 | [video-watch](video-watch/) | Prepare video URLs or local video files for GitHub Copilot analysis by extracting captions, sampled frames, contact sheets, and a prompt packet |
 | [visualize-as-infographic](visualize-as-infographic/) | Create colorful infographic PNGs from a conversation, topic, file, skill, or workflow |
 | [vscode-extension-guide](vscode-extension-guide/) | Guide for creating VS Code extensions and plugins from scratch through Marketplace publication |
 | [web-accessibility](web-accessibility/) | Build and review accessible web products using WCAG 2.2 AA |
 | [write-tests](write-tests/) | コードを分析し、テストを段階的に生成・実行 |
-| [x-post-research](x-post-research/) | Research public X posts from keywords, hashtags, OR queries, domains, or known post URLs, then verify linked primary sources, official docs, repositories, benchmarks, and releva... |
+| [x-post-research](x-post-research/) | Research public X posts from keywords, hashtags, OR queries, domains, post screenshots, or known post URLs, then verify linked primary sources, official docs, repositories, benc... |
 | [x-twitter-browser-ops](x-twitter-browser-ops/) | X/Twitter browser analysis and explicitly approved mutations. Use for follower/following/mutual/verified analysis, X saved-post folder management, content/profile operations, or... |
-| [youtube-studio-upload](youtube-studio-upload/) | Upload videos (.mp4) and timed subtitles (.srt) to YouTube Studio through a visible dedicated browser session with viewer-friendly titles, chaptered descriptions, channel verifi... |
+| [youtube-studio-upload](youtube-studio-upload/) | Upload videos (.mp4) and timed subtitles (.srt) to YouTube Studio through a visible dedicated browser, with chaptered descriptions, channel verification, completed-media checks... |
 <!-- public-skills-table:end -->
 
 ## Usage / 使い方
