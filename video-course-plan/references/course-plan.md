@@ -25,7 +25,15 @@ Label hard limits and estimates separately. Keep the original budget beside pilo
 | Objective | Official source, date and scope | Primary lesson | Demonstration | Check and expected reasoning | Gap or verification needed |
 |---|---|---|---|---|---|
 
-State assessment mode, allocation, weighting gaps and optional enrichment. Check whether a pattern such as the correct option always being longest gives away the answer. Treat counts as review prompts. Preserve necessary qualifications and recheck the key and rationale after edits.
+State assessment mode, allocation, weighting gaps and optional enrichment.
+Check for answer cues such as the longest option always winning. Preserve
+qualifications and recheck the key and rationale after edits.
+
+For a capstone, reserve an unseen case that tests the promised decision.
+Changing a threshold on a solved example is practice. Give all inputs and
+constraints before the reveal. Score the result and reasoning. For selection
+tasks, compare every promised alternative, include a case where none qualifies
+when feasible, and specify why to stop. Keep fixed-choice keys unambiguous.
 
 ## Orientation and motivation
 

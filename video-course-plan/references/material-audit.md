@@ -17,6 +17,13 @@ change the template before scaling, and respect any existing review boundary.
 3. Parse question banks with a format-aware reader, including quoted line breaks. Distinguish counted rows from distinct items, selection types and domains. Compare populated choices against keys and explanations. A populated field or a working link establishes presence only.
 4. Measure actual media duration when accessible. Sum unrounded durations once per selected lesson and round only the displayed total. Keep actual runtime separate from estimates. Investigate sharp drops or clustering near a target. Check for missing demonstrations, counterexamples or transfer tasks and repeated reasoning. Protect thinking time. Never pad with slower speech, longer holds or repeated answers.
 
+For a coverage review, reconcile the selected edition's chapter or objective IDs
+with the actual headings. Exclude previews and cross-references. Map each ID once
+to its destination(s), including partial, optional and deferred work with reasons.
+Distinguish a mention, explanation, demonstration and independent decision.
+Credit only the depth supported by the planned task or observed evidence. Report
+unmapped and duplicate IDs separately from topics added in the new course.
+
 ## Find the learning bottleneck
 
 Select contrasting samples, including a dense explanation, demonstration and assessment when available. Record unit IDs, timestamps or question IDs and inspection method. Inspect real frames at intended viewing size, corresponding captions and audio where available. Check whether the crucial result persists long enough to read, terms break across captions, or narration discloses an answer early. Recheck a faded frame on both sides of a transition. Label unavailable modalities and avoid inferring listening quality from loudness.

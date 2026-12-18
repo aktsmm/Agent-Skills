@@ -34,8 +34,14 @@ materially different behavior.
   original terms only where useful for official-keyword mapping. Localize sample
   prompts/semantic values too; identifiers and syntax may remain. Do not silently
   assume an English exam. Keep phonetic TTS text separate from display wording.
-- Required qualifiers must occupy actual rendered cells/cards/bullets: a
-  narrative body field that a matrix renderer ignores does not teach the scope.
+- At viewing size, trace one input through the operation to its result in
+  rendered cells or adjacent slides. Keep matching IDs and baseline values in
+  view. Replace repeated headings with missing evidence before reducing type.
+  Qualifiers in unused script fields do not count.
+- For a comparison, check that only the intended inputs changed and recompute
+  both outcomes. Before revealing an applied task's answer, verify that the
+  visible facts suffice to solve it. Test the promised decision on a fresh case
+  and show the reason for rejecting all options if the task permits it.
 
 ## Quiz and Mock-Exam Contract
 

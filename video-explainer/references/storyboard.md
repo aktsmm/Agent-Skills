@@ -7,8 +7,15 @@ The storyboard is the blueprint: when, what is on screen, what is said. The qual
 Write the initial state, the single changed condition and the resulting state
 beside the spoken cue. Trace a route for data flow, expand a branch for hierarchy,
 highlight matching rows for a filter, or align bars against a fixed deadline.
-Keep units, scales and unchanged values stable. Use a static comparison when
-motion adds no information. Hold the final state long enough to read it.
+For numeric comparisons, diff the inputs and recompute derived values in both
+states. Verify the intended invariant (e.g. scaling a vector preserves direction),
+units and scale. Use a static comparison when motion adds no information.
+
+For a multi-step explanation, keep the input anchored while the spoken cue
+adds or changes a link, row or value. At the landing, let viewers trace that
+same input through the operation to its result. Test competing layouts with
+the same narration at phone size. Remove redundant labels before shrinking
+evidence. Hold the result long enough to compare it with the starting state.
 Keep choices neutral and stationary during thinking time. On reveal, show why
 the result follows, including the effect of a plausible wrong choice. Inspect
 onset, midpoint and landing at phone size for obscured labels or premature
