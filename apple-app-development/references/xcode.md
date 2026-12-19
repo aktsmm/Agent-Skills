@@ -50,8 +50,14 @@ xcodebuild -project "$project" -target "$target" -configuration Release \
 
 Do not install unsigned device products. Check device pairing, trust, Developer Mode, team and profile only when needed. Zero identities in the SSH keychain search does not establish the account state in Xcode. Leave authentication and trust decisions to the user. Verify background behavior, wrist lowering, battery, hardware routes and interruptions on representative hardware.
 
+## Paired iPhone and Watch tests
+
+Verify the booted pair in `xcrun simctl list -j`. Wait for the intended phone session and a fresh Watch state before issuing a command. Match replies to the session, request and target. Check receipt, partial progress and final persistence separately. Reject stale success and fresh wrong values explicitly. After a lost reply, query status without replaying the action. Test duplicates, expiry, target changes and restart.
+
+Before each new run or reboot, save a per-attempt verdict and sanitized evidence outside temporary build folders. Keep device IDs, private content and raw logs out of shared reports. Identify scripted actions separately from physical taps.
+
 ## Audio and permissions
 
 Confirm host input, Simulator input routing and the app's permission separately. Inspect Device > Sound > Sound Input or the simulator's settings inspector for the installed version. See [Apple's simulated environment guide](https://developer.apple.com/documentation/xcode/configuring-the-environment-of-a-simulated-device). A default input is insufficient proof of microphone access. On denial, verify the app's explanation and recovery without overriding privacy settings.
 
-Use identical known samples through the production processing path for comparisons. Include silence, a short onset and immediate stop. Flush pending asynchronous results before closing output. Verify counts, timing and decoded content. Distinguish replayed fixtures from input through the mic, and a playback state from human listening. For authorized live checks, specify duration, stop, retention and deletion before capture.
+Compare identical fixtures through the production path. Include silence, a short onset, quiet speech in noise and immediate stop. Separate detection misses from clipping by testing fixed decision intervals too. Drain pending decisions, then decode to EOF using each read’s actual frame count. Fail on zero progress before the expected end. Compare sample order and coverage across wraparound, overlapping saves and file boundaries. Report accelerated duration separately from wall time and battery tests, synthetic injection separately from microphone capture, and playback state separately from listening. Bound authorized live capture by duration, stop, retention and deletion.
