@@ -13,16 +13,18 @@ units and scale. Use a static comparison when motion adds no information.
 
 For a multi-step explanation, keep the input anchored while the spoken cue
 adds or changes a link, row or value. At the landing, let viewers trace that
-same input through the operation to its result. Test competing layouts with
-the same narration at phone size. Remove redundant labels before shrinking
-evidence. Hold the result long enough to compare it with the starting state.
+same input through the operation to its result. Compare short clips at phone
+size with identical audio, timing and caption placement. When testing density,
+include a type-only change to see whether the new layout adds useful evidence.
+Remove redundant labels before shrinking evidence. Hold the result for comparison.
 Keep choices neutral and stationary during thinking time. On reveal, show why
 the result follows, including the effect of a plausible wrong choice. Inspect
 onset, midpoint and landing at phone size for obscured labels or premature
 answers. Match counts in titles, speech and graphics. Scrub suspect moves
 frame by frame. If a label doubles, keep it still and move a marker. Delay
-rounded totals until the bar reaches the tick. Enlarge code or shrink the avatar
-when needed.
+totals until the bar reaches the tick. Watch at normal speed too. A warning
+color must wait for the fault, and a blocked action must never look completed.
+Enlarge code or shrink the avatar when needed.
 
 ## Principles
 

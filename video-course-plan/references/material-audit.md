@@ -28,6 +28,8 @@ unmapped and duplicate IDs separately from topics added in the new course.
 
 Select contrasting samples, including a dense explanation, demonstration and assessment when available. Record unit IDs, timestamps or question IDs and inspection method. Inspect real frames at intended viewing size, corresponding captions and audio where available. Check whether the crucial result persists long enough to read, terms break across captions, or narration discloses an answer early. Recheck a faded frame on both sides of a transition. Label unavailable modalities and avoid inferring listening quality from loudness.
 
+Compare lessons at the same learner decision, even if their clocks differ. Before calling an example missing, locate the first worked case and the first task that needs it. Keep a short overview if the case arrives in time. If the overview implies a wrong outcome, correct that cue even when a later example is accurate.
+
 Separate full-set measurements from sampled observations. Rank by learning impact and recurrence. For each priority finding record evidence → likely learner mistake → proposed change → test. Keep effective teaching moves, including explanations that already resolve a common mistake.
 
 Example: a table doubles in size after a join. Show the repeated key on both sides before showing the output. Ask the viewer to predict the row count after a different key repeats. Check that the explanation identifies matching pairs. If the count is guessed correctly without reasoning, revisit the pairing diagram.

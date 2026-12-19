@@ -19,6 +19,7 @@ Locked-down machines may block public package registries (npm/PyPI). Use the org
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| MP4 probe or decode fails during export | the encoder may still be writing | Check the writer's exit status. After success, retry on the completed file and tie the result to its hash. Investigate persistent errors before delivery. |
 | Robotic narration | a simple local synthesizer was used | use `narration.py synth` with edge/openai/azure/voicevox |
 | `synth` fails with HTTP 403 (edge) | the unofficial endpoint changed; old edge-tts | `pip install -U edge-tts`; otherwise switch backend |
 | Name or acronym mispronounced | missing reading | add to `readings_extra.tsv`, re-run `prepare` + `synth` (only that line is re-synthesized); find these before delivery with `review_narration.py` |

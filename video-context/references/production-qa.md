@@ -98,6 +98,10 @@ PASS results from a different revision.
 - Use explicit states: planned -> rendering -> pending review -> reviewed, with
   failure/retry states. Rendering success creates pending-review evidence, never
   a reviewed/done marker. Promotion requires final-media QA tied to current hashes.
+- Render to a temporary sibling file. After encoder success and media checks,
+  atomically replace the target. If a probe failed during writing, repeat it on
+  the completed file. Compare hashes before and after playback checks and at
+  promotion. Discard results if the movie or tested player changed.
 - If reviewers run concurrently, claim one episode with an atomic exclusive
   lock/expiring lease, produce attributable evidence, then complete/fail/release
   the claim. Reconcile stale leases against artifact and process state.
