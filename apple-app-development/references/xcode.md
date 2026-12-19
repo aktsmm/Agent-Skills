@@ -37,6 +37,8 @@ xcrun simctl io "$udid" screenshot "$shot"
 
 Inspect the captured screen after readiness. A launch PID alone proves little. Exercise the core action and verify persisted state after relaunch. Test cancel and recovery on isolated data. If a tap fails, inspect the accessibility hierarchy and hit region before extending timeouts.
 
+When a WKWebView dialog should close in one tap, open it from a fresh screen. Tap Back or Close once and assert dismissal and the expected destination before any retry. If only a picker or keyboard closes, inspect initial focus and repeat from the same fresh state after the fix.
+
 ## When the runtime or device is unavailable
 
 Try the relevant platform SDK and a compatible destination. For an independent watch target with a device SDK but no eligible scheme destination, this compile-only fallback can isolate source errors. Use the actual project, target, and isolated build folder. Substitute iphoneos for iPhone. Do not persist the signing override.

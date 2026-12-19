@@ -34,6 +34,7 @@ Product 実装や UI レビューで、a11y を後付けの監査ではなく設
 2. blocking（semantics、keyboard、focus、label、error identification、accessible name）を先に直す。
 3. pattern（form、dialog、navigation、table、media、notification）ごとに要件を確認し、framework-safe に修正する。
 4. contrast、320px reflow、reduced motion、color-only signaling を見直す。
+   - 狭い画面でフォームのエラーを出し、入力中と末尾までスクロールした状態で、固定ボタンやソフトキーボードがフォーカス先・エラー・最終行を隠さないか確かめる。選択欄は対象ブラウザで実際に押せる範囲を測る。
 5. 直した点、未確認の runtime リスク、残件を短く残す。
 
 ## Escalation

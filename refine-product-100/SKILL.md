@@ -1,8 +1,8 @@
 ---
 name: refine-product-100
-description: "プロダクトを反復実行で最高品質へ近づける。前回サマリーを読み、重複観点を避けて自律的に改善軸を選び、各回で具体改善・検証・記録まで行う。明示 release mode、または Issue 解消の run では、品質 gate 後に配布と公開状態確認、Issue クローズまで進める"
+description: "プロダクトを反復改善するときに使う。前回の結果から改善軸を選び、修正・検証・記録する。初見で説明なしに使えるか、対価を払う理由があるかの検証にも対応。plan / review / dry-run は変更しない。配布は明示依頼か事前承認のある Issue 解消時に限り、品質確認後に公開状態の検証と該当 Issue のクローズまで進める。"
 disable-model-invocation: true
-argument-hint: "対象、重点観点、モード（例: current workspace / all / quick / plan / review / release）"
+argument-hint: "対象、任意の重点観点（初見の操作・支払意思など）とモード（fix / quick / plan / review / dry-run / release など）"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -92,7 +92,9 @@ Retry は同一原因 3 回まで。超えたら、試した代替と失敗理�
 
 軸: 目的・適合 / 機能・状態 / 入力・データ / 出力・読まれる面 / UI/UX・アクセシビリティ / 非機能・運用 / セキュリティ・安全 / 連携・契約 / 検証・品質 gate / Docs・学習導線 / AI・自動化資産 / Cleanup・成果物衛生。
 
-追加探索では `ユーザー / 運用者 / 保守者 / 監査者 / 次のAI` の誰がどこで困るかを1回問い、通知やCLI出力は最終surfaceで評価する。
+追加探索では `ユーザー / 運用者 / 保守者 / 監査者 / 次のAI` の誰がどこで困るかを1回問い、通知やCLI出力は利用者が読む場所で評価する。
+
+初めて使う人の操作や料金を払う理由を問われたら、[初回操作と支払意思の検証](references/first-use-and-price.md) を使う。自動操作、手助けなしでの達成、購入意向、実購入を分けて報告する。
 
 Priority: P0 = 主要機能破壊・データ損失・情報露出 / P1 = 導線混乱・テスト不在・README 不一致 / P2 = 品質改善。
 
