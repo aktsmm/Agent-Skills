@@ -72,7 +72,7 @@ metadata:
 ### 4. Deterministic Offload
 
 - extract / count / validate / diff / format / parse / lint が LLM ループに残っていないか
-- LLM 判断の前後に、script / schema / hook による fail-fast gate があるか
+- LLM 判断の前後に script / schema / hook の fail-fast gate があるか。完了記録の直前にも実測と対象IDを照合し、自己申告だけの合格、別対象の証拠、初回欠測をゼロにした入力を拒否するか
 - file-based IR を使う場合、materialize する理由と cleanup 方針があるか
 
 ### 5. Script Simplicity

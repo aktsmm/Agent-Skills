@@ -55,7 +55,7 @@ discover -> research -> evaluate -> design -> build -> review -> launch/track ->
 6. **Run review gates**
    UX、技術、法務/規約、配布、収益/成果指標をドメインに合わせて確認する。
 7. **Track outcomes**
-   実測、推定、未確認を区別し、当たりだけを次サイクルで厚くする。
+   実測・推定・未確認を区別する。欠測は元の期間で補い、比較条件が揃うまで採否を保留する。次の企画に使った根拠を残す。
 
 ## Operating Rules
 

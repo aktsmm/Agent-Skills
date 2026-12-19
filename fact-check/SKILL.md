@@ -39,7 +39,7 @@ metadata:
 
 主張ごとに最も近い根拠で検証する。
 
-- ワークスペース内: ファイル内容、設定、画像参照、コード
+- ワークスペース内のファイル、設定、画像、コードを照合する。「実機で確認済み」は対象版・環境・操作に対応する実画面、ログ、出力で結果まで確認する。公式の仕様、再現図、起動成功しかなければ動作は未確認とする。
 - URL: ステータス確認と本文照合。パス・ファイル名は `Test-Path` / `Get-ChildItem`。コマンド例は `Get-Command`、`--version`、安全な read-only 実行
 - Microsoft / Azure / Microsoft 365: 公式 Docs と公式コードサンプル。GitHub 関連: GitHub Docs、リポジトリ metadata、README、Releases。一般 Web: 公式ドキュメント・公式ブログ・公式リリースノート
 - ベンチマーク・速度・精度の比較: 分母や測定対象が一致しているか確認する（例: TTFT や思考トークンを含む End-to-End 実効レートと Prefill 除外の純粋 Decode `tok/s`、次トークン一致率 `top-1 agreement` とタスク正答率を同一視していれば `Contradicted` / 要修正）。

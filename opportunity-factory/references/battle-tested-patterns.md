@@ -104,7 +104,9 @@ Examples:
 - estimated: review-count proxy, traffic estimate, price-band inference
 - assumed: expected conversion, estimated build effort, hypothetical retention
 
-Never blend these into one score without preserving provenance.
+Preserve provenance in scores. Rankings and reviews cannot establish sales. Keep exposure, visits, payments and refunds separate. Leave untraceable purchases unattributed.
+
+Record item, period, retrieval time, denominator and status per metric. If visits are known but sales are delayed, keep visits and recover sales for the original window. Neither zero nor a later cumulative total fills the gap.
 
 ## 11. Feedback Updates the Next Search
 
@@ -119,7 +121,9 @@ Track:
 - build friction: tech stacks or asset scopes that repeatedly overrun
 - distribution patterns that actually reached users
 
-If learning does not alter the next queue, it is just a report.
+Before changing one factor, set a baseline, threshold, guardrail and review date. Measure from verified rollout. Recompute changes over comparable windows with consistent denominators. Without a baseline, describe the trend and plan another test. Timing alone cannot prove cause.
+
+Link the decision to evidence and a next task. Keep it pending across later proposals until the target artifact shows the change.
 
 ## 12. Build the Smallest Artifact That Tests the Riskiest Assumption
 
