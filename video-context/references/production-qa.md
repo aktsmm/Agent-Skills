@@ -34,6 +34,8 @@ gates, state transitions or provenance checks automatically.
 
 ## Validate the Media, Not Just Metadata
 
+- For core terms compare the accepted spoken form, captions and diagram at introduction and later use in the final media. Check later scenes or lessons for changed meanings when available. Inspect ambiguous matches in context, including valid translations and homonyms. Record cue times and any unheard audio. Counts only locate candidates.
+
 - Check actual decodable duration, audible loudness and unexpected silence; a
   present audio stream may contain a silent fallback. Keep analysis logs:
   suppressing ffmpeg info output can hide `silencedetect`/`volumedetect` results.
@@ -65,10 +67,12 @@ gates, state transitions or provenance checks automatically.
 - Distinguish sidecar, embedded and burned-in captions. Inspect readability in
   playback. Derive chapters from verified final scene starts and test each
   revised link against the intended scene, including any separate preview.
-  Version playback links by media content, even if timing stays fixed. Test
-  first and last chapter jumps after rebuilding. For visual variants, label
-  both versions and verify identical audio. Switch both ways at the same
-  playhead and check the loaded file and timestamp after seeking.
+  While paused on a question, check visible chapter and jump labels in every
+  version for early answers. Version links by media content even at fixed
+  timing. Retest first and last jumps. Label versions and switch both ways,
+  checking file and timestamp. Visual-only comparisons require identical
+  audio and playhead. For retimed narration, map the same utterance to each
+  cut’s own start time. Flag unmatched cues. Indexes can shift after insertions.
 - For compilations, record source hashes and retained frame ranges. Rebase
   captions, chapter starts and quiz holds on the cumulative retained frames
   after cuts. Check both sides of every join for gaps, overlap or clipped

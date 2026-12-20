@@ -16,7 +16,7 @@ State the viewer, prerequisite, promised action, format, target viewing context,
 | ID and title | Viewer question and prerequisite | Input → action → visible result | Source and reuse decision | Practice with one changed condition | Estimated minutes |
 |---|---|---|---|---|---|
 
-Keep case details that affect the decision or explain its outcome. Pair analogy labels with real artifacts at first use. Plan comparisons by shared task. In each worked example, show how each product achieves the goal, which file or control applies and when. Label product-specific exceptions, confirmed gaps and unknowns separately. Allocate time by teaching need. For layered settings, show actual paths or selectors side by side with scope labels and ask what carries over to a new project.
+Keep case details that affect the decision or explain its outcome. At first use, pair an analogy with its real artifact and the term learners should retrieve. For each core concept plan a plain definition, one mechanism, a changed-condition question with an expected answer and misconception, and any later scene or lesson that reuses it. Accept a precise local translation. A passing mention or a count cannot establish recall. Plan comparisons by shared task. In each worked example, show how each product achieves the goal, which file or control applies and when. Label product-specific exceptions, confirmed gaps and unknowns separately. Allocate time by teaching need. For layered settings, show actual paths or selectors side by side with scope labels and ask what carries over to a new project.
 
 Label hard limits and estimates separately. Keep the original budget beside pilot timings. Before scaling, compare the next lesson's timed narration, demonstration and independent task with the pilot. Split or trim overload. Report core and full playlist totals separately, including compilations only in the latter. Count each graded question once, excluding unscored trials and repeats from coverage weights. For a single video use time ranges for scenes. Where relevant include on-screen labels, pauses, pronunciation, captions and how figures stay legible on the target device.
 
@@ -26,7 +26,8 @@ Label hard limits and estimates separately. Keep the original budget beside pilo
 |---|---|---|---|---|---|
 
 State assessment mode, allocation, weighting gaps and optional enrichment.
-Check for answer cues such as the longest option always winning. Preserve
+Avoid clues such as consistently longer correct options. Use neutral chapter
+titles, including later explanations visible alongside the question. Preserve
 qualifications and recheck the key and rationale after edits.
 
 For a capstone, reserve an unseen case that tests the promised decision.

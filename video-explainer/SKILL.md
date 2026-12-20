@@ -116,6 +116,8 @@ Read documents fully (not only titles). For news/finance/current-events topics, 
 
 ### Step 2: Storyboard
 
+In technical explainers, introduce the term with its meaning and point at the operation it names. Bring it back when the viewer predicts a changed result. Keep labels legible in motion and distinguish an analogy from the real operation. For a locked script flag a missing link for review without rewriting it.
+
 Write `$W/storyboard.md` per [references/storyboard.md](references/storyboard.md): per scene = seconds, screen, captions, narration (1-2 sentences per line), and (for 3D/Hybrid) spatial layout + camera move vs 2D HUD labels ([references/threejs-guide.md](references/threejs-guide.md)). Follow a user-supplied storyboard word for word. Show it and wait for approval if "storyboard" is a checkpoint; otherwise state the key points and continue.
 
 ### Step 3 (pattern B only): Production brief

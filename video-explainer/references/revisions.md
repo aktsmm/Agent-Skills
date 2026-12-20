@@ -27,4 +27,4 @@ After cutting or reordering lines, rebind each reveal, highlight and sound to th
 
 For visual-only edits, keep `mix` unless the soundtrack must stay identical. For a locked track, verify unchanged timing and sound cues, mux a stream copy, preserve matching subtitles and compare extracted audio packet hashes and timestamps. If timing or format prevents reuse, report the mismatch before substituting a remix. `mix` re-encodes audio.
 
-After any change that touches audio or timing, re-run `check`, and re-probe the final MP4 (audible audio, duration equals the HTML total) before reporting. Review stills cut from the final MP4, not a saved contact sheet (it can predate the last render).
+After audio or timing changes, rerun `check` and probe the final MP4 for audible sound and duration matching the HTML total before reporting. Extract fresh stills. For partial replacements, check both joins for missing or repeated frames, clipped speech and shifted captions. Match adjacent retained material to the original by cue, allowing for the edit’s duration change.
