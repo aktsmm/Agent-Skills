@@ -1,7 +1,7 @@
 ---
 name: visualize-as-infographic
 description: "Create colorful infographic PNGs from a conversation, topic, file, skill, or workflow. Use when: インフォグラフィック, 図解, 挿絵, 章扉, X投稿用画像, OGP, HTML→PNG, visualize session, poster image. Produces 2-3 self-contained HTML patterns, renders static PNGs, and verifies every image visually before reporting. Not for animated GIFs, architecture/sequence/flow diagrams (editable .drawio or interactive HTML), or HTML slide decks."
-argument-hint: "図示する対象、用途（X投稿/章扉/ブログOGP等）、比率やパターン数の希望"
+argument-hint: "図示する対象（省略時は直近の話題）、任意: 用途・主な閲覧端末・掲載幅・比率・パターン数"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -19,7 +19,7 @@ Turn a conversation summary, topic, file, skill, or workflow into 2-3 polished i
 ## Inputs
 
 - Target: explicit argument if provided; otherwise summarize the latest relevant session context.
-- Usage: default is X / SNS. If the user mentions book chapter inserts, OGP, slide, or PDF, adapt the ratio and style.
+- Usage: default to X / SNS; match the requested medium. For inline figures, measure the image slot in the primary reader's layout (account for sidebars), not the whole screen or automatically the narrowest viewport. Flag assumed widths. Estimate displayed type in CSS pixels: `font-size × displayed width / canvas width`.
 - If brightness, signature/title text, or aspect ratio are unspecified, ask once before authoring with compact choices: Brightness (default dark / brighter / white background); Signature or title mark (default none / small mark / specify text); Ratio (default X multi-pattern / 16:9 only / square only). `default` is the fallback when the user gives no preference.
 - Ask additional clarifying questions only if the output would materially change.
 
@@ -34,7 +34,7 @@ Turn a conversation summary, topic, file, skill, or workflow into 2-3 polished i
 - Match explanatory labels to the artifact's audience language. For Japanese articles, use natural Japanese for titles, captions, status labels, and generic UI; keep product names, API fields, and other proper nouns in official form. Avoid literal labels such as `段階で採点` when `定義した基準のどの段階に近いか` is meant.
 - Read numeric claims from the source artifact or SSOT instead of retyping them. State the measurement boundary (per request, serial total, end-to-end, estimate, or illustrative vs measured timing) in or next to the image. On time-series or numeric plots, space coordinates proportionally to actual intervals (months/days/values) or explicitly label the axis as non-uniform snapshots so slopes are not distorted.
 - Do not populate comparison matrices or legends with "unverified" / "could not confirm" placeholder cells or inconclusive trial rows; verify checkable specs in primary docs first, merge redundant rows, or keep only actionable options and observed rows.
-- If text looks dense, split into another pattern rather than shrinking aggressively.
+- Shorten labels or split dense content by topic rather than shrinking type. For readability edits, keep the palette, hierarchy and comparisons; compare one revision with the original at the same display width before a batch redesign.
 - Use one color for one meaning. Show a second axis (e.g. measured versus expected) with line style (solid vs dashed) and a legend. Put a takeaway or decision rule in a full-width band, not as a card in a column grid.
 - Set `html, body` to exact poster `width` / `height` and `overflow: hidden`, and put outer `padding` on `body` or an inner wrapper only (setting `padding` on `html, body` applies it to both elements and clips footer notes); use Noto Sans JP for Japanese poster text unless a project style says otherwise; use stable dimensions for cards, badges, rails, and panels, and wrap numbers + units, parentheticals, and short Japanese compounds in `white-space: nowrap` or `inline-block` spans to prevent 1–2 character orphan wraps.
 - Match visual register to the genre: for chapter inserts, match the book's calm palette; when adding chapter-opening infographics to a long article, map per-chapter length and existing visuals first so graphics target visual-gap sections rather than short/table-only chapters; for personal or lifestyle stories, prefer warm palettes, inline SVG illustrations, or text-free generated scene art (captioned as illustrative) over heavy dark-bordered spec boxes, and when accompanying an article do not duplicate a prose Markdown table as a table PNG — make the graphic a visual chart or diagram instead.
@@ -49,8 +49,8 @@ Turn a conversation summary, topic, file, skill, or workflow into 2-3 polished i
 5. Use `domcontentloaded` plus a short fixed wait if external fonts make `load` or `networkidle` hang.
 6. Use `device_scale_factor=1` when the PNG must be the stated size. Use `2` only when high-density output is desired and the larger pixel dimensions are acceptable.
 7. Prefer `container-type: inline-size` when only width-relative units such as `cqw` are needed. With `container-type: size`, give the wrapper a definite block size or an intrinsic fallback: full size containment ignores descendants when resolving an auto block size, so the wrapper can collapse to an empty-box height while a descendant's `scrollHeight` stays nonzero.
-8. Check DOM `scrollWidth` / `scrollHeight` and bottom-element bounds first, then inspect every PNG visually (`view_image`; when auditing many images across rounds, delegate bounded batches to a read-only vision subagent so the main conversation does not exhaust session image limits).
-9. Inspect at the target embed width as well as full size. A 1200px image that is readable full-size can become illegible when embedded near 360px on mobile.
+8. Check DOM `scrollWidth` / `scrollHeight` and bottom-element bounds. Inspect every PNG visually at full size and at target display widths (`view_image`; for large sets, delegate bounded batches to a read-only vision subagent).
+9. If the viewer returns only a success message, visual QA is still pending. Report which images remain unseen separately from automated checks; do not recommend them.
 10. If any PNG has overlap, clipping, unreadable text, wrong order, unexpected margins, wrong pixel size, or excessive density, fix the HTML or renderer, rerender, and re-inspect before reporting.
 11. Clean up after finishing: stop any HTTP server, move stray PNGs from the workspace root into the output folder, keep the source HTML, and delete temporary render scripts unless they are deliverables.
 

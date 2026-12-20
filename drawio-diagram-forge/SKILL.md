@@ -1,7 +1,7 @@
 ---
 name: drawio-diagram-forge
 description: Generate draw.io editable diagrams (.drawio, .drawio.svg) from text, images, or Excel. Orchestrates 3-agent workflow (Analysis → Manifest → SVG generation) with quality gates. Use when creating architecture diagrams, flowcharts, sequence diagrams, or converting existing images to editable format. Supports Azure/AWS cloud icons. Triggers on draw.io, drawio, ダイアグラム, アーキ図, フローチャート, シーケンス図.
-argument-hint: "図にしたい文章・画像・Excel、図の種類"
+argument-hint: "図にしたい文章・画像・Excel、図の種類、任意: 掲載先・表示幅・出力形式"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -102,5 +102,5 @@ Use [Cloud Icons Reference](references/cloud-icons.md). Azure diagrams must use 
 - [ ] Decision flows avoid long return/merge lines that bundle branch outputs back into one sink
 - [ ] Manifest matches confirmed requirements and `scripts/validate_drawio.py` passes on the editable source
 - [ ] If diagram is referenced from documentation, both editable source and embeddable image are provided
-- [ ] Render review completed at the target embed width: no text overlap, clipping, or border collisions, no edges overlapping on one line, no edge endpoint buried inside a filled box, no label riding on a box or another label, no node outside the page
+- [ ] Review the export at its actual display width (for articles, the primary reader's content column after sidebars, not the viewport). Labels and arrowheads are legible without zoom; no clipping, text or border collisions, overlapping edge runs, buried endpoints, labels on boxes or other labels, or off-page nodes.
 - [ ] After any edge or label layout change, re-export the delivery asset for the target medium (SVG for web, PNG or final PDF for print), confirm output `LastWriteTime >= .drawio` (`Start-Process -Wait` on Windows; see [troubleshooting.md](references/troubleshooting.md)), and inspect it; structural validation alone does not prove visual routing quality
