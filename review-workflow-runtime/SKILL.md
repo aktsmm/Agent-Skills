@@ -30,7 +30,7 @@ metadata:
 - `all` / `徹底的` / `deep`（大文字小文字を区別しない）が指定された場合は、参照された script と同じ workflow folder / scripts folder の近接ファイルも確認する
 - 既定の修正モードは `safe-auto-fix`: 低リスク修正は実施してよい
 - `review-only` / `read-only` が指定された場合は変更せず、`fix` と競合した場合も read-only を優先する
-- `rubberduck` / `rubber duck` は名前付き agent ではなく、各前提を言語化して根拠で反証するレビュー手法として扱う。利用可能な評価サブエージェントにこの手法を明示して委譲し、登録済み `RubberDuck` agent の存在は要求しない
+- `rubberduck` / `rubber duck` は各前提を言語化し根拠で反証する手法。名前付き agent は不要で、評価サブエージェントに手法を明示して委譲する
 - destructive operation、外部反映、認証・secret、履歴改変、広範囲 refactor は実行前に確認する
 
 ## Reference Sources
@@ -41,32 +41,28 @@ metadata:
 
 1. 対象 workflow 資産と、read / search / validation / subagent / edit に必要な capability を特定する。必須 capability が無い場合は変更せず、未確認対象と再開条件を伴う `INCOMPLETE` とする。
 2. Markdown links、backtick path、code block、CLI examples、script 名から参照 script / hook / validator を抽出し、実在を確認する。存在しなければ `missing script contract` として報告する。script が見つからない workflow は workflow logic review のみ実施し、script coverage が無いことを明記する。
-3. Rubber Duck 指定時はサブレビューの path、行、件数、重複、欠落の主張を実ファイルで照合してから採用する。サブエージェントが利用できない場合は fallback review を行い、総合判定を `INCOMPLETE` とする。
+3. Rubber Duck 実施時は経路と実効モデルを実行記録で、path・行・件数・重複・欠落の指摘を実ファイルで照合する。別モデル必須時の同一モデル・判別不能は `INCOMPLETE`。サブエージェントを使えなければ代替レビューを行い `INCOMPLETE` とする。
 
 ## Review Checks
 
 ### 1. Workflow Logic
 
-- trigger / mode / phase / stop condition が明確か
-- preflight、apply、verify、cleanup の順序が実行可能か
-- user confirmation が必要な判断と、自動実行してよい判断が分かれているか
-- retry / resume / partial failure の扱いがあるか
+- trigger / mode / phase / stop condition が明確で、承認が必要な判断と自動実行を区別しているか
+- preflight → apply → verify → cleanup が実行可能で、retry / resume / partial failure を扱えるか
 - 検知・同期 script は、一部の取得に失敗したとき `ok` や同期日・watermark の前進にならないか、可視性や信号の種類（コメント・返信・ラベル・レビュー）で対象が黙って欠けないかを、独立した経路の件数と照合して確認したか
 
 ### 2. Script Contract
 
-- script path が実在し、呼び出し例と一致しているか
-- CLI args、default 値、required args、exit code、stdout/stderr の前提が workflow 側と一致しているか
-- `--help`、schema、README、docstring のいずれかで使用法を確認できるか
+- script path は実在し、呼び出し例と `--help` / schema / README / docstring いずれかの用法に合うか
+- CLI 引数・既定値・必須指定・exit code・stdout/stderr は workflow と、出力形式（JSON / Markdown / file）は後続 agent / prompt と一致するか
 - dry-run / apply / verify の境界が実装または runbook にあるか
-- script output が後続 agent / prompt の期待する JSON / Markdown / file に合っているか
 
 ### 3. Idempotency and Safety
 
 - 再実行で重複作成、二重投入、二重送信、二重削除が起きないか
 - cleanup 対象が既にない状態を、実際の error policy で検証する。PowerShell 5.1 では native stderr が `ErrorActionPreference=Stop` により終了コード確認前に例外化し得るため、期待した「不在」と認証・取得失敗を区別するか
-- 既存 state / artifact / ID を確認してから mutation するか
-- destructive operation は明示 flag や confirmation を要求するか
+- 変更前に既存 state / artifact / ID を照合し、破壊的操作には明示 flag や確認を求めるか
+- 単体指定でも後処理の移動・削除対象を別に追う。親フォルダー全体や短い語だけで一致した別件が含まれる例で、対象不明・承認外なら不可逆な主処理の前に止まるか
 - secret、token、local absolute path、個人環境値を出力や成果物へ混ぜないか
 
 ### 4. Deterministic Offload
@@ -149,8 +145,5 @@ metadata:
 
 ## Completion Criteria
 
-- 対象 workflow 資産を読み、参照 scripts / hooks / validators / CLIs を抽出して実在確認・contract 照合・output と input の整合確認をした
-- 冗長処理と dry-run / apply / verify / cleanup の境界を確認した
-- Rubber Duck 指定時は評価サブエージェントを実行し、主張を実ファイルで照合した（利用不可時は `INCOMPLETE`）
-- safe-auto-fix の範囲内で必要な修正を行った、または review-only として停止した
-- 検証結果と未確認リスクを報告した
+- 定義と参照実装の実在・contract・I/O・冗長処理、dry-run / apply / verify / cleanup の境界を照合した
+- 必須の Rubber Duck は Context Gate を満たし、safe-auto-fix の範囲で修正したか review-only で停止した。検証結果と未確認リスクを報告した

@@ -42,7 +42,7 @@ For always-loaded entry files such as `.github/copilot-instructions.md`:
 
 ## Instruction File Optimization
 
-Project instructions can be persistent context; targeted `.instructions.md` files are conditional, not sent on every request. Copilot uses `applyTo` for files it works with; Local can attach matching file context or load instructions on demand by `description`. Prompt files load only when invoked in Local. Discovery alone does not prove inclusion.
+Project instructions can persist. Copilot matches `applyTo` against files it works with; Local can also load by `description`. Omitting `applyTo` does not guarantee on-demand loading. For different tasks on the same path, keep safeguards and a conditional read instruction in the parent; put details in plain Markdown outside automatic loading. Distinguish discovery, included text and explicit reads on the target host. Local loads prompt files only when invoked.
 
 Keep AI-unknowable content (user-specific IDs, paths, env names, team policies, workflow intent and delegation rules); remove what the AI already knows (command syntax, error-handling recipes, step-by-step tutorials, general best-practice checklists).
 

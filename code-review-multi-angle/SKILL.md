@@ -59,7 +59,7 @@ fix mode では、見つけた問題を 1 回のレビューで次に分類す�
 
 1. **Correctness and Regression**: 仕様・既存挙動・境界条件（null / empty / duplicate / concurrent）、public API・schema・CLI・output の互換性、エラー処理不足による crash / data loss / partial update
 2. **Security and Trust Boundary**: injection、path traversal、SSRF、unsafe deserialization、認証認可・tenant / repo / workspace 境界、secret / PII / 内部 URL / stack trace の漏えい、untrusted input の LLM prompt・tool routing・shell・URL・path への混入
-3. **Reliability, Operations, and Maintainability**: retry / timeout / idempotency / cleanup / rollback / resume の抜け、測定可能な性能悪化、generated file・大量 diff による誤検出、既存パターン・テスト方針からの逸脱
+3. **Reliability, Operations, and Maintainability**: retry / timeout / idempotency / cleanup / rollback / resume の抜け、単体指定でも後処理が親フォルダーや名前の部分一致で別件まで変更する経路、測定可能な性能悪化、generated file・大量 diff による誤検出、既存パターン・テスト方針からの逸脱
 
 ## Noise Filter
 
@@ -73,7 +73,7 @@ fix mode では、見つけた問題を 1 回のレビューで次に分類す�
 
 非自明な変更、security finding、複数ファイル変更、または fix mode では、利用可能な rubber duck / critic 経路（native Rubber Duck、read-only subagent、別モデル critic）でレビュー結果をもう一度確認する。
 
-- critic は read-only とし、修正や状態変更を任せない
+- critic は読み取り専用とする。経路と実効モデルは実行記録で確かめ、別エージェントというだけで別モデルや native 実行と報告しない
 - 指摘は重複排除し、採用したものだけ findings または fixes に反映する
 - 使えない場合は自分で second-pass review を行い、理由を `Verification` に書く
 

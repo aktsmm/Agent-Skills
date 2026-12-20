@@ -57,7 +57,7 @@ metadata:
 - After moving a multi-paragraph Markdown section, verify heading order, exactly one occurrence of the moved heading and its first content line, and `git diff --check`; delete-plus-insert moves can otherwise leave an omission or duplicate.
 - 圧縮は AI が判断できる最小情報を主目的にする。正常・例外・停止時の判断を変えない不要・自明・重複の説明は先に削除し、必要な残りだけ圧縮する。根拠 URL・非自明な手順・承認範囲・未検証要件・停止／復旧条件・必要な実例・metadataは残す。履歴は古さだけで削らず、原文の保存を確認し、未保存の追記は保持する
 - 同じ Learning / Evidence / Impact を言い換えて繰り返さず、1 論点 1 塊でまとめる
-- `AGENTS.md` と `.github/copilot-instructions.md` のような入口ファイルは役割過多を先に疑う。ただし詳細を別資産へ移すときは、入口に1行のポインタを残す（リンクがないと発見されない。入口サイズを理由に先送りしない）
+- 入口の役割過多を先に疑う。分離時は親に必須条件を残し、いつ何を読むかを相対リンク付きで1行示す。同じパスで作業別に読む詳細は、`applyTo` を省いた instruction ではなく、許可範囲内で自動適用されない通常の Markdown に置く。
 - script / task 化は、再利用価値・検証可能性・影響範囲の狭さが揃う場合を優先する
 
 ## 実行手順
@@ -86,7 +86,7 @@ metadata:
 
 ### 3.5. 肥大化チェック（反映後）
 
-不要・自明・重複だけを先に除き、通常・例外・停止の判断を変えずに圧縮・分離する（Edit Rules の保持対象を維持）。入口から分離した資産へは発見用の短い参照を残す。
+不要・自明・重複だけを先に除き、通常・例外・停止の判断を変えずに圧縮・分離する（Edit Rules の保持対象を維持）。必要時参照は対象・対象外の作業で本文の読込を確認する。
 変更箇所と適用scopeを読み戻し、関連するvalidationを実行する。未実行・能力不足は`NOT_RUN`とし、編集できたことだけで動作確認済みにしない。
 
 ## Next Candidates

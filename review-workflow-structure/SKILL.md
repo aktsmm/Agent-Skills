@@ -46,7 +46,8 @@ metadata:
 - Migration Closure: 移管後は残存する指示の独立責務・名前・description・applyToを再評価し、転送だけの指示と補助CLI本体の存廃を分けて提案する。
 - Always-On Boundary: `copilot-instructions.md` と `AGENTS.md` が短い入口に留まり、catalog / workflow map / reference list を昇格させていないか。
 - Primitive / SRP: prompt / instruction / skill / agent / hook の選択が最小で、1 agent が 1 責務か。
-- Activation Evidence: `description` / `applyTo` / 常時ロード / 手動呼び出しは対象hostの仕様で判定し、仕様確認と実際の読込検証を分ける。未検証の挙動をhost共通と断定しない。
+- 経路間の整合: 共通の承認・禁止条件が初回・更新・再実行や委譲先でも有効か。後処理の対象確認が不可逆な操作の後になっていないか。
+- Activation Evidence: `description` / `applyTo` / 常時ロード / 手動呼び出しはホスト別に仕様と実測を分ける。作業別の必要時参照は `applyTo` の省略だけで判定せず、同一パスの対象・対象外の作業で候補表示・本文の自動組込み・明示読取を区別する。
   - Skill が対象なら YAML 解析後の `description` を測り、host の上限と repo が明示した推奨値・上限を区別する。手動専用なら `/` 候補への表示・明示起動と、自動で読み込まれないことを別々に確認する。
 - Frontmatter / Placement: `.instructions.md` / `.agent.md` / `SKILL.md` の supported fields（skill は `disable-model-invocation: true` の手動専用に `argument-hint` があるか、実験的な `context: fork` に依存していないかも確認）、`applyTo` 過大（絞る提案は対象 instruction の全文を読み、除外されるファイルの編集に効く規則が無いことを確認してから出す）、`.github/agents/` 直下配置を確認する。agent は本文の tool reference が frontmatter `tools` と整合しているかも確認する。両 harness（VS Code Local / Agent Host）で使う資産は、`tools:` が個別 ID（`read/readFile` 等）だけで harness により無視されないか（tool set 別名 `read` / `edit` / `search` / `execute` / `agent` / `todo` が portable）、本文が `runSubagent` / `run_in_terminal` / `read_file` など harness 固有のツール名に依存していないかも見る。
 - Deterministic Offload: extract / count / validate / diff / format / parse / lint が LLM loop に混ざっていないか。既存 script / CLI がある処理を agent が UI・手作業で書き、SSOT の script 経路と手順が矛盾していないか。
@@ -60,7 +61,7 @@ metadata:
 
 1. 削除: 判断に不要な記述を短く言い換えて残さない。履歴は古さだけで消さず、現行判断に不要かつ原文の保存を確認できたものだけ削除し、必要なら固定リビジョン等の再取得先を残す。未保存の追記は保持する。
 2. 統合 / 圧縮: 必要な残りだけを整理する。重複をSSOT参照へ置換する場合は、参照先の実在と読み込み経路で同じ判断が成立し、自己完結性を損なわないことを確認する。
-3. 分離 / 移動: always-loaded の詳細を許可スコープ内の scoped instruction、prompt、skill、docs へ移す。Global対象はGlobal内で完結し、明示許可なくworkspaceへ移さない。
+3. 分離 / 移動: 常時読込の詳細は許可範囲内の scoped instruction、prompt、skill、docs へ。作業別の必要時参照なら親に必須条件・読取条件・相対リンクを残し、詳細は自動適用外の通常の Markdown に置く。明示許可なく Global から workspace へ移さない。
 4. 追加: 削除 / 統合 / 移動で解けない場合だけ追加する。
 
 `fix` / `ALLFIX` / `all fix` は優先度で選別しない。承認範囲内の指摘は Medium 以下も全件修正し、修正しない指摘には確認が必要な条件か維持の根拠を明記する。Low 以外を修正したときは `rubberduck` 指定がなくても、修正後 diff を別モデルの評価サブエージェントで Rubber Duck レビューし、指摘を反映してから完了とする（`review-only` では不要）。
@@ -78,7 +79,7 @@ review / audit 依頼だけでは変更しない。commit / push / publish、権
 `rubberduck` / `rubber duck` 指定は名前付き agent の要求ではなく、各前提を言語化して根拠で反証するレビュー手法として扱う。
 
 - 利用可能な評価サブエージェントへ、対象・制約・期待出力とともに Rubber Duck 方式を明示して委譲する。新規 agent は作らない。
-- サブエージェントが利用できない場合は同じ問いで fallback review を行い、`PASS` ではなく `INCOMPLETE` とする。
+- 実行記録でレビュー経路と実効モデルを確認する。サブエージェントが使えなければ同じ問いで代替レビューを行い `INCOMPLETE`。別モデル必須時は同一モデル・判別不能も `INCOMPLETE` とし、同系列の別モデルを別系列と報告しない。
 - サブレビューの path、行、件数、重複、欠落の主張は、実ファイルに対する deterministic check または限定 read で照合してから採用する。
 
 ## Verification Gate

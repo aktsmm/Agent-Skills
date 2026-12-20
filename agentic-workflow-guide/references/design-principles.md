@@ -20,7 +20,7 @@ Try a single prompt or agent first; add agents only when evaluation shows the si
 
 ### 4. Fail Fast
 
-Validate at each step and stop on issues (Gates/Checkpoints) instead of continuing to the end.
+Stop at the first failed check. Before an irreversible step, verify follow-up moves and cleanup separately: a single-file selector may limit only the main action. Even one fuzzy match needs proof of identity and authorization.
 
 **Contract Binding Liveness:**
 

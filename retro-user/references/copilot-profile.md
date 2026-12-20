@@ -29,6 +29,7 @@ need to return changes to their verified source. Do not synchronize or publish.
   out of scope. A request to use memory needs a separately confirmed task.
 - Confirm a self-contained result and actual primitive support. For example,
   a host that does not load prompt files cannot use a prompt as a working entry.
+- Omitting `applyTo` does not guarantee on-demand loading. Keep safeguards and read conditions in the parent; use plain Markdown outside automatic loading for details only where authorized. Otherwise propose the split without editing.
 - A missing file or directory may be created in safe-auto only after its exact
   proposed path and reason are stated, no existing owner fits, and scope,
   visibility and sensitive defaults are clear.
