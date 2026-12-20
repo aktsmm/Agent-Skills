@@ -1,7 +1,7 @@
 ---
 name: schedule-management
-description: "Plan, create, update, and verify personal calendar events across Outlook, Google Calendar, and TimeTree, propose meeting time windows from the user's calendar, and build a date-poll (Chouseisan) from calendars. Use when the user asks to add, change, move, organize, synchronize, or check a schedule, travel, hotel, appointment, or calendar event, or to offer candidate times."
-argument-hint: "予定の内容、日時、場所、登録先、公開範囲、または変更内容。候補枠の依頼は対象期間と所要時間"
+description: "Plan, create, update, and verify personal calendar events across Outlook, Google Calendar, and TimeTree, propose meeting time windows from the user's calendar, and build a date-poll (Chouseisan) from calendars. Use when the user asks to add, change, move, organize, synchronize, or check a schedule, travel, hotel, appointment, or calendar event, or to offer candidate times. For お店探し or カフェ探し, compare venues, check actual reservation slots and draft a LINE shortlist. Research alone never authorizes booking, sending or calendar writes."
+argument-hint: "予定の内容、日時、場所、登録先、公開範囲、または変更内容。候補枠の依頼は対象期間と所要時間。店探しは会話・スクショ、分かる範囲で日時・人数・エリア・予算・用途"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -15,7 +15,10 @@ metadata:
 - Use for "予定入れて", "予定を変更", "予定をずらして", "カレンダーに追加",
   "空いている時間", "新幹線", "ホテル", "予約", "Outlook", "Google Calendar",
   "TimeTree", "同期", or "調整さん" / date-poll creation.
-- Use for both new events and updates to existing events.
+- For "このLINEの流れでお店探して", "予約できるカフェを探して" or a venue
+  shortlist for someone else, follow [restaurant research](references/restaurant-research.md)
+  before the calendar workflow. Stop at comparison and draft unless explicitly
+  asked to book, send or register. Run only the requested part for narrow asks.
 - Do not use for booking a third-party service, replying to an invitation, or
   creating a Teams meeting unless the user explicitly requests that action.
 
@@ -65,7 +68,7 @@ metadata:
   approves copying them elsewhere (see `references/portability.md`).
 - When creating an event that belongs to an existing series (for example numbered preparation blocks), read a sibling event first and set its colour category in the same write; a new event does not inherit it, and an uncoloured one is a defect. Read the category back. With no sibling, choose the category by `references/labels.md`.
 - A natural-language calendar answer can silently omit entries (it may state a result cap). For free-time or conflict decisions, read the date range directly with selected fields and a page size, narrow the range if it caps, and treat an unread range as unverified; never infer missing items from titles.
-- If an image or message does not establish a time, duration, location, target
+- For calendar writes, if an image or message does not establish a time, duration, location, target
   calendar, or whether the event is confirmed, ask only for the missing detail.
 - Check OOF first; exclude full-day OOF dates unless an explicit exception is
   permitted. Holiday OOF titles do not establish personal availability or cancel
@@ -112,6 +115,7 @@ metadata:
 
 | Need | File |
 |---|---|
+| Restaurant slots, alternatives and LINE copy | `references/restaurant-research.md` |
 | Google upsert (service account, idempotent key) | `scripts/google_calendar_upsert.py` |
 | TimeTree create and readback (dedicated CDP browser) | `scripts/start-calendar-browser.ps1`, `scripts/timetree_create_event.py` |
 | Environment variables, secrets, TimeTree gotchas, availability sheets, migration to another harness | `references/portability.md` |
@@ -197,7 +201,7 @@ metadata:
   a dummy.
 - Keep detailed information out of destinations the user has not approved.
 
-## Done Criteria
+## Done Criteria for Calendar Writes
 
 - Every requested calendar contains exactly one intended event.
 - The displayed account and calendar match the requested destination.
