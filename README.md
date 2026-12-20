@@ -21,8 +21,9 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | --- | --- |
 | [agentic-workflow-guide](agentic-workflow-guide/) | Design, review, and debug agent workflows, and decide when a request should use a prompt, instruction, skill, agent, or hook before escalating to multi-agent design. Use for .ag... |
 | [ai-cli-benchmark](ai-cli-benchmark/) | Design, run, and review fair performance, token, and cost comparisons across GitHub Copilot CLI, Codex CLI, and direct model APIs. Use for AI CLI benchmark, Copilot vs Codex, ge... |
-| [analyze-copilot-sessions](analyze-copilot-sessions/) | Analyze historical VS Code GitHub Copilot Chat sessions by model, reasoning effort, AIU, time, reliability, workflow behavior, and external quality evidence, or safely prune wor... |
+| [analyze-copilot-sessions](analyze-copilot-sessions/) | Analyze Copilot CLI/App and VS Code session history, model usage, peak days, recurring jobs, and Agentic Workflow runs, or safely prune workspace-scoped local chat history by ag... |
 | [animated-infographic](animated-infographic/) | Create reproducible animated infographic GIFs from structured data or measured results, with audience-language labels, explicit timing semantics, representative-frame QA, and a... |
+| [apple-app-development](apple-app-development/) | Build, debug and verify Swift and SwiftUI apps on a local or remote Mac with Xcode. Use for macOS, iPhone, Apple Watch, Simulator audio, signing and device testing (Macでアプリ開発、シミ... |
 | [archify](archify/) | Create polished, validated architecture, workflow, sequence, data-flow, and lifecycle/state diagrams as explorable standalone HTML with inline SVG, dark/light themes, optional t... |
 | [ascii-banner](ascii-banner/) | Generate ASCII-art text banners for terminals, READMEs, and CLI startup messages |
 | [azure-brief-report](azure-brief-report/) | Azure の Cost Management と Advisor を読み取り専用で収集し、1〜8 環境の月次 Brief Report（Markdown / PowerPoint / PDF）を顧客向けに生成・検証する。Use when: Azure 利用状況の月次レポート、定例会議用の Brief、コスト増減の原因切り分け、Advisor 推奨の優... |
@@ -78,7 +79,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [receipt-tax-ocr](receipt-tax-ocr/) | Organize receipt images and subscription invoice/receipt PDFs for Japanese sole-proprietor or side-business bookkeeping: extract evidence, rename files, and update monthly memos... |
 | [record-work-notes](record-work-notes/) | Use when: 作業メモ、事象別ログ、調査・相談・確認・実装・トラブル対応の経緯を残す。会話と作業結果を既存記録へ整理し、継続案件・時系列・出典・残事項を追える形で保存する |
 | [refactor-context](refactor-context/) | 指定した instruction / agent / skill の重複・矛盾・冗長性と配置を整理する。単一ファイルや workspace / user 横断のコンテキスト最適化に使い、新規 workflow の設計・構築は扱わない |
-| [refine-product-100](refine-product-100/) | プロダクトを反復実行で最高品質へ近づける。前回サマリーを読み、重複観点を避けて自律的に改善軸を選び、各回で具体改善・検証・記録まで行う。明示 release mode、または Issue 解消の run では、品質 gate 後に配布と公開状態確認、Issue クローズまで進める |
+| [refine-product-100](refine-product-100/) | プロダクトを反復改善するときに使う。前回の結果から改善軸を選び、修正・検証・記録する。初見で説明なしに使えるか、対価を払う理由があるかの検証にも対応。plan / review / dry-run は変更しない。配布は明示依頼か事前承認のある Issue 解消時に限り、品質確認後に公開状態の検証と該当 Issue のクローズまで進める。 |
 | [reply-test-to-requester](reply-test-to-requester/) | Use when the user asks to turn a finished or paused PoC / validation into a report for the requester: 依頼主向けレポート, 検証結果のご報告, 依頼元への返信, コピペできる報告文, summary-for-requester, 試したこと・結果・サマ... |
 | [retro-private-skills](retro-private-skills/) | Reflect reusable learnings into a private Agent Skills repository, align affected skills' frontmatter with their workflows, keep the generated skills index README current, and c... |
 | [retro-user](retro-user/) | Reflect verified incident or session learnings into personal Copilot or Codex instructions and configuration. Invoke explicitly for Retro User, user-wide retrospective, 個人設定の知見反... |
@@ -107,9 +108,10 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [video-hype](video-hype/) | Produce a 45-second code-rendered release hype video (1920x1080, 60 fps, synthesized music, no voice-over) from a product's changelog, plus a 280-character post. Use for 告知動画, 新... |
 | [video-watch](video-watch/) | Prepare video URLs or local video files for GitHub Copilot analysis by extracting captions, sampled frames, contact sheets, and a prompt packet |
 | [visualize-as-infographic](visualize-as-infographic/) | Create colorful infographic PNGs from a conversation, topic, file, skill, or workflow |
+| [voice-generator](voice-generator/) | 日本語の台本からローカルでナレーションWAVを作る。長文の分割・結合、複数話者の対話、SRT字幕、話速の変更、誤読候補の確認・部分再生成、同梱6声の試聴・読み上げ、VOICEVOXの声の調整、用途別の新しい声の設計、本人音声の登録、採用した声のグループ登録・番号指定・比較試聴、保存した声で別の文を読み上げる依頼に使う。一般の音声の文字起こし、動画編集、... |
 | [vscode-extension-guide](vscode-extension-guide/) | Guide for creating VS Code extensions and plugins from scratch through Marketplace publication |
 | [web-accessibility](web-accessibility/) | Build and review accessible web products using WCAG 2.2 AA |
-| [write-tests](write-tests/) | コードを分析し、テストを段階的に生成・実行 |
+| [write-tests](write-tests/) | 指定したコードの自動テストを追加・実行するときに使う。既存テストを調べ、正常系・異常系・境界値・状態遷移を計画し、1件ずつ実装して検証する。対象ファイルやパスが不明なら確認する。 |
 | [x-post-research](x-post-research/) | Research public X posts from keywords, hashtags, OR queries, domains, post screenshots, or known post URLs, then verify linked primary sources, official docs, repositories, benc... |
 | [x-twitter-browser-ops](x-twitter-browser-ops/) | X/Twitter browser analysis and explicitly approved mutations. Use for follower/following/mutual/verified analysis, X saved-post folder management, content/profile operations, or... |
 | [youtube-studio-upload](youtube-studio-upload/) | Upload videos (.mp4) and timed subtitles (.srt) to YouTube Studio through a visible dedicated browser, with chaptered descriptions, channel verification, completed-media checks... |
