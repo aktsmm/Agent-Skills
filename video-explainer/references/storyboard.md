@@ -17,12 +17,18 @@ same input through the operation to its result. Compare short clips at phone
 size with identical audio, timing and caption placement. When testing density,
 include a type-only change to see whether the new layout adds useful evidence.
 Remove redundant labels before shrinking evidence. Hold the result for comparison.
+When a story heading obscures the concept, add a compact technical subtitle.
+Omit it if redundant or if it gives away an answer, including in chapter links.
+Carry IDs, order and baseline values through cuts and zooms. Trace arrows from
+the specific changed row or code line to its result.
 Keep choices neutral and stationary during thinking time. On reveal, show why
 the result follows, including the effect of a plausible wrong choice. Inspect
 onset, midpoint and landing at phone size for obscured labels or premature
 answers. Match counts in titles, speech and graphics. Scrub suspect moves
 frame by frame. If a label doubles, keep it still and move a marker. Delay
-totals until the bar reaches the tick. Watch at normal speed too. A warning
+counts and verdicts until the visible items support them, even mid-animation.
+For example, reveal a total only when the bar reaches the tick.
+Use a neutral pending state if needed. Watch at normal speed too. A warning
 color must wait for the fault, and a blocked action must never look completed.
 Enlarge code or shrink the avatar when needed.
 

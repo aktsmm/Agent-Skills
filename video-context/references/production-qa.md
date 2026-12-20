@@ -12,6 +12,11 @@ gates, state transitions or provenance checks automatically.
    PNGs/contact sheets at readable scale. Check long Japanese labels, tables,
    missing-image placeholders, empty cells, title clipping and avatar/subtitle
    reserved areas. Font metrics and heuristic QA alone do not prove readability.
+   Match stable labels across diagram, captions and chapters (A vs. エー).
+   Keep numbers, units and identifiers together when wrapping. In Japanese,
+   use digits for quantities and ordinals unless the style guide says otherwise.
+   Preserve idioms, names and literal quotes. Check actual reduced thumbnails
+   for readable series/episode IDs and consistent units and chart scales.
 3. Inspect all quiz/thinking/reveal screens, not just the first. Screenshot
    highlights, guide numbers/colors, narration and readable source text must
    identify the same claim; inspect the final overlay, not only the base slide.
@@ -57,7 +62,8 @@ gates, state transitions or provenance checks automatically.
   Rebuild timestamps from samples only for a continuous stream with intended
   holds already in the PCM. Never erase intentional offsets.
 - Inspect actual final-MP4 frames at exact short-cue starts and through thinking
-  holds/reveals; a fixed positive offset can land in the next scene. Combine
+  holds/reveals. Sample moving states between endpoints for premature results
+  and crossed labels. A fixed positive offset can land in the next scene. Combine
   periodic samples with sparse boundary frames or bounded extraction batches,
   and reconcile exported frames with the requested manifest.
 - Before encoding, reconcile every scene, line and caption in order against the
@@ -65,7 +71,10 @@ gates, state transitions or provenance checks automatically.
   Preserve complete text across wrapping, splits or grouped cues. Check speech
   end separately from scene end so pauses extend captions only by design.
 - Distinguish sidecar, embedded and burned-in captions. Inspect readability in
-  playback. Derive chapters from verified final scene starts and test each
+  playback. For selectable captions, reopen the saved language track and
+  compare a distinctive timed line with the approved file. A language badge
+  alone can reflect automatic text. Derive chapters from verified final scene
+  starts and test each
   revised link against the intended scene, including any separate preview.
   While paused on a question, check visible chapter and jump labels in every
   version for early answers. Version links by media content even at fixed

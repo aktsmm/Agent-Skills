@@ -9,12 +9,18 @@ misreading. Plan a same-content comparison so that the change is testable.
 For a series, propose a representative segment, then one or two complete
 lessons if pacing or fatigue remains uncertain. State what feedback would
 change the template before scaling, and respect any existing review boundary.
+Label a sample's coverage, intended full lesson and untested decisions.
+For an overview, lead with the problem, what the system adds over an
+alternative, then map each general concept to its name, role and neighbours.
+Reserve a running story for decisions that depend on earlier steps. Test
+whether someone entering mid-series can identify the concept and prerequisite.
 
 ## Count units, not exports
 
 1. Inventory the designated folder or supplied files by stable unit ID, edition, role and provenance. Reconcile video, captions, storyboard, editable source and previews as representations of one lesson. Report missing or unmatched companions. A similar filename alone cannot prove two revisions match.
 2. For overlapping releases, prefer explicit user selection, then documented promotion or release records. Compare conflicting rows by ID, wording, option set and answer meaning. Preserve unresolved variants separately. Give confirmed counts and disputed ranges rather than silently picking the newest file.
 3. Parse question banks with a format-aware reader, including quoted line breaks. Distinguish counted rows from distinct items, selection types and domains. Compare populated choices against keys and explanations. A populated field or a working link establishes presence only.
+   Use recurrence to prioritize explanations within that collection only. Preserve the deciding constraint and nearest distractor in original practice. Attribute scope to the verified public guide. Never infer live exam wording, likelihood or access from practice materials, including in titles and marketing copy.
 4. Measure actual media duration when accessible. Sum unrounded durations once per selected lesson and round only the displayed total. Keep actual runtime separate from estimates. Investigate sharp drops or clustering near a target. Check for missing demonstrations, counterexamples or transfer tasks and repeated reasoning. Protect thinking time. Never pad with slower speech, longer holds or repeated answers.
 
 For a coverage review, reconcile the selected edition's chapter or objective IDs
