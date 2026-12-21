@@ -1,7 +1,7 @@
 ---
 name: schedule-management
-description: "Plan, create, update, and verify personal calendar events across Outlook, Google Calendar, and TimeTree, propose meeting time windows from the user's calendar, and build a date-poll (Chouseisan) from calendars. Use when the user asks to add, change, move, organize, synchronize, or check a schedule, travel, hotel, appointment, or calendar event, or to offer candidate times. For お店探し or カフェ探し, compare venues, check actual reservation slots and draft a LINE shortlist. Research alone never authorizes booking, sending or calendar writes."
-argument-hint: "予定の内容、日時、場所、登録先、公開範囲、または変更内容。候補枠の依頼は対象期間と所要時間。店探しは会話・スクショ、分かる範囲で日時・人数・エリア・予算・用途"
+description: "Plan, create, update, and verify personal calendar events across Outlook, Google Calendar, and TimeTree, propose meeting time windows from the user's calendar, and build a date-poll (Chouseisan) from calendars. Use when the user asks to add, change, move, organize, synchronize, or check a schedule, travel, hotel, appointment, or calendar event, or to offer candidate times. For お店探し, カフェ探し or venue follow-ups, compare access, check actual reservation slots and draft a LINE shortlist. Research alone never authorizes booking, sending or calendar writes."
+argument-hint: "予定の内容、日時、場所、登録先、公開範囲、または変更内容。候補枠の依頼は対象期間と所要時間。店探しは会話・スクショ・候補URL、分かる範囲で日時・人数・出発地・エリア・予算・用途"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -15,10 +15,9 @@ metadata:
 - Use for "予定入れて", "予定を変更", "予定をずらして", "カレンダーに追加",
   "空いている時間", "新幹線", "ホテル", "予約", "Outlook", "Google Calendar",
   "TimeTree", "同期", or "調整さん" / date-poll creation.
-- For "このLINEの流れでお店探して", "予約できるカフェを探して" or a venue
-  shortlist for someone else, follow [restaurant research](references/restaurant-research.md)
-  before the calendar workflow. Stop at comparison and draft unless explicitly
-  asked to book, send or register. Run only the requested part for narrow asks.
+- For "このLINEの流れでお店探して", "予約できるカフェを探して" or "どこが行きやすい？"
+  about venue links, use [restaurant research](references/restaurant-research.md).
+  Honor narrower requests. Booking, sending and calendar writes each need an explicit request.
 - Do not use for booking a third-party service, replying to an invitation, or
   creating a Teams meeting unless the user explicitly requests that action.
 

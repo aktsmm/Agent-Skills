@@ -1,7 +1,11 @@
 # Restaurant and café shortlists
 
 For a venue search, carry through to both outputs below without asking separately
-about availability or drafting. For a draft-only request, use the supplied choices.
+about availability or drafting. Resolve supplied map links in order and
+keep each branch's number across follow-ups. For lists, access comparisons and
+shortlist refinements, include Tabelog, Google Maps and seat booking terms per
+venue, even for one shop. Skip the draft on these follow-ups unless requested.
+Explicit limits such as "営業時間だけ" or "文面だけ" take precedence.
 
 ## Read the conversation
 
@@ -22,7 +26,21 @@ hours and prices, and use photos and reviews to assess seating and noise.
 - Café: budget a drink plus dessert per person. Prefer 60–120 minutes and check
   weekend or holiday limits. A lunch reservation may exclude café-only visits.
 
+## Compare access
+
+Compare door to door from the stated origin, including walks to plausible
+departure stations, transfers, station corridors and the exit serving each line.
+A short walk from another line's exit can hide a long transfer. If the best
+route depends on which end of a district the user starts from, give both cases.
+Recheck the ranking when the origin changes.
+
 ## Verify before recommending
+
+Check what "予約可" covers. Product pickup, private hire or dinner bookings
+do not establish café seating. Prefer official terms for the requested service
+and flag unresolved conflicts. Distinguish ordinary tables from paid rooms,
+quoting fee, time unit and booking channel. Separate booking policy from actual
+availability, especially for phone-only checks.
 
 On the booking page, recheck the displayed date and party size after changes.
 Test the exact start time and any required seating or menu choice without placing
