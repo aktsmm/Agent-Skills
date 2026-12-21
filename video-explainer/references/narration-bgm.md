@@ -29,7 +29,7 @@ node "$S/scripts/render.mjs" check "$W/{slug}.html"
 ```bash
 python "$S/scripts/narration.py" prepare --html "$W/{slug}.html" --work "$W/narr"      # also writes batchNN_turns.json
 # synthesize each batch yourself: one utterance per line, silence between lines (>= ~0.85 s works best)
-python "$S/scripts/narration.py" split --work "$W/narr" --audio batch01=/path/a.mp3 [batch02=...] [--pace normal]
+python "$S/scripts/narration.py" split --work "$W/narr" --audio batch01=/path/a.mp3 [batch02=...]  # add --factor 1 when input already has the approved pace
 python "$S/scripts/narration.py" fit   --html "$W/{slug}.html" --work "$W/narr"
 ```
 

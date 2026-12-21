@@ -35,10 +35,10 @@ materially different behavior.
   observation is not proof of non-support. Qualify unresolved contradictions.
 - A capability is not necessarily a mutually exclusive mode. Separate policy
   applicability from technical availability and verify the actual target surface.
-- In Japanese learning material, explain meaning in Japanese first; retain
-  original terms only where useful for official-keyword mapping. Localize sample
-  prompts/semantic values too; identifiers and syntax may remain. Do not silently
-  assume an English exam. Keep phonetic TTS text separate from display wording.
+- In Japanese, say the established name (including loanwords) and explain its
+  role plainly. Skip uncommon literal glosses. Show original spelling for lookup
+  or official labels. Localize prompts and sample values, preserving identifiers
+  and syntax. Verify exam language. Keep TTS readings separate from display text.
 - At viewing size, trace one input through the operation to its result in
   rendered cells or adjacent slides. Keep matching IDs and baseline values in
   view. Replace repeated headings with missing evidence before reducing type.

@@ -41,7 +41,7 @@ gates, state transitions or provenance checks automatically.
 
 ## Validate the Media, Not Just Metadata
 
-- For core terms compare the accepted spoken form, captions and diagram at introduction and later use in the final media. Check later scenes or lessons for changed meanings when available. Inspect ambiguous matches in context, including valid translations and homonyms. Record cue times and any unheard audio. Counts only locate candidates.
+- Listen for the customary name at first use and reuse. Compare final speech, captions and diagram with any prior cut. A label alone cannot pass for a spoken term. Check accepted variants, homonyms and shifts in later scenes or lessons in context. Record cue times and mark unheard audio unverified. Counts only locate candidates.
 
 - Check actual decodable duration, audible loudness and unexpected silence; a
   present audio stream may contain a silent fallback. Keep analysis logs:

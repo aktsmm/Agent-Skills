@@ -1,7 +1,7 @@
 ---
 name: video-course-plan
 description: "Plan a single educational video or a course from scratch, or redesign existing teaching materials into a video syllabus with a quality audit and pilot brief. Use when asked to plan video lessons, turn a question bank into a series, 動画講座を企画, 教材を動画シリーズ化, オンライン講座・動画講座の教材を再設計, 既存講座の改善, 資格対策動画の構成, or 教育動画の改善計画. Excludes transcript-only analysis, slide-only outlines, finished scripts, rendering, editing and publishing."
-argument-hint: "テーマまたは資料（フォルダ・URL・動画・字幕・問題集など）、任意で対象者・到達目標・形式・尺・改善点・保存先"
+argument-hint: "テーマまたは資料（フォルダ・URL・動画・字幕・問題集など）、任意で対象者・到達目標・形式・尺・ナレーションの希望・改善点・保存先"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -20,7 +20,7 @@ Deliver a decision-ready teaching plan in the user's language. Stop at the plan,
 - **Single lesson** — Use a short sequence of scenes and one transfer task. Skip series totals and domain quotas. For a review-only request stop at prioritized findings, remedies and verification.
 - **Series** — Choose a short demand test, a full course or a supplement according to the goal. If the audience or demand is uncertain, explain what the pilot can test. Keep discovery metrics separate from evidence of learning.
 
-Use the latest user-designated source and existing project constraints. Ask only when an unresolved choice materially changes the audience, source of truth, scope or permission. Label reversible assumptions and proceed with independent sections. If required evidence is missing, mark the affected decision provisional and specify what would resolve it.
+Use the designated source and agreed project settings. Ask about unresolved audience, source, scope or permission. For a narrated pilot, ask about any undecided speaker roles, tone, speech pace and thinking pauses before fixing the storyboard. Keep options open pending an audition. State reversible assumptions and continue independent work. Mark evidence gaps and how to resolve them.
 
 ## Build the plan
 

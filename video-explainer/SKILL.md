@@ -1,7 +1,7 @@
 ---
 name: video-explainer
 description: "Create a narrated explainer video (MP4, 24 fps default, 15 fps draft preview) with captions, BGM and SRT from docs, articles, research or demo recordings, in 2D diagram, 3D motion (Three.js), or Hybrid mode. Use to turn a deck/article into a video, build 2D/3D motion graphics, add narration to a recording, translate a video or revise a scene. Not for static slide decks, still images, podcasts, live-action editing, or video transcripts. 日本語: 「解説動画を作って」「動画化して」「3Dアニメーションで動画に」「デモ録画にナレーションを付けて」「動画のシーンを直して」。"
-argument-hint: "題材・元ネタ(資料/URL/メモ/デモ録画)、見せ方(2D/3D/ハイブリッド・Dark Neon/Clean Studio)、視聴者、長さ目安、言語、使えるTTS音声、出力先"
+argument-hint: "題材・元ネタ(資料/URL/メモ/デモ録画)、見せ方(2D/3D/ハイブリッド・Dark Neon/Clean Studio)、視聴者、長さ目安、言語、使えるTTS音声、希望の話速、出力先"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -83,7 +83,7 @@ Default to A. "Monthly/brief" -> B. Recording files or real-product screenshots 
 2. **Audience and goal**: who watches, what they should understand/do afterwards.
 3. **Length / count**: default one video of 1.5-3 minutes; split longer topics.
 4. **Visual mode, look, FX & tone**: **2D diagram** (default, fastest), **Hybrid** (3D key scenes + 2D detail), or **3D motion** (Three.js throughout). For 3D/Hybrid pick look (**Dark Neon** or **Clean Studio**) and FX tier (**`standard`** fast default, or **`rich`** bloom/Fresnel/dust; `--draft` auto-skips heavy FX). Tone defaults to calm, professional and positive (`references/storyboard.md`).
-5. **Language, voice, pace, BGM**: default = request language; pick from available TTS backends (`edge` free default, `openai`, `azure` incl. DragonHD, `voicevox` local; `references/tts-backends.md`); pace `normal` (0.88x; `slow` 0.80x, `fast` 1.0x); BGM `pop` (`pad`, `tech`, or file).
+5. **Language, voice, pace, BGM**: default = request language; pick from available TTS backends (`edge` free default, `openai`, `azure` incl. DragonHD, `voicevox` local; `references/tts-backends.md`); use the project's approved pace when available, otherwise `normal` (0.88x), `slow` (0.80x) or `fast` (1.0x); BGM `pop` (`pad`, `tech`, or file).
 6. **Visibility**: default = customer/public-safe (no confidential data, private personal data, or unverified claims about people).
 7. **Checkpoints**: where to pause for approval (default: storyboard only, then build through to MP4).
 8. **Brand assets**: logos, icons, colors (optional; else resolve via `references/icons.md`).
@@ -116,7 +116,7 @@ Read documents fully (not only titles). For news/finance/current-events topics, 
 
 ### Step 2: Storyboard
 
-In technical explainers, introduce the term with its meaning and point at the operation it names. Bring it back when the viewer predicts a changed result. Keep labels legible in motion and distinguish an analogy from the real operation. For a locked script flag a missing link for review without rewriting it.
+Say the customary technical name, explain what it does and point to the operation. Skip uncommon literal glosses. Reuse the name when predicting a changed result. Keep labels legible in motion and distinguish analogy from operation. Flag gaps in locked scripts without rewriting them.
 
 Write `$W/storyboard.md` per [references/storyboard.md](references/storyboard.md): per scene = seconds, screen, captions, narration (1-2 sentences per line), and (for 3D/Hybrid) spatial layout + camera move vs 2D HUD labels ([references/threejs-guide.md](references/threejs-guide.md)). Follow a user-supplied storyboard word for word. Show it and wait for approval if "storyboard" is a checkpoint; otherwise state the key points and continue.
 
@@ -162,7 +162,7 @@ Pass `--readings "$W/readings_extra.tsv"` and `--voice NAME` to `prepare` when c
 2. Confirm sensitive text may go to online TTS (`edge`/`openai`/`azure`); use `voicevox`/local `command` or ask for confidential material.
 3. Inspect `synth` seconds/pace flags. To adjust speed without re-calling TTS: `narration.py pace --work "$W/narr" --pace slow`, then `fit`, render and mix.
 4. `fit` writes real durations into HTML (`--keep` never shortens; `--gap/--tail` tunes pacing; `hold: seconds` keeps tail time on a scene).
-5. External audio: `prepare` -> synthesize `batchNN_turns.json` -> `split --audio batch01=file.mp3` -> `fit`.
+5. External audio: `prepare` -> synthesize `batchNN_turns.json` -> `split --audio batch01=file.mp3` (add `--factor 1` for audio already at the chosen pace) -> `fit`.
 6. **Review pronunciation** in two layers (`narration-bgm.md`):
    - **Review every line** in `narr/lines.json` against the source and engine reading when available. Check polyphonic kanji, compound endings, particles, names, counters and dates beyond the word list. Add contextual phrases (`人が<TAB>ひとが`), never bare characters. Recheck each occurrence and surrounding words after edits. Listen to changed spans in the final mix and state any gaps. A script pass cannot establish pronunciation.
    - **Script check**: `python "$S/scripts/review_narration.py" --work "$W/narr" --listen-wav "$W/narr/listen.wav"` (ASR optional); fix via `readings_extra.tsv`, re-`synth`, `fit`.

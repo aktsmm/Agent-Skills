@@ -16,8 +16,8 @@ Reserve a running story for decisions that depend on earlier steps.
 Test a middle lesson in isolation. Keep callbacks if newcomers can identify
 the concept, recover the prerequisites and make the decision from this lesson.
 Check adjacent promises and links after a swap.
-Use first mentions in captions to locate candidates. Check the diagram and speech
-before the first decision. Keep a clear lesson, repair missing orientation in the
+Locate first mentions in captions. Check speech and diagrams before the first
+decision. When recutting, flag spoken names lost even if labels survive. Keep a clear lesson, repair missing orientation in the
 opening, or reorder steps if the example needs a concept taught too late. Mark
 judgments provisional when evidence is missing.
 
