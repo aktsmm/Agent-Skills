@@ -45,6 +45,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [deck-brand](deck-brand/) | Build a PowerPoint deck in an existing look: Mode A builds on the user's own .pptx/.potx template (keeps master, layouts, theme, Japanese EA fonts); Mode B keeps a reference dec... |
 | [deck-motion](deck-motion/) | Make moving slides: storyboard, a motion-graphics production brief (Markdown), an HTML deck with arrow-key motion transitions, and optionally an editable .pptx with native Power... |
 | [deck-plan](deck-plan/) | Plan a high-quality PowerPoint deck before any file is built: brief, source handling, section architecture, slide-by-slide plan, production brief, and review/revision prompts, i... |
+| [desktop-control](desktop-control/) | Test trusted Windows GUIs on an isolated desktop via CLI or optional local MCP. Use for 自作アプリの実機検証, AIテスト計画生成, 画面サイズ別の検証, Tkinter, WPF and WinForms screenshots, Electron・WebView... |
 | [document-knowledge-ingestion](document-knowledge-ingestion/) | Read multiple local documents deeply and preserve a source-linked Markdown knowledge library. Use for consolidating notes, books, PDFs, presentations, and screenshots across fol... |
 | [drawio-diagram-forge](drawio-diagram-forge/) | Generate draw.io editable diagrams (.drawio, .drawio.svg) from text, images, or Excel. Orchestrates 3-agent workflow (Analysis → Manifest → SVG generation) with quality gates |
 | [duck-critic](duck-critic/) | Run a Duck Critic producer-critic loop: you (main) keep producing the plan/code/tests and gate your own work at checkpoints with a different-model critic, revising until it passes |
@@ -131,6 +132,28 @@ Install the **Agent Skill Ninja** extension for easy skill management:
 - 📥 One-click install to your project / ワンクリックでプロジェクトにインストール
 - 🔄 Auto-update installed skills / インストール済みスキルの自動更新
 - 📋 View skill details and documentation / スキル詳細とドキュメントの表示
+
+### [desktop-control](desktop-control/) — Windows GUI testing / Windowsアプリの画面検証
+
+Test a trusted Windows app on a separate desktop, then compare screenshots at the same window sizes before and after a fix.
+
+作業中のウィンドウを切り替えずに、テスト用アプリを別のデスクトップで起動します。Tkinter・WPF・WinFormsでは、ウィンドウの大きさを変えながら入力やボタン操作を試し、スクリーンショットで文字切れや重なりを確認できます。Electron・WebView2ではオフラインのHTML画面を検証できます。
+
+1. Agent Skills Ninja で `aktsmm/Agent-Skills` の `desktop-control` を検索し、インストール先を選びます。
+2. Windows x64 と 64 ビット版 Python 3.10 以上で、まず [実行環境](desktop-control/references/usage.md) を確認します。以下は Python ランチャー（`py`）を使い、Copilot の個人用フォルダーに入れた場合の PowerShell の例です。基本操作に MCP は不要です。
+
+   ```powershell
+   $cli = Join-Path $HOME '.copilot/skills/desktop-control/scripts/desktop.py'
+   py -3 -I -B $cli doctor
+   ```
+
+3. `doctor` の結果が `ok` なら、エージェントに次のように依頼します。
+
+   > desktop-control で付属の WPF 登録フォームを裏で起動し、架空のデータを入力して登録後の表示を確認して。
+
+   > desktop-control でこのフォルダーの Tkinter アプリを 800×600 と 1280×720 で撮影して。保存ボタンの文字が切れていたら修正し、同じサイズで再撮影して修正前後を比較して。
+
+隔離デスクトップでもファイルやネットワーク、クリップボードは共有されます。信頼できるテスト用ビルドと架空のデータを使ってください。詳しくは [自作アプリの検証手順](desktop-control/references/folders.md) と [対応範囲](desktop-control/SKILL.md) を参照してください。
 
 ### Manual Installation / 手動インストール
 
