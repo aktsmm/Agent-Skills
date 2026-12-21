@@ -36,8 +36,8 @@ Humanize Writing の生成指示モードで使う追加指示。
 - `専門家は〜` `〜と言われている` で帰属をぼかさず、出典を名指しするか自分の判断として書く
 - API / MCP / CLI の応答を書く場合は、サーバーが返した生データ、AI が補った URL や要約、著者が記事用に添えた参照を混同しない
 - 価格、preview、仕様差分のように動きやすい話では、必要に応じて `YYYY-MM-DD 時点の公開 Docs ベース` と分かる注記を入れる
-- 文例がある場合は、その voice を mirror する
-- 想定読者が前提にできない専門用語だけ、初出で短く補う
+- 文体見本に指定された例の調子だけを取り入れ、別名義の体験や署名を移さない。言及を除外された資料は出典にも載せない
+- 読者に不慣れな専門語だけ初出で補う。別製品と紛らわしい略称は正式名で書く
 - Match wording to intent: use "can" for an optional capability, state the chosen workflow directly, and preserve genuine requirements. Do not hedge every factual statement.
 - Keep each figure focused on its intended relation; omit unrelated classification axes and author-only labels from reader-facing graphics.
 - 読者を安心させる文は、本文で確認できる条件や手順があるときだけ使う。経験、失敗、感情は分かりやすさのために創作しない
