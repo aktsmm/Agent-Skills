@@ -23,7 +23,7 @@ Use the agent's question tool (multiple choice with a recommended default first)
 
 When the course look or use of real screens is open, offer two or three treatments of one passage. For each, say what viewers see and learn, what capture is available or needs verification, and why you recommend it. Invite a different idea, a combination or delegation. For example, use a real run for the action and its result, a cropped screenshot for a control, an enlarged official paragraph for an exact rule, or motion to explain why two results differ. Name the shots and their place in the lesson; a screenshot count alone cannot specify them. Label a simulated operation as an illustration.
 
-For a new teaching series, propose a course map, a short voiced opening and one representative cut before full production. Compare uncertain visuals with the same script, voice and pace. A still suffices for layout; use a short clip to judge motion or timing. In planning-only work, describe those samples. Record the selected treatment or explicit delegation in the plan, including course-wide choices and exceptions for this lesson. Reuse these for later episodes.
+For a course, use the agreed section, lesson goal and assessment location to choose the representative shot. In a structure-first brief, describe the opening and sample until the outline is settled. If an early sample is requested to decide the structure, produce only that passage. Hold script, voice and pace constant: use a still for layout or a clip for timing. Carry approved or delegated settings and lesson exceptions into later episodes.
 
 Ask two distinct questions when the answers are open. **Which look fits?** Show the same content in two or three layouts, e.g. a light editorial spread, a dark workbench or a document with margin notes, plus a custom or combined direction. **How should viewers read the narration?** Offer always-visible captions, player-toggleable captions, key terms only, or none; accept combinations and free text. For visible text, compare size, line breaks and position on the target screen with player controls shown. Identify the caption file/player needed for switchable text and verify playback before claiming it works.
 
@@ -60,7 +60,7 @@ Do not open every video with a question to the viewer, and do not offer a fixed 
 - Result first: the finished result or demo, then how
 - Others that fit (a striking number, a before/after, a quote from the source)
 
-Start a course with the subject, audience, promise and learning path. Open later teaching lessons with their place on that path and the action viewers will practise. For code, locate the operation in the input-to-output flow. Close by revisiting the promised action. For assessments, preview only the task and rules. Reports can open with a summary, news with a fact and recordings with a result. Respect a preference against question openings.
+Start a course with the subject, audience, promise and learning path. Open later teaching lessons with their place on that path and the action viewers will practise. For code, locate the operation in the input-to-output flow. Close on the demonstrated result. If assessment is a separate section quiz, identify the evidence scene for review and leave the scored question and reveal in the quiz. If both are requested, distinguish any in-video practice from the separate graded item. For an in-video assessment, preview only its task and rules. Reports can open with a summary, news with a fact and recordings with a result. Respect a preference against question openings.
 
 Ask the **opening structure** in the same round, as a second part of this question: a title card (cover) at the start, an agenda (table of contents) scene after it, both, or neither. Recommend by length and type: short or single-topic videos -> neither or title card only; multi-section reports -> title card + agenda. Record the choices under "defaults used" and apply them to scene 1 of the outline and storyboard.
 
@@ -112,7 +112,7 @@ Write `{slug}_plan.md` from the template, summarize it in chat, and ask whether 
 | 1 | Opening ({agreed opening; title card / agenda if chosen}) | e.g. title + what this video covers | 15 s |
 
 ## 4. Process and checkpoints
-- Deliverable: **MP4 with audio**
+- Deliverable and stopping point: plan only / specified sample / full narrated MP4
 - Pause for approval at: (e.g. storyboard only; then straight to MP4)
 1. Storyboard  2. HTML animation + motion preview  3. Narration + BGM, final MP4
 
@@ -126,12 +126,12 @@ Write `{slug}_plan.md` from the template, summarize it in chat, and ask whether 
 - Not in the source (so not included):
 
 ## 7. Deliverables and file names
-- `{Title}_YYYYMMDD.mp4`, `.srt`, editable `.html`, contact sheet `.png`, storyboard, plan
+- List only the commissioned outputs. For a full video: `{Title}_YYYYMMDD.mp4`, `.srt`, editable `.html`, contact sheet `.png`, storyboard, plan
 - Final screen: "Information as of {date}"
 ```
 
 ## 4. After approval
 
-- Proceed to the storyboard. Pause only at the agreed checkpoints; elsewhere give a short update and continue.
+- For commissioned production, proceed to the storyboard and stop at the agreed sample or full cut. Pause only at the agreed checkpoints; elsewhere give a short update and continue.
 - If the user asks for changes, update the plan and confirm once more.
 - Audience, tone, length, voice and visibility chosen here apply to storyboard, HTML and narration. Update the plan before deviating.

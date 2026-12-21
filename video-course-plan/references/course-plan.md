@@ -4,9 +4,9 @@ Adapt headings to the audience. Omit inapplicable sections.
 
 ## Opening brief
 
-For a new course, recover confirmed choices first. Ask one short round about decisions that would change the plan. For each, offer two or three concrete options, recommend one with a reason, and invite another answer, a combination or delegation. For example, an audience that follows along needs a practice environment; an audience predicting outcomes can start with a recorded result. Confirm the learner's starting point, the course promise (including exam coverage if relevant) and how learners will practise. Leave unresolved choices open.
+For a new course, recover confirmed choices first. Ask one short round about decisions that would change the plan. For each, offer two or three concrete options, recommend one with a reason, and invite another answer, a combination or delegation. For example, an audience that follows along needs a practice environment; an audience predicting outcomes can start with a recorded result. For exam prep, distinguish the official candidate profile at exam time from the starting level the course will teach. Agree how learners participate: watch a demonstration, follow along or answer separately. Leave unresolved choices open.
 
-Propose a one-screen course map and the first two or three lessons in viewing order, with the reason for each transition. Sketch the opening words, course look, speaker roles, tone, pace and thinking pauses, plus one representative screen. For an undecided visual direction, describe two treatments of the same passage and what would be visible in each. Record the chosen course settings, lesson-specific exceptions and which sample to make first if production is requested. A plan-only deliverable describes the samples.
+Propose a one-screen course map and the first two or three lessons in viewing order, with the reason for each transition. Sketch the opening words and record known visual and narration choices, including tone, pace and thinking pauses. For a course, use agreed or delegated sections, lessons and assessment placement to choose the template on one representative passage. Record lesson exceptions and the purpose of any requested early sample. A plan describes the sample and its stopping point.
 
 Make design and subtitles explicit choices. Offer distinct layouts of the same content, such as a light editorial page, dark workbench or enlarged document with margin notes. Ask whether the learner needs verbatim captions always visible, player-toggleable captions, key terms only or no captions; accept combinations and other layouts. Specify the viewing size, text placement and how to keep the evidence legible when controls are visible. Check the intended player's caption support.
 
@@ -21,7 +21,9 @@ State the viewer, prerequisite, promised action, format, target viewing context,
 
 ## Learning sequence
 
-| ID and title | Viewer question and prerequisite | Input → action → visible result | Source and reuse decision | Practice with one changed condition | Estimated minutes |
+Group lessons under section headings. Use separate identifiers for viewing order (e.g. 2-1 for the first video in section 2) and production pilots. Split orientation, product or exam overview, and study instructions when learners will revisit them separately.
+
+| Lesson ID and title | Viewer question and prerequisite | Input → action → visible result | Source and reuse decision | Practice with one changed condition | Estimated minutes |
 |---|---|---|---|---|---|
 
 Keep case details that affect the decision or explain its outcome. Choose the name practitioners use in the audience’s language, including established loanwords. Omit unfamiliar literal translations even as glosses. At first use, pair any analogy with the real artifact. Plan the spoken name, plain meaning, mechanism, later use and a changed-condition question with expected answer and misconception. Mentions alone cannot prove recall. Plan comparisons by shared task. In each worked example, show how each product achieves the goal, which file or control applies and when. Label product-specific exceptions, confirmed gaps and unknowns separately. Allocate time by teaching need. For layered settings, show actual paths or selectors side by side with scope labels and ask what carries over to a new project.
@@ -33,7 +35,9 @@ Label hard limits and estimates separately. Keep the original budget beside pilo
 | Objective | Official source, date and scope | Primary lesson | Demonstration | Check and expected reasoning | Gap or verification needed |
 |---|---|---|---|---|---|
 
-State assessment mode, allocation, weighting gaps and optional enrichment.
+For each planned item, record its ID, source edition and item ID (or mark it original), selection rule if applicable, and the lesson to revisit. Check that the evidence taught there suffices to answer. Plan feedback for each option. For a separate section quiz, group its items after the relevant videos; keep any agreed in-video practice distinct. A lesson with no exercise can close on its demonstrated result.
+
+Set section counts from taught objectives and the agreed items per lesson. For a cumulative assessment, reserve fresh cases, check for unintended reuse of bank items, and compare whole-item allocations with any published domain ranges. Label unpublished exam counts or weights as unknown and identify the course's own allocation. Report gaps and optional enrichment.
 Avoid clues such as consistently longer correct options. Use neutral chapter
 titles, including later explanations visible alongside the question. Preserve
 qualifications and recheck the key and rationale after edits.
@@ -51,8 +55,7 @@ how its parts connect and the learning path. If newcomers need more context,
 give the map a short introduction or a lesson of its own. In later lessons,
 locate this lesson on the map and name what the learner can do afterwards.
 For code, trace input → operation → output before zooming into the relevant
-line. Use a worked case, learner attempt and feedback to check the promised
-action at the end. For assessments preview the task and rules only.
+line. Use a worked case; place the learner attempt and feedback at the agreed assessment point. For assessments preview the task and rules only.
 
 Choose a case viewers can solve by hand. Change one constraint to show
 where the tool helps and when the manual method suffices. Skip familiar setup.

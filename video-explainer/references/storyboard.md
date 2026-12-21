@@ -107,4 +107,4 @@ Decide once and keep it: e.g. brand color = the main subject, green = gains/good
 
 ## Several episodes
 
-Plan the episode count and purpose of each, then write one storyboard per episode. For courses, show how the parts fit in lesson 1. In each agreed lesson opening, highlight the relevant part of the map and state the takeaway once. Keep the same labels as the example shows why it holds. A callback is fine if the scene supplies the premise. For assessments show only the task and rules before the attempt. Build episode 1, get approval, then reuse its HTML as the template for the rest.
+Plan the episode count and purpose, then storyboard the commissioned episodes. Map the course in lesson 1. Open each lesson at its place on the map, state the takeaway once and keep labels consistent. Supply the premise for callbacks. For in-video assessments, show only the task and rules before the attempt. If assessment is external, close on the evidence learners can revisit. For a series, get approval on the first episode before reusing its HTML; a requested sample ends at its agreed cut.

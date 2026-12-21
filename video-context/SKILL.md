@@ -1,7 +1,7 @@
 ---
 name: video-context
 description: "Turn source material into narrated slide-based MP4s, including YouTube educational series, certification lessons and quizzes, with subtitles and optional VOICEVOX mascot or avatar. Use for 動画化, ブログを動画に, 記事を動画化, PRを動画で説明, 議事録を動画化, 資格解説動画, YouTube教材, 模擬試験動画, ずんだもん動画, VOICEVOX読み確認, or context to video. Not for HTML motion graphics, demo-recording commentary, translation/revision of existing videos, or browser-only uploads."
-argument-hint: "入力(URL/テキスト/PR/メモ)、視聴者・言語、単発/シリーズと尺、デザイン・字幕・音声（ローカル合成/VOICEVOX・既存音声・オンラインTTS）・アバターの希望、読み照合は発話JSONL・規則JSON（任意で台本・確認済み発話JSONL）、出力先、公開操作の承認範囲(任意)"
+argument-hint: "入力(URL/テキスト/PR/メモ)、視聴者・言語、単発/シリーズと尺、確認問題の置き場所・デザイン・字幕・音声（ローカル合成/VOICEVOX・既存音声・オンラインTTS）・アバターの希望、読み照合は発話JSONL・規則JSON（任意で台本・確認済み発話JSONL）、出力先、公開操作の承認範囲(任意)"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -21,7 +21,7 @@ metadata:
 
 ## Production Gates
 
-- Educational series: run the [course brief and package checks](references/educational-series.md) before scripting. Confirm the learner sequence, slide treatment and pilot separately. Reuse approved course settings in later episodes.
+- Educational series: run the [course brief and package checks](references/educational-series.md) before scripting. Use the agreed sections, lesson sequence and quiz placement to choose the slide sample. Reuse approved course settings in later episodes.
 - **VOICEVOX**: [全発話の読み確認・試聴と立ち絵の口パク](references/voiced-mascot.md)。全発話を台本順に原文と合成用の発音かなで突き合わせ、未登録語・複合語の末尾・直後の助詞まで確認する。[自動照合](scripts/check_voicevox_readings.py) の合格だけで済ませない。修正した語は全出現を前後ごと再確認し、変更箇所を完成音声で試聴する。未確認範囲は明記する。
 - Review every production PNG and narration before a long render, then inspect actual final-MP4 frames and audio/timeline evidence; JSON/Auto QA or file existence is insufficient. Use [production-qa.md](references/production-qa.md).
 - Keep local rendering/review separate from upload, schedule, publication, deletion, paid resources and changed quality criteria; external mutations require approval of exact target/content/state. A render completion marker is never a review approval.
@@ -112,4 +112,4 @@ python scripts\ellipse_overlay.py --project <project-dir>
 - [ ] 選んだ字幕表示を再生確認し、配布する字幕はナレーションと同期
 - [ ] 入力ソースの著作権を侵害していない (本文丸読みでなく要約 + 引用範囲)
 - [ ] (アバター時) GPU メモリ溢れ無く完走、口パクが極端にズレていない
-- [ ] 長尺/教材は全PNG・問題/解説・実MP4のレビューが現在の入力/出力ハッシュに対応し、生成済みと承認済みを区別している
+- [ ] 長尺/教材は全PNG・動画内の問題と解説・実MP4のレビューが現在の入力/出力ハッシュに対応し、生成済みと承認済みを区別している

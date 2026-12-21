@@ -14,15 +14,14 @@ extend all affected stages and regression coverage before relying on new metadat
   Distinguish a news hook, demand-test pilot and full course; one rendered pilot
   does not complete a series. Label an introductory hook separately when needed.
 - Map the system, its value and how the topics connect in the first lesson.
-  Open each teaching episode with its place on the map and the action the learner will practise. Close by checking that action. Highlight the
+  Open each teaching episode with its place on the map and the action the learner will practise. Close on the demonstrated result; place practice and feedback where agreed. Highlight the
   relevant relationship and reuse its labels in the example. A callback may
   supply context if all necessary facts are on hand. For quizzes give the task
   and rules without revealing the answer.
 - Set length for learning value, not ad inventory alone. Add material only for a
   new testable distinction, scenario or boundary that can change the learner's
   answer; give slides distinct functions rather than padding repeated narration.
-- Pilot the densest comparison, environment map, question premise and answer
-  card using real wording through the production renderer before batch work.
+- Before batch work, pilot the densest comparison and environment map when present, using real wording through the production renderer. Include question and answer cards when the video carries them. An explicitly requested early sample covers only the selected passage.
 
 ## Verify Applicability, Not Merely Citations
 
@@ -53,13 +52,12 @@ materially different behavior.
 
 ## Quiz and Mock-Exam Contract
 
-Agree question count, domain coverage, thinking duration and answer-reveal mode.
-Do not hardcode a previous course's question count or domain percentages.
+Distinguish assessment location from feedback timing. For a separate section quiz, keep each item, its feedback and review-lesson link in the quiz plan; review the evidence taught in the video. If both are used, distinguish in-video practice from the external scored items. Apply screen, hold and reveal checks below only to questions shown in the video. Set count, coverage and feedback timing for this course; for in-video questions also agree on thinking time. Skip quiz checks for ungraded lessons without questions.
 
 | Gate | Required evidence |
 |---|---|
 | Unique assessment | One ordered question ID per question, no gaps/duplicates; each tests a distinct sub-concept; study-strategy questions do not count as subject-domain coverage |
-| Fair choices | Answer-neutral heading, labels and spoken premise; plausible same-domain distractors; exactly one defensible answer under stated prerequisites |
+| Fair choices | Answer-neutral heading, labels and spoken premise; plausible same-domain distractors; the defensible options match the stated single- or multiple-selection rule and required count |
 | Answer consistency | Correct concept, letter, rationale and spoken explanation remain aligned after reordering; distribute correct positions without changing correctness |
 | Visible question | Complete premise and all options remain readable while thinking; one question per screen, no merged questions |
 | Full mock | All questions finish before any correct letter/option/reveal; review blocks appear afterward |
@@ -76,7 +74,7 @@ neither assessment fairness nor product applicability.
 Have an independent reviewer inspect every instructional/quiz PNG at readable scale together with narration and
 transitions. Record slide ID, visible/spoken scope, source/date, actual opened
 image path and verdict/fix. Missing scope, answer leakage or unreadable choices
-blocks render-ready approval. Inspect every question/reveal in the final MP4 too.
+blocks render-ready approval. Inspect every in-video question and reveal in the final MP4. For separate quizzes verify the item, feedback and review destination in the authorized quiz preview, or mark preview unverified.
 After fixes, reopen changed images plus affected neighbors and separately review
 changed narration. Carry forward only hash-identical evidence; label fresh versus
 carried-forward review instead of claiming a new full pass.

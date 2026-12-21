@@ -1,7 +1,7 @@
 ---
 name: video-explainer
 description: "Create a narrated explainer video (MP4, 24 fps default, 15 fps draft preview) with captions, BGM and SRT from docs, articles, research or demo recordings, in 2D diagram, 3D motion (Three.js), or Hybrid mode. Use to turn a deck/article into a video, build 2D/3D motion graphics, add narration to a recording, translate a video or revise a scene. Not for static slide decks, still images, podcasts, live-action editing, or video transcripts. 日本語: 「解説動画を作って」「動画化して」「3Dアニメーションで動画に」「デモ録画にナレーションを付けて」「動画のシーンを直して」。"
-argument-hint: "題材・資料・デモ録画、視聴者、任意で画面の基調・実演や図解・字幕の出し方・尺・言語・使えるTTS音声・話速・出力先"
+argument-hint: "題材・資料・デモ録画、視聴者、任意で画面の基調・実演や図解・字幕の出し方・見本の範囲・尺・言語・使えるTTS音声・話速・出力先"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -31,7 +31,7 @@ request
 
 **Align first, then build.** Never start building before the brief and plan are agreed. **The storyboard decides the quality**: spend the effort there.
 **Facts come only from the source.** Do not add numbers, names or claims that are not in the source; mark invented examples "(example)".
-**Deliverable: MP4 with audio.** Name files `{title}_YYYYMMDD.mp4` (same-day rebuild: `_YYYYMMDD_2`), keep the latest in place and move older versions to an archive folder.
+**For a commissioned full cut**, deliver an MP4 with audio. Name files `{title}_YYYYMMDD.mp4` (same-day rebuild: `_YYYYMMDD_2`), keep the latest in place and move older versions to an archive folder.
 
 ## Files
 
@@ -85,7 +85,7 @@ Use A for source-led explanations, B for recurring briefs and C for real-screen 
 4. **Visual mode, look, FX & tone**: **2D diagram** (default, fastest), **Hybrid** (3D key scenes + 2D detail), or **3D motion** (Three.js throughout). For 3D/Hybrid pick look (**Dark Neon** or **Clean Studio**) and FX tier (**`standard`** fast default, or **`rich`** bloom/Fresnel/dust; `--draft` auto-skips heavy FX). Tone defaults to calm, professional and positive (`references/storyboard.md`).
 5. **Language, voice, pace, BGM**: use the requested language and an available [TTS backend](references/tts-backends.md). Reuse approved settings. For new Japanese narration, standard 1.0x playback uses raw speech ×1.1; other languages default to raw ×0.88. BGM defaults to `pop` (`pad`, `tech`, or file).
 6. **Visibility**: default = customer/public-safe (no confidential data, private personal data, or unverified claims about people).
-7. **Checkpoints**: where to pause for approval (default: storyboard only, then build through to MP4).
+7. **Checkpoints**: agree where to stop; for a full cut the default pause is the storyboard.
 8. **Brand assets**: logos, icons, colors (optional; else resolve via `references/icons.md`).
 
 Reuse approved series settings. In the [brief](references/hearing-plan.md), compare concrete treatments of the same passage, recommend one with reasons, and invite alternatives, combinations or delegation. Include opening options (3–4 tailored examples plus title card / agenda) when undecided.
@@ -93,6 +93,8 @@ Reuse approved series settings. In the [brief](references/hearing-plan.md), comp
 ## Procedure
 
 ### Step 0: Locate the skill and prepare a work folder
+
+For a plan only, start at the brief; check rendering dependencies when producing a sample or full cut.
 
 `SKILL_DIR` is the folder that contains this `SKILL.md`. Use a work folder in the user's project, e.g. `./work/{slug}` (slug: ASCII letters, digits, hyphens). Commands below are bash-style; on PowerShell set `$S`/`$W` the same way. Use `python3` where that is the interpreter name; set `PYTHONUTF8=1` on Windows for non-ASCII text. Batch strictly sequential commands into one call.
 
@@ -107,7 +109,7 @@ Details, questions and the plan template: [references/hearing-plan.md](reference
 
 1. **Read** request/attachments first; skim source size and structure. If a file is unreadable (encrypted/blocked), report it and ask for a readable copy.
 2. **Brief**: ask up to four unresolved choices in one round via a question tool or numbered message. Cover the visual evidence, opening and checkpoints that affect this video. Record choices and explicit delegation before producing the full cut.
-3. **Plan**: write `$W/{slug}_plan.md` (goal, spec, outline, checkpoints, defaults, deliverables) and summarize in chat (deliverable = MP4 with audio; state pause points).
+3. **Plan**: write `$W/{slug}_plan.md` (goal, spec, outline, checkpoints, defaults, deliverables) and summarize the agreed endpoint: plan, requested sample, or narrated MP4. Stop at that endpoint.
 4. **Get approval** before storyboard. A topic or "go ahead" does not waive brief/plan; only explicit "no questions / just do it / decide for me" does (still show a short plan, ask if no source/theme, and note the skipped brief in the report).
 
 ### Step 1b: Read the source
