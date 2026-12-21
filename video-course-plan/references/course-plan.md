@@ -2,6 +2,14 @@
 
 Adapt headings to the audience. Omit inapplicable sections.
 
+## Opening brief
+
+For a new course, recover confirmed choices first. Ask one short round about decisions that would change the plan. For each, offer two or three concrete options, recommend one with a reason, and invite another answer, a combination or delegation. For example, an audience that follows along needs a practice environment; an audience predicting outcomes can start with a recorded result. Confirm the learner's starting point, the course promise (including exam coverage if relevant) and how learners will practise. Leave unresolved choices open.
+
+Propose a one-screen course map and the first two or three lessons in viewing order, with the reason for each transition. Sketch the opening words, course look, speaker roles, tone, pace and thinking pauses, plus one representative screen. For an undecided visual direction, describe two treatments of the same passage and what would be visible in each. Record the chosen course settings, lesson-specific exceptions and which sample to make first if production is requested. A plan-only deliverable describes the samples.
+
+Make design and subtitles explicit choices. Offer distinct layouts of the same content, such as a light editorial page, dark workbench or enlarged document with margin notes. Ask whether the learner needs verbatim captions always visible, player-toggleable captions, key terms only or no captions; accept combinations and other layouts. Specify the viewing size, text placement and how to keep the evidence legible when controls are visible. Check the intended player's caption support.
+
 ## Decision
 
 State the viewer, prerequisite, promised action, format, target viewing context, assumptions and proposed scale. Explain the main tradeoff and what evidence could change it.
@@ -41,8 +49,10 @@ when feasible, and specify why to stop. Keep fixed-choice keys unambiguous.
 For a course, use the first lesson to map the problem, why the system helps,
 how its parts connect and the learning path. If newcomers need more context,
 give the map a short introduction or a lesson of its own. In later lessons,
-show just the relevant relationship. Name the topic and give a short takeaway
-before a worked case. For assessments preview the task and rules only.
+locate this lesson on the map and name what the learner can do afterwards.
+For code, trace input → operation → output before zooming into the relevant
+line. Use a worked case, learner attempt and feedback to check the promised
+action at the end. For assessments preview the task and rules only.
 
 Choose a case viewers can solve by hand. Change one constraint to show
 where the tool helps and when the manual method suffices. Skip familiar setup.

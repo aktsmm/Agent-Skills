@@ -6,12 +6,15 @@ extend all affected stages and regression coverage before relying on new metadat
 
 ## Freeze the Package
 
+- For a new course, ask about the intended learner, promised outcome and watch-along or hands-on practice. For unresolved choices offer two or three concrete options, a reasoned recommendation and room for a different answer, combination or delegation. Preserve approved settings and ask only about changes in later episodes.
+- Show the course map and why the first two or three lessons appear in that order. Record separately which passage to prototype first and why. When the slide design or delivery is undecided, compare the same opening and representative frame with consistent narration. Offer a worked diagram, a verified screenshot or an enlarged source excerpt according to what learners must see. If following an operation needs a recording, flag the capture required before promising a demo. Record the agreed look, voice, pace and lesson exceptions before the full render.
+- When design or subtitle preferences are open, compare two or three layouts of the same slide and offer always-visible captions, viewer-toggleable subtitles, key terms only, none, or a custom combination. In the finished video, verify the chosen mode, text size and position with controls shown. A sidecar SRT requires a compatible player; test both on and off for switchable subtitles.
 - Agree episode count, each episode's learning/funnel role, title/order, target
   duration, sources and the definition of upload-ready for the whole package.
   Distinguish a news hook, demand-test pilot and full course; one rendered pilot
   does not complete a series. Label an introductory hook separately when needed.
 - Map the system, its value and how the topics connect in the first lesson.
-  Open each teaching episode with its topic and one takeaway. Highlight the
+  Open each teaching episode with its place on the map and the action the learner will practise. Close by checking that action. Highlight the
   relevant relationship and reuse its labels in the example. A callback may
   supply context if all necessary facts are on hand. For quizzes give the task
   and rules without revealing the answer.

@@ -78,7 +78,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [receipt-expense-workflow](receipt-expense-workflow/) | Company expense receipt workflow. OCR, rename, sort, summarize, and prepare receipt images/PDFs/videos for D365 expense mapping and attachment |
 | [receipt-tax-ocr](receipt-tax-ocr/) | Organize receipt images and subscription invoice/receipt PDFs for Japanese sole-proprietor or side-business bookkeeping: extract evidence, rename files, and update monthly memos... |
 | [record-work-notes](record-work-notes/) | Use when: 作業メモ、事象別ログ、調査・相談・確認・実装・トラブル対応の経緯を残す。会話と作業結果を既存記録へ整理し、継続案件・時系列・出典・残事項を追える形で保存する |
-| [refactor-context](refactor-context/) | 指定した instruction / agent / skill の重複・矛盾・冗長性と配置を整理する。単一ファイルや workspace / user 横断のコンテキスト最適化に使い、新規 workflow の設計・構築は扱わない |
+| [refactor-context](refactor-context/) | 指定した instruction / agent / skill の重複・矛盾・冗長性と配置を整理し、統合・分割・参照化の要否を判断する。単一ファイルや workspace / user 横断のコンテキスト最適化に使い、新規 workflow の設計・構築は扱わない |
 | [refine-product-100](refine-product-100/) | プロダクトを反復改善するときに使う。前回の結果から改善軸を選び、修正・検証・記録する。初見で説明なしに使えるか、対価を払う理由があるかの検証にも対応。plan / review / dry-run は変更しない。配布は明示依頼か事前承認のある Issue 解消時に限り、品質確認後に公開状態の検証と該当 Issue のクローズまで進める。 |
 | [reply-test-to-requester](reply-test-to-requester/) | Use when the user asks to turn a finished or paused PoC / validation into a report for the requester: 依頼主向けレポート, 検証結果のご報告, 依頼元への返信, コピペできる報告文, summary-for-requester, 試したこと・結果・サマ... |
 | [retro-private-skills](retro-private-skills/) | Reflect reusable learnings into a private Agent Skills repository, align affected skills' frontmatter with their workflows, keep the generated skills index README current, and c... |

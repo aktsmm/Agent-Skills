@@ -1,7 +1,7 @@
 ---
 name: video-explainer
 description: "Create a narrated explainer video (MP4, 24 fps default, 15 fps draft preview) with captions, BGM and SRT from docs, articles, research or demo recordings, in 2D diagram, 3D motion (Three.js), or Hybrid mode. Use to turn a deck/article into a video, build 2D/3D motion graphics, add narration to a recording, translate a video or revise a scene. Not for static slide decks, still images, podcasts, live-action editing, or video transcripts. 日本語: 「解説動画を作って」「動画化して」「3Dアニメーションで動画に」「デモ録画にナレーションを付けて」「動画のシーンを直して」。"
-argument-hint: "題材・元ネタ(資料/URL/メモ/デモ録画)、見せ方(2D/3D/ハイブリッド・Dark Neon/Clean Studio)、視聴者、長さ目安、言語、使えるTTS音声、希望の話速、出力先"
+argument-hint: "題材・資料・デモ録画、視聴者、任意で画面の基調・実演や図解・字幕の出し方・尺・言語・使えるTTS音声・話速・出力先"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -75,7 +75,7 @@ request
 | B. With a production brief | monthly refreshes, strict design rules, reproducible builds | storyboard -> **production brief (Markdown)** -> HTML |
 | C. From demo recordings or real screenshots | product demos with real screens | analyze clips/screens -> storyboard -> HTML embedding the clips or screenshots (callouts, highlight frames, zoom) |
 
-Default to A. "Monthly/brief" -> B. Recording files or real-product screenshots supplied -> C.
+Use A for source-led explanations, B for recurring briefs and C for real-screen evidence. When showing an operation matters, propose a specific capture even if no recording was supplied.
 
 ## Decisions to collect (Step 1)
 
@@ -88,7 +88,7 @@ Default to A. "Monthly/brief" -> B. Recording files or real-product screenshots 
 7. **Checkpoints**: where to pause for approval (default: storyboard only, then build through to MP4).
 8. **Brand assets**: logos, icons, colors (optional; else resolve via `references/icons.md`).
 
-Skip items already answered in the request/attachments. Ask remaining items **once as multiple choice** (`references/hearing-plan.md`), including **opening** (3-4 tailored options, recommended first, plus title card / agenda; never default every video to a question opening); ask genuine forks first rather than choosing silently.
+Reuse approved series settings. In the [brief](references/hearing-plan.md), compare concrete treatments of the same passage, recommend one with reasons, and invite alternatives, combinations or delegation. Include opening options (3–4 tailored examples plus title card / agenda) when undecided.
 
 ## Procedure
 
@@ -106,7 +106,7 @@ python3 "$S/scripts/check_env.py" --lang en      # fix every MISS before continu
 Details, questions and the plan template: [references/hearing-plan.md](references/hearing-plan.md).
 
 1. **Read** request/attachments first; skim source size and structure. If a file is unreadable (encrypted/blocked), report it and ask for a readable copy.
-2. **Brief**: ask open items (max 4) in **one** multiple-choice round via `ask_user` (or one numbered message), recommended default first. Ask about checkpoints and any undecided opening style.
+2. **Brief**: ask up to four unresolved choices in one round via a question tool or numbered message. Cover the visual evidence, opening and checkpoints that affect this video. Record choices and explicit delegation before producing the full cut.
 3. **Plan**: write `$W/{slug}_plan.md` (goal, spec, outline, checkpoints, defaults, deliverables) and summarize in chat (deliverable = MP4 with audio; state pause points).
 4. **Get approval** before storyboard. A topic or "go ahead" does not waive brief/plan; only explicit "no questions / just do it / decide for me" does (still show a short plan, ask if no source/theme, and note the skipped brief in the report).
 
@@ -187,7 +187,7 @@ Optional flags: `--bgm auto|pad|pop|tech|none|file.mp3`, `--sfx auto|off` (defau
 
 - Probe the result (H.264 1920x1080 at `VIDEO.fps` [24 fps default], AAC 48 kHz stereo, duration equals HTML total): `mix.py` prints it. **Prove audio is audible, not just present**: `ffmpeg -i out.mp4 -af volumedetect -vn -f null -` (~-20 dB mean) and `-af ebur128` (~-16 LUFS).
 - Extract frames from the **final** MP4 at scene/short-hold boundaries and interiors (fixed cue offsets can sample the next scene). Inspect captions/highlights/logos and early/late sync. For questions check the last neutral frame, reveal and explanation separately. Avoid early hints and clear distractor highlights when returning to the answer. Then report sampled vs unreviewed coverage, and list named products whose icon fell back.
-- At the target viewing size, show player controls and captions together. Check that both the captions and the evidence remain readable.
+- Verify the chosen caption mode in playback: always visible, toggleable on/off, key terms only or none. With text enabled, check legibility beside the evidence and player controls. A generated SRT alone establishes only that a file exists.
 - Report narration lines checked by `review_narration.py` vs listened to by a person (ASR alone never proves pronunciation).
 - Copy deliverables to `./output/` (or user folder): MP4, SRT, editable HTML (plus `$W/vendor/` with `three.global.js` and `THREE-LICENSE.txt` for 3D/Hybrid so the HTML stays runnable), contact sheet, storyboard, plan (and brief for pattern B). Archive outdated dated versions after listing them (never delete originals/work folders); clean up only your own temp files.
 - Report **absolute paths**, verified vs assumed items, sources, items to double-check, and note explicitly that the MP4 has audio while the HTML preview is silent.

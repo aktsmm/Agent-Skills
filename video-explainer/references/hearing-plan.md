@@ -9,7 +9,7 @@ Fill in everything the request, attachments and conversation already answer. Do 
 | Item | Where to look |
 |---|---|
 | Source | attached/linked files, pasted text, "about X" topic |
-| Pattern | recording attached -> C; "monthly", "brief" -> B; otherwise A |
+| Pattern | Use C for a supplied or feasible new recording/screenshot, B for a recurring brief, A for a source-led explanation. A lesson can combine evidence scene by scene. |
 | Audience / goal | "for executives", "for customers", "internal training", "for social" |
 | Length | "about 3 minutes", "short", "one minute" |
 | Voice / language | "male voice", "no narration", "in English", "Japanese version" |
@@ -20,6 +20,12 @@ Skim the source for size and structure (used to propose length and episode count
 ## 2. The brief (one round, multiple choice)
 
 Use the agent's question tool (multiple choice with a recommended default first). Ask the open items by importance, **max 4 questions in one round**. If there is no question tool, send one short numbered message with defaults and accept "defaults are fine".
+
+When the course look or use of real screens is open, offer two or three treatments of one passage. For each, say what viewers see and learn, what capture is available or needs verification, and why you recommend it. Invite a different idea, a combination or delegation. For example, use a real run for the action and its result, a cropped screenshot for a control, an enlarged official paragraph for an exact rule, or motion to explain why two results differ. Name the shots and their place in the lesson; a screenshot count alone cannot specify them. Label a simulated operation as an illustration.
+
+For a new teaching series, propose a course map, a short voiced opening and one representative cut before full production. Compare uncertain visuals with the same script, voice and pace. A still suffices for layout; use a short clip to judge motion or timing. In planning-only work, describe those samples. Record the selected treatment or explicit delegation in the plan, including course-wide choices and exceptions for this lesson. Reuse these for later episodes.
+
+Ask two distinct questions when the answers are open. **Which look fits?** Show the same content in two or three layouts, e.g. a light editorial spread, a dark workbench or a document with margin notes, plus a custom or combined direction. **How should viewers read the narration?** Offer always-visible captions, player-toggleable captions, key terms only, or none; accept combinations and free text. For visible text, compare size, line breaks and position on the target screen with player controls shown. Identify the caption file/player needed for switchable text and verify playback before claiming it works.
 
 | Order | Question | Options (first = recommended default) |
 |---|---|---|
@@ -34,12 +40,12 @@ Use the agent's question tool (multiple choice with a recommended default first)
 | * | **Where should I pause for your approval?** (after the plan) | Storyboard only, then build to MP4 (recommended); storyboard and motion preview; no pauses; motion preview only |
 | ** | **How should the video open?** (tailored suggestions + title card / agenda; see below) | 3-4 openings written for this topic, recommended first; title card / agenda: title card only; title card + agenda; neither |
 
-- Ask about checkpoints (*) and opening style (**). Skip (**) only if the request, approved series brief, supplied storyboard or reference video fixes the opening. Choose the other two from 1-7 by importance.
+- Group related choices into up to four short prompts. Include open decisions about the opening and checkpoints alongside the course or scene choices they affect. Reuse the opening fixed by the request, series brief, storyboard or reference.
 - **Forks come first.** If the request can reasonably go two ways (self-contained video vs a series with "next" teasers, real recordings vs illustrated screens, how much of a real environment to mask, which of two claims to lead with), ask it in this round instead of picking one and fixing it later; put forks ahead of the generic items 1-7. Recommended default for the first: each video stands alone (see `storyboard.md`).
 - **Caveat placement** (a fork for videos built from observations): none in the video, with counts and conditions kept in the storyboard notes and the report (recommended); once in the closing line; or per claim.
 - **Several videos in one set** (series, deck inserts): before building, list each video with its placement (linked from the deck / shared afterwards), length, overlap and which version it supersedes; compare the total with the time available, merge overlapping ones and ask the owner once.
 - Items 5-7 can be defaulted from context; list them in the plan under "defaults used" (default: public-safe, language of the request, nothing special).
-- Ask once. After the answers, do not ask more; go to the plan.
+- After the first round, draft the plan from answered or explicitly delegated choices. Mark any material choice still open for the plan review; settle it before producing the affected segment.
 - If there is no source at all, also ask what the topic/material is. Without an answer, stop; do not guess.
 
 ### Opening style (suggest, never default to a question)
@@ -54,7 +60,7 @@ Do not open every video with a question to the viewer, and do not offer a fixed 
 - Result first: the finished result or demo, then how
 - Others that fit (a striking number, a before/after, a quote from the source)
 
-For course lessons, suggest the topic and a brief takeaway before the example. For assessments, preview only the task and rules. Other options include a title and summary for reports or overviews, a fact for news, a result for recordings and a question or scenario for beginner concepts. Never recommend question openings if the user has rejected them.
+Start a course with the subject, audience, promise and learning path. Open later teaching lessons with their place on that path and the action viewers will practise. For code, locate the operation in the input-to-output flow. Close by revisiting the promised action. For assessments, preview only the task and rules. Reports can open with a summary, news with a fact and recordings with a result. Respect a preference against question openings.
 
 Ask the **opening structure** in the same round, as a second part of this question: a title card (cover) at the start, an agenda (table of contents) scene after it, both, or neither. Recommend by length and type: short or single-topic videos -> neither or title card only; multi-section reports -> title card + agenda. Record the choices under "defaults used" and apply them to scene 1 of the outline and storyboard.
 
@@ -94,6 +100,7 @@ Write `{slug}_plan.md` from the template, summarize it in chat, and ask whether 
 | Tone | e.g. calm and professional; color meaning: green = company, orange = decline |
 | Language and voice | e.g. Japanese, `ja-JP-NanamiNeural` (`edge`), or `ja-JP-Masaru:DragonHDLatestNeural` (`azure`) |
 | Speaking pace | Record the approved raw-voice multiplier and a separate playback rate of 1.0x for the finished audio. Keep whole lines. |
+| Design and captions | Chosen layout or reference, caption mode and appearance, representative shot, and the evidence that must stay visible |
 | BGM | synthesized `pop` BGM, ducked under the voice (no rights issues) |
 | Quality | Full HD 1920x1080, 24 fps default (15 fps `--draft` for quick motion preview; 30 fps optional) |
 | Logos / icons | user set > web (license recorded) > line icons |
