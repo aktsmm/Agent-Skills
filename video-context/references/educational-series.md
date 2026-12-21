@@ -13,11 +13,26 @@ extend all affected stages and regression coverage before relying on new metadat
   duration, sources and the definition of upload-ready for the whole package.
   Distinguish a news hook, demand-test pilot and full course; one rendered pilot
   does not complete a series. Label an introductory hook separately when needed.
-- Map the system, its value and how the topics connect in the first lesson.
-  Open each teaching episode with its place on the map and the action the learner will practise. Close on the demonstrated result; place practice and feedback where agreed. Highlight the
-  relevant relationship and reuse its labels in the example. A callback may
-  supply context if all necessary facts are on hand. For quizzes give the task
-  and rules without revealing the answer.
+- Open the first lesson with the course map before any demo or story. Show the
+  system, its value and how the topics connect.
+  Orient viewers early in each lesson with the relevant part of the map and a
+  short takeaway. Pick the sequence by what viewers can already interpret.
+  In later lessons, a brief demo can lead. Give a viewing cue, show the result,
+  then immediately point to the relevant part of the map and preview the explanation.
+  If a term blocks understanding, give its role and a small example first.
+  Consider a contrast for principles or one changing row for a calculation.
+  When a different approach could prevent confusion, propose a sample slide
+  and explain what it clarifies. Respect the agreed format and reuse map labels.
+  Test a story by removing the setting. Keep only context needed to see a cause,
+  constraint, responsibility or consequence. Return from the example to the
+  general rule. Supply any needed premise locally. Close on the
+  demonstrated result and place practice and feedback where agreed.
+- In each standalone lesson, show and say the verified full name and abbreviation
+  together once per technical term, alongside a short explanation of its role.
+  Introduce each when needed, before the first task that depends on it. On a
+  preview map, use plain roles for terms taught later. Explain names without
+  invented expansions. For quizzes preview the task and rules only. Defer any
+  revealing name, expansion or emphasis until the explanation.
 - Set length for learning value, not ad inventory alone. Add material only for a
   new testable distinction, scenario or boundary that can change the learner's
   answer; give slides distinct functions rather than padding repeated narration.

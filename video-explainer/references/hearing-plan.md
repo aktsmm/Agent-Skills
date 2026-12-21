@@ -50,17 +50,19 @@ Ask two distinct questions when the answers are open. **Which look fits?** Show 
 
 ### Opening style (suggest, never default to a question)
 
-Do not open every video with a question to the viewer, and do not offer a fixed menu. Read the source and propose 3-4 openings that fit **this** topic, one recommended first, each with a one-line sample of the actual opening written for it. Invent options when they suit the material; the list below is only inspiration:
+Keep a course's first map fixed when comparing options for that opening. Do not open every video with a question to the viewer, and do not offer a fixed menu. Read the source and propose 3-4 openings that fit **this** topic, one recommended first, each with a one-line sample of the actual opening written for it. Invent options when they suit the material; the list below is only inspiration:
 
 - Question: the viewer's situation or doubt
 - Title + summary: the video title and what it will cover ("This video explains A, B and C")
 - Conclusion first: the answer or takeaway, then why
 - News / fact first: the headline, date or key number
-- Scenario: a short story of who is in what situation
+- Scenario: a short case where a constraint, perspective or consequence helps explain the choice
 - Result first: the finished result or demo, then how
 - Others that fit (a striking number, a before/after, a quote from the source)
 
-Start a course with the subject, audience, promise and learning path. Open later teaching lessons with their place on that path and the action viewers will practise. For code, locate the operation in the input-to-output flow. Close on the demonstrated result. If assessment is a separate section quiz, identify the evidence scene for review and leave the scored question and reveal in the quiz. If both are requested, distinguish any in-video practice from the separate graded item. For an in-video assessment, preview only its task and rules. Reports can open with a summary, news with a fact and recordings with a result. Respect a preference against question openings.
+Compare ways to teach the same point, including the route from opening to explanation. If a stronger option emerges, show the first frame or line, what it clarifies and what it costs. For instance, show a delay and replay a timeline if viewers can spot the wait. If they cannot yet read the timeline, label the start and finish on one request first. Mix approaches by section. Preserve agreed constraints and review points.
+
+Open the first lesson with the course map before a demo or story. Show the subject, audience, promise and learning path. For a later demo-led lesson, name one thing to watch, show the result, then immediately zoom into its place on the map and preview how the lesson will explain it. Show the action viewers will practise. For code, locate the operation in the input-to-output flow. Close on the demonstrated result. If assessment is a separate section quiz, identify the evidence scene for review and leave the scored question and reveal in the quiz. If both are requested, distinguish any in-video practice from the separate graded item. For an in-video assessment, preview only its task and rules. Reports can open with a summary, news with a fact and recordings with a result. Respect a preference against question openings.
 
 Ask the **opening structure** in the same round, as a second part of this question: a title card (cover) at the start, an agenda (table of contents) scene after it, both, or neither. Recommend by length and type: short or single-topic videos -> neither or title card only; multi-section reports -> title card + agenda. Record the choices under "defaults used" and apply them to scene 1 of the outline and storyboard.
 

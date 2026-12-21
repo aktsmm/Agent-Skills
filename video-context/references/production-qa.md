@@ -41,7 +41,7 @@ gates, state transitions or provenance checks automatically.
 
 ## Validate the Media, Not Just Metadata
 
-- Listen for the customary name at first use and reuse. Compare final speech, captions and diagram with any prior cut. A label alone cannot pass for a spoken term. Check accepted variants, homonyms and shifts in later scenes or lessons in context. Record cue times and mark unheard audio unverified. Counts only locate candidates.
+- Check the earliest heading or diagram against the first spoken explanation and the first decision. Listen for both the full name and short form at introduction and the customary name on reuse. Compare final speech, captions and diagram with any prior cut. A label alone cannot pass for a spoken term. Check accepted variants, homonyms and shifts in later scenes or lessons in context. Record cue times and mark unheard audio unverified. Counts only locate candidates.
 
 - Check actual decodable duration, audible loudness and unexpected silence; a
   present audio stream may contain a silent fallback. Keep analysis logs:

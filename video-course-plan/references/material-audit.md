@@ -10,16 +10,23 @@ For a series, propose a representative segment, then one or two complete
 lessons if pacing or fatigue remains uncertain. State what feedback would
 change the template before scaling, and respect any existing review boundary.
 Label a sample's coverage, intended full lesson and untested decisions.
-For an overview, lead with the problem, what the system adds over an
-alternative, then map each general concept to its name, role and neighbours.
-Reserve a running story for decisions that depend on earlier steps.
+Check that the first lesson opens with the course map, including the problem,
+the system's value and how the parts connect. In later lessons a brief result
+may lead if viewers know what to watch. Check that the explanation immediately
+locates the result on the map and sets out the steps to understand it.
+Compare the story with a short example of the same concept. What would a
+learner misunderstand without the setting? Keep only details that resolve that
+misunderstanding. Check that learners can explain the rule in a different case
+without recalling the original characters or plot.
 Test a middle lesson in isolation. Keep callbacks if newcomers can identify
 the concept, recover the prerequisites and make the decision from this lesson.
 Check adjacent promises and links after a swap.
-Locate first mentions in captions. Check speech and diagrams before the first
-decision. When recutting, flag spoken names lost even if labels survive. Keep a clear lesson, repair missing orientation in the
-opening, or reorder steps if the example needs a concept taught too late. Mark
-judgments provisional when evidence is missing.
+For each key term, compare its first visible use (including headings and diagrams),
+spoken introduction, explanation of its role and first required decision.
+Locate candidates in captions, then verify the actual sequence. Flag unexplained
+labels or a spoken name lost in a recut. Pause before the example and ask what
+changes and why. Keep clear lessons, repair orientation or move the explanation
+earlier as needed. Mark missing evidence provisional.
 
 ## Count units, not exports
 

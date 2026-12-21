@@ -26,7 +26,12 @@ Group lessons under section headings. Use separate identifiers for viewing order
 | Lesson ID and title | Viewer question and prerequisite | Input → action → visible result | Source and reuse decision | Practice with one changed condition | Estimated minutes |
 |---|---|---|---|---|---|
 
-Keep case details that affect the decision or explain its outcome. Choose the name practitioners use in the audience’s language, including established loanwords. Omit unfamiliar literal translations even as glosses. At first use, pair any analogy with the real artifact. Plan the spoken name, plain meaning, mechanism, later use and a changed-condition question with expected answer and misconception. Mentions alone cannot prove recall. Plan comparisons by shared task. In each worked example, show how each product achieves the goal, which file or control applies and when. Label product-specific exceptions, confirmed gaps and unknowns separately. Allocate time by teaching need. For layered settings, show actual paths or selectors side by side with scope labels and ask what carries over to a new project.
+Choose the teaching sequence per concept, even within a series. What should viewers be able to explain or do, and what might they miss? Compare plausible treatments of the same passage. If another approach would help, propose it with an opening line or first frame, the specific benefit and a tradeoff. Respect fixed choices and delegated decisions.
+
+A visible difference can lead with a short demo, then a replay that explains the cause. If reading the demo requires unfamiliar terms, teach their roles on a small example first. For a mechanism, trace one change through a diagram. Keep a case when the setting makes a consequence or competing goals tangible. These patterns can be combined or replaced. Give the overview early, then check whether viewers can apply the idea to a new case.
+
+For each technical abbreviation in a standalone lesson, plan the verified full name, short form and role together at first use, in speech and on screen. Budget time to show why it matters before asking learners to use it. On a crowded overview, label the function first and introduce the name when that part comes into focus. Defer answer clues until the reveal.
+Choose the name practitioners use in the audience’s language, including established loanwords. Omit unfamiliar literal translations even as glosses. At first use, pair any analogy with the real artifact. Plan the spoken name, plain meaning, mechanism, later use and a changed-condition question with expected answer and misconception. Mentions alone cannot prove recall. Plan comparisons by shared task. In each worked example, show how each product achieves the goal, which file or control applies and when. Label product-specific exceptions, confirmed gaps and unknowns separately. Allocate time by teaching need. For layered settings, show actual paths or selectors side by side with scope labels and ask what carries over to a new project.
 
 Label hard limits and estimates separately. Keep the original budget beside pilot timings. Before scaling, compare the next lesson's timed narration, demonstration and independent task with the pilot. Split or trim overload. Report core and full playlist totals separately, including compilations only in the latter. Count each graded question once, excluding unscored trials and repeats from coverage weights. For a single video use time ranges for scenes. Where relevant include on-screen labels, pauses, pronunciation, captions and how figures stay legible on the target device.
 
@@ -50,15 +55,17 @@ when feasible, and specify why to stop. Keep fixed-choice keys unambiguous.
 
 ## Orientation and motivation
 
-For a course, use the first lesson to map the problem, why the system helps,
-how its parts connect and the learning path. If newcomers need more context,
-give the map a short introduction or a lesson of its own. In later lessons,
-locate this lesson on the map and name what the learner can do afterwards.
+Open the first lesson with a course map before any demo or story. Show the
+problem, why the system helps, how its parts connect and the learning path.
+If needed, devote the first lesson to the map. In later demo-led lessons,
+give one thing to watch, show the result, then immediately highlight its
+location on the map and preview how the lesson will explain it. In every
+lesson name what the learner will be able to do.
 For code, trace input → operation → output before zooming into the relevant
 line. Use a worked case; place the learner attempt and feedback at the agreed assessment point. For assessments preview the task and rules only.
 
-Choose a case viewers can solve by hand. Change one constraint to show
-where the tool helps and when the manual method suffices. Skip familiar setup.
+When comparing a tool with a manual method, choose a case viewers can
+solve by hand. Change one constraint to show where each helps. Skip familiar setup.
 Distinguish the platform from a hosted offering when names overlap. For
 certifications, separate exam code from credential, level, role, prerequisites
 and assessed tasks. Return to the opening case with a low-stakes decision
