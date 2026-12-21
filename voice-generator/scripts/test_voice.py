@@ -55,6 +55,15 @@ class TestVoice(unittest.TestCase):
             with self.assertRaises((ValueError, EOFError)):
                 voice.inspect(bad)
 
+    def test_single_reading_defaults_to_standard_and_preserves_raw_override(self):
+        args = ["--builtin", "kei", "--text", self.line]
+        with patch.object(voice, "qwen", return_value=tone()):
+            self.call("speak", "standard", *args)
+            self.call("speak", "raw", *args, "--tempo", 1)
+        standard = (self.home / ".voice-generator/output/standard.wav").read_bytes()
+        self.assertEqual(standard, voice.pace_wave(tone(), 1.1))
+        self.assertEqual((self.home / ".voice-generator/output/raw.wav").read_bytes(), tone())
+
     def test_unapproved(self):
         for flags in ([], ["--auditioned"], ["--confirm-own"]):
             self.assertNotEqual(self.cli("register", "test", "--own", self.wav,
@@ -182,6 +191,7 @@ class TestVoice(unittest.TestCase):
         page = Path(json.loads(preview.stdout)["html"]).read_text(encoding="utf8")
         self.assertLess(page.index("05　MIO"), page.index("06　REN"))
         self.assertEqual(page.count("data:audio/wav"), 2)
+        self.assertIn("const baseRate=Number('1.1')", page)
         self.assertFalse((voice.ROOT / "profiles").exists())
 
     def test_bundled_never_reads_private_namesake(self):

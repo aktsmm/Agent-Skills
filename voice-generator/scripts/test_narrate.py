@@ -37,7 +37,7 @@ class NarrationTests(unittest.TestCase):
         self.assertEqual(list(n.split_text("始めますか！？\nはい。")), ["始めますか！？", "はい。"])
 
     def test_mix_and_subtitles(self):
-        result = self.run_job("first", "--pause-ms", "333")
+        result = self.run_job("first", "--pause-ms", "333", "--tempo", "1")
         self.assertEqual(result["seconds"], 6.333)
         self.assertFalse(result["asr"])
         folder = self.jobs / "first"
@@ -54,7 +54,7 @@ class NarrationTests(unittest.TestCase):
 
     def test_long_output_exceeds_single_clip_limit(self):
         self.rows = [self.rows[0]] * 120
-        self.assertEqual(self.run_job("long", "--pause-ms", "0")["seconds"], 360)
+        self.assertEqual(self.run_job("long", "--pause-ms", "0", "--tempo", "1")["seconds"], 360)
         self.assertGreater((self.jobs / "long" / "audio.wav").stat().st_size, voice.LIMIT)
         self.assertEqual(n.timestamp(24000*3600-1), "01:00:00,000")
 
@@ -111,6 +111,18 @@ class NarrationTests(unittest.TestCase):
         self.assertEqual(result["reused"], 2)
         self.assertEqual(result["seconds"], 3.2)
         self.assertEqual((self.jobs / "fast" / "0001.wav").read_bytes(), tone())
+
+    def test_default_tempo_applies_to_unpaced_lines_only(self):
+        preset = {"speaker": 2, "speed": 1.0, "pitch": 0, "intonation": 1, "identity": ["one", "a"]}
+        self.rows[0]["voice"] = "profile:calm"
+        with patch.object(voice, "profile", return_value=("digest", preset)):
+            self.run_job("standard")
+            self.run_job("override", "--tempo", "1.25")
+        def factors(label):
+            job = json.loads((self.jobs / label / "manifest.json").read_bytes())
+            return job["tempo"], [c["tempo"] for c in job["cues"]]
+        self.assertEqual(factors("standard"), (1.1, [1, 1.1]))
+        self.assertEqual(factors("override"), (1.25, [1.25, 1.25]))
 
     def test_retry_once_only_if_generated_and_improved(self):
         cues = [dict(id=i, engine="qwen", text="青い空", reading="青い空", action="generated")

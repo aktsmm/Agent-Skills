@@ -7,7 +7,7 @@ After cutting or reordering lines, rebind each reveal, highlight and sound to th
 | Request | Do |
 |---|---|
 | Change a narration line / caption wording | edit the HTML -> `prepare` -> `synth` (only changed lines are synthesized) -> `fit` -> `check` -> `mp4` -> `mix` |
-| Narration sounds too fast / too slow | `narration.py pace --work "$W/narr" --pace normal` or `--pace slow` (fast = 1.0x, normal = 0.88x, slow = 0.80x, or `--factor`) -> `fit` -> `check` -> `mp4` -> `mix`. No TTS call; the video gets longer when slower |
+| Narration sounds too fast / too slow | Refit from raw speech with `narration.py pace --work "$W/narr" --pace standard` or a chosen raw `--factor`, then `fit` -> `check` -> `mp4` -> `mix`. Already-paced imported audio uses `--factor 1`. |
 | Faster / tighter pacing (scene rhythm) | If wording or order changes, update storyboard and HTML -> `prepare` -> `synth`. For timing alone reuse audio. Then `fit --gap 0.3 --tail 0.6` (preserve thinking time) -> `check` -> `mp4` -> `mix` |
 | Change an animation only | edit that scene's `draw` / `draw3d` -> `check` -> optional `mp4 --draft` (15 fps quick check) -> `mp4` (24 fps) -> reuse audio as below |
 | Swap an icon / logo | `icons.py embed` -> fix the id in `draw` -> `check` -> `mp4` -> reuse audio as below |

@@ -20,7 +20,7 @@ Deliver a decision-ready teaching plan in the user's language. Stop at the plan,
 - **Single lesson** — Use a short sequence of scenes and one transfer task. Skip series totals and domain quotas. For a review-only request stop at prioritized findings, remedies and verification.
 - **Series** — Choose a short demand test, a full course or a supplement according to the goal. If the audience or demand is uncertain, explain what the pilot can test. Keep discovery metrics separate from evidence of learning.
 
-Use the designated source and agreed project settings. Ask about unresolved audience, source, scope or permission. For a narrated pilot, ask about any undecided speaker roles, tone, speech pace and thinking pauses before fixing the storyboard. Keep options open pending an audition. State reversible assumptions and continue independent work. Mark evidence gaps and how to resolve them.
+Use the designated source and agreed project settings. Ask about unresolved audience, source, scope or permission. For new Japanese narration, plan normal playback at 1.1× raw speech unless a pace is specified. Ask about speaker roles, tone, pace preferences and thinking pauses before fixing the storyboard. Audition changes, state reversible assumptions and continue independent work. Mark evidence gaps and how to resolve them.
 
 ## Build the plan
 

@@ -24,7 +24,7 @@ python scripts/voice.py compare all-six --text line.txt --builtins
 python scripts/voice.py compare pair-new --text line.txt --builtins ren 05 --batch-size 1
 ```
 
-- `preview` はPython標準ライブラリで同梱サンプルを埋め込む。個人用の録音は埋め込まない。`compare` は新しい台本を読み上げた結果のみを埋め込む。どちらも返されたHTMLをブラウザで開き、連続再生や速度変更ができる。速度は再生時だけ変わり、合成ファイルは変化しない。
+- `preview` はPython標準ライブラリで同梱原音を埋め込み、画面の「1.0倍」で原音の1.1倍を再生する。`speak` と `compare` は新しく読む発話にローカルFFmpegでこの標準を適用し、保存済みのVOICEVOX話速や明示指定を優先する。生成音声は等速で聴く。別工程で調速する場合は `--tempo 1` で原速の区間を渡す。
 - `--builtin` と `--builtins` は個人用の `--profile` や `--cast` とは独立している。個人用の登録、モデル学習、参照文の入力は不要。指定した話者を見つけられない場合は別の声で代用しない。破損検出時は配布元からスキル一式を復元する。
 - 新しい文には下記のBaseモデルと依存環境が必要。GPUなら `--device cuda:0` を指定する。メモリ不足時は `--batch-size 1` で1人ずつ比較できる。新しい台本の読みや語尾は再試聴する。
 - 収録元は [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) で生成したオリジナル音声。KEIだけはその合成音声を参照して [Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base) で再生成した。モデル本体は同梱しない。

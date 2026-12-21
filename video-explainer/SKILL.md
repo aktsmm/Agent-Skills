@@ -83,7 +83,7 @@ Default to A. "Monthly/brief" -> B. Recording files or real-product screenshots 
 2. **Audience and goal**: who watches, what they should understand/do afterwards.
 3. **Length / count**: default one video of 1.5-3 minutes; split longer topics.
 4. **Visual mode, look, FX & tone**: **2D diagram** (default, fastest), **Hybrid** (3D key scenes + 2D detail), or **3D motion** (Three.js throughout). For 3D/Hybrid pick look (**Dark Neon** or **Clean Studio**) and FX tier (**`standard`** fast default, or **`rich`** bloom/Fresnel/dust; `--draft` auto-skips heavy FX). Tone defaults to calm, professional and positive (`references/storyboard.md`).
-5. **Language, voice, pace, BGM**: default = request language; pick from available TTS backends (`edge` free default, `openai`, `azure` incl. DragonHD, `voicevox` local; `references/tts-backends.md`); use the project's approved pace when available, otherwise `normal` (0.88x), `slow` (0.80x) or `fast` (1.0x); BGM `pop` (`pad`, `tech`, or file).
+5. **Language, voice, pace, BGM**: use the requested language and an available [TTS backend](references/tts-backends.md). Reuse approved settings. For new Japanese narration, standard 1.0x playback uses raw speech ×1.1; other languages default to raw ×0.88. BGM defaults to `pop` (`pad`, `tech`, or file).
 6. **Visibility**: default = customer/public-safe (no confidential data, private personal data, or unverified claims about people).
 7. **Checkpoints**: where to pause for approval (default: storyboard only, then build through to MP4).
 8. **Brand assets**: logos, icons, colors (optional; else resolve via `references/icons.md`).
@@ -152,14 +152,14 @@ Full detail: [references/narration-bgm.md](references/narration-bgm.md), backend
 ```bash
 BACKEND="edge"   # edge (default), openai, azure, voicevox, or command; add --pace slow or --pace fast if needed
 python "$S/scripts/narration.py" prepare --html "$W/{slug}.html" --work "$W/narr"
-python "$S/scripts/narration.py" synth   --work "$W/narr" --backend "$BACKEND" --pace normal
+python "$S/scripts/narration.py" synth   --work "$W/narr" --backend "$BACKEND"
 python "$S/scripts/narration.py" fit     --html "$W/{slug}.html" --work "$W/narr"
 node "$S/scripts/render.mjs" check "$W/{slug}.html"
 ```
 Pass `--readings "$W/readings_extra.tsv"` and `--voice NAME` to `prepare` when customizing readings or voice.
 
 1. Check `prepare` notes ("changed by readings", "Latin words / acronyms"); fix mispronounced names in `readings_extra.tsv` and re-run `synth` (cached per line).
-2. Confirm sensitive text may go to online TTS (`edge`/`openai`/`azure`); use `voicevox`/local `command` or ask for confidential material.
+2. Confirm sensitive text may go to online TTS (`edge`/`openai`/`azure`); use `voicevox`/local `command` or ask for confidential material. If the command returns a finished, paced WAV, pass `--factor 1` to `synth`; for raw speech, use the project pace.
 3. Inspect `synth` seconds/pace flags. To adjust speed without re-calling TTS: `narration.py pace --work "$W/narr" --pace slow`, then `fit`, render and mix.
 4. `fit` writes real durations into HTML (`--keep` never shortens; `--gap/--tail` tunes pacing; `hold: seconds` keeps tail time on a scene).
 5. External audio: `prepare` -> synthesize `batchNN_turns.json` -> `split --audio batch01=file.mp3` (add `--factor 1` for audio already at the chosen pace) -> `fit`.

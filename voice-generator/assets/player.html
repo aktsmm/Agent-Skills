@@ -17,7 +17,7 @@ button{background:#15594d;color:white;cursor:pointer}select{background:white;col
 <h1>声を聴き比べる</h1>
 <nav><button type="button">▶ 順番に聴く</button>
 <label>再生速度　<select>
-<option value="0.9">0.90倍</option><option value="1" selected>等速</option>
+<option value="0.9">0.90倍</option><option value="1" selected>1.0倍（標準）</option>
 <option value="1.1">1.10倍</option><option value="1.2">1.20倍</option>
 <option value="1.25">1.25倍</option><option value="1.3">1.30倍</option>
 <option value="1.35">1.35倍</option><option value="1.4">1.40倍</option>
@@ -42,12 +42,13 @@ function play(i){
     document.querySelector('[role=status]').textContent='再生できませんでした。個別の再生ボタンをお試しください。';
   });
 }
-speed.onchange=()=>clips.forEach(a=>a.playbackRate=Number(speed.value));
+const baseRate=Number('<!--base-rate-->');
+speed.onchange=()=>clips.forEach(a=>a.playbackRate=baseRate*Number(speed.value));
 clips.forEach((a,i)=>{
   a.onplay=()=>{
     if(next!==i)stop();
     clips.forEach(other=>{if(other!==a)other.pause()});
-    a.playbackRate=Number(speed.value);
+    a.playbackRate=baseRate*Number(speed.value);
     a.parentElement.classList.add('active');
   };
   a.onpause=()=>{

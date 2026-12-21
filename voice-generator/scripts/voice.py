@@ -11,6 +11,8 @@ import math
 import os
 from pathlib import Path
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 from urllib.parse import urlencode
@@ -21,6 +23,7 @@ ASSETS = Path(__file__).resolve().parents[1] / "assets"
 ROOT = Path.home() / ".voice-generator"
 MODELS = {"design": "1.7B-VoiceDesign", "base": "0.6B-Base"}
 LIMIT = 16 * 1024 * 1024
+STANDARD_TEMPO = 1.1  # Raw speech multiplier heard at normal playback.
 
 
 class InputError(ValueError):
@@ -162,6 +165,34 @@ def encode_wave(samples, rate):
     return buf.getvalue()
 
 
+def adjust_pcm(raw, tempo, rate=24000):
+    if tempo == 1:
+        return raw
+    require(0.5 <= tempo <= 2 and shutil.which("ffmpeg"), "Use tempo 0.5–2.0 with local FFmpeg")
+    result = subprocess.run(
+        ["ffmpeg", "-nostdin", "-v", "error", "-f", "s16le", "-ar", str(rate), "-ac", "1",
+         "-i", "pipe:0", "-af", f"atempo={tempo}", "-f", "s16le", "pipe:1"],
+        input=raw, capture_output=True, timeout=120, check=True)
+    require(result.stdout and len(result.stdout) % 2 == 0, "Invalid tempo output")
+    return result.stdout
+
+
+def pace_wave(data, tempo):
+    if tempo is None:
+        tempo = STANDARD_TEMPO
+    if tempo == 1:
+        return data
+    with wave.open(io.BytesIO(data), "rb") as src:
+        require(src.getnchannels() == 1 and src.getsampwidth() == 2, "Expected mono PCM16 WAV")
+        rate = src.getframerate()
+        pcm = adjust_pcm(src.readframes(src.getnframes()), tempo, rate)
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as out:
+        out.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+        out.writeframes(pcm)
+    return buf.getvalue()
+
+
 def profile(label, expected=None):
     path = local("profiles", label, ".json")
     require(path.stat().st_size < 2 * LIMIT, "Oversized profile")
@@ -242,7 +273,7 @@ def bundled(selectors=()):
     return selected
 
 
-def compare(label, group, text, device, selectors=None, batch_size=6):
+def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None):
     dest = local("output", label, ".html")
     require(not dest.exists(), "Choose an unused comparison name")
     if selectors is not None:
@@ -267,18 +298,19 @@ def compare(label, group, text, device, selectors=None, batch_size=6):
                 text=[text] * len(batch), language="Japanese", ref_audio=refs,
                 ref_text=[records[n]["transcript"] for n in batch])
             for n, samples in zip(batch, waves, strict=True):
-                clips[n] = encode_wave(samples, rate)
+                clips[n] = pace_wave(encode_wave(samples, rate), tempo)
     for n in entries:
         if n not in clips:
-            clips[n] = voicevox(text, **records[n])
+            clips[n] = speak_preset(text, records[n], tempo)
     return save_player(dest, entries, clips, False)
 
 
 def save_player(dest, entries, clips, preview):
+    base_rate = STANDARD_TEMPO if preview else 1
     rows = []
     for n, (key, style, _) in entries.items():
         data = clips[n]
-        duration = inspect(data)["seconds"]
+        duration = inspect(data)["seconds"] / base_rate
         audio = base64.b64encode(data).decode("ascii")
         rows.append(f'<article><header><b>{n:02}　{key.upper()}</b>'
                     f'<span>{html.escape(style)}</span><small>{duration:.1f} 秒</small></header>'
@@ -286,9 +318,19 @@ def save_player(dest, entries, clips, preview):
                     f'src="data:audio/wav;base64,{audio}"></audio></article>')
     template = (ASSETS / "player.html").read_text(encoding="utf-8-sig")
     caption = "同梱サンプル" if preview else "新しい台本で合成"
-    page = template.replace("<!--caption-->", caption).replace("<!--voices-->", "".join(rows))
+    page = (template.replace("<!--caption-->", caption).replace("<!--voices-->", "".join(rows))
+            .replace("<!--base-rate-->", str(base_rate)))
     save(dest, page.encode())
     return dict(html=str(dest), voices=len(rows))
+
+
+def speak_preset(text, record, tempo):
+    # A numeric VOICEVOX speed is an authored preset, including an explicit 1.0.
+    speed = record["speed"]
+    data = voicevox(text, **{**record, "speed": 1 if speed is None else speed})
+    if speed is not None and tempo is None:
+        return data
+    return pace_wave(data, tempo)
 
 
 def doctor():
@@ -323,6 +365,8 @@ def run():
             g.add_argument("--cast", type=name)
             g.add_argument("--builtins", nargs="*", metavar="VOICE")
             p.add_argument("--batch-size", type=int, choices=range(1, 7), default=6)
+        if task in ("speak", "compare"):
+            p.add_argument("--tempo", type=float, help="Absolute output tempo (1 = unscaled, standard = 1.1)")
         if task in ("design", "speak", "compare"):
             p.add_argument("label", type=name)
             p.add_argument("--text", type=Path, required=True)
@@ -332,7 +376,7 @@ def run():
         if task == "preset":
             p.add_argument("label", type=name)
             p.add_argument("--speaker", type=int, required=True)
-            p.add_argument("--speed", type=float, default=1)
+            p.add_argument("--speed", type=float, help="Store an explicit VOICEVOX engine speed")
             p.add_argument("--pitch", type=float, default=0)
             p.add_argument("--intonation", type=float, default=1)
         if task == "register":
@@ -354,6 +398,9 @@ def run():
         if task == "check":
             p.add_argument("wav", type=Path)
     a = parser.parse_args()
+    if getattr(a, "tempo", None) is not None:
+        require(0.5 <= a.tempo <= 2, "Output tempo must be 0.5–2.0")
+        require(getattr(a, "speed", None) is None, "Choose either output tempo or engine speed")
     if a.task == "cast":
         if not a.label:
             require(not a.members, "Give the cast a name")
@@ -364,7 +411,7 @@ def run():
     if a.task == "preview":
         return compare(a.label, None, None, None, a.builtins)
     if a.task == "compare":
-        return compare(a.label, a.cast, read_text(a.text), a.device, a.builtins, a.batch_size)
+        return compare(a.label, a.cast, read_text(a.text), a.device, a.builtins, a.batch_size, a.tempo)
     if a.task == "speak":
         require(bool(a.cast) == (a.number is not None), "Use --cast and --number together")
     if a.task == "doctor":
@@ -377,7 +424,7 @@ def run():
         return inspect(load_audio(a.wav))
     if a.task == "preset":
         path = local("profiles", a.label, ".json")
-        require(0.5 <= a.speed <= 2 and -0.15 <= a.pitch <= 0.15 and 0 <= a.intonation <= 2,
+        require((a.speed is None or 0.5 <= a.speed <= 2) and -0.15 <= a.pitch <= 0.15 and 0 <= a.intonation <= 2,
                 "Invalid voice settings")
         identity = speakers().get(str(a.speaker))
         require(identity, "Unknown talk style ID")
@@ -401,9 +448,9 @@ def run():
     if a.task == "design":
         data = qwen(text, a.device, instruction=read_text(a.brief, 500))
     elif a.builtin is not None:
-        require(a.speed is None, "Speed is a playback option for bundled voices")
+        require(a.speed is None, "Use --tempo for bundled voices")
         _, _, record = next(iter(bundled([a.builtin]).values()))
-        data = qwen(text, a.device, **record)
+        data = pace_wave(qwen(text, a.device, **record), a.tempo)
     elif a.profile or a.cast:
         require(a.speed is None, "Set speed when creating a preset")
         if a.cast:
@@ -412,10 +459,13 @@ def run():
             _, record = profile(*members[a.number])
         else:
             _, record = profile(a.profile)
-        data = qwen(text, a.device, **record) if "reference" in record else voicevox(text, **record)
+        if "reference" in record:
+            data = pace_wave(qwen(text, a.device, **record), a.tempo)
+        else:
+            data = speak_preset(text, record, a.tempo)
     else:
         require(a.speed is None or 0.5 <= a.speed <= 2, "Speed outside 0.5–2")
-        data = voicevox(text, a.speaker, 1.0 if a.speed is None else a.speed)
+        data = speak_preset(text, {"speaker": a.speaker, "speed": a.speed}, a.tempo)
     info = inspect(data)
     save(dest, data)
     return dict(wav=str(dest), **info)

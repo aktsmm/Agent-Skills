@@ -2,19 +2,19 @@
 """Narration pipeline: prepare -> synth (or split) -> [pace] -> fit.
 
   prepare : read the narration lines from the video HTML, apply pronunciation readings, write the TTS script
-      python narration.py prepare --html video.html --work narr [--lang en] [--readings extra.tsv] [--voice NAME] [--pace normal]
+      python narration.py prepare --html video.html --work narr [--lang en] [--readings extra.tsv] [--voice NAME]
   synth   : synthesize EVERY LINE separately with a TTS backend (parallel, cached) -> narr/raw (as spoken) + narr/wav (paced) + audio_lines.json
-      python narration.py synth --work narr --backend edge|openai|azure|voicevox|command [--voice NAME] [--pace fast|normal|slow] [--jobs 3]
+      python narration.py synth --work narr --backend edge|openai|azure|voicevox|command [--voice NAME] [--jobs 3]
   split   : alternative for audio produced outside this script: cut batch MP3s (one file per batch, one line per
             utterance, silence between lines) into per-line WAVs by detecting silences
-      python narration.py split --work narr --audio batch01=/path/a.mp3 [batch02=...] [--pace fast|normal|slow]
+      python narration.py split --work narr --audio batch01=/path/a.mp3 [batch02=...] --factor 1   # already paced
   pace    : change the speaking pace of the finished narration WITHOUT calling TTS again (stretches narr/raw, pitch is kept)
       python narration.py pace --work narr --pace slow        (then: fit -> render -> mix)
   fit     : write the real line durations into the HTML (FIT block) so scenes and captions match the audio
       python narration.py fit --html video.html --work narr [--gap 0.7 --tail 1.3] [--keep]
 
-Pace: fast = the voice as synthesized (1.0), normal = 0.88x (default, slightly slower), slow = 0.80x. `--factor 0.85` sets any value from 0.5 to 1.25.
-Do not combine with --rate/--speed (they would slow the voice twice); use --pace for speed everywhere.
+New Japanese narration uses standard 1.0x playback (raw voice x1.1). Other languages default to normal (raw x0.88).
+Saved projects retain their pace. Use --factor 1 for an input already spoken at the intended speed.
 
 Needs: python 3.9+, numpy, ffmpeg (or imageio-ffmpeg), node (render.mjs reads the HTML timing).
 Backends: edge needs `pip install edge-tts`; openai needs OPENAI_API_KEY; azure needs AZURE_SPEECH_KEY + AZURE_SPEECH_REGION;
@@ -32,8 +32,8 @@ CJK_LANGS = ('ja', 'zh', 'ko')
 SEC_PER_CHAR = 0.13   # CJK, the voice's own speed (before --pace)
 SEC_PER_WORD = 0.40   # Latin scripts, the voice's own speed (before --pace)
 SEC_PER_LINE = 1.0    # pause between lines
-PACE = {'fast': 1.0, 'normal': 0.88, 'slow': 0.80}   # playback-speed multiplier applied after synthesis
-DEFAULT_PACE = 'normal'
+PACE = {'fast': 1.0, 'normal': 0.88, 'slow': 0.80}   # historical presets, measured against raw speech
+JAPANESE_STANDARD = 1.1
 
 DEFAULT_VOICES = {
     'edge': {'ja': 'ja-JP-NanamiNeural', 'en': 'en-US-AriaNeural', 'zh': 'zh-CN-XiaoxiaoNeural', 'ko': 'ko-KR-SunHiNeural',
@@ -136,20 +136,28 @@ def est(s, lang, factor=1.0):
     return (nchars(s) * SEC_PER_CHAR if is_cjk(lang) else len(s.split()) * SEC_PER_WORD) / factor + SEC_PER_LINE
 
 
-def pace_factor(a, man):
-    """--factor wins, then --pace, then the value kept in manifest.json, then the default (normal)."""
-    name = None
-    if getattr(a, 'factor', None):
+def pace_factor(a, man, lang):
+    """Use an explicit raw factor or preset, then the saved project pace, then the language default."""
+    if getattr(a, 'factor', None) is not None:
         f, name = float(a.factor), 'custom'
-    elif getattr(a, 'pace', None):
-        f, name = PACE[a.pace], a.pace
-    elif man.get('pace_factor'):
+    elif not a.pace and 'pace_factor' in man:
         f, name = float(man['pace_factor']), man.get('pace', 'custom')
     else:
-        f, name = PACE[DEFAULT_PACE], DEFAULT_PACE
+        # Manifests from before pace_factor existed used the original default.
+        japanese = lang.lower()[:2] == 'ja'
+        name = a.pace or ('standard' if japanese and not man else 'normal')
+        if name == 'standard':
+            f = JAPANESE_STANDARD if japanese else PACE['normal']
+        else:
+            f = PACE[name]
     if not 0.5 <= f <= 1.25:
         sys.exit(f'Pace factor {f} is out of range (0.5-1.25).')
     return f, name
+
+
+def pace_label(name, factor):
+    label = 'standard 1.0x' if name == 'standard' else name
+    return f'{label} (raw x{factor:g})'
 
 
 def stretch_file(src, dst, factor):
@@ -195,7 +203,7 @@ def cmd_prepare(a):
     voice = a.voice or default_voice(a.backend, lang) or ''
     old_mp = os.path.join(a.work, 'manifest.json')
     old_man = json.load(open(old_mp, encoding='utf-8')) if os.path.exists(old_mp) else {}
-    factor, pname = pace_factor(a, old_man)
+    factor, pname = pace_factor(a, old_man, lang)
     base = [] if a.no_default_readings else [os.path.join(SKILL, 'assets', f'readings.{lang[:2]}.tsv')]
     readings = load_readings(base + (a.readings or []))
     lines = []
@@ -242,7 +250,7 @@ def cmd_prepare(a):
     json.dump(lines, open(os.path.join(a.work, 'lines.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(manifest, open(os.path.join(a.work, 'manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     changed = [l for l in lines if l['tts'] != unicodedata.normalize('NFKC', l['text'])]
-    print(f"## {tm['title']}: {len(lines)} narration lines, language={lang}, voice={voice or '(set --voice)'}, pace={pname} ({factor}x)")
+    print(f"## {tm['title']}: {len(lines)} narration lines, language={lang}, voice={voice or '(set --voice)'}, pace={pace_label(pname, factor)}")
     for b in manifest['batches']:
         print(f"  {b['name']}: {b['lines']} lines, estimated {b['est_sec']} s  (external/batch route: filename={b['filename']})")
     if changed:
@@ -405,10 +413,10 @@ def cmd_synth(a):
         print(f"NOTE: --voice {a.voice} overrides the voice given to prepare ({man.get('voice')}).")
     print(f"voice: {voice} ({a.backend})")
     fn, ext = BACKENDS[a.backend]
-    factor, pname = pace_factor(a, man)
+    factor, pname = pace_factor(a, man, lang)
     if abs(factor - 1.0) > 1e-3 and (a.speed or (a.rate or '+0%') not in ('+0%', '0%')):
-        print('WARNING --rate/--speed and --pace both slow the voice; the effects multiply. Prefer --pace alone.')
-    print(f'pace: {pname} ({factor}x)')
+        print('WARNING backend speed and post-synthesis pace multiply. Use --factor 1 to keep the backend speed.')
+    print(f'pace: {pace_label(pname, factor)}')
     rawdir = os.path.join(a.work, 'raw'); os.makedirs(rawdir, exist_ok=True)
     wavdir = os.path.join(a.work, 'wav'); os.makedirs(wavdir, exist_ok=True)
     cache_p = os.path.join(a.work, 'synth_cache.json')
@@ -482,7 +490,7 @@ def cmd_synth(a):
         flag = '' if lo <= ups <= hi else '  <- unusual pace, check the audio'
         bad += bool(flag)
         print(f"{e['key']:8s} {e['dur']:5.2f}  {ups:5.1f}{flag}")
-    print(f"Synthesized {len(todo)} line(s) with {a.backend}/{voice} at pace {pname} ({factor}x) -> {prev_p}")
+    print(f"Synthesized {len(todo)} line(s) with {a.backend}/{voice} at pace {pace_label(pname, factor)} -> {prev_p}")
     if bad:
         print('WARNING some lines have an unusual speaking pace; listen to narr/wav/ and re-run with --only KEY --force if needed.')
 
@@ -531,8 +539,8 @@ def cmd_split(a):
     lines = json.load(open(os.path.join(a.work, 'lines.json'), encoding='utf-8'))
     man = json.load(open(os.path.join(a.work, 'manifest.json'), encoding='utf-8'))
     lang = man.get('lang', 'en')
-    factor, pname = pace_factor(a, man)
-    print(f'pace: {pname} ({factor}x)')
+    factor, pname = pace_factor(a, man, lang)
+    print(f'pace: {pace_label(pname, factor)}')
     audio = dict(x.split('=', 1) for x in a.audio)
     os.makedirs(os.path.join(a.work, 'wav'), exist_ok=True); os.makedirs(os.path.join(a.work, 'raw'), exist_ok=True)
     prev_path = os.path.join(a.work, 'audio_lines.json')
@@ -590,9 +598,9 @@ def cmd_pace(a):
     man = json.load(open(man_p, encoding='utf-8'))
     lines = json.load(open(os.path.join(a.work, 'lines.json'), encoding='utf-8'))
     lang = man.get('lang', 'en')
-    if not (a.pace or a.factor):
-        sys.exit('Give --pace fast|normal|slow or --factor 0.85.')
-    factor, pname = pace_factor(a, man)
+    if not a.pace and a.factor is None:
+        sys.exit('Choose a --pace preset or a raw --factor (0.5-1.25).')
+    factor, pname = pace_factor(a, man, lang)
     # a folder made before pacing existed has no pace in its manifest: its wav files are the original audio
     done, missing = apply_pace(a.work, lines, factor, legacy_ok='pace_factor' not in man)
     if missing:
@@ -608,7 +616,7 @@ def cmd_pace(a):
         out.append(dict(al.get(l['key'], l), file=f, dur=round(dur, 3)))
     json.dump(out, open(ap_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     tot = sum(e['dur'] for e in out)
-    print(f'Pace {pname} ({factor}x): {len(done)} line(s) rewritten without calling TTS; narration total {tot:.1f} s.')
+    print(f'Pace {pace_label(pname, factor)}: {len(done)} line(s) rewritten without calling TTS; narration total {tot:.1f} s.')
     print('Next: fit -> render (mp4) -> mix. The timing in the HTML changes, so fit and the render must be re-run.')
     lo, hi = (3.5, 12.0) if is_cjk(lang) else (1.0, 4.6)
     for e in out:
@@ -673,6 +681,12 @@ def cmd_fit(a):
         print(f"  {sc['id']:5s} {sc['duration']:5.1f}s -> {f['duration']:5.1f}s  line starts {[l['at'] for l in f['lines']]}")
 
 
+def add_pace_options(p):
+    p.add_argument('--pace', choices=['standard', *sorted(PACE)],
+                   help='standard (Japanese raw x1.1, others x0.88), fast (x1), normal (x0.88), slow (x0.80)')
+    p.add_argument('--factor', type=float, help='raw-voice multiplier 0.5-1.25 (overrides --pace)')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -681,16 +695,16 @@ def main():
     p.add_argument('--backend', default='edge', help='only used to choose the default voice'); p.add_argument('--voice')
     p.add_argument('--max-sec', type=float, default=140, help='batch size for the external/batch route'); p.add_argument('--only', help='prepare only these lines, e.g. s2:1,s3:0')
     p.add_argument('--no-default-readings', action='store_true')
-    p.add_argument('--pace', choices=sorted(PACE), help='speaking pace: fast (as synthesized), normal (0.88x, default), slow (0.80x)'); p.add_argument('--factor', type=float, help='custom pace multiplier 0.5-1.25 (overrides --pace)')
+    add_pace_options(p)
     p = sub.add_parser('synth'); p.add_argument('--work', required=True); p.add_argument('--backend', choices=sorted(BACKENDS), default='edge')
     p.add_argument('--voice'); p.add_argument('--rate', default='+0%', help='edge: speaking rate such as +10%% or -10%%'); p.add_argument('--pitch', default='+0Hz'); p.add_argument('--volume', default='+0%')
     p.add_argument('--model', help='openai: model (default gpt-4o-mini-tts)'); p.add_argument('--instructions', help='openai gpt-4o-mini-tts: tone/style instructions'); p.add_argument('--speed', help='openai/voicevox speed multiplier')
     p.add_argument('--cmd', dest='cmd_tpl', help='command backend template with {text_file} {out} {voice}'); p.add_argument('--jobs', type=int, default=3)
     p.add_argument('--only', help='synthesize only these line keys, e.g. s2:1,s3:0'); p.add_argument('--force', action='store_true', help='ignore the cache')
-    p.add_argument('--pace', choices=sorted(PACE), help='speaking pace: fast (as synthesized), normal (0.88x, default), slow (0.80x)'); p.add_argument('--factor', type=float, help='custom pace multiplier 0.5-1.25 (overrides --pace)')
+    add_pace_options(p)
     p = sub.add_parser('split'); p.add_argument('--work', required=True); p.add_argument('--audio', nargs='+', required=True); p.add_argument('--skip-head', type=int, default=0)
-    p.add_argument('--pace', choices=sorted(PACE), help='speaking pace: fast (as given), normal (0.88x, default), slow (0.80x)'); p.add_argument('--factor', type=float, help='custom pace multiplier 0.5-1.25 (overrides --pace)')
-    p = sub.add_parser('pace'); p.add_argument('--work', required=True); p.add_argument('--pace', choices=sorted(PACE)); p.add_argument('--factor', type=float, help='custom pace multiplier 0.5-1.25')
+    add_pace_options(p)
+    p = sub.add_parser('pace'); p.add_argument('--work', required=True); add_pace_options(p)
     p = sub.add_parser('fit'); p.add_argument('--html', required=True); p.add_argument('--work', required=True)
     p.add_argument('--gap', type=float, default=0.7); p.add_argument('--tail', type=float, default=1.3); p.add_argument('--keep', action='store_true', help='never make line starts/scene durations shorter than the HTML values')
     a = ap.parse_args()

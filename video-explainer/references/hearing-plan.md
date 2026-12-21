@@ -27,7 +27,7 @@ Use the agent's question tool (multiple choice with a recommended default first)
 | 2 | Length and count? | One video, 2-3 min; short (<= 1 min); one video, ~5 min; series of several |
 | 3 | Visual mode & FX tier? | **2D diagram** (clean & fastest, default); **Hybrid** (3D Three.js key scenes + 2D detail); **3D motion** (Three.js throughout). When 3D/Hybrid is chosen, pick look (**Dark Neon** or **Clean Studio**) and FX tier (**`standard`** fast default, or **`rich`** with bloom, Fresnel rim & space dust; `--draft` auto-skips heavy FX) |
 | 4 | Voice and music? | Pick from backends available in this environment (`edge` free default, `openai`, `azure` incl. DragonHD, `voicevox` local) + BGM (`pop` default, `pad` calm, `tech` driving, voice only, or silent) |
-| 4b | Speaking pace? | Reuse the agreed project pace. Otherwise ask with item 4: normal (0.88x of the raw voice, fallback), slow (0.80x), or fast (1.0x). Record speech rate separately from thinking pauses. |
+| 4b | Speaking pace? | Reuse the agreed project pace. Offer standard playback for new Japanese narration (1.0x = raw voice ×1.1) and ask if the listener prefers a different pace. Other languages default to raw ×0.88. Record thinking pauses in seconds. |
 | 5 | Where will it be used? | Public / customer-facing (no confidential data); internal only |
 | 6 | Language? | Same as the request; English; Japanese; both |
 | 7 | Must include / avoid? | Nothing special; free text |
@@ -93,7 +93,7 @@ Write `{slug}_plan.md` from the template, summarize it in chat, and ask whether 
 | Source | file names / URLs (versions, dates) |
 | Tone | e.g. calm and professional; color meaning: green = company, orange = decline |
 | Language and voice | e.g. Japanese, `ja-JP-NanamiNeural` (`edge`), or `ja-JP-Masaru:DragonHDLatestNeural` (`azure`) |
-| Speaking pace | Agreed project rate or chosen raw-voice multiplier. Normal (0.88x) / slow (0.80x) run about 15% / 25% longer than fast (1.0x). Keep whole lines. |
+| Speaking pace | Record the approved raw-voice multiplier and a separate playback rate of 1.0x for the finished audio. Keep whole lines. |
 | BGM | synthesized `pop` BGM, ducked under the voice (no rights issues) |
 | Quality | Full HD 1920x1080, 24 fps default (15 fps `--draft` for quick motion preview; 30 fps optional) |
 | Logos / icons | user set > web (license recorded) > line icons |

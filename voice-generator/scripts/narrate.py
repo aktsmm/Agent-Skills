@@ -14,6 +14,7 @@ import unicodedata
 import wave
 
 import voice
+from voice import adjust_pcm as adjust
 from voice import require
 
 RATE = 24000
@@ -86,6 +87,11 @@ def resolve(cues):
             records[key], fingerprints[key] = record, digest
         cue["source_sha256"] = fingerprints[key]
         cue["engine"] = "qwen" if "reference" in records[key] else "voicevox"
+        if cue["engine"] == "voicevox" and key.startswith("profile:"):
+            cue["preset_paced"] = records[key]["speed"] is not None
+    for record in records.values():
+        if "speed" in record and record["speed"] is None:
+            record["speed"] = 1
     return records
 
 
@@ -224,17 +230,6 @@ def timestamp(frames):
     return f"{hours:02}:{minutes:02}:{seconds:02},{ms:03}"
 
 
-def adjust(raw, tempo):
-    if tempo == 1:
-        return raw
-    result = subprocess.run(
-        ["ffmpeg", "-nostdin", "-v", "error", "-f", "s16le", "-ar", str(RATE), "-ac", "1",
-         "-i", "pipe:0", "-af", f"atempo={tempo}", "-f", "s16le", "pipe:1"],
-        input=raw, capture_output=True, timeout=120, check=True)
-    require(result.stdout and len(result.stdout) % 2 == 0, "Invalid tempo output")
-    return result.stdout
-
-
 def assemble(folder, cues, tempo):
     frames = 0
     subtitles = []
@@ -244,7 +239,9 @@ def assemble(folder, cues, tempo):
         for c in cues:
             with wave.open(str(clip(folder, c)), "rb") as src:
                 start = frames
-                raw = adjust(src.readframes(src.getnframes()), tempo)
+                factor = tempo if tempo is not None else (1 if c.get("preset_paced") else voice.STANDARD_TEMPO)
+                c["tempo"] = factor
+                raw = adjust(src.readframes(src.getnframes()), factor)
                 frames += len(raw) // 2
                 c.update(start_frame=start, end_frame=frames)
                 gap = c["pause_ms"] * RATE // 1000
@@ -265,7 +262,7 @@ def run():
     p.add_argument("name", type=voice.name)
     p.add_argument("--script", required=True, type=Path)
     p.add_argument("--voice")
-    p.add_argument("--tempo", type=float, default=1.0, help="Final mix only, 0.5–2.0")
+    p.add_argument("--tempo", type=float, help="Absolute final tempo, 0.5–2.0 (standard 1.1; 1 = unscaled)")
     p.add_argument("--pause-ms", type=int, default=200)
     p.add_argument("--device", choices=["cpu", "cuda:0"], default="cpu")
     p.add_argument("--batch-size", type=int, choices=range(1, 7), default=1)
@@ -278,8 +275,7 @@ def run():
     require(not dest.exists(), "Choose an unused job name")
     require(0 <= args.pause_ms <= 10000, "Pause must be 0–10000 ms")
     require(not args.auto_retry or args.asr, "--auto-retry requires --asr")
-    require(0.5 <= args.tempo <= 2 and (args.tempo == 1 or shutil.which("ffmpeg")),
-            "Use tempo 0.5–2.0 with local FFmpeg")
+    require(args.tempo is None or 0.5 <= args.tempo <= 2, "Use tempo 0.5–2.0")
     if args.asr:
         require(args.asr.suffix == ".pt" and args.asr.is_file() and shutil.which("whisper")
                 and shutil.which("ffmpeg"), "Check local Whisper CLI, .pt weights and FFmpeg")
@@ -287,7 +283,10 @@ def run():
     require(not args.redo or (args.source and all(1 <= i <= len(cues) for i in args.redo)),
             "Use --redo with --from and valid cue numbers")
     source = voice.local("jobs", args.source, "") if args.source else None
-    render = renderer(resolve(cues), args.device, args.batch_size)
+    records = resolve(cues)
+    needs_adjust = any(not c.get("preset_paced") for c in cues) if args.tempo is None else args.tempo != 1
+    require(not needs_adjust or shutil.which("ffmpeg"), "Install local FFmpeg for tempo adjustment")
+    render = renderer(records, args.device, args.batch_size)
     voice.ROOT.mkdir(mode=0o700, exist_ok=True)
     dest.parent.mkdir(mode=0o700, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
@@ -296,7 +295,8 @@ def run():
         render(pending, folder)
         review(folder, cues, args.asr, args.auto_retry, render)
         frames = assemble(folder, cues, args.tempo)
-        job = dict(version=1, source=args.source, tempo=args.tempo, hz=RATE, frames=frames, cues=cues)
+        job = dict(version=1, source=args.source, tempo=args.tempo or voice.STANDARD_TEMPO,
+                   hz=RATE, frames=frames, cues=cues)
         data = json.dumps(job, ensure_ascii=False, indent=2).encode()
         require(len(data) <= voice.LIMIT, "Split the job into smaller scripts")
         (folder / "manifest.json").write_bytes(data)
