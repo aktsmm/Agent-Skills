@@ -29,9 +29,11 @@ gates, state transitions or provenance checks automatically.
    Review title/body/end credits, actual audio, mouth/blink poses and timing
    before launching the remaining episodes. Compare a reduced-size sequence of
    adjacent frames for repeated layouts, tiny code and competing avatar motion.
-   Compare openings at the same spoken beat across episodes. Can viewers
-   identify the specific problem from each image? Flag omitted layers and
-   check final avatar and captions with player controls visible at phone size.
+   Compare openings at the same spoken beat. Can a newcomer identify each
+   problem from the image and follow the first decision without a previous
+   episode? Check what was shown and said before flagging a late caption.
+   Flag missing layers. Check the final avatar and captions at phone size
+   with player controls visible.
 6. Compare speech rates on the same excerpt, matching by cue when durations
    differ. Record the chosen rate and affected lines. For explanation-only
    changes, retime just those lines once from the baseline, keep thinking

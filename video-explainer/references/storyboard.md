@@ -35,7 +35,7 @@ Enlarge code or shrink the avatar when needed.
 ## Principles
 
 - **Open the way agreed in the brief**, including any title card / agenda scene (see `hearing-plan.md`). Never default to a question opening; do not open with an unframed feature list.
-- **Show structure in the middle**: diagrams, flows, comparisons, timelines, charts, built up by motion. One idea per screen.
+- Build the explanation through diagrams, flows, comparisons, timelines or charts. Use motion to show one relationship at a time. Keep one idea per screen.
 - For product comparisons, show the same task side by side or in adjacent shots. Give each product’s steps and result even after a summary table. Label unique steps, verified gaps and unknowns. Timing may vary.
 - **Spatial & camera direction (3D / Hybrid mode)**: decide in each 3D scene's `Motion` line (a) the spatial metaphor (layered plates, hub-and-spoke nodes, curved packet flow), (b) one deliberate camera move anchored to narration (`camDolly` from wide overview to active node, `camOrbit`, or `camTiltUp`), and (c) which labels/icons stay in the crisp 2D HUD (`st.project`). Switch to a flat 2D scene whenever dense tables, exact numbers, or real screenshots must be read (`references/threejs-guide.md`).
 - **Each video stands alone.** Close it on the takeaway and what it actually showed (what a person still verifies), plus the "as of" line for time-sensitive topics; do not end on a planned next demo or an untested capability. Teasers for unperformed work read as promises and blur what is verified. Build the follow-up as its own video once it has been shown; in a series, each episode must still make sense by itself.
@@ -107,4 +107,4 @@ Decide once and keep it: e.g. brand color = the main subject, green = gains/good
 
 ## Several episodes
 
-Write one overview first (how many episodes, what each conveys), then one storyboard file per episode. Build episode 1, get approval, then reuse its HTML as the template for the rest.
+Plan the episode count and purpose of each, then write one storyboard per episode. For courses, show how the parts fit in lesson 1. In each agreed lesson opening, highlight the relevant part of the map and state the takeaway once. Keep the same labels as the example shows why it holds. A callback is fine if the scene supplies the premise. For assessments show only the task and rules before the attempt. Build episode 1, get approval, then reuse its HTML as the template for the rest.

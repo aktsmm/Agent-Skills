@@ -12,8 +12,14 @@ change the template before scaling, and respect any existing review boundary.
 Label a sample's coverage, intended full lesson and untested decisions.
 For an overview, lead with the problem, what the system adds over an
 alternative, then map each general concept to its name, role and neighbours.
-Reserve a running story for decisions that depend on earlier steps. Test
-whether someone entering mid-series can identify the concept and prerequisite.
+Reserve a running story for decisions that depend on earlier steps.
+Test a middle lesson in isolation. Keep callbacks if newcomers can identify
+the concept, recover the prerequisites and make the decision from this lesson.
+Check adjacent promises and links after a swap.
+Use first mentions in captions to locate candidates. Check the diagram and speech
+before the first decision. Keep a clear lesson, repair missing orientation in the
+opening, or reorder steps if the example needs a concept taught too late. Mark
+judgments provisional when evidence is missing.
 
 ## Count units, not exports
 

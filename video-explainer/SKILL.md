@@ -106,7 +106,7 @@ python3 "$S/scripts/check_env.py" --lang en      # fix every MISS before continu
 Details, questions and the plan template: [references/hearing-plan.md](references/hearing-plan.md).
 
 1. **Read** request/attachments first; skim source size and structure. If a file is unreadable (encrypted/blocked), report it and ask for a readable copy.
-2. **Brief**: ask open items (max 4) in **one** multiple-choice round via `ask_user` (or one numbered message), recommended default first. **Always include checkpoint and opening-style questions.**
+2. **Brief**: ask open items (max 4) in **one** multiple-choice round via `ask_user` (or one numbered message), recommended default first. Ask about checkpoints and any undecided opening style.
 3. **Plan**: write `$W/{slug}_plan.md` (goal, spec, outline, checkpoints, defaults, deliverables) and summarize in chat (deliverable = MP4 with audio; state pause points).
 4. **Get approval** before storyboard. A topic or "go ahead" does not waive brief/plan; only explicit "no questions / just do it / decide for me" does (still show a short plan, ask if no source/theme, and note the skipped brief in the report).
 

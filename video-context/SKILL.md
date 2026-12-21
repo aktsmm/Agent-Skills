@@ -104,8 +104,7 @@ python scripts\ellipse_overlay.py --project <project-dir>
 - **9:16 ショート版** (X/Reels): `W,H = 1080, 1920`、ナレを 60 秒に圧縮
 - **字幕焼き込み**: ffmpeg `subtitles=final.srt` フィルタで動画に焼く ([ffmpeg-advanced-filters.md](references/ffmpeg-advanced-filters.md))
 - **BGM 追加**: 別 mp3 を低音量でミックス ([ffmpeg-advanced-filters.md](references/ffmpeg-advanced-filters.md))
-- **章/コース化** (学習教材): script.json を章単位に分割、共通イントロ/アウトロ
-- **資格教材・模試の設計/審査**: [educational-series.md](references/educational-series.md)
+- **講座・資格教材・模試**: script.json を章で分割。共通の見た目と各回の導入は[設計・審査](references/educational-series.md)を参照
 - **長尺・連続制作の実メディアQA/再開**: [production-qa.md](references/production-qa.md)
 - **多言語版**: `voice` 切替 + script を翻訳
 - **チャンネル固定キャラ生成**: SDXL でマスコット作って seed 保存 ([avatar-generation-sdxl.md](references/avatar-generation-sdxl.md))

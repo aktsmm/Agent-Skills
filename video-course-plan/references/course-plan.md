@@ -38,10 +38,14 @@ when feasible, and specify why to stop. Keep fixed-choice keys unambiguous.
 
 ## Orientation and motivation
 
-If newcomers cannot explain the problem, propose a short introduction or a
-standalone first lesson. Skip repeated setup for experienced viewers. Start
-with a small case they can reason through manually. Change one constraint to
-show why a tool helps, where it fits and when the manual method suffices.
+For a course, use the first lesson to map the problem, why the system helps,
+how its parts connect and the learning path. If newcomers need more context,
+give the map a short introduction or a lesson of its own. In later lessons,
+show just the relevant relationship. Name the topic and give a short takeaway
+before a worked case. For assessments preview the task and rules only.
+
+Choose a case viewers can solve by hand. Change one constraint to show
+where the tool helps and when the manual method suffices. Skip familiar setup.
 Distinguish the platform from a hosted offering when names overlap. For
 certifications, separate exam code from credential, level, role, prerequisites
 and assessed tasks. Return to the opening case with a low-stakes decision

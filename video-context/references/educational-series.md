@@ -10,6 +10,11 @@ extend all affected stages and regression coverage before relying on new metadat
   duration, sources and the definition of upload-ready for the whole package.
   Distinguish a news hook, demand-test pilot and full course; one rendered pilot
   does not complete a series. Label an introductory hook separately when needed.
+- Map the system, its value and how the topics connect in the first lesson.
+  Open each teaching episode with its topic and one takeaway. Highlight the
+  relevant relationship and reuse its labels in the example. A callback may
+  supply context if all necessary facts are on hand. For quizzes give the task
+  and rules without revealing the answer.
 - Set length for learning value, not ad inventory alone. Add material only for a
   new testable distinction, scenario or boundary that can change the learner's
   answer; give slides distinct functions rather than padding repeated narration.
