@@ -15,5 +15,6 @@ Detailed Git handling for `safe-auto`. The inline gate in `SKILL.md` stays autho
 
 ## Resolve and Inspect
 
-- Run the Mode Rules fetch/classify/isolate/integrate sequence once and never stage unrelated paths. Batch preflight, scope and push-gate checks into single commands and avoid re-verifying state already read this run.
+- With multiple GitHub accounts, check visibility and permissions via `gh repo view` and Git access via noninteractive fetch. On lookup failure or prompts, verify remote and identity. Scope the authorized account to this process (`GH_TOKEN` for gh, host-specific username for HTTPS Git). Never expose secrets. Restore settings on exit. Stop on ambiguity or denied access.
+- Batch the Mode Rules checks once per gate. Never stage unrelated paths.
 - Treat an isolated checkout of the verified private remote as the execution repo for path/clean checks. If approved dirty input is copied there, report the original copy as retained, not newly pending work; compare against the confirmed commit before suggesting another intake.

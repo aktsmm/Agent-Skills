@@ -2,6 +2,11 @@
 
 `sync-public-skills` SKILL.md から分離した、destination 別 audit / gate 判定の詳細。
 
+## 複数アカウントでの事前確認
+
+- 送受信先ごとに承認済みのアカウントと remote を照合し、`gh repo view` で公開範囲と権限、Git を使う経路では非対話の fetch でアクセスを別々に確認する。検索失敗や入力待ちだけでリポジトリの有無を決めない。名義不明・権限不足なら該当経路を保留する。
+- 既存の認証を使い、事前確認でグローバルなアカウントを切り替えない。`gh` の `GH_TOKEN` と HTTPS Git のホスト別ユーザー名は別に指定する。対象のプロセスと必要な子プロセスに限って設定し、秘密値を表示・保存せず終了時に元に戻す。
+
 ## New Skill Classification Gate (incident 2026-06-24 再発防止)
 
 Broad/all compares all native skills with distribution config and stops on unknowns. A committed runner implementing scoped, audited-SHA primary-only may limit classification to selected skills; unknown/uncommitted unselected skills stay deferred and are never copied. Legacy runners keep their full stop conditions until upgraded.
@@ -29,10 +34,10 @@ Before execution, verify the applicable scope and committed runner capabilities.
 
 - 行き先は user-owned private repo（`SYNC_INTERNAL_SKILLS_EMU_REPO`）。既定セットは GIM internal と同じ `InternalSkills`
 - EMU repo の visibility が `PRIVATE` または `INTERNAL` であることを確認する。`PUBLIC` なら停止する
-- アクティブな `gh` アカウントが EMU 所有者でない場合、`gh repo view <emu-repo>` は `Could not resolve to a Repository` になるが、repo 不在ではなくアカウント不一致。global の account switch はせず、同じコマンドだけ `GH_TOKEN`（EMU アカウントの `gh auth token --user <emu-account>`）を一時設定して実行し、直後に unset する。token は表示・保存しない。runner の本番実行は自前で account を切替・復元する
+- EMU の `gh repo view` が `Could not resolve to a Repository` なら上の事前確認に従う。確認用の `GH_TOKEN` は `gh auth token --user <emu-account>` の出力から一時設定し、本番 runner のアカウント切替・復元前に戻す。
 - user-owned private は EMU 全員に自動公開されない。全員利用が要件なら org-owned internal（GIM）が必要で、作成可否を確認する
 - EMU sync 先にも secret / 顧客情報 / 個人メール / 具体 TPID / ローカル絶対パスを入れない。例は placeholder にする
-- `gh` で pull/push 権限が確認できるのに `git clone` が `Repository not found` になる場合は、repo 不在ではなく Git credential transport の不一致として扱い、clone に固執せず Contents / Git Data API で更新する
+- EMU で `git clone` が `Repository not found` を返したら、Git の認証先を確認する。承認済みの同一アカウントで対象と API の読み書き権限を確認できた場合だけ、所定の Contents / Git Data API 経路で更新する。
 
 ## GIM Internal Sync Gate
 
