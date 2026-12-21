@@ -1,0 +1,36 @@
+{
+  "app": "charmap",
+  "mode": "isolated",
+  "steps": [
+    {
+      "op": "capabilities"
+    },
+    {
+      "op": "observe"
+    },
+    {
+      "op": "assert",
+      "id": "Text",
+      "value": ""
+    },
+    {
+      "op": "input",
+      "id": "Text",
+      "value": "動作確認ABC"
+    },
+    {
+      "op": "assert",
+      "id": "Text",
+      "value": "動作確認ABC"
+    },
+    {
+      "op": "diff"
+    },
+    {
+      "op": "observe"
+    },
+    {
+      "op": "evidence"
+    }
+  ]
+}

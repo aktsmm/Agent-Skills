@@ -1,0 +1,61 @@
+{
+  "app": "7zFM",
+  "mode": "isolated",
+  "steps": [
+    {
+      "op": "capabilities"
+    },
+    {
+      "op": "observe"
+    },
+    {
+      "op": "assert",
+      "id": "Count",
+      "value": "3"
+    },
+    {
+      "op": "select",
+      "id": "Selected",
+      "value": "2"
+    },
+    {
+      "op": "assert",
+      "id": "Selected",
+      "value": "2"
+    },
+    {
+      "op": "select",
+      "id": "Selected",
+      "value": "0"
+    },
+    {
+      "op": "assert",
+      "id": "Selected",
+      "value": "0"
+    },
+    {
+      "op": "select",
+      "id": "Selected",
+      "value": "2"
+    },
+    {
+      "op": "assert",
+      "id": "Selected",
+      "value": "2"
+    },
+    {
+      "op": "assert",
+      "id": "SelectedCount",
+      "value": "1"
+    },
+    {
+      "op": "diff"
+    },
+    {
+      "op": "observe"
+    },
+    {
+      "op": "evidence"
+    }
+  ]
+}

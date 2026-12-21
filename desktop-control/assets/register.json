@@ -1,0 +1,57 @@
+{
+  "app": "ControlLab",
+  "mode": "isolated",
+  "steps": [
+    {
+      "op": "capabilities"
+    },
+    {
+      "op": "find",
+      "name": "名前",
+      "role": "Edit"
+    },
+    {
+      "op": "assert",
+      "id": "Count",
+      "value": "登録件数 0"
+    },
+    {
+      "op": "input",
+      "id": "Name",
+      "value": "山田太郎"
+    },
+    {
+      "op": "toggle",
+      "id": "Confirmed",
+      "value": "On"
+    },
+    {
+      "op": "select",
+      "id": "Environment",
+      "value": "検証"
+    },
+    {
+      "op": "click",
+      "id": "Submit",
+      "expect_id": "Status",
+      "value": "登録完了",
+      "timeout_ms": 3000
+    },
+    {
+      "op": "wait_for",
+      "id": "Count",
+      "value": "登録件数 1"
+    },
+    {
+      "op": "assert",
+      "id": "Summary",
+      "value": "検証 / 4文字"
+    },
+    {
+      "op": "diff"
+    },
+    {
+      "op": "evidence"
+    }
+  ]
+}
