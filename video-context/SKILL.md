@@ -1,7 +1,7 @@
 ---
 name: video-context
 description: "Turn source material into narrated slide-based MP4s, including YouTube educational series, certification lessons and quizzes, with subtitles and optional VOICEVOX mascot or avatar. Use for 動画化, ブログを動画に, 記事を動画化, PRを動画で説明, 議事録を動画化, 資格解説動画, YouTube教材, 模擬試験動画, ずんだもん動画, VOICEVOX読み確認, or context to video. Not for HTML motion graphics, demo-recording commentary, translation/revision of existing videos, or browser-only uploads."
-argument-hint: "入力(URL/テキスト/PR/メモ)、視聴者・言語、単発/シリーズと尺、デザイン・字幕・声(TTS/VOICEVOX)・アバターの希望、読み照合は発話JSONL・規則JSON（任意で台本・確認済み発話JSONL）、出力先、公開操作の承認範囲(任意)"
+argument-hint: "入力(URL/テキスト/PR/メモ)、視聴者・言語、単発/シリーズと尺、デザイン・字幕・音声（ローカル合成/VOICEVOX・既存音声・オンラインTTS）・アバターの希望、読み照合は発話JSONL・規則JSON（任意で台本・確認済み発話JSONL）、出力先、公開操作の承認範囲(任意)"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -18,7 +18,6 @@ metadata:
 - `動画化`, `解説動画作って`, `ブログを動画に`, `記事を動画化`, `explainer video`, `context to video`
 - リリースブログ / PR 説明 / 議事録 / 設計メモ / リリースノート / 学習コンテンツを短尺動画化したい
 - YouTube / 社内勉強会 / Teams / X 向けの素材を時短で量産したい
-- 顧客向けに出すなら **TTS は Azure Speech 正規版に差し替える** (既定は edge-tts 無料エンドポイント)
 
 ## Production Gates
 
@@ -32,13 +31,11 @@ metadata:
 
 ブログ/記事 URL（本文取得）、貼り付けテキスト、PR / commit diff（`gh pr view` + `gh pr diff`）、議事録・設計メモ、リリースノート、自由プロンプトのいずれも可。ソース取得後は共通で、LLM が `notes/script.json` を書く。
 
-## Stack (all free, local)
+## 音声を選んでスライドを動画にする
 
-台本は LLM、スライドは Pillow（BIZ UDGothic 等）、ナレーションは `edge-tts`（非公式・無料）、動画合成は `ffmpeg`（`imageio-ffmpeg` 同梱バイナリ可）、字幕は `.srt` 自動生成、アバター（任意）は SadTalker（GPU 推奨）+ ffmpeg 楕円マスク。
+講座で採用した話者・話速・合成方法を引き継ぐ。ローカル合成や収録済み音声を使う場合は、それに対応する案件の制作コマンドを確認し、確定済み音声は等速で配置する。使える経路がなければ音声工程を保留し、外部サービスへの変更は依頼者に確認する。
 
-## Quick Workflow (no avatar)
-
-依存の導入は [references/setup.md](references/setup.md)。台本スキーマは [references/script-schema.md](references/script-schema.md)。
+同梱の `build_video.py` は表紙と全スライドの台詞をオンラインの `edge-tts` に送り、各音声を毎回生成する。**この送信が承認された場合のみ**下記を使う。スライド描画（Pillow）と動画合成（FFmpeg）はローカルで行い、SRTを併せて出力する。[セットアップ](references/setup.md)・[台本スキーマ](references/script-schema.md)
 
 ```powershell
 # 1. 入力から notes/script.json を生成 (LLM)
@@ -83,7 +80,7 @@ python scripts\ellipse_overlay.py --project <project-dir>
 ## Defaults
 
 - 解像度: 1920x1080 30fps (16:9)
-- 音声: `ja-JP-NanamiNeural` (女性・落ち着き)。男性なら `ja-JP-KeitaNeural`
+- 同梱のオンライン合成での候補: `ja-JP-NanamiNeural`（既定）、`ja-JP-KeitaNeural`
 - スライド数: 表紙 + 本編 5〜7 枚 (合計 6〜8 枚)
 - 配色: slate-900 / sky-400 / BIZ UDGothic
 - 1スライドあたり 15〜25 秒、合計 2〜4 分
@@ -92,12 +89,7 @@ python scripts\ellipse_overlay.py --project <project-dir>
 
 ## Production Use
 
-無料 `edge-tts` は **非公式・SLA なし・商用グレー**。顧客配布や常時運用には:
-
-- ナレーション → **Azure Speech (Neural TTS)** に差し替え
-- アバター付き商用 → **Azure TTS Avatar** (Lisa等・公式・$0.30/分〜)
-
-詳細: [references/production-upgrade.md](references/production-upgrade.md)
+顧客配布や常時運用では選んだ音声の利用条件を確認する。オンライン合成を選ぶ場合の Azure Speech・TTS Avatar の構成例は[本番向けの音声設定](references/production-upgrade.md)を参照。
 
 ## Common Variants
 
@@ -117,7 +109,7 @@ python scripts\ellipse_overlay.py --project <project-dir>
 - [ ] `<out>/output/final.mp4` (またはアバター版) が再生でき、音声と映像がズレない
 - [ ] スライド本文 28pt 以上 / タイトル 56pt 以上で可読
 - [ ] ナレが入力の主要メッセージを正しく反映
-- [ ] `final.srt` がナレーションと同期
+- [ ] 選んだ字幕表示を再生確認し、配布する字幕はナレーションと同期
 - [ ] 入力ソースの著作権を侵害していない (本文丸読みでなく要約 + 引用範囲)
 - [ ] (アバター時) GPU メモリ溢れ無く完走、口パクが極端にズレていない
 - [ ] 長尺/教材は全PNG・問題/解説・実MP4のレビューが現在の入力/出力ハッシュに対応し、生成済みと承認済みを区別している
