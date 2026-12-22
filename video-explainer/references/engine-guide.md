@@ -42,7 +42,7 @@ The `/*FIT-BEGIN*/ ... /*FIT-END*/` line is rewritten by `narration.py fit`. Do 
   ],
   draw(ctx, t) {                                           // t = seconds in the scene
     bg(ctx);
-    act(ctx, 'Section label');
+    act(ctx, 'Feature or concept'); // Fixed outside fx and zoom. Omit revealing labels before questions.
     fx(ctx, IN(t, L(0), 0.6), 20, () => text(ctx, 'Headline', 960, 400, { size: 72, weight: 800 }));
     arrow(ctx, 600, 600, 1300, 600, { color: C.blue, progress: IN(t, L(1), 0.8) });
   },
@@ -52,7 +52,7 @@ The `/*FIT-BEGIN*/ ... /*FIT-END*/` line is rewritten by `narration.py fit`. Do 
 - Coordinates are 1920x1080. Safe area: 96 px left/right, 54 px top/bottom. Captions are drawn by the engine at y about 900-1010, so keep important content above y 860.
 - **Anchor motion to narration** with `L(i)` (start of line i). After fitting to real audio the motion stays in sync. `LE(i)` = end of line i.
 - Same `t` must give the same picture: no random numbers, no current time, no state from earlier frames.
-- The engine crossfades scenes for 0.5 s; start each `draw` with `bg(ctx)`.
+- The engine crossfades scenes for 0.5 s. Start each `draw` with `bg(ctx)`. For a quiz, suppress revealing labels in the outgoing scene before the blend and throughout its overrun. Check the first question frame as well as the last thinking frame.
 - `t` may be negative or beyond the scene duration (crossfades): never produce NaN.
 - Data-driven visuals (charts) should compute positions from the numbers so screen and narration agree.
 

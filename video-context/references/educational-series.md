@@ -29,10 +29,12 @@ extend all affected stages and regression coverage before relying on new metadat
   to understand a cause, constraint, responsibility or consequence. Restate
   the rule. Supply prerequisites locally, close on the demonstrated result
   and place practice and feedback where agreed.
-- Can a viewer name the topic midway without sound or captions? If the
-  heading falls short, keep the term or pair in a consistent free area
-  (e.g. upper right). Highlight examples under the same label. Keep
-  evidence visible.
+- Keep the current feature, concept or comparison pair in one top position
+  across slides, screenshots, documents and diagrams. Reuse a stable top
+  heading if it already names the topic. Vary the action heading and highlight
+  below it. Keep evidence visible. Match the syllabus, UI, narration and
+  quiz terms. Add verified English wording when needed for exam recognition.
+  Check the final video midway with sound and captions off. Is the topic clear?
 - In each standalone lesson, show and say the verified full name and abbreviation
   together once per technical term, alongside a short explanation of its role.
   Introduce each when needed, before the first task that depends on it. On a

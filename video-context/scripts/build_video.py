@@ -73,7 +73,19 @@ def render_content(slide, out, page, total, title_text):
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, 24, H], fill=ACCENT)
-    d.text((96, 60), title_text, font=font(FONT_R, 28), fill=MUTED)
+    # Omission preserves the legacy header. An explicit blank suppresses quiz clues.
+    if "term" not in slide:
+        d.text((96, 60), title_text, font=font(FONT_R, 28), fill=MUTED)
+    else:
+        term = slide["term"]
+        if not isinstance(term, str) or "\n" in term or "\r" in term:
+            raise ValueError(f"Slide {page}: term must be a single-line string")
+        if term.strip():
+            label_font = font(FONT_B, 40)
+            left, top, right, bottom = d.textbbox((96, 60), term, font=label_font)
+            if left < 24 or right > W - 96 or top < 0 or bottom >= 130:
+                raise ValueError(f"Slide {page}: shorten the term to fit the header")
+            d.text((96, 60), term, font=label_font, fill=ACCENT)
     d.text((96, 130), slide["heading"], font=font(FONT_B, 76), fill=TEXT)
     d.rectangle([96, 230, 360, 238], fill=ACCENT)
     y = 320

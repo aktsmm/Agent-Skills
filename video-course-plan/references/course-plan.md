@@ -23,8 +23,8 @@ State the viewer, prerequisite, promised action, format, target viewing context,
 
 Group lessons under section headings. Use separate identifiers for viewing order (e.g. 2-1 for the first video in section 2) and production pilots. Split orientation, product or exam overview, and study instructions when learners will revisit them separately.
 
-| Lesson ID and title | Viewer question and prerequisite | Input → action → visible result | Source and reuse decision | Practice with one changed condition | Estimated minutes |
-|---|---|---|---|---|---|
+| Lesson ID and title | Viewer question and prerequisite | Fixed term and changing action heading | Input → action → visible result | Source and reuse decision | Practice with one changed condition | Estimated minutes |
+|---|---|---|---|---|---|---|
 
 Choose the teaching sequence per concept, even within a series. What should viewers be able to explain or do, and what might they miss? Compare plausible treatments of the same passage. If another approach would help, propose it with an opening line or first frame, the specific benefit and a tradeoff. Respect fixed choices and delegated decisions.
 
@@ -33,7 +33,9 @@ Give the overview early. Try a short demo, then replay the change to explain its
 For each technical abbreviation in a standalone lesson, plan the verified full name, short form and role together at first use, in speech and on screen. Budget time to show why it matters before asking learners to use it. On a crowded overview, label the function first and introduce the name when that part comes into focus. Defer answer clues until the reveal.
 Choose the name practitioners use in the audience’s language, including established loanwords. Omit unfamiliar literal translations even as glosses. At first use, pair any analogy with the real artifact. Plan the spoken name, plain meaning, mechanism, later use and a changed-condition question with expected answer and misconception. Mentions alone cannot prove recall. Plan comparisons by shared task. In each worked example, show how each product achieves the goal, which file or control applies and when. Label product-specific exceptions, confirmed gaps and unknowns separately. Allocate time by teaching need. For layered settings, show actual paths or selectors side by side with scope labels and ask what carries over to a new project.
 
-Label hard limits and estimates separately. Keep the original budget beside pilot timings. Before scaling, compare the next lesson's timed narration, demonstration and independent task with the pilot. Split or trim overload. Report core and full playlist totals separately, including compilations only in the latter. Count each graded question once, excluding unscored trials and repeats from coverage weights. For a single video use scene time ranges. Map each teaching point to its visible term, when it changes and when to hide it for assessment. A clear heading can serve as the label. Plan pauses, pronunciation, captions and figure legibility on the target device.
+In the storyboard, mark where each term starts, changes, hides and returns. Say it at first use. For exam lessons include the verified English name when needed to match a syllabus or UI. Record equivalent wording if the two differ. Keep the name in the same top position across demos, documents and diagrams. A stable heading can serve as the label. Change the action below it as the example advances. Plan a silent, captions-off midpoint check. Remove clues before a question, including in navigation, and restore the term with the explanation.
+
+Label hard limits and estimates separately. Keep the original budget beside pilot timings. Before scaling, compare the next lesson's timed narration, demonstration and independent task with the pilot. Split or trim overload. Report core and full playlist totals separately, including compilations only in the latter. Count each graded question once, excluding unscored trials and repeats from coverage weights. For a single video use scene time ranges. Plan pauses, pronunciation, captions and figure legibility on the target device.
 
 ## Coverage and assessment
 

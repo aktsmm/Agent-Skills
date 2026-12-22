@@ -21,7 +21,7 @@ metadata:
 
 ## Production Gates
 
-- Educational series: run the [course brief and package checks](references/educational-series.md) before scripting. Use the agreed sections, lesson sequence and quiz placement to choose the slide sample. Reuse approved course settings in later episodes.
+- Educational slides: keep the feature or concept name fixed at the top while action headings change. Clear answer clues before questions. For a series, run the [course brief and package checks](references/educational-series.md) before scripting. Base the sample on the agreed sections, sequence and quiz placement. Reuse approved course settings.
 - **VOICEVOX**: [全発話の読み確認・試聴と立ち絵の口パク](references/voiced-mascot.md)。全発話を台本順に原文と合成用の発音かなで突き合わせ、未登録語・複合語の末尾・直後の助詞まで確認する。[自動照合](scripts/check_voicevox_readings.py) の合格だけで済ませない。修正した語は全出現を前後ごと再確認し、変更箇所を完成音声で試聴する。未確認範囲は明記する。
 - Review every production PNG and narration before a long render, then inspect actual final-MP4 frames and audio/timeline evidence; JSON/Auto QA or file existence is insufficient. Use [production-qa.md](references/production-qa.md).
 - Keep local rendering/review separate from upload, schedule, publication, deletion, paid resources and changed quality criteria; external mutations require approval of exact target/content/state. A render completion marker is never a review approval.

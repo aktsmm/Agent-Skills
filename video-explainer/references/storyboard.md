@@ -17,10 +17,12 @@ same input through the operation to its result. Compare short clips at phone
 size with identical audio, timing and caption placement. When testing density,
 include a type-only change to see whether the new layout adds useful evidence.
 Remove redundant labels before shrinking evidence. Hold the result for comparison.
-Pause midway without audio or captions. If the heading obscures the topic,
-keep a short term in a clear spot such as the upper right. Hold it across
-related shots, moving the highlight within the diagram. Update it with the
-concept. Avoid duplicate labels and covered controls.
+Anchor the feature or concept name above the action heading, outside zooms
+and camera moves. Keep it steady across demos, documents and diagrams until
+the topic changes. A fixed top heading can do both jobs. Move the highlight
+to each new example. Keep controls visible. For exams match the syllabus,
+UI and quiz wording, adding verified English names when useful. Pause the
+final video midway with sound and captions off. Can you identify the topic?
 Clear answer clues before the first frame of a question, including outgoing
 labels, colors and chapter links. Check the final thinking frame and reveal.
 Carry IDs, order and baseline values through cuts and zooms. Trace arrows from
@@ -86,12 +88,13 @@ Decide once and keep it: e.g. brand color = the main subject, green = gains/good
 ## 1. Look and rules
 - Color meaning:
 - On-screen text short (<= 20 characters per line); captions at the bottom
-- Section label top-left (e.g. "Timeline", "The stock", "Takeaway")
+- Top-left section label (use the fixed term here for technical lessons)
 - Avoid: feature lists, unsupported numbers, exaggeration, speculation about people
 
 ## 2. Scenes
 
 ### Scene 1: {title} (about {s} s)
+- Feature or concept at the top: (exact term, hold/change/hide/restore, separate action heading)
 - Screen: (what is where and how it moves; which narration line triggers what)
 - Captions: "..." (sub: "...")
 - Narration:
