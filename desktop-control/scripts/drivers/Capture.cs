@@ -42,11 +42,14 @@ partial class Inspect {
              origin.X+width<=GetSystemMetrics(0) && origin.Y+height<=GetSystemMetrics(1),"client_offscreen");
         var nodes=new List<object>();
         var ids=new HashSet<string>();
-        foreach(E e in Elements(main)){
+        var elements=Elements(main).ToList();
+        var duplicates=new HashSet<string>(elements.GroupBy(e=>e.Current.AutomationId).Where(g=>g.Count()>1).Select(g=>g.Key));
+        foreach(E e in elements){
             var info=e.Current;
             string id=info.AutomationId,role=Role(e);
             if(string.IsNullOrEmpty(id) || !new[]{"Button","CheckBox","RadioButton","Edit","List",
                 "Text","ComboBox","TabItem","Tree","Hyperlink"}.Contains(role))continue;
+            if(r.inventory && duplicates.Contains(id))continue;
             Need(ids.Add(id),"ambiguous_id");
             var rect=info.BoundingRectangle;
             bool present=!rect.IsEmpty && rect.Width>0 && rect.Height>0;

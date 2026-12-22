@@ -1,7 +1,7 @@
 ---
 name: browser-max-automation
-description: Visible browser automation using available Playwright, CLI, CDP, or computer-use tools with scoped actions and durable verification. Use for navigation, forms, rich-text editors, screenshots, downloads, existing-session reuse, or iframe, modal, file chooser, passkey, CDP troubleshooting, or saved screenshots of an isolated VS Code. Preserve foreground work where the selected route supports it; announce necessary activation.
-argument-hint: "自動化したい URL、操作内容、使いたいモード"
+description: "Use for websites and web apps in browser tabs, including localhost, browser-opened files, signed-in pages and web editions of desktop products. Navigate, fill forms, inspect rendered content, test behavior, capture screenshots or automate uploads and downloads. ブラウザ操作, Web画面確認, 実機検証, スクショ, 手順書作成. Infer the surface from context even when UI work is implicit. For mixed requests handle the browser steps and pair with desktop automation for native windows. Skip installed apps alone, data-only API tasks or analysis of supplied images."
+argument-hint: "Browser page or tab, goal, expected result, optional session and evidence constraints"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -10,19 +10,29 @@ metadata:
 
 # Browser Max Automation
 
-Browser automation through the current runtime's supported controls.
-
 ## When to Use
 
-- ブラウザ自動化、UI 確認、フォーム操作、スクリーンショット取得
-- MCP で手順を確立してから Python で一括実行したいとき
-- 既存ブラウザのログイン状態を CDP 経由で使いたいとき
-- Playwright MCP / `connect_over_cdp()` が不安定で、raw CDP WebSocket に切り替えたいとき
-- モーダルや file chooser など、通常クリックが壊れやすい UI を扱うとき
+Choose by the surface that must be observed. Use this workflow for a web
+page rendered in a browser, even when a product also has a desktop edition.
+A browser tab displaying a local file is still a page. A web view inside an
+installed app belongs to the desktop workflow.
 
-## Not the Best Fit
+- For a browser-only request stay here, including browser-managed downloads,
+  uploads and dialogs. Use the supported browser file API when possible.
+- If a task also requires interacting with an independent native window,
+  use both workflows. Verify the handoff (such as the downloaded file and
+  its destination) and report evidence from each surface separately.
+- Infer the surface from prior context, a URL, file type or running window.
+  Ask only when unresolved ambiguity changes the work. A screenshot request
+  alone does not identify the surface. Translation of a supplied image,
+  planning and static review alone need no GUI.
+- Follow dedicated product rules where required. For data alone prefer
+  an authorized connector, API or CLI. When the UI itself matters, verify
+  the rendered state. Avoid foreground changes and respect explicit limits.
 
-- **API / CLI を先に検討**: 公式 API（YouTube Data API、Microsoft Graph、GitHub API 等）や CLI で read/write が完結するならそちらを優先し、UI が脆い兆候（native file chooser / shadow DOM / 多段ウィザード / レンダラーを止める modal）で固執せず切り替える（例: YouTube Studio UI → `captions.insert`）
+## Scope and authentication
+
+- For account switching or profile conflicts read [profile boundaries](references/instructions/profile-boundaries.md) first.
 - **URL の生存確認は HTTP client で行うが、dead 判定だけはブラウザまでエスカレートする**。確実な消失の証拠は HTTP 404 / 410 だけ。403 は bot ブロック、timeout は一過性、SSL の `unable to get local issuer certificate` は中間 CA を返さないサーバーで起きる（ブラウザと .NET/schannel は AIA で自動補完するが Python `ssl` はしない）。`Invoke-WebRequest -Uri <url> -Method Get` またはブラウザで裏取りしてから結論を出す
 - PowerPoint / Loop / Dynamics 365 の expense entry 画面など専用の操作ルールがある UI は、この skill の対象外
 - 認証情報、秘密情報、MFA 応答をチャットで受け取らない。必要な入力はブラウザ上でユーザーに処理してもらう。ユーザー操作の後は、リカバリーコード・token・password を表示し得る画面の本文を読まず URL（`/json/list`）だけで状態を確かめる。「完了」の申告後も確定前の秘密表示画面が残っていることがある
@@ -44,7 +54,7 @@ Browser automation through the current runtime's supported controls.
 | Existing headed browser + MCP/CDP         | Authentication or interactive exploration matters | Verify profile, owned target, and non-activation behavior          |
 | Playwright CLI or saved Playwright script | A stable workflow will repeat                     | Reuse the session; explicitly request headed mode for new launches |
 | Direct CDP WebSocket                      | A verified lower-level route is needed            | Pin target ID; do not bypass ownership or recovery limits          |
-| Available computer-use controls          | Supported browser controls cannot reach a necessary UI | Verify owned window and current screenshot; announce required foreground activation, never promise background input. These tools usually return images only and cannot save files: for saved screenshots of Electron/VS Code, use CDP instead |
+| Available computer-use controls          | Supported browser controls cannot reach a necessary UI | Verify owned window and current screenshot; announce required foreground activation, never promise background input. Verify whether the tool can save files. |
 
 CDP の詳細は下の Reference Map を参照する。
 
@@ -77,14 +87,14 @@ API と DOM の状態が一時的にずれるケースがある。API が stale 
 
 | Situation                                     | Action                                                                                                                                                  |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Flow or selectors are still unknown           | Use MCP interactively                                                                                                                                   |
+| Flow or selectors are still unknown | Explore interactively with an available browser tool on an owned tab |
 | A stable multi-step flow recurs a second time | Reuse or parameterize a saved script when repetition outweighs maintenance; for known bulk work, validate one item and script the rest on the first run |
 | Snapshot returns a ref                        | Use normal click/type                                                                                                                                   |
 | Element is visible but has no ref             | Confirm visually, then use evaluate or the relevant UI fallback                                                                                         |
 | Element is not visible                        | Wait for a bounded readiness condition; preserve dirty forms and do not force interaction                                                               |
 | Read-only tabular extraction                  | Keep navigation evidence, then return compact JSON from DOM evaluation                                                                                  |
 
-Work-profile browser and a personal (consumer) Microsoft account: a share link on a consumer host (for example `*.microsoftpersonalcontent.com`) returns 401 or a `login.live.com` sign-in page in a work-profile CDP browser, and the work-tenant search does not index it. Do not enter personal credentials or retry HTTP variants; ask the user to open the link in their own signed-in browser, download the file, and pass the download path. Verify type and size of the downloaded file before placing it. For a work-tenant site that reports "not signed in" in a dedicated CDP profile, open that site's URL as a tab to trigger silent SSO and retry; if only a UPN prompt appears, entering the UPN is allowed, passwords and MFA stay with the user.
+For a profile or tenant mismatch, stop before using another identity. See [account and profile boundaries](references/instructions/profile-boundaries.md) for approved session handling.
 
 CLI commands alone do not remove per-action reasoning. Save a verified sequence with stable locators, input/target parameters, readback, duplicate-write protection, and resumable per-item results. Store task-specific scripts with their project and generic helpers with the owning skill; record purpose and invocation for discovery. Do not persist secrets or transient snapshot refs. See [repeatable workflows](references/instructions/ui-fallbacks.md#repeatable-workflows-and-playwright-cli).
 
@@ -115,7 +125,7 @@ iframe、force click、file chooser、hidden input、evaluate+fetchは [UI Fallb
 - Use one controller per work target. If another session owns the browser and coordination is unverified, use both a free port and a separate unused user-data-dir. A different port or profile-directory alone does not isolate a Chromium process; do not attach, restart it or copy its credentials to bypass ownership.
 - Pin the verified profile/context and owned target ID; re-check URL, route, query, and item ID before each write batch. Never select the first domain match again after binding the work target.
 - Before a necessary handoff, stop the owned runner and verify the current tool's detach/close semantics. Do not use `browser_close` as a generic disconnect: it may destroy tabs or the browser. Preserve dirty tabs; if safe detachment is unavailable, retain the working route or stop.
-- Close only explicitly owned, no-longer-needed targets after result verification. Never close the last tab of a shared browser or stop another session's runner as cleanup. Closing the only tab of a CDP browser you launched for the task also ends that browser and the Playwright MCP backend ("Target page, context or browser has been closed"): relaunch it instead of retrying, and keep one tab open until the task ends. A fresh Edge profile can auto-sign in the Windows work account through SSO: when a personal Microsoft account is needed, sign out of the service, open the account chooser, pick "use another account", enter the known sign-in ID, and let the user finish the password/MFA step; when a chooser tile reports "not stable" and a click times out, click the element through `evaluate`. When Playwright MCP is attached over CDP, `browser_close` may only detach and leave the owned tab open; re-list targets and close the owned one by ID (`/json/close/<id>`).
+- Close only explicitly owned, no-longer-needed targets after result verification. Never close the last tab of a shared browser or stop another session's runner as cleanup. Closing the only tab of a CDP browser you launched for the task also ends that browser and the Playwright MCP backend ("Target page, context or browser has been closed"): relaunch it instead of retrying, and keep one tab open until the task ends. When disconnecting, confirm the tab state independently. See [profile boundaries](references/instructions/profile-boundaries.md) for account and cleanup examples.
 
 Playwright MCP の `file:` 拒否（`http.server` で配信）と破綻しやすい場面の一覧は [CDP Recovery and Context](references/instructions/cdp-recovery-and-context.md) を参照する。
 
@@ -130,8 +140,8 @@ Playwright MCP の `file:` 拒否（`http.server` で配信）と破綻しやす
 | CDP recovery, context selection, Windows UI Automation without CDP | [references/instructions/cdp-recovery-and-context.md](references/instructions/cdp-recovery-and-context.md)                   |
 | Azure Portal iframe / OOPIF                                        | [references/instructions/azure-portal.md](references/instructions/azure-portal.md)                                           |
 | Angular Material forms                                             | [references/instructions/angular-material.md](references/instructions/angular-material.md)                                   |
-| Hidden upload, rich-text editors, page translation guard, VS Code Web, UI fallback | [references/instructions/ui-fallbacks.md](references/instructions/ui-fallbacks.md)                       |
-| Isolated VS Code desktop screenshots / Copilot Chat demo capture via CDP (computer-use cannot save files) | [references/instructions/vscode-desktop-cdp-capture.md](references/instructions/vscode-desktop-cdp-capture.md) |
+| Hidden upload, rich-text editors, page translation guard, browser-based editors, UI fallback | [references/instructions/ui-fallbacks.md](references/instructions/ui-fallbacks.md)                       |
+| Browser tab vs embedded view, desktop handoff | [Surface boundaries](references/instructions/vscode-desktop-cdp-capture.md) |
 | Unsaved editor / draft tab safety                                  | [references/instructions/unsaved-form-tabs.md](references/instructions/unsaved-form-tabs.md)                                 |
 | Windows subprocess stability (PIPE deadlock, SIGINT, tree kill)    | [references/instructions/windows-subprocess-cdp.md](references/instructions/windows-subprocess-cdp.md)                       |
 

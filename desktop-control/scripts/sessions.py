@@ -65,26 +65,32 @@ def validate(steps,grants,tk=False):
     return steps
 
 
-def compile_worker(folder):
+def compile_worker(folder,existing=False):
     fx = Path(os.environ['SystemRoot'])/'Microsoft.NET/Framework64/v4.0.30319'
     exe = folder/'Inspect.exe'
     refs = [fx/'WPF'/name for name in ('WindowsBase.dll','UIAutomationClient.dll','UIAutomationTypes.dll')]
     p = sp.run([fx/'csc.exe','/nologo','/platform:x64','/codepage:65001','/out:'+str(exe),
                 '/r:System.Web.Extensions.dll',*['/r:'+str(x) for x in refs],
-                '/r:System.Drawing.dll',paths/'drivers/Inspect.cs',paths/'drivers/Capture.cs'],
+                '/r:System.Drawing.dll',*([paths/'drivers/Existing.cs',paths/'drivers/ExistingActions.cs',paths/'drivers/ExistingPixels.cs'] if existing else
+                  [paths/'drivers/Inspect.cs',paths/'drivers/Capture.cs'])],
                cwd=folder,creationflags=sp.CREATE_NO_WINDOW,
                capture_output=True,timeout=20)
     require(not p.returncode,'compiler_failure')
     return exe
 
 
-def spawn(job,desk,exe,cwd,args):
+def spawn(job,desk,exe,cwd,args,env=None):
     si=win.SI()
     si.cb=c.sizeof(si)
     si.desktop=desk
     pi=win.PI()
     line=c.create_unicode_buffer(sp.list2cmdline([str(exe),*map(str,args)]))
-    require(win.launch(str(exe),line,None,None,False,sp.CREATE_NO_WINDOW|4,None,str(cwd),
+    flags=sp.CREATE_NO_WINDOW|4
+    block=None
+    if env is not None:
+        flags|=0x400
+        block=c.create_unicode_buffer(''.join(a+'='+b+'\0' for a,b in sorted(env.items(),key=lambda x:x[0].upper())))
+    require(win.launch(str(exe),line,None,None,False,flags,block,str(cwd),
                        c.byref(si),c.byref(pi)),'launch_failed')
     try:
         require(proto(k,'AssignProcessToJobObject',w.BOOL,H,H)(job,pi.process),'job_assignment')
@@ -111,7 +117,7 @@ def make_job():
 
 
 def serve(base,cfg,batch_lock=None):
-    token='DesktopControl_'+base.name
+    token='DesktopControl_'+(uuid.uuid4().hex if cfg.get('installed') else base.name)
     report=dict(session=base.name,ok=False,closed=False,samples=0,foreground_hits=0,
                 input_changes=0,forced_exits=0,commands=0,started=time.time())
     job=desk=stop=lock=app=watcher=original=None
@@ -134,7 +140,7 @@ def serve(base,cfg,batch_lock=None):
         def monitor():
             stamp=(D*2)(8,0)
             previous=None
-            if cfg.get('web'):
+            if cfg.get('web') or cfg.get('inventory'):
                 query=proto(k,'QueryInformationJobObject',w.BOOL,H,c.c_int,H,D,H)
                 members=(c.c_size_t*129)()
             while not finished.wait(.01):
@@ -144,7 +150,7 @@ def serve(base,cfg,batch_lock=None):
                     previous=stamp[1]
                 if app:
                     front=win.owner(win.fg())
-                    if cfg.get('web'):
+                    if cfg.get('web') or cfg.get('inventory'):
                         if not query(job,3,members,c.sizeof(members),None):
                             signal(stop)
                             return
@@ -181,7 +187,7 @@ def serve(base,cfg,batch_lock=None):
                 if cfg.get('wpf'):
                     cfg['args']=['--desktop-qa',folder]
             guard()
-            app=spawn(job,token,cfg['exe'],cfg['cwd'],cfg['args'])
+            app=spawn(job,token,cfg['exe'],cfg['cwd'],cfg['args'],cfg.get('environment'))
             times=(c.c_ulonglong*4)()
             require(proto(k,'GetProcessTimes',w.BOOL,H,H,H,H,H)(app.process,*[c.byref(times,8*i) for i in range(4)]),'start_time')
             get_title=proto(u,'GetWindowTextW',c.c_int,H,P,c.c_int)
@@ -189,7 +195,7 @@ def serve(base,cfg,batch_lock=None):
             def application_windows():
                 return [h for h in win.windows(desk,app.pid)
                         if win.klass(h) not in ('UAC_InputIndicatorOverlayWnd','UAC Input Indicator')]
-            for attempt in range(100):
+            for attempt in range(300 if cfg.get('installed') else 100):
                 guard()
                 wins=application_windows()
                 if len(wins)==1 and get_title(wins[0],title,256) and (not cfg['title'] or cfg['title']==title.value):
@@ -202,10 +208,19 @@ def serve(base,cfg,batch_lock=None):
             report['classes']=[win.klass(h) for h in win.windows(desk,app.pid)]
             require(application_windows()==wins,'unstable_main')
             binding=dict(pid=app.pid,main=wins[0],started=times[0],title=title.value,
-                         desktop=token,exe=cfg['exe'],allow=cfg['allow'])
+                         desktop=token,exe=cfg['exe'],allow=cfg['allow'],inventory=cfg.get('inventory',False))
             report.update(pid=app.pid,allow=cfg['allow'],capture=cfg['capture'])
             if cfg.get('web'):
                 require(cfg['capture'] and not cfg['allow'],'invalid_web_session')
+                if cfg.get('installed'):
+                    import apps
+                    inspect=apps.inspect_electron
+                    if cfg.get('lab'):
+                        import lab
+                        inspect=lab.inspect_lab
+                    inspect(cfg,base,report,guard,application_windows,wins,app.pid,job,token,folder)
+                    report['ok']=True
+                    return
                 def check_web():
                     guard()
                     active=win.inputdesk(0,False,1)
@@ -229,7 +244,7 @@ def serve(base,cfg,batch_lock=None):
             if tk:
                 require((folder/'online.json').exists() and read(folder/'online.json')['pid']==app.pid,'tk_not_ready')
                 report['size']=read(folder/'online.json')['size']
-            save(base/'ready.json',dict(ok=True,session=base.name,pid=app.pid,allow=cfg['allow'],
+            save(base/'ready.json',dict(ok=True,session=base.name,pid=app.pid,windowClass=win.klass(wins[0]),title=title.value if cfg.get('inventory') else None,allow=cfg['allow'],
                                         driver='tkinter' if tk else 'uia',capture=cfg['capture'],evidence=str(base)))
             idle=time.monotonic()+180
             while True:

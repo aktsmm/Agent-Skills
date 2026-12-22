@@ -77,6 +77,22 @@ def load(args):
     return plan
 
 def main():
+    if len(sys.argv)>1 and sys.argv[1]=='image-check':
+        sys.path.insert(0,str(here))
+        import image_check
+        return image_check.main(sys.argv[2:])
+    if len(sys.argv)>1 and sys.argv[1]=='route':
+        sys.path.insert(0,str(here))
+        import route
+        return route.main(sys.argv[2:])
+    if len(sys.argv)>1 and sys.argv[1]=='lab':
+        sys.path.insert(0,str(here))
+        import lab
+        return lab.main(sys.argv[2:])
+    if len(sys.argv)>1 and sys.argv[1]=='app':
+        sys.path.insert(0,str(here))
+        import apps
+        return apps.main(sys.argv[2:])
     if len(sys.argv)>1 and sys.argv[1]=='qa':
         sys.path.insert(0,str(here))
         import qa

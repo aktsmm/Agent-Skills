@@ -35,6 +35,10 @@ def capture(hwnd, width, height):
         require(active and target.startswith('DesktopControl_') and name(active)!=target,'not_isolated')
     finally:
         if active:close(active)
+    return render_client(hwnd,width,height)
+
+
+def render_client(hwnd,width,height,flags=1):
     bounds=w.RECT()
     require(rect(hwnd,c.byref(bounds)) and (width,height)==(bounds.right,bounds.bottom),'client_size')
     require(0<width<=4096 and 0<height<=4096,'size_limit')
@@ -51,7 +55,7 @@ def capture(hwnd, width, height):
         old=select(mem,bmp)
         require(old and old!=H(-1).value,'select_failed')
         c.memset(pixels,0,width*height*4)
-        ok=render(hwnd,mem,1)  # PW_CLIENTONLY
+        ok=render(hwnd,mem,flags)  # PW_CLIENTONLY, optionally PW_RENDERFULLCONTENT
         flush()
         require(ok,'render_failed')
         raw=c.string_at(pixels,width*height*4)

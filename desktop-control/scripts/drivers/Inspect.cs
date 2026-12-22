@@ -23,7 +23,7 @@ partial class Inspect {
         public string desktop,exe,title;
         public string[] allow;
         public Step[] steps;
-        public bool capture,wpf;
+        public bool capture,wpf,inventory;
         public string size;
     }
     [DllImport("user32")] static extern IntPtr GetThreadDesktop(uint thread);
@@ -130,7 +130,7 @@ partial class Inspect {
             Guard();
             E parent=q.Dequeue();
             for(E e=walker.GetFirstChild(parent);e!=null;e=walker.GetNextSibling(e)){
-                Need(++count<=250,"tree_limit");
+                Need(++count<=(r.inventory?1200:250),"tree_limit");
                 if(e.Current.ProcessId!=r.pid || e.Current.IsPassword){
                     Need(!r.capture,"protected_widget");
                     continue;
