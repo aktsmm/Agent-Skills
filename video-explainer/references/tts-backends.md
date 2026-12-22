@@ -32,4 +32,4 @@ Set `--voice` for anything else. Match `VIDEO.lang` to the narration language so
 
 - Calls run in parallel (`--jobs`, default 3) with up to 4 retries and back-off. Results are cached in `narr/synth_cache.json` keyed by backend, voice, settings and text; use `--force` to ignore the cache and `--only s2:1,s3:0` to limit lines.
 - Any failure after retries aborts with the backend name and a hint; nothing partial is written to `audio_lines.json` for failed lines.
-- New Japanese narration uses raw ×1.1 for standard 1.0x playback. Choose one owner for the pace. If a local `command` outputs finished audio, or a native `--rate`/`--speed` produces the desired speed, use `synth --factor 1`. If the backend returns raw speech, let `synth` apply the project's saved pace.
+- With no approved pace, the Japanese tool preset uses raw ×1.1 for standard playback. Choose one owner for the pace. If a local `command` outputs finished audio, or a native `--rate`/`--speed` produces the desired speed, use `synth --factor 1`. If the backend returns raw speech, let `synth` apply the project's saved pace.

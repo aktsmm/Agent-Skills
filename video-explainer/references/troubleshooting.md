@@ -2,7 +2,7 @@
 
 ## Setup
 
-Run `python scripts/check_env.py --lang <ja|en|...>` first. It prints what is missing and how to fix it.
+Run `python scripts/check_env.py --lang <ja|en|...> --backend <selected backend or none>` first. It prints what is missing and how to fix it.
 
 | Need | Install |
 |---|---|

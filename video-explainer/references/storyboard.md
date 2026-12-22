@@ -16,18 +16,19 @@ adds or changes a link, row or value. At the landing, let viewers trace that
 same input through the operation to its result. Compare short clips at phone
 size with identical audio, timing and caption placement. When testing density,
 include a type-only change to see whether the new layout adds useful evidence.
-Remove redundant labels before shrinking evidence. Hold the result for comparison.
-Anchor the feature or concept name above the action heading, outside zooms
-and camera moves. Keep it steady across demos, documents and diagrams until
-the topic changes. A fixed top heading can do both jobs. Move the highlight
-to each new example. Keep controls visible. For exams match the syllabus,
-UI and quiz wording, adding verified English names when useful. Pause the
-final video midway with sound and captions off. Can you identify the topic?
+Remove redundant labels before shrinking evidence. Time the readable view
+from the last essential detail settling until the next move. At normal speed,
+can viewers trace the change and read the result? Simplify, settle earlier or
+extend the hold if needed. Recheck the final cut after fitting speech.
+For technical lessons, use a stable heading or nearby label when the topic would be lost. Keep controls visible. For exams match syllabus, UI and quiz wording. Check orientation midway without sound or captions. For a demo preserve the action and result, even when a persistent label would obscure them.
 Clear answer clues before the first frame of a question, including outgoing
 labels, colors and chapter links. Check the final thinking frame and reveal.
 Carry IDs, order and baseline values through cuts and zooms. Trace arrows from
 the specific changed row or code line to its result.
-Keep choices neutral and stationary during thinking time. On reveal, show why
+Keep choices neutral and stationary. Start the agreed thinking time once all
+choices are visible and the last question cue has finished. In the final MP4,
+match any spoken or displayed wait to the interval until the first audible
+or visible answer clue (or the next task for deferred feedback). On reveal, show why
 the result follows, including the effect of a plausible wrong choice. Inspect
 onset, midpoint and landing at phone size for obscured labels or premature
 answers. Match counts in titles, speech and graphics. Scrub suspect moves
@@ -43,27 +44,23 @@ Enlarge code or shrink the avatar when needed.
 - **Open the way agreed in the brief**, including any title card / agenda scene (see `hearing-plan.md`). Never default to a question opening; do not open with an unframed feature list.
 - Build the explanation through diagrams, flows, comparisons, timelines or charts. Use motion to show one relationship at a time. Keep one idea per screen.
 - For product comparisons, show the same task side by side or in adjacent shots. Give each product’s steps and result even after a summary table. Label unique steps, verified gaps and unknowns. Timing may vary.
-- **Spatial & camera direction (3D / Hybrid mode)**: decide in each 3D scene's `Motion` line (a) the spatial metaphor (layered plates, hub-and-spoke nodes, curved packet flow), (b) one deliberate camera move anchored to narration (`camDolly` from wide overview to active node, `camOrbit`, or `camTiltUp`), and (c) which labels/icons stay in the crisp 2D HUD (`st.project`). Switch to a flat 2D scene whenever dense tables, exact numbers, or real screenshots must be read (`references/threejs-guide.md`).
-- **Each video stands alone.** Close it on the takeaway and what it actually showed (what a person still verifies), plus the "as of" line for time-sensitive topics; do not end on a planned next demo or an untested capability. Teasers for unperformed work read as promises and blur what is verified. Build the follow-up as its own video once it has been shown; in a series, each episode must still make sense by itself.
-- **Analogies help** for technical topics (a library index, a parcel route).
-- **10-30 seconds per scene, 2-5 narration lines**, each line 1-2 sentences.
-- **Timing comes from the narration**: budget about 8 Japanese characters/s at raw ×1.1. At raw ×0.88 use about 6.5 Chinese characters/s or 2–3 words/s for Latin scripts. Adjust for the chosen pace, add pauses separately, and replace estimates with measured line durations.
-- **Do not pack lines to fill time.** Aim for about 6-7 characters/s in Japanese. If a scene is short of time, add a scene, a beat or a pause, not more words.
-- **Keep it short**: 1.5-4 minutes; split longer material into episodes.
+- **Spatial & camera direction (3D / Hybrid mode)**: decide in each 3D scene's `Motion` line (a) the spatial metaphor (layered plates, hub-and-spoke nodes, curved packet flow), (b) a hold or a camera move timed to the action or speech (`camDolly` from wide overview to active node, `camOrbit`, or `camTiltUp`), and (c) which labels/icons stay in the crisp 2D HUD (`st.project`). Switch to a flat 2D scene whenever dense tables, exact numbers, or real screenshots must be read (`references/threejs-guide.md`).
+- Provide local context for independent viewing. For a sequenced lesson or insert, respect the agreed entry and exit. Close on what was actually shown and what remains unverified. Avoid promising unperformed work.
+- Time by the operation and by what viewers must read. For spoken cuts replace rough estimates with measured delivery and pauses. For other cuts use explicit scene durations. Split at meaningful transitions. Never pad to meet a target.
 - **Match the reference** if the user supplied one.
 - **No facts beyond the source.** Mark invented illustrations "(example)". Keep dates for figures in the storyboard notes (on screen, at most one closing "as of <date>" line). Product/feature claims need an official-documentation URL under Sources; preview/beta features get a "preview" caption.
-- **Icons from the start.** In each scene's Screen note, name the real icon each product/service uses (and its source); mark "no icon found" only after trying every source in `icons.md`.
+- Include real icons when recognition matters. Follow `icons.md` for sourcing. Use a clear text label when icons would add clutter or cannot be cleared.
 - **Name the product in full.** Use its official full name at first mention and keep the distinguishing part afterwards ("SRE agent", not "the agent"); never shorten to a generic noun other products share. Apply it to narration, captions, section labels and subtitles. Ask the user for the localized official name if unsure.
 - **Attribute to the owner, not the document site.** Narrate "Microsoft recommends ..." rather than "the docs site says ..."; the document title and URL go under Sources. Show an on-screen source line only when the user asks for one.
 - **Numbers on screen** come from the HTML data. Check the rendered labels against speech, including left/right after layout changes. If rounding obscures a total, rank or cutoff, show more precision or mark approximations. Decide using unrounded values.
-- **Choose the view by the question.** For “where?”, show a sanitized sample in the real editor or a relevant public webpage with its navigation context. For “why?”, switch to a labeled diagram. A screenshot of a setting establishes location, not its effect. Show a tested result or label the expected outcome.
-- **Real screenshots move where it helps and rest where it matters.** Push in (`zoomFrame`, `engine-guide.md`) on the part each narration line is about, with a highlight chip or card beside it; hold still while the viewer has to read a prompt, a result or a table (give it at least the time the line takes to read), and move again only when the narration moves on. Viewers called the zoomed version "dynamic and much better" than static frames with a highlight box. Do not zoom constantly: motion without a reason is noise.
-- **Define a term where it first appears.** Name each essential feature or concept aloud and explain its role in one line. Pair the spoken name with its written form, e.g. 「セルフアテンション」 with Self-Attention. For each technical abbreviation, show and say the verified full name and short form together once per lesson. Preview a later concept by role until its explanation. For quizzes, keep the task visible and defer the takeaway and any answer clues until the reveal. Reuse terms consistently. Preserve exact UI or official labels and avoid invented shorthand. When two controls are easy to confuse (for example access level vs run mode), say once that they are separate axes and never explain one in the other's words. If a demo's "match" relies on a trace the test setup itself left (an injected fault that appears in an audit log), say so on screen.
+- **Choose the view by the question.** Use an icon to track an entity, a cleared photo to recognize its appearance, and a sanitized editor or public page with navigation to locate a control. To explain why a step is needed, name the obstacle and trace the change on a diagram. Pair each side with a small, safe sample of what actually travels in that direction. A screenshot of a setting establishes location. Show a tested result or label the expected outcome.
+- **Real screenshots move where it helps and rest where it matters.** Push in (`zoomFrame`, `engine-guide.md`) on the part highlighted by the action or speech, with a highlight chip or card beside it; hold still while the viewer has to read a prompt, a result or a table (give it at least the time the line takes to read), and move again only when the next action or spoken point begins. Viewers called the zoomed version "dynamic and much better" than static frames with a highlight box. Do not zoom constantly: motion without a reason is noise.
+- **Define a term where it first appears.** In narrated teaching, name each essential feature or concept aloud and explain its role in one line. Pair the spoken name with its written form, e.g. 「セルフアテンション」 with Self-Attention. Expand technical abbreviations when required by the audience or course, using the verified name and role in the selected media. Preview a later concept by role until its explanation. For quizzes, keep the task visible and defer the takeaway and any answer clues until the reveal. Reuse terms consistently. Preserve exact UI or official labels and avoid invented shorthand. When two controls are easy to confuse (for example access level vs run mode), say once that they are separate axes and never explain one in the other's words. If a demo's "match" relies on a trace the test setup itself left (an injected fault that appears in an audit log), say so on screen.
 - **Distinguish demo scope from product limits.** Writing "it does not change VMs or file tickets" reads like a product limitation when it was only the demo's chosen guardrail. Frame it as "this demo stops at analysis and reporting; with scoped permissions or runbooks you can extend it to guided remediation."
 - **Mechanics need an official source.** For how something works (when it updates, which actions need approval, whether it is real-time), confirm the vendor's description before writing the line. If the docs are silent (for example an update frequency), do not state it; say what was observed, or present a documented-but-untested option as "one way to do it".
 - **Choose what to show by what learners need to notice.** Start the first lesson with the course map. In a later demo-led lesson, point out what to watch, show the result and immediately highlight where it happened on the map. Preview the explanation, then replay the step that caused it. Keep the takeaway early in teaching scenes. For an unfamiliar term, show its role on a small example before a dense demo. For principles, show the problem, principle and remedy together. Vary one fact to contrast remedies. For calculations, carry the same inputs across steps. Cut side calculations and plot details unless they teach the task or clarify a cause, constraint, responsibility or consequence. Return to the rule and try another setting.
 - **Demos of an AI or automation result**: show input -> what it did -> result, then close with an answer check (what was really injected or true vs what the tool reported; which parts matched, which a person still verifies). Check the same artifact that is shown on screen; if the verified one differs (another format or run), verify the shown one or say which was checked. When the tool itself says "unconfirmed", write "narrowed down", not "identified"; say what the tool was or was not given only if the owner confirmed it.
-- **Caveats and counts follow the brief.** Default: no sample sizes or "in this environment" qualifiers on screen or in narration (keep counts in the storyboard notes and the delivery report); never turn a few observations into "always", "never", "safe" or "identified".
+- Keep conditions that affect interpretation with the claim, including sample size when relevant. Retain details in notes. Never overstate a limited observation.
 - **Frame limits as the next step.** Write "specify X / give Y / scope Z and it works" instead of "failed", "was not checked", "was reverted" or "remained". Do this only for a remedy that was observed; show an untested remedy as "one way to do it" without claiming its effect. Rewording never adds a success: keep the evidence for each reworded line in the storyboard notes.
 
 - **Timeless wording.** Dates and "last time / this time" make a video look stale. In narration, captions and on-screen contrasts, compare conditions (the setting, scope or instruction that differs) instead of test days; keep dates in the storyboard notes. A real screenshot's own timestamp stays, and "last time" is fine when it refers to something the product remembers. Search for date and "last/this time" wording as part of the stray-wording check.
@@ -87,15 +84,14 @@ Decide once and keep it: e.g. brand color = the main subject, green = gains/good
 
 ## 1. Look and rules
 - Color meaning:
-- On-screen text short (<= 20 characters per line); captions at the bottom
-- Top-left section label (use the fixed term here for technical lessons)
+- Text, captions and optional labels in the agreed positions, legible on the target device
 - Avoid: feature lists, unsupported numbers, exaggeration, speculation about people
 
 ## 2. Scenes
 
 ### Scene 1: {title} (about {s} s)
-- Feature or concept at the top: (exact term, hold/change/hide/restore, separate action heading)
-- Screen: (what is where and how it moves; which narration line triggers what)
+- Optional label: (purpose, placement and visibility during questions)
+- Screen: (what is where and how it moves; which action or line triggers what)
 - Captions: "..." (sub: "...")
 - Narration:
   1. "..."

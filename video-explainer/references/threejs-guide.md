@@ -25,7 +25,7 @@ Run `setup_3d.mjs` once per work folder. It verifies Three.js `r170` against its
 
 ```bash
 node "$S/scripts/setup_3d.mjs" "$W" --html "$W/{slug}.html" --preset dark-neon --fx standard   # or --fx rich
-python3 "$S/scripts/check_env.py" --lang ja --mode 3d
+python3 "$S/scripts/check_env.py" --lang ja --mode 3d --backend none  # substitute the chosen TTS backend for speech
 ```
 
 If headless WebGL is unavailable on a GPU-less host, set `XV_GL=swiftshader` (`_browser.mjs` also retries automatically with SwiftShader when WebGL scenes are detected).
@@ -38,7 +38,7 @@ Great 3D explainers come from **camera choreography + spatial metaphor**, not sp
    - Layered architecture -> 2-4 floating plates (`plate3d`) stacked along `Y`
    - Pipeline / event flow -> 3D nodes (`node3d`) connected by curved paths with moving light packets (`flowLink3d`)
    - Hub & spokes -> central core (`octa` / `sphere`) with surrounding satellite nodes and camera orbit
-2. **Choreograph one deliberate camera move per narration beat** (anchor to `L(i)`):
+2. **Choreograph the camera to the action** using scene time for silent beats or `L(i)` for speech. Hold still when that aids reading.
    - Wide overview at `0s` -> dolly into the active node at `L(1)` (`camDolly`)
    - Flat top-down view -> tilt into 3D perspective (`camTiltUp`) to reveal hidden layers
    - Slow continuous orbit (`camOrbit`, `speed: 0.10..0.16`) while holding focus on the center
@@ -52,7 +52,7 @@ Great 3D explainers come from **camera choreography + spatial metaphor**, not sp
 
 - **Pure function of `t`**: never use `THREE.Clock`, `performance.now()`, `requestAnimationFrame` deltas, `Math.random()`, or state accumulated from previous frames.
 - **Seeded randomness**: use `const rnd = rng(42);` inside `draw3d` or `setup3d` so particle/star positions are identical every frame.
-- **Anchor to narration**: drive entrances and camera keyframes from `L(0)`, `L(1)`, `IN(t, L(i), dur)` so `narration.py fit` keeps camera moves locked to the voice.
+- **In spoken scenes anchor to narration**: drive entrances and camera keyframes from `L(0)`, `L(1)`, `IN(t, L(i), dur)` so `narration.py fit` keeps camera moves locked to the voice.
 - **GPU memory**: built-in helpers (`stageFloor`, `plate3d`, `node3d`, `flowLink3d`) share unit geometries and register transient materials via `st.own(...)`, which the engine disposes after every frame. If you allocate custom `BufferGeometry` or `Material` inside `draw3d(st, t)`, wrap it in `st.own(...)`, or allocate it once inside `setup3d(st)` and only update `position` / `rotation` / `scale` in `draw3d(st, t)`.
 
 ## 5. Built-in 3D Helpers Quick Reference

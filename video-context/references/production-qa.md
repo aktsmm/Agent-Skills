@@ -41,7 +41,7 @@ gates, state transitions or provenance checks automatically.
 
 ## Validate the Media, Not Just Metadata
 
-- Check the earliest heading or diagram against the first spoken explanation and the first decision. Listen for both the full name and short form at introduction and the customary name on reuse. Compare final speech, captions and diagram with any prior cut. A label alone cannot pass for a spoken term. Check accepted variants, homonyms and shifts in later scenes or lessons in context. Record cue times and mark unheard audio unverified. Counts only locate candidates.
+- Check the earliest heading or diagram against the first spoken explanation and the first decision. For planned expansions, listen for both names at introduction and the customary name on reuse. Compare final speech, captions and diagram with any prior cut. A label alone cannot satisfy a required spoken introduction. Check accepted variants, homonyms and shifts in later scenes or lessons in context. Record cue times and mark unheard audio unverified. Counts only locate candidates.
 
 - Check actual decodable duration, audible loudness and unexpected silence; a
   present audio stream may contain a silent fallback. Keep analysis logs:
@@ -63,6 +63,15 @@ gates, state transitions or provenance checks automatically.
   but track ends differ, inspect timestamps after resampling and padding.
   Rebuild timestamps from samples only for a continuous stream with intended
   holds already in the PCM. Never erase intentional offsets.
+- In the final MP4, time each dense result from the last essential detail settling
+  until it moves or disappears. At normal speed, can a viewer read it and trace
+  the change without pausing? Reveal earlier, simplify or extend the stable view
+  if needed. Recheck after a pace change.
+- For each in-video question, start the clock once the final spoken cue ends
+  and the complete question is readable. Stop at the first visible or audible
+  clue, or the next task for deferred feedback. Compare the measured wait with
+  the agreed, announced and displayed durations. Check the last neutral frame
+  and first frame after the wait.
 - Inspect actual final-MP4 frames at exact short-cue starts and through thinking
   holds/reveals. Sample moving states between endpoints for premature results
   and crossed labels. A fixed positive offset can land in the next scene. Combine

@@ -2,9 +2,11 @@
 
 ## Policy
 
+Use the following for spoken cuts. Silent output stops at the visual render. For music only pass `--music-only --bgm pad` or another approved track to `mix.py`, omitting placement and speech captions.
+
 - Narration is synthesized by a real neural TTS (see [tts-backends.md](tts-backends.md)). Never use robotic fallbacks (espeak, pyttsx3) for the deliverable.
 - **Each line is synthesized separately** (`narration.py synth`): exact per-line durations, no silence-based cutting, parallel and cached. Re-running only re-synthesizes lines whose text/voice/settings changed.
-- **Pace**: TTS originals stay in `narr/raw/`. FFmpeg applies the selected raw-voice factor once per line into `narr/wav/`. New Japanese narration uses raw ×1.1 as standard 1.0x playback. Other languages keep raw ×0.88. An existing manifest retains its factor until explicitly changed. Use `--pace standard` for the language default, legacy presets `normal` (raw ×0.88), `slow` (×0.80), `fast` (×1.0), or an explicit raw `--factor` (0.5–1.25). Keep thinking pauses in seconds.
+- **Pace**: TTS originals stay in `narr/raw/`. FFmpeg applies the selected raw-voice factor once per line into `narr/wav/`. For new speech prioritize the approved pace. With no selection the tool uses Japanese ×1.1, others ×0.88. To reproduce a reference, compare the same phrase at candidate rates. An existing manifest retains its factor until explicitly changed. Use `--pace standard` for the language default, legacy presets `normal` (raw ×0.88), `slow` (×0.80), `fast` (×1.0), or an explicit raw `--factor` (0.5–1.25). Keep thinking pauses in seconds.
 - After synthesis, `fit` writes the **real durations** into the HTML so scenes, captions and animation match the audio, then the MP4 is rendered. Audio can never overrun a scene.
 - If the audio comes from outside this script (a TTS web UI, a podcast generator, a colleague), use the batch route: `prepare` -> synthesize the turns -> `split` -> `fit`.
 
@@ -20,7 +22,7 @@ node "$S/scripts/render.mjs" check "$W/{slug}.html"
 
 - `prepare` writes `lines.json` (every line with its TTS script), `manifest.json`, and for the batch route `batchNN_turns.json` + `batchNN_script.txt`. Language comes from `VIDEO.lang` (override with `--lang`); the default voice depends on backend and language.
 - `synth` prints seconds and a pace column (characters/s for ja/zh/ko, words/s otherwise). Lines flagged "unusual pace" deserve a listen (`narr/wav/*.wav`).
-- `fit`: line 1 keeps its original start, later lines start at the previous end + 0.7 s, a scene ends 1.3 s after its last line (or `hold`). For snappier pacing `--gap 0.45 --tail 0.9`; to never shorten, `--keep`.
+- `fit` keeps the first line's start and normally puts later lines 0.7 s apart from the previous end. A narrated scene keeps the larger of `--tail` (default 1.3 s) and `hold` after its last line. For snappier pacing use `--gap 0.45 --tail 0.9`. To preserve longer timings use `--keep`. For a timed question check the fitted interval through the next scene's first clue. Existing silence, a longer tail or a delayed reveal can extend the agreed wait even when `hold` matches.
 - `pace`: to change speed after synthesis, choose a preset or raw `--factor`. It rewrites `narr/wav` from `narr/raw`, updates `audio_lines.json` and prints `Next: fit -> render -> mix`. A work folder made before pacing existed has no `raw/`: the first `pace` run keeps its current audio as the original.
 - Changed a few lines only: edit the HTML narration, re-run `prepare` then `synth` (cache), then `fit`.
 

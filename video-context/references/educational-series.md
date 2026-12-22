@@ -29,14 +29,8 @@ extend all affected stages and regression coverage before relying on new metadat
   to understand a cause, constraint, responsibility or consequence. Restate
   the rule. Supply prerequisites locally, close on the demonstrated result
   and place practice and feedback where agreed.
-- Keep the current feature, concept or comparison pair in one top position
-  across slides, screenshots, documents and diagrams. Reuse a stable top
-  heading if it already names the topic. Vary the action heading and highlight
-  below it. Keep evidence visible. Match the syllabus, UI, narration and
-  quiz terms. Add verified English wording when needed for exam recognition.
-  Check the final video midway with sound and captions off. Is the topic clear?
-- In each standalone lesson, show and say the verified full name and abbreviation
-  together once per technical term, alongside a short explanation of its role.
+- Match the audience and agreed depth. Reuse a heading, a label beside the operation or a stable term above changing actions when it helps orientation. Keep evidence visible. Check topic recognition mid-scene without sound or captions. Reconcile syllabus, UI and assessment wording.
+- Choose a short explanation, a worked section or a shared primer for recurring concepts. Restore essential premises for independent viewing. Keep optional details in a glossary. Where required by the course or learning goal, show and say verified full names and abbreviations together with their role.
   Introduce each when needed, before the first task that depends on it. On a
   preview map, use plain roles for terms taught later. Explain names without
   invented expansions. For quizzes preview the task and rules only. Defer any
@@ -65,9 +59,15 @@ materially different behavior.
   role plainly. Skip uncommon literal glosses. Show original spelling for lookup
   or official labels. Localize prompts and sample values, preserving identifiers
   and syntax. Verify exam language. Keep TTS readings separate from display text.
-- At viewing size, trace one input through the operation to its result in
-  rendered cells or adjacent slides. Keep matching IDs and baseline values in
-  view. Replace repeated headings with missing evidence before reducing type.
+- Have the narrator explain the constraint that makes a step useful. At viewing
+  size, trace one input through the operation to its result in rendered cells
+  or adjacent slides. Show a safe sample in each form. For example, when an
+  image must fit a Base64 text field, show the sender encoding image bytes
+  (PNG prefix `89 50 4E 47 0D 0A`) into text (`iVBORw0K`). When a service
+  returns a generated image as Base64, show the client decoding the text
+  back to bytes. Label the actor, direction and any shortened excerpts.
+  Keep matching IDs and baseline values in view. Replace repeated headings
+  with missing evidence before reducing type.
   Qualifiers in unused script fields do not count.
 - For a comparison, check that only the intended inputs changed and recompute
   both outcomes. Before revealing an applied task's answer, verify that the
@@ -86,7 +86,7 @@ Distinguish assessment location from feedback timing. For a separate section qui
 | Visible question | Complete premise and all options remain readable while thinking; one question per screen, no merged questions |
 | Full mock | All questions finish before any correct letter/option/reveal; review blocks appear afterward |
 | Guided practice | Each answer follows its own question; title/framing discloses immediate answers; no contradictory grouped answer block |
-| Thinking hold | Prefer a hold on the existing question; if a separate thinking screen is used, retain the premise/options. Never insert both for a configured hold |
+| Thinking hold | Start the agreed interval once the final question cue ends and the whole question is readable. Prefer holding that frame. A separate thinking screen must retain the premise and options. Apply the wait once and use the same duration for any spoken or displayed instructions, countdown and QA. |
 
 For a four-choice mock, use four equally weighted independent cards, not an
 answer-emphasizing layout. Count questions/domain allocations and reconstruct the

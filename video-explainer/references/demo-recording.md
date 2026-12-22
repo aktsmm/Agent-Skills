@@ -5,7 +5,7 @@ Record the real product screen, then add callouts, highlight frames and narratio
 ## 1. Recording tips (for the user)
 
 - Record in segments of about 2 minutes; some agents/uploaders cap attachments (often ~200 MB). Name them in order (`01_request.mp4`, `02_plan.mp4`, ...).
-- Cut or speed up waiting time afterwards; do not show or mention processing time itself.
+- Trim incidental waits. When elapsed time is evidence, keep real timing visible and identify other cuts or speed changes.
 - Keep personal names and real customer data off the screen (use a demo tenant/dataset).
 - Screenshots or recordings taken from a real environment: agree the masking scope with the owner in the brief (section 7), state the masking in the on-screen note, and keep unmasked originals out of the deliverable folder.
 
@@ -30,7 +30,7 @@ python "$S/scripts/clip_sheet.py" "$W/clips/*.mp4" --out "$W/sheets" [--warn-mb 
 
 - Put clips in `$W/clips/` and register them in the scene's `media` (`from`, `start`, `rate`).
 - In `draw`: `media(ctx, 'demo1', x, y, w, h)`, `focus()` for the area of interest, `chip()` / `bubble()` for labels. A side panel with 3-4 key points (clip 1400 px wide on the left) also works.
-- Add "Actual product screen recording" in the lower-right note.
+- Identify real recordings and distinguish screenshots or simulations where viewers might confuse them. Use a safe position clear of controls.
 
 ## 5. Replacing and fixing
 
@@ -49,5 +49,5 @@ python "$S/scripts/clip_sheet.py" "$W/clips/*.mp4" --out "$W/sheets" [--warn-mb 
 - Whole-environment diagrams and consoles can show other projects' names: crop to the scope the video is about.
 - Files handed over by others can be mislabeled (two captures had swapped names): decide by viewing each image, not by file name, and record the mismatch.
 - Use only screens whose visible state supports the narration; do not claim "all commands succeeded" over a screen showing a refused command.
-- Pair narrow or smaller real captures (e.g. an opened email pane) side-by-side with a companion screen instead of stretching them full-width. When combining captures from separate runs, blur any summary count in the secondary screen that disagrees with the primary run's numbers, and explain masked personal sender fields as the mechanism ("connected user account, masked") instead of leaving an unexplained blur.
+- Pair narrow or smaller real captures (e.g. an opened email pane) side-by-side with a companion screen instead of stretching them full-width. When combining captures from separate runs, label separate runs and explain discrepancies or omit the comparison, and explain masked personal sender fields as the mechanism ("connected user account, masked") instead of leaving an unexplained blur.
 - **Zoom motion**: push into the part the narration is about with the `zoomFrame` helper in `engine-guide.md`; hold still on the part the viewer must read. `focus()` rectangles assume the unzoomed layout, so drop them on zoomed screens.

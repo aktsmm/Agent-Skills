@@ -2,17 +2,19 @@
 
 Pick the shortest path that matches the request; ask for approval first only when scenes or length change a lot (state the scenes to add, the key lines and the expected length; stop at the checkpoints the user chose). Commands use `$S` (skill dir), `$W` (work folder), `{slug}` as in SKILL.md.
 
-After cutting or reordering lines, rebind each reveal, highlight and sound to the intended words, even when the old `L(i)` is still in range. Check offsets against fitted speech, then inspect the changed transitions in the final mix.
+Keep the approved frame rate and sound mode. In every row below, synthesize only changed spoken content in narrated cuts. Apply speech fitting only where speech is present and mix only the selected tracks. For silent revisions omit all speech preparation, mixing and audio-level checks. For music alone preserve the track when timing is unchanged or refit music without TTS. For speech, after cutting or reordering lines, rebind each reveal, highlight and sound to the intended words, even when the old `L(i)` remains valid. Inspect the changed transitions.
 
 | Request | Do |
 |---|---|
-| Change a narration line / caption wording | edit the HTML -> `prepare` -> `synth` (only changed lines are synthesized) -> `fit` -> `check` -> `mp4` -> `mix` |
+| Sidecar subtitle only | Repair the requested cue, check timing and playback with the unchanged video. Do not touch audio or synthesize speech. |
+| Burned-in wording only | Fix the visual cue in the source, render the same timeline and preserve the approved track or silence. Check the affected boundaries. |
+| Spoken wording changed | edit the HTML -> `prepare` -> `synth` (changed speech only) -> `fit` -> `check` -> `mp4` -> `mix` |
 | Narration sounds too fast / too slow | Refit from raw speech with `narration.py pace --work "$W/narr" --pace standard` or a chosen raw `--factor`, then `fit` -> `check` -> `mp4` -> `mix`. Already-paced imported audio uses `--factor 1`. |
 | Faster / tighter pacing (scene rhythm) | If wording or order changes, update storyboard and HTML -> `prepare` -> `synth`. For timing alone reuse audio. Then `fit --gap 0.3 --tail 0.6` (preserve thinking time) -> `check` -> `mp4` -> `mix` |
-| Change an animation only | edit that scene's `draw` / `draw3d` -> `check` -> optional `mp4 --draft` (15 fps quick check) -> `mp4` (24 fps) -> reuse audio as below |
+| Change an animation only | edit that scene's `draw` / `draw3d` -> `check` -> optional `mp4 --draft` (15 fps quick check) -> `mp4` (approved fps) -> reuse audio as below |
 | Swap an icon / logo | `icons.py embed` -> fix the id in `draw` -> `check` -> `mp4` -> reuse audio as below |
 | Quieter or no BGM | `mix.py --bgm-db -34` / `--bgm none` (reuse the silent MP4) |
-| Remove captions / burn subtitles in | `render.mjs mp4 --no-captions` / `--subs`, then `mix` |
+| Remove captions / burn subtitles in | `render.mjs mp4 --no-captions` / `--subs` for the selected visual layer. Preserve the audio mode and locked tracks. |
 | Add a scene or hit a target length | edit the HTML and storyboard (new facts need sources) -> `check` -> `sheet` -> `prepare` -> `synth` -> `fit` -> `mp4` -> `mix`; update and re-deliver the storyboard |
 | Another language | copy the HTML, new slug, `VIDEO.lang`, translate captions and narration, new work folder, `prepare --lang <code> --voice <name>` -> `synth` -> `fit` -> `mp4` -> `mix --lang <code>` |
 | Real-screenshot video in another language | keep the screens in their UI language and say so in the on-screen note (or recapture in the target UI language); translated narration is usually longer, so after `synth` + `fit` re-time every offset reveal (`L(i)` + seconds) inside the line's real duration and view stills of each list scene; after rebuilding the HTML run `prepare` again before `fit` (the synth cache is reused) |
@@ -25,6 +27,6 @@ After cutting or reordering lines, rebind each reveal, highlight and sound to th
 | Hand the whole revision to a sub-session | give it a self-contained brief: the skill's location, the previous version's work folder to copy whole (reuse its synth cache, images and icons; re-synthesize only changed lines), file roles, the one shared readings file, the file name for the new version (keep the old one), each change with its reason, the facts it may state, the full verification list (check, stills, loudness, stray-wording search) and the report format (include lines re-synthesized vs reused); tell it to list the lines a person must listen to; paste any expression-rule block (tone, caveat placement, banned phrases) verbatim, and send later rule changes to sessions already running |
 | Wording rule changed (product name, attribution) | search every scene's narration, captions, section labels and the storyboard for the old form before re-synthesizing; for tone rules also search negative phrases (reverted, not checked, remained, failed, unconfirmed); then run the pronunciation review |
 
-For visual-only edits, keep `mix` unless the soundtrack must stay identical. For a locked track, verify unchanged timing and sound cues, mux a stream copy, preserve matching subtitles and compare extracted audio packet hashes and timestamps. If timing or format prevents reuse, report the mismatch before substituting a remix. `mix` re-encodes audio.
+For visual-only edits preserve silence or reuse the original audio when possible. For a locked track, verify unchanged timing and sound cues, mux a stream copy, preserve matching subtitles and compare extracted audio packet hashes and timestamps. If timing or format prevents reuse, report the mismatch before substituting a remix. `mix` re-encodes audio.
 
-After audio or timing changes, rerun `check` and probe the final MP4 for audible sound and duration matching the HTML total before reporting. Extract fresh stills. For partial replacements, check both joins for missing or repeated frames, clipped speech and shifted captions. Match adjacent retained material to the original by cue, allowing for the edit’s duration change.
+After audio or timing changes, rerun `check` and probe the final MP4 for the agreed audio mode and duration matching the HTML total before reporting. Extract fresh stills. For partial replacements, check both joins for missing or repeated frames, clipped speech and shifted captions. Match adjacent retained material to the original by cue, allowing for the edit’s duration change.

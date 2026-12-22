@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mix narration (per-line WAVs) and background music into a silent MP4, and write an SRT subtitle file.
 
-  python mix.py --video video.mp4 --placement narr/placement.json --out "Title_20261124.mp4"
+  python mix.py --video video.mp4 (--placement narr/placement.json | --music-only) --out "Title_20261124.mp4"
                 [--bgm auto|pad|pop|tech|none|music.mp3] [--sfx auto|off] [--sfx-db -24] [--duck-db 8] [--bgm-db -30] [--lufs -16] [--split-mb 190] [--lang en]
 
 - Narration is placed at the start times in placement.json (written by narration.py fit).
@@ -165,23 +165,33 @@ def split_cues(text, lang, start, dur):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--video', required=True); ap.add_argument('--placement', required=True); ap.add_argument('--out', required=True)
+    ap.add_argument('--video', required=True)
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument('--placement')
+    src.add_argument('--music-only', action='store_true', help='mix only BGM, without voice, SFX or generated subtitles')
+    ap.add_argument('--out', required=True)
     ap.add_argument('--bgm', default='auto'); ap.add_argument('--bgm-db', type=float, default=-30.0, help='BGM level where there is no narration (RMS dBFS)')
-    ap.add_argument('--sfx', choices=('auto', 'off'), default='auto', help='subtle motion-synced UI sound effects (whoosh/pop/chime/tick/riser)')
+    ap.add_argument('--sfx', choices=('auto', 'off'), default=None, help='subtle motion-synced UI sound effects (whoosh/pop/chime/tick/riser)')
     ap.add_argument('--sfx-db', type=float, default=-24.0, help='peak dBFS for gain=1.0 SFX cues'); ap.add_argument('--timing', help='optional timing.json fallback for SFX cues')
     ap.add_argument('--duck-db', type=float, default=8.0, help='extra BGM reduction under narration (dB)'); ap.add_argument('--voice-db', type=float, default=-20.0)
     ap.add_argument('--lufs', type=float, default=-16.0); ap.add_argument('--srt'); ap.add_argument('--split-mb', type=float, default=0, help='split the result into parts if larger than this many MB')
     ap.add_argument('--lang', help='subtitle wrapping language (default: from narr/manifest.json, else en)')
     a = ap.parse_args()
+    if a.music_only:
+        if a.bgm == 'none' or a.srt or a.timing or a.sfx == 'auto':
+            ap.error('--music-only requires music without speech subtitles or SFX')
+        a.sfx = 'off'
+    elif a.sfx is None:
+        a.sfx = 'auto'
     ffmpeg_or_exit()
 
     lang = a.lang
-    if not lang:
+    if not lang and not a.music_only:
         mp = os.path.join(os.path.dirname(os.path.abspath(a.placement)), 'manifest.json')
         lang = json.load(open(mp, encoding='utf-8')).get('lang', 'en') if os.path.exists(mp) else 'en'
 
     vdur = media_info(a.video)['duration']
-    pl = json.load(open(a.placement, encoding='utf-8'))
+    pl = {'lines': []} if a.music_only else json.load(open(a.placement, encoding='utf-8'))
     n = int(vdur * SR)
     voice = np.zeros(n, np.float32)
     mask = np.zeros(n, np.float32)
@@ -272,22 +282,24 @@ def main():
                     '-af', af, '-c:a', 'aac', '-b:a', '192k', '-ar', str(SR), '-ac', '2', '-t', f'{vdur:.3f}', '-movflags', '+faststart', a.out], check=True)
     os.remove(tmp)
 
-    srt = a.srt or os.path.splitext(a.out)[0] + '.srt'
-    L = pl['lines']
-    cues = []
-    for i, ln in enumerate(L):
-        end_limit = (L[i + 1]['start'] - 0.05) if i + 1 < len(L) else vdur
-        span = max(0.5, min(ln['dur'] + 0.25, end_limit - ln['start']))
-        cues += split_cues(ln['text'], lang, ln['start'], span)
-    with open(srt, 'w', encoding='utf-8', newline='\r\n') as f:
-        for i, (s0, d0, tx) in enumerate(cues):
-            f.write(f"{i + 1}\n{srt_time(s0)} --> {srt_time(min(s0 + d0, vdur))}\n{wrap_sub(tx, lang)}\n\n")
+    if not a.music_only:
+        srt = a.srt or os.path.splitext(a.out)[0] + '.srt'
+        L = pl['lines']
+        cues = []
+        for i, ln in enumerate(L):
+            end_limit = (L[i + 1]['start'] - 0.05) if i + 1 < len(L) else vdur
+            span = max(0.5, min(ln['dur'] + 0.25, end_limit - ln['start']))
+            cues += split_cues(ln['text'], lang, ln['start'], span)
+        with open(srt, 'w', encoding='utf-8', newline='\r\n') as f:
+            for i, (s0, d0, tx) in enumerate(cues):
+                f.write(f"{i + 1}\n{srt_time(s0)} --> {srt_time(min(s0 + d0, vdur))}\n{wrap_sub(tx, lang)}\n\n")
 
     info = media_info(a.out)
     print(f"Wrote MP4 with audio: {a.out} ({info.get('duration', 0):.1f} s, {info.get('size_mb', 0):.1f} MB)")
     if sfx_count:
         print(f'SFX cues mixed: {sfx_count} (--sfx off to disable)')
-    print(f'Subtitles: {srt}')
+    if not a.music_only:
+        print(f'Subtitles: {srt}')
     print(f"video: {info.get('vcodec')} {info.get('width')}x{info.get('height')} {info.get('fps')}fps | audio: {info.get('acodec')} {info.get('sample_rate')} Hz {info.get('channels')}")
     if a.split_mb and info.get('size_mb', 0) > a.split_mb:
         parts = int(np.ceil(info['size_mb'] / a.split_mb))

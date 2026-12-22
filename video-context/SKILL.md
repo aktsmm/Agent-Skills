@@ -1,7 +1,7 @@
 ---
 name: video-context
 description: "Turn source material into narrated slide-based MP4s, including YouTube educational series, certification lessons and quizzes, with subtitles and optional VOICEVOX mascot or avatar. Use for 動画化, ブログを動画に, 記事を動画化, PRを動画で説明, 議事録を動画化, 資格解説動画, YouTube教材, 模擬試験動画, ずんだもん動画, VOICEVOX読み確認, or context to video. Not for HTML motion graphics, demo-recording commentary, translation/revision of existing videos, or browser-only uploads."
-argument-hint: "入力(URL/テキスト/PR/メモ)、視聴者・言語、単発/シリーズと尺、確認問題の置き場所・デザイン・字幕・音声（ローカル合成/VOICEVOX・既存音声・オンラインTTS）・アバターの希望、読み照合は発話JSONL・規則JSON（任意で台本・確認済み発話JSONL）、出力先、公開操作の承認範囲(任意)"
+argument-hint: "入力(URL/テキスト/PR/メモ)、視聴者・言語、任意で掲載先・続編/視聴順・既存の見本・尺、確認問題の置き場所・デザイン・字幕・音声（ローカル合成/VOICEVOX・既存音声・オンラインTTS）・アバターの希望、読み照合は発話JSONL・規則JSON（任意で台本・確認済み発話JSONL）、出力先、公開操作の承認範囲(任意)"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -21,7 +21,9 @@ metadata:
 
 ## Production Gates
 
-- Educational slides: keep the feature or concept name fixed at the top while action headings change. Clear answer clues before questions. For a series, run the [course brief and package checks](references/educational-series.md) before scripting. Base the sample on the agreed sections, sequence and quiz placement. Reuse approved course settings.
+- まず単発、シリーズ化する試作、順不同の再生リスト、順序のある講座内の回、定期更新、発表への挿入などを見分ける。引き継ぐ見本・視聴者の前提・目標・用途から今回の範囲を決める。画面操作が主役なら録画に適した制作経路を提案する。
+- 方針を変える未決事項だけを短くまとめ、具体案とおすすめの理由を添える。例にない条件や別案も検討し、既決・委任事項は聞き直さない。確認は必要な工程の前に行う。
+- 教材では[講座設計と確認問題](references/educational-series.md)に沿い、必要な用語を説明する。単発や非教材に講座マップや設問を自動で加えない。依頼された単発クイズには該当する検査を使う。
 - **VOICEVOX**: [全発話の読み確認・試聴と立ち絵の口パク](references/voiced-mascot.md)。全発話を台本順に原文と合成用の発音かなで突き合わせ、未登録語・複合語の末尾・直後の助詞まで確認する。[自動照合](scripts/check_voicevox_readings.py) の合格だけで済ませない。修正した語は全出現を前後ごと再確認し、変更箇所を完成音声で試聴する。未確認範囲は明記する。
 - Review every production PNG and narration before a long render, then inspect actual final-MP4 frames and audio/timeline evidence; JSON/Auto QA or file existence is insufficient. Use [production-qa.md](references/production-qa.md).
 - Keep local rendering/review separate from upload, schedule, publication, deletion, paid resources and changed quality criteria; external mutations require approval of exact target/content/state. A render completion marker is never a review approval.
@@ -77,9 +79,9 @@ python scripts\ellipse_overlay.py --project <project-dir>
     └── final_with_avatar_ellipse.mp4  (任意) アバター円形ワイプ
 ```
 
-## Defaults
+## 同梱スクリプトの仕様と短い紹介動画の例
 
-- 解像度: 1920x1080 30fps (16:9)
+- 同梱版は1920×1080・30fps固定。用途・視聴端末と異なる場合は実現可能な経路を先に選ぶ。以下の枚数・配色・尺は作例。
 - 同梱のオンライン合成での候補: `ja-JP-NanamiNeural`（既定）、`ja-JP-KeitaNeural`
 - スライド数: 表紙 + 本編 5〜7 枚 (合計 6〜8 枚)
 - 配色: slate-900 / sky-400 / BIZ UDGothic
@@ -93,7 +95,7 @@ python scripts\ellipse_overlay.py --project <project-dir>
 
 ## Common Variants
 
-- **9:16 ショート版** (X/Reels): `W,H = 1080, 1920`、ナレを 60 秒に圧縮
+- **9:16 ショート版**では縦型対応の描画・合成経路で組み直す。幅と高さだけを変えると同梱版の最終変換で横長になる。
 - **字幕焼き込み**: ffmpeg `subtitles=final.srt` フィルタで動画に焼く ([ffmpeg-advanced-filters.md](references/ffmpeg-advanced-filters.md))
 - **BGM 追加**: 別 mp3 を低音量でミックス ([ffmpeg-advanced-filters.md](references/ffmpeg-advanced-filters.md))
 - **講座・資格教材・模試**: script.json を章で分割。共通の見た目と各回の導入は[設計・審査](references/educational-series.md)を参照
@@ -107,7 +109,7 @@ python scripts\ellipse_overlay.py --project <project-dir>
 ## Done Criteria
 
 - [ ] `<out>/output/final.mp4` (またはアバター版) が再生でき、音声と映像がズレない
-- [ ] スライド本文 28pt 以上 / タイトル 56pt 以上で可読
+- [ ] 想定端末で見出し・本文・図・字幕が重ならず、必要な時間読める
 - [ ] ナレが入力の主要メッセージを正しく反映
 - [ ] 選んだ字幕表示を再生確認し、配布する字幕はナレーションと同期
 - [ ] 入力ソースの著作権を侵害していない (本文丸読みでなく要約 + 引用範囲)

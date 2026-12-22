@@ -9,7 +9,7 @@
 | `<title>` and `<h1 id="ttl">` | video title |
 | `VIDEO.title` | video title |
 | `VIDEO.slug` | ASCII letters/digits/hyphens plus date (e.g. `nvidia-update-20261124`). **Unique per video** (autosave key and export file names) |
-| `VIDEO.date` | creation date text (e.g. `'November 24, 2026'`); show it on the last screen as "as of" |
+| `VIDEO.date` | Optional date of the information when time-sensitive. Omit the visible date for timeless material. |
 | `VIDEO.lang` | narration language: `'en'`, `'ja'`, `'zh'`, `'ko'`, `'es'`, ... Drives duration estimates, default TTS readings/voice, preview voice |
 | `VIDEO.uiLang` | editor UI language: `'en'` or `'ja'` (add another dictionary in the engine's `DICT` to support more) |
 | `VIDEO.images` | embedded logos/icons (data URIs), filled by `scripts/icons.py embed`. Draw with `oi()` / `img()` |
