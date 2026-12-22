@@ -20,19 +20,26 @@ extend all affected stages and regression coverage before relying on new metadat
   In later lessons, a brief demo can lead. Give a viewing cue, show the result,
   then immediately point to the relevant part of the map and preview the explanation.
   If a term blocks understanding, give its role and a small example first.
-  Consider a contrast for principles or one changing row for a calculation.
+  Show the problem, principle and remedy together. Vary one condition
+  to distinguish similar principles. Omit arithmetic unless it informs the
+  decision or is the task. For calculations, try one changing row.
   When a different approach could prevent confusion, propose a sample slide
   and explain what it clarifies. Respect the agreed format and reuse map labels.
-  Test a story by removing the setting. Keep only context needed to see a cause,
-  constraint, responsibility or consequence. Return from the example to the
-  general rule. Supply any needed premise locally. Close on the
-  demonstrated result and place practice and feedback where agreed.
+  Remove the setting and test what becomes unclear. Keep the facts needed
+  to understand a cause, constraint, responsibility or consequence. Restate
+  the rule. Supply prerequisites locally, close on the demonstrated result
+  and place practice and feedback where agreed.
+- Can a viewer name the topic midway without sound or captions? If the
+  heading falls short, keep the term or pair in a consistent free area
+  (e.g. upper right). Highlight examples under the same label. Keep
+  evidence visible.
 - In each standalone lesson, show and say the verified full name and abbreviation
   together once per technical term, alongside a short explanation of its role.
   Introduce each when needed, before the first task that depends on it. On a
   preview map, use plain roles for terms taught later. Explain names without
   invented expansions. For quizzes preview the task and rules only. Defer any
-  revealing name, expansion or emphasis until the explanation.
+  revealing name, expansion or emphasis until the explanation. Clear clues
+  before the question appears. Check the transition and last thinking frame.
 - Set length for learning value, not ad inventory alone. Add material only for a
   new testable distinction, scenario or boundary that can change the learner's
   answer; give slides distinct functions rather than padding repeated narration.

@@ -28,12 +28,12 @@ Group lessons under section headings. Use separate identifiers for viewing order
 
 Choose the teaching sequence per concept, even within a series. What should viewers be able to explain or do, and what might they miss? Compare plausible treatments of the same passage. If another approach would help, propose it with an opening line or first frame, the specific benefit and a tradeoff. Respect fixed choices and delegated decisions.
 
-A visible difference can lead with a short demo, then a replay that explains the cause. If reading the demo requires unfamiliar terms, teach their roles on a small example first. For a mechanism, trace one change through a diagram. Keep a case when the setting makes a consequence or competing goals tangible. These patterns can be combined or replaced. Give the overview early, then check whether viewers can apply the idea to a new case.
+Give the overview early. Try a short demo, then replay the change to explain its cause. Teach unfamiliar prerequisites on a small example first. For a mechanism, trace one change through a diagram. For principles, sketch the problem, principle and remedy together. Time the setup and side calculations. What would cutting them obscure? Keep relevant constraints, consequences and competing goals. Plan calculation practice when it is the objective. Combine or replace these patterns. Test transfer on a fresh case.
 
 For each technical abbreviation in a standalone lesson, plan the verified full name, short form and role together at first use, in speech and on screen. Budget time to show why it matters before asking learners to use it. On a crowded overview, label the function first and introduce the name when that part comes into focus. Defer answer clues until the reveal.
 Choose the name practitioners use in the audience’s language, including established loanwords. Omit unfamiliar literal translations even as glosses. At first use, pair any analogy with the real artifact. Plan the spoken name, plain meaning, mechanism, later use and a changed-condition question with expected answer and misconception. Mentions alone cannot prove recall. Plan comparisons by shared task. In each worked example, show how each product achieves the goal, which file or control applies and when. Label product-specific exceptions, confirmed gaps and unknowns separately. Allocate time by teaching need. For layered settings, show actual paths or selectors side by side with scope labels and ask what carries over to a new project.
 
-Label hard limits and estimates separately. Keep the original budget beside pilot timings. Before scaling, compare the next lesson's timed narration, demonstration and independent task with the pilot. Split or trim overload. Report core and full playlist totals separately, including compilations only in the latter. Count each graded question once, excluding unscored trials and repeats from coverage weights. For a single video use time ranges for scenes. Where relevant include on-screen labels, pauses, pronunciation, captions and how figures stay legible on the target device.
+Label hard limits and estimates separately. Keep the original budget beside pilot timings. Before scaling, compare the next lesson's timed narration, demonstration and independent task with the pilot. Split or trim overload. Report core and full playlist totals separately, including compilations only in the latter. Count each graded question once, excluding unscored trials and repeats from coverage weights. For a single video use scene time ranges. Map each teaching point to its visible term, when it changes and when to hide it for assessment. A clear heading can serve as the label. Plan pauses, pronunciation, captions and figure legibility on the target device.
 
 ## Coverage and assessment
 
@@ -68,7 +68,7 @@ When comparing a tool with a manual method, choose a case viewers can
 solve by hand. Change one constraint to show where each helps. Skip familiar setup.
 Distinguish the platform from a hosted offering when names overlap. For
 certifications, separate exam code from credential, level, role, prerequisites
-and assessed tasks. Return to the opening case with a low-stakes decision
+and assessed tasks. Revisit the opening question or case with a low-stakes decision
 and a next step. Mark unscored demonstrations separately from unique scored
 questions. Reconcile numbering, references, recaps and totals after insertions.
 
