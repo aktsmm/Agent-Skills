@@ -74,7 +74,7 @@ partial class Existing {
         Check(desktop!=IntPtr.Zero && GetUserObjectInformation(desktop,2,text,512,out size),"desktop_unknown");
         return text.ToString();
     }
-    // Only an isolated, direct child of the bound QA window can receive messages.
+    // Only a verified direct child of the bound window can receive messages.
     static IntPtr VisualPoint(E control,IntPtr child){
         Guard();
         int pid;
@@ -84,7 +84,7 @@ partial class Existing {
         var desk=DesktopName(GetThreadDesktop(thread));
         var input=OpenInputDesktop(0,false,1);
         try{
-            Check(Regex.IsMatch(desk,@"^DesktopControl_[a-fA-F0-9]{32}$") &&
+            Check(policy.live || Regex.IsMatch(desk,@"^DesktopControl_[a-fA-F0-9]{32}$") &&
                   !String.Equals(desk,DesktopName(input),StringComparison.OrdinalIgnoreCase),"isolation_required");
         }finally{if(input!=IntPtr.Zero)CloseDesktop(input);}
         Rectangle r,outer;

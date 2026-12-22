@@ -9,7 +9,7 @@ surface before selecting evidence. Website tasks belong in browser automation.
 | --- | --- | --- |
 | Existing window capabilities | inspect | UI Automation (UIA) counts, possible patterns, unknowns |
 | Current window appearance | capture | PrintWindow client pixels and SHA-256 |
-| Dedicated test interactions | act | verified input, button outcome and selected tab |
+| Authorized app interactions | act | verified input, button outcome and selected tab |
 | Reversible test checkbox | toggle | UIA state, optionally three frames |
 | Binary version | version | gh CLI or Win32 version resource without launching an unknown binary |
 | GitHub account readiness | account | authenticated GET /user through gh, returning only account type |
@@ -25,7 +25,7 @@ Use only the named, authorized application. Discovery reads process identity
 and UIA capabilities without collecting document text or titles in the report.
 A single unambiguous background window is inspected automatically. If
 multiple windows exist, resolve one by independent evidence such as the
-known test process ID. Never pick the first, largest or last active window.
+known process ID. Never pick the first, largest or last active window.
 If unresolved, stop. A binding combines PID, HWND and process start time.
 Reinspect after restarts. Foreground, disabled and minimized targets block
 the operation. Do not restore, focus, move or close them.
@@ -42,16 +42,17 @@ A valid PNG may still be stale, incomplete or protected. Review the actual
 file and compare with expected content. Never use screen-wide fallback.
 Keep screenshots local, including title bars and notifications.
 
-## Test actions and image privacy
+## Window actions and image privacy
 
-Only write to an explicitly authorized disposable test window with a known
-exact title. Never use act on ordinary work windows. Use synthetic data,
-no account fields or externally visible actions. For a known test instance
-inspect with --dedicated-test --title $title to see eligible unique IDs
-in test_controls. These IDs may be sensitive. Inspect without those flags
-for counts only. An app name or pattern count never grants permission.
+For ordinary signed-in windows, use --live --title with the exact title on inspect and act. Read result.controls. For a disposable lab --dedicated-test remains compatible. Bind the process, document/account and requested effect before writing. Work in place only on a stable, unattended target. Never copy authentication, change focus, use global keys or assume that saving a draft allows sending. Stop on user edits, prompts, denial or uncertain dispatch. Only use background-safe actions. Prefer an authorized service or application interface for an existing nonempty document or if a title will change.
 
-Use a local UTF-8 JSON array with at most eight actions. Example:
+With several windows, an exact unique title can narrow live discovery. If scope is own_process_only, the inventory excludes other processes. Only use identified controls in the bound process with independent same-process readback. Never infer a match in an excluded renderer. Saved pixels and visual clicks still require a complete tree. Use the supported app or browser interface for embedded content.
+
+First inspect with --live --title and no --read-id. Reuse the exact returned --binding for the next request. On a bound --live inspect or act, repeat --read-id ID for requested short, nonsensitive Text values only. Read result.readback, including a receipt after a save. For visual_candidate_requires_reference with no Invoke and a trusted design digest, use --visual-button ID SHA256 with the button plan below. No full screenshot needed. On low_detail inspect the UIA status instead. Never repeat the write just to get evidence.
+
+Check the host can run the tool first. A denied shell in unattended mode needs normal approval and gives no evidence about app support. Diagnose missing runtimes, disconnected sessions and unsupported control types separately.
+
+Use a local UTF-8 JSON action object or an array of up to eight actions. A PowerShell pipeline can unwrap a single step. Both forms use identical checks. Example:
 
 ```json
 [
@@ -62,17 +63,17 @@ Use a local UTF-8 JSON array with at most eight actions. Example:
 ```
 
 ```powershell
-& $py -I -B $cli route --exe $exe --binding $binding --goal act --dedicated-test --title $title --plan $plan --grant input:Entry --grant button:Apply --grant tab:@Review --out actions
+& $py -I -B $cli route --exe $exe --binding $binding --goal act --live --title $title --plan $plan --grant input:Entry --grant button:Apply --grant tab:@Review --out actions
 ```
 
 Match the exact operation and selector in each grant. Use an AutomationId
-for an empty editable field and status text. A button or tab can also use
+for an editable field and status text. Ordinary input requires an empty field. For an explicitly requested live replacement use {"op":"input","id":"Entry","expected":"old","value":"new"} and --grant replace:Entry instead of input:Entry. Require the exact known, nonsensitive current value and check it again immediately before setting. A mismatch stops the plan. Keep the plan private. A UIA change does not prove a durable save. A button or tab can also use
 @ followed by an exact unique accessible name. Selection is scoped to the
 expected role. Check input readback, changed status text and tab selection.
 WinForms native buttons receive BM_CLICK. Other buttons require Invoke.
 Inputs use Value, tabs use SelectionItem. There is no simulated global
 typing, automatic retry, or automatic undo. Read result.steps and pending.
-Earlier steps can persist after a later failure. Review the test window
+Earlier steps can persist after a later failure. Review the window
 before reusing it. Keep plans private. Values are omitted from reports.
 
 For route capture, toggle or act with --allow-capture, optionally add:
@@ -144,8 +145,6 @@ and foreground_hits. A failure cannot authorize retry through another route.
 
 For an authorized new test process, add `--wait-pid PID --wait-ready 15` to dedicated inspect with the exact title. Only the launched PID is eligible. A deadline (1–30 seconds), cancellation or process exit stops discovery. Require a fresh binding and safe inventory before any action.
 
-For an isolated synthetic control with no UIA button pattern, one button step may additionally receive `--visual-button ID SHA256`. Require explicit permission for client pixel inspection and the specific action, plus the normal dedicated binding, title, stable button ID grant and independent status assertion. The direct child must have a unique UIA ID, Pane or Custom role, own HWND and no Invoke. Prefer the supported control route when available. This extension never runs on the active input desktop.
-
-Use only a reviewed fixed-size fixture on a DesktopControl_ desktop with a 32-hex suffix. The expected lowercase SHA-256 comes from an independent trusted reference of the child client image, width and height as two little-endian 32-bit integers followed by row-major RGB bytes. Never learn the expected digest from the unknown live target. Use a nonuniform client at most 512 by 256 pixels whose center is the approved action. Two current PrintWindow samples must match. Pixels stay in memory. A mismatch stops. No general OCR, live user windows, financial actions or external submissions.
+For a custom direct child without Invoke, use a single button step with --visual-button ID SHA256, exact ID grant, independent text assertion and authorization for client pixel inspection and the center action. Use a stable, reviewed component in a bound live window or an isolated lab. The expected lowercase SHA-256 comes from an independent trusted reference of the child client image, width and height as two little-endian 32-bit integers followed by row-major RGB bytes. Never learn the expected digest from the unknown live target. Use a nonuniform client at most 512 by 256 pixels whose center is the approved action. Two current PrintWindow samples must match. Pixels stay in memory. A mismatch stops. Do not use pixel matching alone for external submissions.
 
 Only one client-center click is posted to the validated child. Require visual_child and verified status in the result. Any pending action, unexpected change, missing state, unsafe tree or timeout stops the operation. Do not resend or change controllers.

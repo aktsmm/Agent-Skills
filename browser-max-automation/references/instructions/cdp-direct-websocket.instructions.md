@@ -218,7 +218,7 @@ Rules:
 For supported data operations, prefer requests within the already authenticated context over exporting session material. Keep the headed work tab available for inspection; preserve UI execution when that is the purpose of the task.
 
 - If an authorized helper genuinely needs session material, pass only the minimum required values in memory within the same run. Do not broadly dump cookies, local storage, or bootstrap state.
-- An HTTP/API helper does not require a browser window; this is distinct from launching a headless browser, which requires an explicit user request.
+- An HTTP/API helper does not require a browser window; this is distinct from launching a headless browser, which is suitable for independent checks with equivalent evidence. Preserve required sessions and visible-window requirements.
 - Keep visible checkpoints and compact progress/results. Do not persist tokens, cookies, or auth headers to files or tool output.
 
 ## Virtual Scroll and Modal Patterns

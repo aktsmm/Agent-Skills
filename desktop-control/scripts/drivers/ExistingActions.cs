@@ -10,10 +10,12 @@ using E=System.Windows.Automation.AutomationElement;
 
 partial class Existing {
     public class Step {
-        public string op,id,value,check,expect;
+        public string op,id,value,check,expect,expected;
     }
     public class Policy {
         public Step[] steps;
+        public bool live;
+        public string[] readIds;
         public string visualDigest;
         public int[] crop;
         public int[][] masks;
@@ -23,7 +25,8 @@ partial class Existing {
     static List<E> Complete(){
         var nodes=Walk();
         Check(!info.ContainsKey("protected") && !info.ContainsKey("truncated") &&
-              !info.ContainsKey("foreign"),"unsafe_tree");
+              (!info.ContainsKey("foreign") || (policy.live && policy.visualDigest==null &&
+               !savingPixels)),"unsafe_tree");
         return nodes;
     }
     static E Unique(List<E> nodes,string id,ControlType role=null){
@@ -32,12 +35,24 @@ partial class Existing {
             (label?n.Current.Name==id.Substring(1):n.Current.AutomationId==id));
         Check(found.Count==1,"ambiguous_or_missing");
         var e=found[0];
+        Check(e.Current.ProcessId==app.Id,"provider_mismatch");
         Check(!e.Current.IsOffscreen && e.Current.IsEnabled && !e.Current.IsPassword,"unavailable");
         return e;
     }
     static string ReadStatus(string id){
         E e=Unique(Complete(),id,ControlType.Text);
         return e.Current.Name;
+    }
+    static void ReadRequested(){
+        if(policy.readIds==null || policy.readIds.Length==0)return;
+        var values=new Dictionary<string,string>();
+        var nodes=Complete();
+        foreach(var id in policy.readIds){
+            var text=Unique(nodes,id,ControlType.Text).Current.Name;
+            Check(!Sensitive.IsMatch(id) && text!=null && text.Length<=256 && !Sensitive.IsMatch(text),"sensitive_or_long");
+            values[id]=text;
+        }
+        Guard();info["readback"]=values;
     }
     static string Strategy(E e){
         object pattern;
@@ -83,15 +98,18 @@ partial class Existing {
                 info["fallback"]="no_button_pattern";
             }
             Check(route!=null,"unsupported_pattern");
-            string inputBefore=null;
+            string stateBefore=null;
             Action send;
             Func<bool> verified;
             if(step.op=="input"){
                 var value=(ValuePattern)target.GetCurrentPattern(ValuePattern.Pattern);
                 // Native rich edit providers can include a final paragraph mark.
                 string initial=value.Current.Value;
-                Check((initial=="" || initial=="\r") && step.value.Length>0,"unexpected_initial_value");
-                inputBefore=initial;
+                if(step.expected!=null){
+                    Check(policy.live && initial==step.expected,"expected_value_mismatch");
+                    Check(initial!=step.value,"already_satisfied");
+                }else Check((initial=="" || initial=="\r") && step.value.Length>0,"unexpected_initial_value");
+                stateBefore=initial;
                 send=()=>value.SetValue(step.value);
                 verified=delegate{
                     var current=((ValuePattern)Unique(Complete(),step.id,role).GetCurrentPattern(ValuePattern.Pattern)).Current.Value;
@@ -103,7 +121,8 @@ partial class Existing {
                 send=()=>tab.Select();
                 verified=()=>((SelectionItemPattern)Unique(Complete(),step.id,role).GetCurrentPattern(SelectionItemPattern.Pattern)).Current.IsSelected;
             }else{
-                Check(ReadStatus(step.check)!=step.expect,"already_satisfied");
+                stateBefore=ReadStatus(step.check);
+                Check(stateBefore!=step.expect,"already_satisfied");
                 if(route=="visual_child"){
                     var initialStatus=ReadStatus(step.check);
                     Check(initialStatus!=step.expect,"already_satisfied");
@@ -134,10 +153,11 @@ partial class Existing {
             Guard();
             Check(Automation.Compare(target,Unique(Complete(),step.id,role)),"element_changed");
             if(step.op=="input")
-                Check(((ValuePattern)target.GetCurrentPattern(ValuePattern.Pattern)).Current.Value==inputBefore,"input_changed");
+                Check(((ValuePattern)target.GetCurrentPattern(ValuePattern.Pattern)).Current.Value==stateBefore,"input_changed");
             if(route=="visual_child")Check(Automation.Compare(target,Unique(Complete(),step.id)),"changed_visual");
             info["pending"]=route;
             File.WriteAllText("attempt","no retry");
+            if(step.op=="button")Check(ReadStatus(step.check)==stateBefore,"status_changed");
             Guard();send();
             bool ok=false;
             for(int i=0;i<20;i++){

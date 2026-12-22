@@ -1,6 +1,6 @@
 # Copyright (c) yamapan (https:#github.com/aktsmm)
 # SPDX-License-Identifier: Apache-2.0
-"""Choose a read-only service check or bind to one existing background window."""
+"""Choose a service check or bind to one existing background window."""
 import argparse, ctypes as c, hashlib, json, os, re, subprocess as sp, tempfile, time
 from pathlib import Path
 import sessions as s
@@ -78,6 +78,14 @@ def existing(a,exe,report,base,lock):
     if not items:
         report.update(route='cli_available' if report.get('cli') else 'none',reason='no_visible_window')
         return a.goal=='inspect'
+    if a.live and not a.binding and len(items)>1:
+        def exact(item):
+            buf=c.create_unicode_buffer(1024)
+            h=int(item['binding'].split('-')[1])
+            return title(h,buf,1024)>0 and buf.value==a.title
+        items=[i for i in items if exact(i)]
+        report['matching_titles']=len(items)
+        require(items,'wrong_window')
     if len(items)>1 and not a.binding:
         report.update(route='choose_binding',reason='multiple_windows')
         return a.goal=='inspect'
@@ -107,7 +115,7 @@ def existing(a,exe,report,base,lock):
         worker=s.compile_worker(work,existing=True)
         check()
         save(work/'policy.json',a.policy)
-        if a.goal in ('toggle','act') or (a.goal=='inspect' and a.dedicated_test and a.title):(work/'expected.txt').write_text(a.title,encoding='utf8')
+        if a.goal in ('toggle','act') or (a.goal=='inspect' and (a.live or a.dedicated_test) and a.title):(work/'expected.txt').write_text(a.title,encoding='utf8')
         proc=sp.Popen([worker,str(h),str(pid),str(start),exe,a.goal,a.toggle_id or '',
                        'yes' if a.allow_capture else 'no','discard' if a.probe_pixels else 'full'],cwd=work,creationflags=sp.CREATE_NO_WINDOW,
                        stdin=sp.DEVNULL,stdout=sp.DEVNULL,stderr=sp.DEVNULL)
@@ -124,6 +132,7 @@ def existing(a,exe,report,base,lock):
                 proc.kill()
                 proc.wait(3)
             report['attempted']=(work/'attempt').exists()
+            if report['attempted']:report['recovery']='verify_state_no_replay'
         require((work/'result.json').is_file(),'no_result')
         r=read(work/'result.json')
         report['result']=r
@@ -217,24 +226,31 @@ def policy(a):
         require(a.allow_capture and not a.probe_pixels and a.goal in ('act','toggle','capture'),'image_scope')
     steps=[]
     if a.goal=='act':
-        require(a.dedicated_test and a.title and len(a.title)<512 and a.plan and a.grant,'dedicated_plan_required')
+        require((a.live or a.dedicated_test) and a.title and len(a.title)<512 and a.plan and a.grant,'explicit_plan_required')
         steps=read(a.plan)
-        require(type(steps)==list and 1<=len(steps)<=8,'step_limit')
+        # PowerShell pipelines unwrap singleton arrays. Validate either shape identically.
+        if type(steps)==dict:steps=[steps]
+        require(type(steps)==list,'expected_step_or_array')
+        require(1<=len(steps)<=8,'step_limit')
         grants=set()
         for step in steps:
             require(type(step)==dict and selector(step.get('id')),'invalid_step')
             op=step.get('op')
             require(op in ('input','button','tab'),'unsupported_operation')
             fields={'input':{'value'},'button':{'check','expect'},'tab':set()}[op]
+            replacing=a.live and op=='input' and 'expected' in step
+            if replacing:
+                fields.add('expected')
+                require(step.get('value')!=step['expected'],'already_satisfied')
             require(set(step)=={'op','id'}|fields,'invalid_fields')
-            require(all(type(v)==str and v.isprintable() and 0<len(v)<=128 for v in step.values()),'bad_value')
+            require(all(type(v)==str and v.isprintable() and 0<len(v)<=(4096 if k in ('value','expected') and a.live else 128) for k,v in step.items()),'bad_value')
             if op=='button':require(selector(step['check']) and not step['check'].startswith('@'),'bad_status_id')
             if op=='input':
                 require(not step['id'].startswith('@'),'stable_input_id_required')
-            grants.add(op+':'+step['id'])
+            grants.add(('replace' if replacing else op)+':'+step['id'])
         require(set(a.grant)==grants,'grant_mismatch')
     else:require(not a.plan and not a.grant,'plan_scope')
-    return dict(steps=steps,crop=rectangle(a.crop) if a.crop else None,
+    return dict(live=a.live,readIds=a.read_id,steps=steps,crop=rectangle(a.crop) if a.crop else None,
                 masks=[rectangle(v) for v in a.mask],hide=a.mask_id)
 
 def main(argv):
@@ -255,19 +271,26 @@ def main(argv):
     p.add_argument('--toggle-id')
     p.add_argument('--allow-capture',action='store_true')
     p.add_argument('--allow-api',action='store_true')
-    p.add_argument('--dedicated-test',action='store_true')
+    mode=p.add_mutually_exclusive_group()
+    mode.add_argument('--dedicated-test',action='store_true')
+    mode.add_argument('--live',action='store_true')
+    p.add_argument('--read-id',action='append',default=[])
     p.add_argument('--probe-pixels',action='store_true')
     p.add_argument('--terminal',type=Path)
     p.add_argument('--name')
     p.add_argument('--ocr',type=Path)
     a=p.parse_args(argv)
+    require(not a.live or (a.goal in ('inspect','capture','act') and a.title and len(a.title)<512),'live_title_required')
+    require(not a.read_id or a.binding,'inspect_first_then_bind_for_read')
+    require(not a.read_id or (a.live and a.binding and a.goal in ('inspect','act') and
+            len(a.read_id)<=8 and all(re.fullmatch(r'[a-zA-Z0-9_.-]{1,64}',i) for i in a.read_id)),'read_scope')
     require((a.wait_ready==0 and a.wait_pid is None) or
-            (a.goal=='inspect' and a.dedicated_test and a.title and not a.binding and
+            (a.goal=='inspect' and (a.live or a.dedicated_test) and a.title and not a.binding and
              1<=a.wait_ready<=30 and a.wait_pid and a.wait_pid>0),'wait_scope')
     a.policy=policy(a)
     if a.visual_button:
         key,digest=a.visual_button
-        require(a.goal=='act' and a.dedicated_test and a.binding and a.title and
+        require(a.goal=='act' and (a.live or a.dedicated_test) and a.binding and a.title and
                 re.fullmatch(r'[a-zA-Z0-9_.-]{1,100}',key) and re.fullmatch('[a-f0-9]{64}',digest) and
                 len(a.policy['steps'])==1 and a.policy['steps'][0]['op']=='button' and
                 a.policy['steps'][0]['id']==key,'visual_scope')
@@ -292,9 +315,23 @@ def main(argv):
     require(not (a.terminal or a.name or a.ocr),'unexpected_lab_options')
     base.mkdir(parents=True)
     report=dict(ok=False,target=exe.name,goal=a.goal,retry=False)
+    if a.live:report['mode']='live'
     lock=s.create_event(None,True,False,s.event_name)
     try:
-        require(lock and c.get_last_error()!=183,'busy')
+        busy=c.get_last_error()==183
+        # Queue only discovery. A delayed write could invalidate user intent.
+        if busy and a.goal=='inspect':
+            deadline=time.monotonic()+8
+            report['waited_for_inventory']=True
+            while busy and time.monotonic()<deadline:
+                require(lock,'busy')
+                check_cancel(lock)
+                w.release(lock)
+                lock=None
+                time.sleep(.15)
+                lock=s.create_event(None,True,False,s.event_name)
+                busy=c.get_last_error()==183
+        require(lock and not busy,'busy')
         if not api:report['ok']=existing(a,exe,report,base,lock)
         elif exe.name.lower()=='gh.exe':report['ok']=service(a,exe,report,lock)
         else:report['ok']=file_version(exe,report,lock)

@@ -43,7 +43,7 @@ partial class Existing {
             Check(GetWindowText(h,text,1024)>0 && text.ToString()==title,"title_changed");
         }
     }
-    static bool discard;
+    static bool discard,savingPixels;
     static void Capture(string path){
         Guard();
         Rectangle r;
@@ -62,7 +62,21 @@ partial class Existing {
             var colors=new HashSet<int>();
             for(int y=0;y<image.Height && colors.Count<8;y+=3)
                 for(int x=0;x<image.Width;x+=3)colors.Add(image.GetPixel(x,y).ToArgb());
-            Check(colors.Count>=8,"low_detail");
+            // Sparse native controls can render a few flat colors. Resample
+            // at full resolution and require spatial contrast plus UIA content.
+            if(colors.Count<8){
+                int changes=0;
+                for(int y=0;y<image.Height && changes<100;y++){
+                    int last=image.GetPixel(0,y).ToArgb();
+                    for(int x=1;x<image.Width;x++){
+                        int color=image.GetPixel(x,y).ToArgb();
+                        if(color!=last)changes++;
+                        last=color;
+                    }
+                }
+                Check(changes>=100 && Complete().Count>1,"low_detail");
+                info["captureQuality"]="sparse_review_required";
+            }
             if(!discard)Filter(image,r,before,path);
             else info["size"]=new int[]{image.Width,image.Height};
             info["saved"]=!discard;
@@ -98,7 +112,8 @@ partial class Existing {
                 counts[name]=counts.ContainsKey(name)?counts[name]+1:1;
             }
         }
-        if(title!=null && !info.ContainsKey("truncated") && !info.ContainsKey("foreign") &&
+        if(info.ContainsKey("foreign"))info["scope"]="own_process_only";
+        if(title!=null && !info.ContainsKey("truncated") && (policy.live || !info.ContainsKey("foreign")) &&
            !info.ContainsKey("protected")){
             var ids=new Dictionary<string,int>();
             foreach(var e in nodes){
@@ -113,9 +128,14 @@ partial class Existing {
                 if(String.IsNullOrEmpty(id) || ids[id]!=1 || Sensitive.IsMatch(id) ||
                    !System.Text.RegularExpressions.Regex.IsMatch(id,@"^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}$"))continue;
                 string route=Strategy(e);
+                var role=e.Current.ControlType;
+                if(route==null && role==ControlType.Text)route="text";
+                if(route==null && !info.ContainsKey("foreign") && (role==ControlType.Pane || role==ControlType.Custom) &&
+                   e.Current.NativeWindowHandle!=0 && GetAncestor(new IntPtr(e.Current.NativeWindowHandle),1)==h)
+                    route="visual_candidate_requires_reference";
                 if(route!=null)suggestions.Add(new{id,route});
             }
-            info["test_controls"]=suggestions;
+            info[policy.live?"controls":"test_controls"]=suggestions;
         }
         info["methods"]=routes;
         info["elements"]=nodes.Count;info["patterns"]=counts;
@@ -174,14 +194,22 @@ partial class Existing {
             policy=new JavaScriptSerializer().Deserialize<Policy>(File.ReadAllText("policy.json"));
             if(File.Exists("expected.txt"))title=File.ReadAllText("expected.txt");
             discard=args[7]=="discard";
+            savingPixels=args[6]=="yes";
             switch(args[4]){
-                case "inspect":Scan();break;
+                case "inspect":
+                    try{Scan();}
+                    catch(ElementNotAvailableException){
+                        // Rebuild a transient tree once. No retry around any action.
+                        Guard();Thread.Sleep(150);Guard();
+                        info.Clear();info["reinspected"]=true;Scan();
+                    }
+                    break;
                 case "capture":Capture("window.png");break;
                 case "act":Execute(args[6]=="yes");break;
                 case "toggle":Test(args[5],args[6]=="yes");break;
                 default:Check(false,"unsupported");break;
             }
-            Guard();info["ok"]=true;
+            Guard();ReadRequested();Guard();info["ok"]=true;
         }catch(Exception e){
             if(!info.ContainsKey("error"))info["error"]=e.GetType().Name;
             info["ok"]=false;

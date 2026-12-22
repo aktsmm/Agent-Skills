@@ -5,8 +5,9 @@
 // Only trusted local adapters. Probes must be read-only. Each send performs
 // one action with internal retries disabled, then observe reads durable state.
 async function recover({ guard, observe, routes, budget, waitMs = 2000 }) {
-  if (!Array.isArray(routes) || !routes.length || !budget ||
-      !Number.isInteger(budget.used) || budget.used < 0 || budget.used > 2 ||
+  const maxWrites = budget?.maxWrites ?? 2;
+  if (![1, 2].includes(maxWrites) || !Array.isArray(routes) || !routes.length || !budget ||
+      !Number.isInteger(budget.used) || budget.used < 0 || budget.used > maxWrites ||
       budget.closed || !Number.isInteger(waitMs) || waitMs < 0 || waitMs > 30000)
     throw new Error('invalid or closed operation');
   budget.closed = true; // includes concurrent calls and unexpected exceptions
@@ -20,15 +21,16 @@ async function recover({ guard, observe, routes, budget, waitMs = 2000 }) {
   };
   let status = await state();
   if (status === 'applied') return result(true, 'already_applied');
-  if (status !== 'absent') return result(false, 'unresolved');
+  const canSend = value => value === (budget.used ? 'rejected' : 'absent');
+  if (!canSend(status)) return result(false, status === 'blocked' ? 'blocked' : 'unresolved');
+  const end = performance.now() + waitMs;
   for (const route of routes) {
-    if (budget.used >= 2) return result(false, 'exhausted');
+    if (budget.used >= maxWrites) return result(false, 'exhausted');
     if (!await safe()) return result(false, 'blocked');
     if (log.some(e => e.route === route.name)) return result(false, 'duplicate_route');
-    budget.used++;
     const entry = { route: route.name, sent: false };
     log.push(entry);
-    const end = performance.now() + waitMs;
+    if (waitMs && performance.now() >= end) return result(false, 'not_ready');
     let ready;
     for (;;) {
       ready = await route.probe();
@@ -44,8 +46,9 @@ async function recover({ guard, observe, routes, budget, waitMs = 2000 }) {
     if (ready !== 'ready') return result(false, 'blocked');
     status = await state();
     if (status === 'applied') return result(true, 'already_applied');
-    if (status !== 'absent' && !(status === 'rejected' && log.length === 2 &&
-        log[0].reason === 'rejected')) return result(false, 'unresolved');
+    if (!canSend(status)) return result(false, 'unresolved');
+    if (waitMs && performance.now() >= end) return result(false, 'not_ready');
+    budget.used++;
     entry.sent = true;
     try {
       await route.send();
@@ -63,3 +66,31 @@ async function recover({ guard, observe, routes, budget, waitMs = 2000 }) {
   return result(false, 'no_safe_route');
 }
 module.exports = { recover };
+
+// Pass a locator already scoped to the intended item. The caller supplies
+// an authoritative attachment observation and an operation-wide budget.
+async function attachFile({ input, path, guard, observe, budget, alternative }) {
+  const fs = require('node:fs/promises');
+  if (!require('node:path').isAbsolute(path)) throw new Error('absolute path required');
+  const stat = await fs.lstat(path);
+  if (!stat.isFile()) throw new Error('regular file required');
+  const routes = [{
+    name: 'file_input',
+    async probe() {
+      const count = await input.count();
+      if (!count) return 'unsupported';
+      if (count !== 1 || !await input.isEnabled()) return 'blocked';
+      return await input.evaluate(e => e.tagName === 'INPUT' && e.type === 'file' &&
+        e.files.length === 0) ? 'ready' : 'blocked';
+    },
+    async send() {
+      const now = await fs.lstat(path);
+      if (!now.isFile() || now.ino !== stat.ino || now.size !== stat.size ||
+          now.mtimeMs !== stat.mtimeMs || !await guard()) throw new Error('changed');
+      await input.setInputFiles(path, { timeout: 5000 });
+    }
+  }];
+  if (alternative) routes.push(alternative);
+  return recover({ guard, observe, budget, routes });
+}
+module.exports.attachFile = attachFile;

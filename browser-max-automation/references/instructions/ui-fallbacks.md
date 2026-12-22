@@ -9,7 +9,7 @@ Look for an existing project/skill script before exploring the UI again. On the 
 ### Choosing the execution route
 
 - MCP is useful for discovering unknown controls. Once a route works, retain it; a CLI invocation per click still leaves the agent doing per-click reasoning. A saved sequence is the reusable unit.
-- Playwright CLI is a candidate, not a required installation or universal replacement. Check the installed version and `--help` before depending on commands. Its default new-browser mode is headless: use `open ... --headed` unless the user explicitly requests headless.
+- Playwright CLI is a candidate, not a required installation or universal replacement. Check the installed version and `--help` before depending on commands. Its default new-browser mode is headless: use `open ... --headed` for visible-window evidence or when requested. Reuse a required signed-in session.
 - Where supported, `attach --cdp=<verified-endpoint>` can reuse an authenticated headed browser; verify the profile and work target rather than assuming attachment selects the correct tab. Bind a run-owned named session, and do not use `close-all` or `kill-all` on shared sessions.
 - `run-code --filename=<script>` can execute a saved Playwright sequence. Use stable locators and validated parameters, not stale snapshot refs or generated source containing untrusted input. `detach` is for an attached session and should leave the external browser running; verify actual version behavior before handoff. Neither CLI nor headed mode guarantees non-activation.
 - Prefer supported API helpers for data operations, but retain UI actions and visible checkpoints for UI verification or demos. API execution without a browser is not permission to launch a headless browser or export credentials indiscriminately.
@@ -36,7 +36,7 @@ These are required checks for a new or changed execution route, not claims of co
 | The user views the work tab, then edits it                                                | Viewing remains possible; conflicting writes pause or use an explicitly coordinated interval                                      |
 | Same workflow runs again                                                                  | Saved sequence is discovered and reused; durable results match and completed items are not duplicated                             |
 | Save times out, or the target disappears                                                  | Readback distinguishes success, non-application, and unknown; no ambiguous replay or first-domain-match rebinding                 |
-| Background rendering fails or detach is unavailable                                       | At most one bounded recovery; announce a necessary foreground exception or stop, never silently use headless or destructive close |
+| Background rendering fails or detach is unavailable                                       | Try supported background routes with equivalent evidence. Stop before activation for background-only work. Never discard work. |
 | Efficiency comparison                                                                     | Compare elapsed time, tool calls, and retries on equivalent input while preserving the same verification; do not invent savings   |
 
 ## Hidden File Input Upload
