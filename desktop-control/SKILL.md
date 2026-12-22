@@ -16,24 +16,20 @@ installed Windows app, native dialog or embedded renderer. A browser tab,
 including a local preview or web edition, belongs to browser automation.
 Browser-managed uploads and downloads alone stay there.
 
-- For tasks spanning both surfaces, use both workflows. Verify the handoff
-  and the requested state on each side. A shared product name or rendering
-  engine does not make one screen evidence for the other.
-- Infer the target from context. Ask only when ambiguity affects routing.
-  Planning, static review and reading supplied screenshots need no GUI.
-  For data alone prefer an authorized API or CLI. For GUI evidence inspect
-  actual controls or pixels. Preserve foreground work and use the smallest
-  sufficient observation. Never compensate for unavailable controls by
-  taking focus.
-- For an existing window or a supported service check, start with
-  [capability discovery](references/route.md). Inspect first, keep work
-  windows read-only and bind one authorized target. Only dedicated test
-  windows may receive approved actions. Crop and mask before saving.
+- Infer the target from context. For mixed tasks verify each surface and the handoff separately. A shared name or engine proves nothing about another window.
+- Select by required evidence. Skip GUI for planning, static review or supplied screenshots. For data alone prefer an authorized API or CLI.
+- Existing window or supported service: start with [capability discovery](references/route.md). Inspect first, bind one authorized target and keep work windows read-only. Never take focus.
+- On a dedicated test window with supported UIA patterns, prefer one ordered plan of granted actions with state assertions per step. Return compact results. Capture only for visual evidence, crop and mask before saving. Stop on ambiguous ownership, an unsafe tree or missing verification. Never substitute blind clicks.
+
 - For an authorized authenticated GUI test use a [dedicated profile](references/lab.md).
   Stop on sign-in. Never import secrets or reuse a working profile.
   A terminal result cannot establish behavior in a native panel.
 - For a new trusted disposable instance use [installed app checks](references/apps.md).
   Stop on dialogs or authentication. Menu visibility alone proves no result.
+
+## Recover before dispatch
+
+For a slow dedicated launch wait for its PID with a deadline. On missing capability, choose one verified equivalent before dispatch: a supported app interface, a native control, or the explicitly granted [isolated visual fallback](references/route.md). Keep the same target, required evidence and grants. Recheck state before input. Never replay completed steps or switch after an uncertain send, failed assertion, unsafe tree, refusal or focus change. Report the cause, route and observed outcome.
 
 ## Choose a test workflow
 

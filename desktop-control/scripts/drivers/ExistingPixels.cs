@@ -62,4 +62,61 @@ partial class Existing {
             info["cropped"]=policy.crop!=null;
         }
     }
+    [DllImport("user32")] static extern IntPtr GetThreadDesktop(uint id);
+    [DllImport("user32")] static extern IntPtr OpenInputDesktop(uint flags,bool inherit,uint access);
+    [DllImport("user32")] static extern bool CloseDesktop(IntPtr desktop);
+    [DllImport("user32",CharSet=CharSet.Unicode)] static extern bool GetUserObjectInformation(
+        IntPtr handle,int index,System.Text.StringBuilder data,int bytes,out int size);
+    [DllImport("user32")] static extern bool ScreenToClient(IntPtr window,ref Point point);
+    [DllImport("user32")] static extern IntPtr ChildWindowFromPointEx(IntPtr window,Point pt,uint flags);
+    static string DesktopName(IntPtr desktop){
+        var text=new System.Text.StringBuilder(256);int size;
+        Check(desktop!=IntPtr.Zero && GetUserObjectInformation(desktop,2,text,512,out size),"desktop_unknown");
+        return text.ToString();
+    }
+    // Only an isolated, direct child of the bound QA window can receive messages.
+    static IntPtr VisualPoint(E control,IntPtr child){
+        Guard();
+        int pid;
+        var thread=GetWindowThreadProcessId(child,out pid);
+        Check(child!=IntPtr.Zero && thread!=0 && pid==app.Id && GetAncestor(child,1)==h &&
+              IsWindowEnabled(child) && IsWindowVisible(child) && control.Current.NativeWindowHandle==child.ToInt64(),"wrong_child");
+        var desk=DesktopName(GetThreadDesktop(thread));
+        var input=OpenInputDesktop(0,false,1);
+        try{
+            Check(Regex.IsMatch(desk,@"^DesktopControl_[a-fA-F0-9]{32}$") &&
+                  !String.Equals(desk,DesktopName(input),StringComparison.OrdinalIgnoreCase),"isolation_required");
+        }finally{if(input!=IntPtr.Zero)CloseDesktop(input);}
+        Rectangle r,outer;
+        Check(GetClientRect(child,out r) && r.Width>=16 && r.Height>=16 &&
+              r.Width<=512 && r.Height<=256,"visual_size");
+        Point origin=new Point();
+        Check(ClientToScreen(child,ref origin) && ScreenToClient(h,ref origin),"bad_origin");
+        Point center=new Point(r.Width/2,r.Height/2);
+        Check(GetClientRect(h,out outer) && outer.Contains(new Rectangle(origin,r.Size)) &&
+              ChildWindowFromPointEx(h,new Point(origin.X+center.X,origin.Y+center.Y),1)==child &&
+              ChildWindowFromPointEx(child,center,1)==child,"obscured");
+        // Client RGB bytes in row-major order, prefixed with little-endian width and height.
+        using(var b=new Bitmap(r.Width,r.Height)){
+            using(var g=Graphics.FromImage(b)){
+                var dc=g.GetHdc();
+                try{Check(PrintWindow(child,dc,3),"visual_unavailable");}
+                finally{g.ReleaseHdc(dc);}
+            }
+            byte[] bytes=new byte[8+r.Width*r.Height*3];
+            BitConverter.GetBytes(r.Width).CopyTo(bytes,0);BitConverter.GetBytes(r.Height).CopyTo(bytes,4);
+            int n=8;bool detail=false;var first=b.GetPixel(0,0);
+            for(int y=0;y<r.Height;y++)for(int x=0;x<r.Width;x++){
+                var c=b.GetPixel(x,y);
+                if(c!=first)detail=true;
+                bytes[n++]=c.R;bytes[n++]=c.G;bytes[n++]=c.B;
+            }
+            using(var sha=System.Security.Cryptography.SHA256.Create()){
+                string actual=BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();
+                Check(detail && actual==policy.visualDigest,"visual_mismatch");
+            }
+        }
+        Guard();
+        return new IntPtr((center.Y<<16)|center.X);
+    }
 }

@@ -51,7 +51,24 @@ def check_cancel(lock):
     require(w.wait(lock,0)==258 and esc(27)>=0,'stopped')
 
 def existing(a,exe,report,base,lock):
-    items=inventory(exe)
+    if a.wait_pid:
+        deadline=time.monotonic()+a.wait_ready
+        process=opened(0x100000,False,a.wait_pid)
+        require(process,'wait_process_unavailable')
+        try:
+            report['readiness_polls']=0
+            while True:
+                check_cancel(lock)
+                require(w.wait(process,0)==258,'wait_process_exited')
+                report['readiness_polls']+=1
+                if w.windows(desktop(thread()),a.wait_pid):
+                    items=[i for i in inventory(exe) if int(i['binding'].split('-')[0])==a.wait_pid]
+                    if items:break
+                require(time.monotonic()<deadline,'ready_timeout')
+                time.sleep(.08)
+            require(w.wait(process,0)==258,'wait_process_exited')
+        finally:w.release(process)
+    else:items=inventory(exe)
     report.update(windows=items,running_window=bool(items),uia='unknown',capture='unverified',
                   authentication='unknown',foreground_hits=0,samples=0)
     if exe.name.lower()=='gh.exe':
@@ -232,6 +249,9 @@ def main(argv):
     p.add_argument('--mask-id',action='append',default=[])
     p.add_argument('--binding')
     p.add_argument('--title')
+    p.add_argument('--wait-ready',type=int,default=0)
+    p.add_argument('--wait-pid',type=int)
+    p.add_argument('--visual-button',nargs=2,metavar=('ID','SHA256'))
     p.add_argument('--toggle-id')
     p.add_argument('--allow-capture',action='store_true')
     p.add_argument('--allow-api',action='store_true')
@@ -241,7 +261,17 @@ def main(argv):
     p.add_argument('--name')
     p.add_argument('--ocr',type=Path)
     a=p.parse_args(argv)
+    require((a.wait_ready==0 and a.wait_pid is None) or
+            (a.goal=='inspect' and a.dedicated_test and a.title and not a.binding and
+             1<=a.wait_ready<=30 and a.wait_pid and a.wait_pid>0),'wait_scope')
     a.policy=policy(a)
+    if a.visual_button:
+        key,digest=a.visual_button
+        require(a.goal=='act' and a.dedicated_test and a.binding and a.title and
+                re.fullmatch(r'[a-zA-Z0-9_.-]{1,100}',key) and re.fullmatch('[a-f0-9]{64}',digest) and
+                len(a.policy['steps'])==1 and a.policy['steps'][0]['op']=='button' and
+                a.policy['steps'][0]['id']==key,'visual_scope')
+        a.policy['visualDigest']=digest
     exe=a.exe.resolve(strict=True)
     base=a.out.resolve()
     require(exe.is_file() and exe.suffix.lower()=='.exe' and not base.exists(),'bad_target_or_output')

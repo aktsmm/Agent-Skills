@@ -139,3 +139,13 @@ No VS Code sign-in or Copilot Chat is tested by this command.
 
 Verify dispatch, account_type, hashes, closed, exited and zero forced_exits
 and foreground_hits. A failure cannot authorize retry through another route.
+
+## Pre-dispatch recovery
+
+For an authorized new test process, add `--wait-pid PID --wait-ready 15` to dedicated inspect with the exact title. Only the launched PID is eligible. A deadline (1–30 seconds), cancellation or process exit stops discovery. Require a fresh binding and safe inventory before any action.
+
+For an isolated synthetic control with no UIA button pattern, one button step may additionally receive `--visual-button ID SHA256`. Require explicit permission for client pixel inspection and the specific action, plus the normal dedicated binding, title, stable button ID grant and independent status assertion. The direct child must have a unique UIA ID, Pane or Custom role, own HWND and no Invoke. Prefer the supported control route when available. This extension never runs on the active input desktop.
+
+Use only a reviewed fixed-size fixture on a DesktopControl_ desktop with a 32-hex suffix. The expected lowercase SHA-256 comes from an independent trusted reference of the child client image, width and height as two little-endian 32-bit integers followed by row-major RGB bytes. Never learn the expected digest from the unknown live target. Use a nonuniform client at most 512 by 256 pixels whose center is the approved action. Two current PrintWindow samples must match. Pixels stay in memory. A mismatch stops. No general OCR, live user windows, financial actions or external submissions.
+
+Only one client-center click is posted to the validated child. Require visual_child and verified status in the result. Any pending action, unexpected change, missing state, unsafe tree or timeout stops the operation. Do not resend or change controllers.

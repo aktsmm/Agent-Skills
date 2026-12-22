@@ -14,6 +14,7 @@ partial class Existing {
     }
     public class Policy {
         public Step[] steps;
+        public string visualDigest;
         public int[] crop;
         public int[][] masks;
         public string[] hide;
@@ -67,8 +68,20 @@ partial class Existing {
         foreach(var step in policy.steps){
             Guard();
             var role=step.op=="input"?ControlType.Edit:step.op=="tab"?ControlType.TabItem:ControlType.Button;
-            E target=Unique(Complete(),step.id,role);
+            bool visual=step.op=="button" && policy.visualDigest!=null;
+            E target=Unique(Complete(),step.id,visual?null:role);
+            if(visual){
+                role=target.Current.ControlType;
+                Check(role==ControlType.Button || role==ControlType.Pane || role==ControlType.Custom,"wrong_visual_role");
+            }
             string route=Strategy(target);
+            if(visual && route==null){
+                Check(role!=ControlType.Button && !step.id.StartsWith("@"),"unsupported_button");
+                object invoke;
+                Check(!target.TryGetCurrentPattern(InvokePattern.Pattern,out invoke),"invoke_available");
+                route="visual_child";
+                info["fallback"]="no_button_pattern";
+            }
             Check(route!=null,"unsupported_pattern");
             string inputBefore=null;
             Action send;
@@ -91,7 +104,18 @@ partial class Existing {
                 verified=()=>((SelectionItemPattern)Unique(Complete(),step.id,role).GetCurrentPattern(SelectionItemPattern.Pattern)).Current.IsSelected;
             }else{
                 Check(ReadStatus(step.check)!=step.expect,"already_satisfied");
-                if(route=="winforms_button"){
+                if(route=="visual_child"){
+                    var initialStatus=ReadStatus(step.check);
+                    Check(initialStatus!=step.expect,"already_satisfied");
+                    var child=new IntPtr(target.Current.NativeWindowHandle);
+                    var pt=VisualPoint(target,child);
+                    send=delegate{
+                        Check(ReadStatus(step.check)==initialStatus,"status_changed");
+                        Check(pt==VisualPoint(target,child),"visual_changed");
+                        Check(PostMessage(child,0x201,new IntPtr(1),pt) &&
+                              PostMessage(child,0x202,IntPtr.Zero,pt),"dispatch_uncertain");
+                    };
+                }else if(route=="winforms_button"){
                     var button=new IntPtr(target.Current.NativeWindowHandle);
                     send=delegate{
                         int pid;
@@ -111,6 +135,7 @@ partial class Existing {
             Check(Automation.Compare(target,Unique(Complete(),step.id,role)),"element_changed");
             if(step.op=="input")
                 Check(((ValuePattern)target.GetCurrentPattern(ValuePattern.Pattern)).Current.Value==inputBefore,"input_changed");
+            if(route=="visual_child")Check(Automation.Compare(target,Unique(Complete(),step.id)),"changed_visual");
             info["pending"]=route;
             File.WriteAllText("attempt","no retry");
             Guard();send();
