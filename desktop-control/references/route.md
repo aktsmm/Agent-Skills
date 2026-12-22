@@ -148,3 +148,14 @@ For an authorized new test process, add `--wait-pid PID --wait-ready 15` to dedi
 For a custom direct child without Invoke, use a single button step with --visual-button ID SHA256, exact ID grant, independent text assertion and authorization for client pixel inspection and the center action. Use a stable, reviewed component in a bound live window or an isolated lab. The expected lowercase SHA-256 comes from an independent trusted reference of the child client image, width and height as two little-endian 32-bit integers followed by row-major RGB bytes. Never learn the expected digest from the unknown live target. Use a nonuniform client at most 512 by 256 pixels whose center is the approved action. Two current PrintWindow samples must match. Pixels stay in memory. A mismatch stops. Do not use pixel matching alone for external submissions.
 
 Only one client-center click is posted to the validated child. Require visual_child and verified status in the result. Any pending action, unexpected change, missing state, unsafe tree or timeout stops the operation. Do not resend or change controllers.
+
+## Portable steps
+
+An array or a single object containing a steps array also accepts
+`{"action":"fill","target":"Entry","value":"text"}`,
+`{"action":"click","target":"Apply","check":"Result","expect":"Saved"}`
+and `{"action":"tab","target":"@Review"}`. Targets are native selectors.
+A live replacement needs prior and a replace grant. The same independent
+grants, step limits, binding and postconditions apply to both formats.
+Keep the private run record locally. Return only verified step counts,
+requested readback and any failed or uncertain step to the caller.

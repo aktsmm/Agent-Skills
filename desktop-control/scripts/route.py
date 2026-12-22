@@ -228,6 +228,22 @@ def policy(a):
     if a.goal=='act':
         require((a.live or a.dedicated_test) and a.title and len(a.title)<512 and a.plan and a.grant,'explicit_plan_required')
         steps=read(a.plan)
+        # Normalize the portable shape before the existing policy and exact grant checks.
+        if type(steps)==dict and set(steps)=={'steps'}:
+            steps=steps['steps']
+            require(type(steps)==list,'expected_steps')
+        if type(steps)==list:
+            normalized=[]
+            for raw in steps:
+                if type(raw)==dict and 'action' in raw:
+                    require('target' in raw and not set(raw).intersection({'op','id','expected'}),'mixed_plan')
+                    op={'click':'button','fill':'input','tab':'tab'}.get(raw['action'])
+                    require(op,'unsupported_action')
+                    item={k:v for k,v in raw.items() if k not in ('target','action','prior')}
+                    if 'prior' in raw:item['expected']=raw['prior']
+                    raw=dict(item,op=op,id=raw['target'])
+                normalized.append(raw)
+            steps=normalized
         # PowerShell pipelines unwrap singleton arrays. Validate either shape identically.
         if type(steps)==dict:steps=[steps]
         require(type(steps)==list,'expected_step_or_array')
