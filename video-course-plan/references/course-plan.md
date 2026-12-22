@@ -73,7 +73,10 @@ problem, why the system helps, how its parts connect and the learning path.
 If needed, devote the first lesson to the map. In later demo-led course lessons,
 give one thing to watch, show the result, then immediately highlight its
 location on the map and preview how the lesson will explain it. In every
-lesson name what the learner will be able to do.
+lesson name what the learner will be able to do. End by answering that opening
+question with the deciding evidence. For a series finale, connect the decisions
+on the map. Promise a next step only if it is planned. In a sample, narrow both
+the question and the recap to what the viewer actually sees.
 For code, trace input → operation → output before zooming into the relevant
 line. Use a worked case; place the learner attempt and feedback at the agreed assessment point. For assessments preview the task and rules only.
 
