@@ -46,7 +46,7 @@ When material, compare looks and caption modes separately. Check legibility with
 | ** | Opening? | Compare concrete first shots when the opening affects the task. |
 
 - Resolve high-impact forks first, including permitted screens, masking and the claims supported by the material. Keep conditions that affect interpretation with the claim.
-- **Several videos in one set** (series, deck inserts): before building, list each video with its placement (linked from the deck / shared afterwards), length, overlap and which version it supersedes; compare the total with the time available, merge overlapping ones and ask the owner once.
+- **Several videos in one set** (series, deck inserts): before building, list each video with its placement (linked from the deck / shared afterwards), length, overlap and which version it supersedes; compare the total with the time available. Suggest merging duplicates. Ask only about material choices left open by prior approvals or delegation.
 - Items 5-7 can be defaulted from context; list them in the plan under "defaults used" (default: public-safe, language of the request, nothing special).
 - After the first round, draft the plan from answered or explicitly delegated choices. Mark any material choice still open for the plan review; settle it before producing the affected segment.
 - If there is no source at all, also ask what the topic/material is. Without an answer, stop; do not guess.

@@ -10,19 +10,17 @@ For a series, propose a representative segment, then one or two complete
 lessons if pacing or fatigue remains uncertain. State what feedback would
 change the template before scaling, and respect any existing review boundary.
 Label a sample's coverage, intended full lesson and untested decisions.
-Check that the first lesson opens with the course map, including the problem,
-the system's value and how the parts connect. In later lessons a brief result
-may lead if viewers know what to watch. Check that the explanation immediately
-locates the result on the map and sets out the steps to understand it.
+Check whether the opening orients the intended viewer. A map, story or demo
+can work. If learners lose their way, suggest a cue. Check for a map when the brief requires it.
 Compare the story with a short example of the same concept. What would a
 learner misunderstand without the setting? Keep only details that resolve that
-misunderstanding. Check that learners can explain the rule in a different case
+misunderstanding. For transfer goals, check that learners can apply the rule elsewhere
 without recalling the original characters or plot.
 Test a middle lesson in isolation. Keep callbacks if newcomers can identify
-the concept, recover the prerequisites and make the decision from this lesson.
+the concept, recover the prerequisites and follow the explanation.
 Check adjacent promises and links after a swap.
 For each key term, compare its first visible use (including headings and diagrams),
-spoken introduction, explanation of its role and first required decision.
+spoken introduction, explanation of its role and first use that requires it.
 Locate candidates in captions, then verify the actual sequence. Flag unexplained
 labels or a spoken name lost in a recut. Pause before the example and ask what
 changes and why. Keep clear lessons, repair orientation or move the explanation
@@ -34,7 +32,7 @@ earlier as needed. Mark missing evidence provisional.
 2. For overlapping releases, prefer explicit user selection, then documented promotion or release records. Compare conflicting rows by ID, wording, option set and answer meaning. Preserve unresolved variants separately. Give confirmed counts and disputed ranges rather than silently picking the newest file.
 3. Parse question banks with a format-aware reader, including quoted line breaks. Distinguish counted rows from distinct items, selection types and domains. Compare populated choices against keys and explanations. A populated field or a working link establishes presence only.
    Use recurrence to prioritize explanations within that collection only. Preserve the deciding constraint and nearest distractor in original practice. If a feature remains on the exam guide after a product change, cite both dated sources. Teach the exam concept and identify which demonstration can still be reproduced. Attribute scope to the verified public guide. Never infer live exam wording, likelihood or access from practice materials, including in titles and marketing copy.
-4. Measure actual media duration when accessible. Sum unrounded durations once per selected lesson and round only the displayed total. Keep actual runtime separate from estimates. Investigate sharp drops or clustering near a target. Check for missing demonstrations, counterexamples or transfer tasks and repeated reasoning. Protect thinking time. Never pad with slower speech, longer holds or repeated answers.
+4. Measure actual media duration when accessible. Sum unrounded durations once per selected lesson and round only the displayed total. Keep actual runtime separate from estimates. Investigate sharp drops or clustering near a target. Check for missing promised examples or tasks and repeated reasoning. Protect thinking time. Never pad with slower speech, longer holds or repeated answers.
 
 For a coverage review, reconcile the selected edition's chapter or objective IDs
 with the actual headings. Exclude previews and cross-references. Map each ID once
@@ -47,7 +45,7 @@ unmapped and duplicate IDs separately from topics added in the new course.
 
 Select contrasting samples, including a dense explanation, demonstration and assessment when available. Record unit IDs, timestamps or question IDs and inspection method. Inspect real frames at intended viewing size, corresponding captions and audio where available. Check whether the crucial result persists long enough to read, terms break across captions, or narration discloses an answer early. Recheck a faded frame on both sides of a transition. Label unavailable modalities and avoid inferring listening quality from loudness.
 
-Compare lessons at the same learner decision, even if their clocks differ. Before calling an example missing, locate the first worked case and the first task that needs it. Keep a short overview if the case arrives in time. If the overview implies a wrong outcome, correct that cue even when a later example is accurate.
+Compare lessons at the same learning goal, even if their clocks differ. Before calling an example missing, locate the first worked case and the first task that needs it. Keep a short overview if the case arrives in time. If the overview implies a wrong outcome, correct that cue even when a later example is accurate.
 
 Separate full-set measurements from sampled observations. For a reference course, log sections, durations and quiz placement from the outline. Record the date, videos played and questions tried in authorized previews, including any feedback and review link observed. Mark inaccessible behavior unknown. Distinguish the new design from these findings. Rank by learning impact and recurrence. For each priority finding record evidence → likely learner mistake → proposed change → test. Keep effective teaching moves, including explanations that already resolve a common mistake.
 
