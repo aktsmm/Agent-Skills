@@ -64,7 +64,7 @@ Agree the brief and plan, then storyboard, build HTML, check, fit any speech, re
 | B. With a production brief | monthly refreshes, strict design rules, reproducible builds | storyboard -> **production brief (Markdown)** -> HTML |
 | C. From demo recordings or real screenshots | product demos with real screens | analyze clips/screens -> storyboard -> HTML embedding the clips or screenshots (callouts, highlight frames, zoom) |
 
-Use A for source-led explanations, B for recurring briefs and C for real-screen evidence. When showing an operation matters, propose a specific capture even if no recording was supplied.
+Use A for sources, B for recurring briefs and C for real screens. For actions or reading a display, propose the exact view even without supplied footage. Prefer verified captures.
 
 ## Decisions to collect (Step 1)
 
@@ -123,7 +123,7 @@ Create `$W/{slug}_brief.md` from [references/production-brief.md](references/pro
 4. Remove the sample scenes and the word "Sample".
 5. **Optional identity cues**: when recognition matters, use cleared logos/icons from [references/icons.md](references/icons.md) (user set, vendor set, product page icon; record license notes). Generic `icon()` is only for abstract concepts (approve, person, search), never a named product. Try every source in order before falling back and report any fallbacks. Check sheet; `icons.py embed`; draw with `oi(ctx, 'id', cx, cy, size)`.
 6. **Date**: separate the local build date in the slug from the verified date of time-sensitive claims. Show the latter only where relevant.
-7. **Real screens**: zoom when useful at an action or speech cue, then hold for reading ([engine guide](references/engine-guide.md)). Agree on [masking](references/demo-recording.md) before use.
+7. Agree on [masking](references/demo-recording.md) first. [Zoom](references/engine-guide.md) at the action or spoken cue, then hold. For recognition, consider keeping the real view through the recap.
 
 ### Step 5: Check (all must pass before continuing)
 
