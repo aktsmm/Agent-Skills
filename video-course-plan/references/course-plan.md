@@ -18,7 +18,7 @@ Recover the learner's starting point from a concrete task. If uncertain, offer c
 
 - Briefly define a local dependency before its first use. For a difficult step, insert a worked example before relying on it.
 - When several lessons depend on the same unfamiliar cluster, compare the cost of repetition with a foundation lesson. A relationship map gives orientation. A foundation lesson teaches the missing operation. They can coexist. Restore the minimum premise wherever independent entry matters.
-- Move optional depth to a glossary or extension. Omit incidental jargon. Skip known basics unless a misconception changes the outcome.
+- For mixed audiences, consider optional, searchable one-term videos. Tell beginners when to revisit them and experienced learners what they can skip. Keep essential premises in the main lesson. Move optional depth to a glossary or extension. Omit incidental jargon. Skip known basics unless a misconception changes the outcome.
 
 For important dependencies record first need, teaching location, depth and later use. Example: before an audience interprets attention weights, show how softmax converts scores to weights with a tiny example. If they already know that step, trace its effect instead. Keep agreed terminology and assessment rules.
 ## Decision
@@ -31,6 +31,8 @@ State the viewer, prerequisite, promised action, format, target viewing context,
 - For each high-impact issue give a concrete observation, proposed remedy and measurable learner check. Identify what to retain.
 
 ## Learning sequence
+
+Before each section, show who it serves, what they will do, the lesson sequence, visuals, timings and checks. Highlight changes to an existing plan. Reuse accepted decisions. A short section guide can name the topic, goal, optional paths and closing check in plain language. Reuse a suitable opener. Follow the course brief for duration and placement. Prefer topic names in spoken directions so reordering stays possible.
 
 Group lessons under section headings. Use separate identifiers for viewing order (e.g. 2-1 for the first video in section 2) and production pilots. Split orientation, product or exam overview, and study instructions when learners will revisit them separately.
 
@@ -56,7 +58,7 @@ Label hard limits and estimates separately. Keep the original budget beside pilo
 
 For each planned item, record its ID, source edition and item ID (or mark it original), selection rule if applicable, and the lesson to revisit. Check that the evidence taught there suffices to answer. Plan feedback for each option. For a separate section quiz, group its items after the relevant videos; keep any agreed in-video practice distinct. A lesson with no exercise can close on its demonstrated result.
 
-Set section counts from taught objectives and the agreed items per lesson. For a cumulative assessment, reserve fresh cases, check for unintended reuse of bank items, and compare whole-item allocations with any published domain ranges. Label unpublished exam counts or weights as unknown and identify the course's own allocation. Report gaps and optional enrichment.
+Count guides and optional refreshers separately from assessed lessons. Count a shared opener once. Allocate questions from taught objectives and agreed items per assessed lesson. Recheck totals and review links after insertions. For a cumulative assessment, reserve fresh cases, check for unintended reuse of bank items, and compare whole-item allocations with any published domain ranges. Label unpublished exam counts or weights as unknown and identify the course's own allocation. Report gaps and optional enrichment.
 Avoid clues such as consistently longer correct options. Use neutral chapter
 titles, including later explanations visible alongside the question. Preserve
 qualifications and recheck the key and rationale after edits.
