@@ -37,6 +37,8 @@ Typecheck explicitly when `compile` only bundles (for example, esbuild); then ru
 
 Extension Host assertions, command resolution, CI success and package identity do not prove that a downstream service produced a user-visible result. For changes to Chat, LM Tools, authentication, model selection or other external integrations, run the affected workflow before release with the same candidate VSIX in disposable `--user-data-dir` and `--extensions-dir` roots. Use disabled/disposable data, verify readback and persisted state, observe the real downstream result (for example, an exact Chat response marker), and remove the profile afterward. Never install over a normal profile that can contain enabled schedules or user data.
 
+Those two flags isolate only VS Code's own state. An extension that keeps data under `%APPDATA%`, the home directory or a store shared with a sibling extension still reads and writes the real one, so also redirect `APPDATA` and `USERPROFILE` (`HOME`) in the launching shell, keep `GH_CONFIG_DIR` pointing at the real GitHub CLI config only if the check needs it, and abort before any delete if real user items appear.
+
 If the isolated account does not expose the target model or capability, report that path as unverified and keep a static guard; do not select a hidden model or treat a nearby model's successful smoke as proof for it.
 
 For configurable model integrations, use a synthetic provider to capture exact
