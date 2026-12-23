@@ -45,6 +45,7 @@ When a "shared or network location" check lists Windows shares (`Win32_Share`), 
 ## Batch and retry
 
 - A batch "repair / reinstall all" may keep trash-first removal as a separate, explicit semantics. Document it, do not describe it as staged, and test that removal uses the trash so the old copy stays recoverable.
+- Show cancellable progress before the first per-item check (local edits, upstream comparison), not after it, and fetch each source commit once. Never await a non-modal notification inside a batch: it can hide unanswered and leave the batch pending; report unresolved items in the result, with actions that do not block. When edits cannot be verified (network, rate limit), stop with the cause instead of asking to overwrite, and ignore generated files (`__pycache__`, `*.pyc`) in edit detection. Test with a realistic item count, a stub that never answers the notification, and a second run started during the first.
 - A failed-only retry keeps the failed entries keyed by root, relative path, source and install identity, rechecks them when clicked, skips anything changed or awaiting manual recovery, and confirms with the target list before writing.
 
 ## Tests

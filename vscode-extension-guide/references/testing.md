@@ -39,6 +39,8 @@ Extension Host assertions, command resolution, CI success and package identity d
 
 Those two flags isolate only VS Code's own state. An extension that keeps data under `%APPDATA%`, the home directory or a store shared with a sibling extension still reads and writes the real one, so also redirect `APPDATA` and `USERPROFILE` (`HOME`) in the launching shell, keep `GH_CONFIG_DIR` pointing at the real GitHub CLI config only if the check needs it, and abort before any delete if real user items appear.
 
+The Trash is not isolated by those variables: a `useTrash` delete of a disposable copy lands in the real Recycle Bin. Delete test copies permanently where possible, otherwise remove only the entries whose original path is inside your own temporary root.
+
 If the isolated account does not expose the target model or capability, report that path as unverified and keep a static guard; do not select a hidden model or treat a nearby model's successful smoke as proof for it.
 
 For configurable model integrations, use a synthetic provider to capture exact
