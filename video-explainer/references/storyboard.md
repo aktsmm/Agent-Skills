@@ -42,6 +42,7 @@ Enlarge code or shrink the avatar when needed.
 ## Principles
 
 - **Open the way agreed in the brief**, including any title card / agenda scene (see `hearing-plan.md`). Never default to a question opening; do not open with an unframed feature list.
+- For a lesson recap, try shifting emphasis from the action to one takeaway within the final shot. Hold the evidence through any sign-off and check that the ending reads with sound off.
 - Build the explanation through diagrams, flows, comparisons, timelines or charts. Use motion to show one relationship at a time. Keep one idea per screen.
 - For product comparisons, show the same task side by side or in adjacent shots. Give each product’s steps and result even after a summary table. Label unique steps, verified gaps and unknowns. Timing may vary.
 - **Spatial & camera direction (3D / Hybrid mode)**: decide in each 3D scene's `Motion` line (a) the spatial metaphor (layered plates, hub-and-spoke nodes, curved packet flow), (b) a hold or a camera move timed to the action or speech (`camDolly` from wide overview to active node, `camOrbit`, or `camTiltUp`), and (c) which labels/icons stay in the crisp 2D HUD (`st.project`). Switch to a flat 2D scene whenever dense tables, exact numbers, or real screenshots must be read (`references/threejs-guide.md`).

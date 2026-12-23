@@ -8,7 +8,7 @@ Recover confirmed choices from the request, prior plan and reference material fi
 
 Propose a one-screen course map and the first two or three lessons in viewing order, with the reason for each transition. Sketch the opening words and record known visual and narration choices, including tone, pace and thinking pauses. For a course, use agreed or delegated sections, lessons and assessment placement to choose the template on one representative passage. Record lesson exceptions and the purpose of any requested early sample. A plan describes the sample and its stopping point.
 
-Make design and subtitles explicit choices. Offer distinct layouts of the same content, such as a light editorial page, dark workbench or enlarged document with margin notes. Ask whether the learner needs verbatim captions always visible, player-toggleable captions, key terms only or no captions; accept combinations and other layouts. Specify the viewing size, text placement and how to keep the evidence legible when controls are visible. Check the intended player's caption support.
+Offer distinct layouts of the same content (light page, dark workbench, annotated document). Agree on always-visible or selectable full captions, key terms, none or another combination. Check player support. At the smallest viewing size, reserve space for wrapped captions with controls open. Keep evidence and caveats clear of both, and plan a pilot check before scaling up.
 
 ## Placement and prerequisites
 
@@ -73,13 +73,11 @@ when feasible, and specify why to stop. Keep fixed-choice keys unambiguous.
 
 In a sequential course, open the first lesson with a course map. For independent entries or inserts, show only the context the viewer needs. Show the
 problem, why the system helps, how its parts connect and the learning path.
-If needed, devote the first lesson to the map. In later demo-led course lessons,
-give one thing to watch, show the result, then immediately highlight its
-location on the map and preview how the lesson will explain it. In every
-lesson name what the learner will be able to do. End by answering that opening
-question with the deciding evidence. For a series finale, connect the decisions
-on the map. Promise a next step only if it is planned. In a sample, narrow both
-the question and the recap to what the viewer actually sees.
+The first lesson can focus on the map. In later demos, cue one detail, show
+the result, immediately locate it on the map and preview the explanation.
+Name each lesson’s goal and answer it with the deciding evidence. When the format is open, suggest a one-sentence preview, a visible shift to one takeaway and a brief spoken sign-off naming the topic. A demo cue can serve as the preview. Carry the agreed format forward.
+Connect the decisions on the map in the finale. Promise only planned next
+steps. Limit sample questions and recaps to what the viewer actually sees.
 For code, trace input → operation → output before zooming into the relevant
 line. Use a worked case; place the learner attempt and feedback at the agreed assessment point. For assessments preview the task and rules only.
 

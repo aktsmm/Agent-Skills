@@ -15,8 +15,8 @@ extend all affected stages and regression coverage before relying on new metadat
   does not complete a series. Label an introductory hook separately when needed.
 - Open the first lesson with the course map before any demo or story. Show the
   system, its value and how the topics connect.
-  Orient viewers early in each lesson with the relevant part of the map and a
-  short takeaway. Pick the sequence by what viewers can already interpret.
+  If the title and subtitle are read aloud, let them carry the agreed introduction. Avoid repeating it on the first content slide.
+  Locate the takeaway on the map early. Sequence by what viewers can interpret.
   In later lessons, a brief demo can lead. Give a viewing cue, show the result,
   then immediately point to the relevant part of the map and preview the explanation.
   If a term blocks understanding, give its role and a small example first.
@@ -27,8 +27,8 @@ extend all affected stages and regression coverage before relying on new metadat
   and explain what it clarifies. Respect the agreed format and reuse map labels.
   Remove the setting and test what becomes unclear. Keep the facts needed
   to understand a cause, constraint, responsibility or consequence. Restate
-  the rule. Supply prerequisites locally, close on the demonstrated result
-  and place practice and feedback where agreed.
+  the rule. Supply prerequisites locally. Place practice and feedback where agreed.
+  Keep the demonstrated result readable on the last slide through the final words, including any agreed sign-off.
 - Match the audience and agreed depth. Reuse a heading, a label beside the operation or a stable term above changing actions when it helps orientation. Keep evidence visible. Check topic recognition mid-scene without sound or captions. Reconcile syllabus, UI and assessment wording.
 - Choose a short explanation, a worked section or a shared primer for recurring concepts. Restore essential premises for independent viewing. Keep optional details in a glossary. Where required by the course or learning goal, show and say verified full names and abbreviations together with their role.
   Introduce each when needed, before the first task that depends on it. On a
