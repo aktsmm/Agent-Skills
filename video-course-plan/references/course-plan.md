@@ -32,7 +32,7 @@ State the viewer, prerequisite, learning goal, format, target viewing context, a
 
 ## Learning sequence
 
-Before each section, show who it serves, what they will do, the lesson sequence, visuals, timings and checks. Highlight changes to an existing plan. Reuse accepted decisions. A short section guide can name the topic, goal, optional paths and closing check in plain language. Reuse a suitable opener. Follow the course brief for duration and placement. Prefer topic names in spoken directions so reordering stays possible.
+Before each section, show who it serves, what they will do, the lesson sequence, visuals, timings and checks. Highlight plan changes and reuse agreed decisions. For demos, consider which steps to capture locally in the learners’ language and which existing shots need replacing. A short section guide can name the topic, goal, optional paths and closing check in plain language. Reuse a suitable opener. Follow the course brief for duration and placement. Prefer topic names in spoken directions so reordering stays possible.
 
 Group lessons under section headings. Use separate identifiers for viewing order (e.g. 2-1 for the first video in section 2) and production pilots. Split orientation, product or exam overview, and study instructions when learners will revisit them separately.
 
