@@ -62,10 +62,12 @@ gates, state transitions or provenance checks automatically.
   but track ends differ, inspect timestamps after resampling and padding.
   Rebuild timestamps from samples only for a continuous stream with intended
   holds already in the PCM. Never erase intentional offsets.
-- In the final MP4, time each dense result from the last essential detail settling
-  until it moves or disappears. At normal speed, can a viewer read it and trace
-  the change without pausing? Reveal earlier, simplify or extend the stable view
-  if needed. Recheck after a pace change.
+- In the final MP4, time a dense result from its last essential detail settling
+  until it changes. For a pause before a cut, measure from the later of that
+  landing and the last spoken word until the cut or next narration, whichever
+  comes first. A blank frame or silence on the next slide gives no review time.
+  At normal speed, can viewers trace the change? Reveal earlier, simplify or
+  hold the result longer. Recheck after a pace change.
 - For each in-video question, start the clock once the final spoken cue ends
   and the complete question is readable. Stop at the first visible or audible
   clue, or the next task for deferred feedback. Compare the measured wait with
