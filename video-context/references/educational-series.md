@@ -13,10 +13,10 @@ extend all affected stages and regression coverage before relying on new metadat
   duration, sources and the definition of upload-ready for the whole package.
   Distinguish a news hook, demand-test pilot and full course; one rendered pilot
   does not complete a series. Label an introductory hook separately when needed.
-- Choose a first slide that fits the brief. A result, story or map can introduce a course.
-  If the title and subtitle are read aloud, let them carry the agreed introduction. Avoid repeating it on the first content slide.
-  Revisit a map where it helps navigation. A standalone term may need only a label and example.
-  If a term blocks understanding, give its role and a small example first.
+- Match the first slide to the brief. A result, story or map can open a course.
+  A spoken title and subtitle can carry the agreed intro without repeating it on the first content slide.
+  Revisit maps for navigation. For glossary slides, try pairing terms with roles in aligned rows.
+  Compare terms on the same dimension. Add an example if it clarifies the distinction.
   Show the problem, principle and remedy together. Vary one condition
   to distinguish similar principles. Omit arithmetic unless it informs the
   decision or is the task. For calculations, try one changing row.
