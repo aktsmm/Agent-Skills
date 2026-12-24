@@ -87,6 +87,10 @@ certifications, separate exam code from credential, level, role, prerequisites
 and assessed tasks. For decision practice, consider revisiting the opening case. Mark unscored demonstrations separately from unique scored
 questions. Reconcile numbering, references, recaps and totals after insertions.
 
+For a case reused across lessons, define what one row represents, its key and version. Recompute expected results from the same small input after a correction, a replay and a late older version when relevant. Mark illustrative values separately from measurements.
+
+When names overlap, identify the general concept, format, open-source implementation and managed service by role. Ask what each stores or executes before presenting alternatives. Compare released chapters and planned lessons separately by the decisions they teach.
+
 ## Pilot and next decision
 
 Name the risk, representative segment, scene timing, visual change and narration intent. Set a pass condition, failure response and retest. For practice, include the task, expected answer and reasoning. Separate checks already run from proposed tests. List open decisions and the order of production after approval.

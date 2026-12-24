@@ -33,4 +33,4 @@ After audio or timing changes, rerun `check` and probe the final MP4 for the agr
 
 After a recut, even valid row numbers can point to different lines. Match chapter and glossary jumps by cue identity and wording. Rebuild times from the final cut and test revised jumps in the delivered player.
 
-Before approved cleanup of your own temporary renders, verify the retained master and dependencies. Compare segments in playback order, checking video and audio separately. Keep originals, work folders, unique material and uncertain matches. Recheck retained files and links. Distinguish bytes removed from net space recovered.
+For approved cleanup of your temporary renders, verify the master and trace rebuild inputs first. A superseded export still used by the current edit is a source. Keep originals, work folders, unique material and uncertain matches. A hash cannot restore footage. Compare video and audio separately for segments in playback order. Recheck retained files and links. Count hard-linked files once by identity and report measured free-space changes separately.

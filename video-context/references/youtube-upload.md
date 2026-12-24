@@ -9,7 +9,7 @@
   private for verification before separately approved publication/scheduling;
   do not infer consent from permission to render.
 - Record file/revision hashes, video IDs, privacy, `publishAt`, duration and
-  processing state. Reconcile interrupted requests before retrying an insert.
+  processing state. Journal each write by operation and ID. If save and readback disagree, re-read the same target before retrying. Verify the intended change and unchanged fields.
 - After upload and after the last metadata mutation, verify using
   `videos.list(part="status,contentDetails,processingDetails")`: expected
   visibility/schedule, nonzero duration matching the final local MP4, successful
@@ -28,10 +28,10 @@
   duplicates. Check manual sorting if publication dates override positions.
   Block retirement on any mismatch. Delete only explicitly approved, distinct
   old video IDs after checking ownership and excluding all replacements.
-  Recheck the list for ghost entries. A corrected draft has its own ID and scope.
+  Check other lists, descriptions and end screens for incoming links. Resolve them or get acceptance of broken links before retiring affected IDs. Get approval for out-of-scope edits. Verify saved targets, old ID absence and no ghost entries. A corrected draft has its own ID and scope.
 - Read current project quotas and official method costs before a batch. Do not
   copy historical insert-cost numbers or switch API/browser route implicitly;
-  preserve per-item progress and report partial completion.
+  on an approved mixed route, use one writer per operation and target ID. Reserve quota for final reads, playlist changes and retirement. Reconcile both routes by ID and report partial completion.
 
 ## いつ使うか
 
