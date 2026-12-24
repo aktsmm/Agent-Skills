@@ -9,13 +9,8 @@ extend all affected stages and regression coverage before relying on new metadat
 - For a new course, ask about the intended learner, promised outcome and watch-along or hands-on practice. For unresolved choices offer two or three concrete options, a reasoned recommendation and room for a different answer, combination or delegation. Preserve approved settings and ask only about changes in later episodes.
 - For an ordered course, explain the opening sequence and identify any pilot separately. When the slide design or delivery is undecided, compare the same opening and representative frame with consistent narration. Offer a worked diagram, verified screenshot or enlarged excerpt to suit the task. Prefer official material and UI in the learners’ language where the version and goal match. Check the captured text. If the UI is untranslated or learners need the original labels, try a gloss beside the image. If following an operation needs a recording, flag the capture required before promising a demo. Record the agreed look, voice, pace and lesson exceptions before the full render.
 - When design or subtitle preferences are open, compare two or three layouts of the same slide and offer always-visible captions, viewer-toggleable subtitles, key terms only, none, or a custom combination. In the finished video, verify the chosen mode, text size and position with controls shown. A sidecar SRT requires a compatible player; test both on and off for switchable subtitles.
-- Agree episode count, each episode's learning/funnel role, title/order, target
-  duration, sources and the definition of upload-ready for the whole package.
-  Distinguish a news hook, demand-test pilot and full course; one rendered pilot
-  does not complete a series. Label an introductory hook separately when needed.
-- Match the first slide to the brief. A result, story or map can open a course.
-  A spoken title and subtitle can carry the agreed intro without repeating it on the first content slide.
-  Revisit maps for navigation. For glossary slides, try pairing terms with roles in aligned rows.
+- Agree count, role, titles, order, duration, sources and upload criteria. For technical lessons, check that the title names the concept and the example answers the viewer’s question. Distinguish a news hook, demand test and course. Label hooks as needed. Track slides omitted from a pilot for the full lesson.
+- Match the brief. A result, story or map can open a course. A spoken title and subtitle need no duplicate slide. Separate the series position from the lesson overview. If using a map, keep labels and positions stable, highlight the current branch at each section and revisit covered branches in the recap. Pair glossary terms with roles in aligned rows.
   Compare terms on the same dimension. Add an example if it clarifies the distinction.
   Show the problem, principle and remedy together. Vary one condition
   to distinguish similar principles. Omit arithmetic unless it informs the

@@ -36,7 +36,7 @@ State the viewer, prerequisite, learning goal, format, target viewing context, a
 
 Before each section, show who it serves, what they will do, the lesson sequence, visuals, timings and checks. Highlight plan changes and reuse agreed decisions. For demos, consider which steps to capture locally in the learners’ language and which existing shots need replacing. A short section guide can name the topic, goal, optional paths and closing check in plain language. Reuse a suitable opener. Follow the course brief for duration and placement. Prefer topic names in spoken directions so reordering stays possible.
 
-Group lessons under section headings. Use separate identifiers for viewing order (e.g. 2-1 for the first video in section 2) and production pilots. Split orientation, product or exam overview, and study instructions when learners will revisit them separately.
+Group lessons by section. For searchable technical titles, pair the term learners use with the question the example answers. Check each title against its lesson, including when read outside the playlist. Give pilots IDs distinct from viewing order. Separate orientation, product or exam overview and study guidance when revisited independently.
 
 | Lesson ID and title | Purpose and prerequisite | Essential terms and depth | Example or visual cue | Source and reuse decision | Evidence of learning or optional practice | Estimated minutes |
 |---|---|---|---|---|---|---|
@@ -75,7 +75,7 @@ when feasible, and specify why to stop. Keep fixed-choice keys unambiguous.
 
 ## Orientation and motivation
 
-For a course, suggest a map for navigation, a demo for a recognizable result or a story for context. Revisit maps where useful. If lessons use category codes, try pairing each code with its name on the map and in any narration. For an existing guide, trace one lookup to the lesson label and recheck order and timings after revisions. Give standalone entries and inserts only the context needed.
+Offer a map for navigation, a demo for a result or a story for context. Distinguish the course locator (where am I?) from the lesson outline (what will I learn?). For a visual outline, name the branches in teaching order, mark the active one at transitions and reuse the layout for the recap. Pair category codes with names on screen and in speech. Trace a guide lookup and recheck order and timing after edits. Keep inserts self-contained and record which opening elements to restore in the full lesson.
 Match the takeaway to the goal. A definition can stand alone. When the format is open, suggest a one-sentence preview, a visible shift to one takeaway and a brief spoken sign-off naming the topic. A demo cue can serve as the preview. Carry the agreed format forward.
 A finale can connect earlier decisions. Promise only planned next
 steps. Limit sample questions and recaps to what the viewer actually sees.
