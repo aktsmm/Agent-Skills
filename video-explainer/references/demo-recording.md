@@ -6,7 +6,7 @@ Record the real product screen, then add callouts, highlight frames and narratio
 
 - Record in segments of about 2 minutes; some agents/uploaders cap attachments (often ~200 MB). Name them in order (`01_request.mp4`, `02_plan.mp4`, ...).
 - Trim incidental waits. When elapsed time is evidence, keep real timing visible and identify other cuts or speed changes.
-- Keep personal names and real customer data off the screen (use a demo tenant/dataset).
+- Verify the active account and environment in each product, even in a shared browser. Close the profile panel and use demo data without personal names or customer details.
 - Screenshots or recordings taken from a real environment: agree the masking scope with the owner in the brief (section 7), state the masking in the on-screen note, and keep unmasked originals out of the deliverable folder.
 
 ## 2. Read the clips
@@ -44,7 +44,7 @@ python "$S/scripts/clip_sheet.py" "$W/clips/*.mp4" --out "$W/sheets" [--warn-mb 
 ## 7. Still screenshots of a real product
 
 - **The mask scope is the owner's call; ask once in the brief.** Safe minimum: subscription/tenant IDs and personal account names or emails. Prompts, commands, tool output and resource/agent/chat names usually stay readable: in an AI-agent demo the prompt and commands are the content, and blurring every name made the screens useless. Mask more only when the audience must not see those names.
-- Script the masking (one re-runnable script; unmasked sources kept outside the deliverable folder). Masking means burning into the pixels; a shape drawn over the top is not masking. To hide an ID inside a longer line, blur only that substring (estimate its box from the character width, then view an enlarged crop of every blur box).
+- Crop out private labels. If a selector matters, burn an opaque patch with a clearly fictional value over just the sensitive text. Leave the live setting unchanged. Script repeatable masks and keep raw sources outside deliverables. Inspect each saved crop at full size, then check zooms and cuts for exposed edges or callouts crossing key labels and arrows.
 - Embed real screenshots with `icons.py embed --max-png 2600`; the default 360 px cap shrinks them and zoomed text turns soft.
 - Whole-environment diagrams and consoles can show other projects' names: crop to the scope the video is about.
 - Files handed over by others can be mislabeled (two captures had swapped names): decide by viewing each image, not by file name, and record the mismatch.
