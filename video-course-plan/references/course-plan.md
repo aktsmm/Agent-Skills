@@ -8,7 +8,7 @@ Recover confirmed choices from the request, prior plan and reference material fi
 
 For an ordered course, propose the first few lessons and explain their sequence. Sketch the opening words and record known visual and narration choices, including tone, pace and thinking pauses. For a course, use agreed or delegated sections, lessons and assessment placement to choose the template on one representative passage. Record lesson exceptions and the purpose of any requested early sample. A plan describes the sample and its stopping point.
 
-Offer distinct layouts of the same content (light page, dark workbench, annotated document). Agree on always-visible or selectable full captions, key terms, none or another combination. Check player support. At the smallest viewing size, reserve space for wrapped captions with controls open. Keep evidence and caveats clear of both, and plan a pilot check before scaling up.
+Offer distinct layouts of the same content (light page, dark workbench, annotated document). Agree on always-visible or selectable full captions, key terms, none or another combination. Check player support. Consider extending imagery behind captions while keeping evidence and caveats visible. Pilot a wrapped cue at the smallest size with controls open and closed.
 
 ## Placement and prerequisites
 
