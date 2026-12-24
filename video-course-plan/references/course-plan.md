@@ -55,6 +55,8 @@ Label hard limits and estimates separately. Keep the original budget beside pilo
 
 ## Coverage and assessment
 
+For certification prep, consider working backward from each practice item to the official objective. Which fact settles the choice, why does a plausible alternative fail, and where can learners hear or see both reasons before the quiz? A useful check is to change the example and try answering from the lesson alone. If the link is missing, consider revising the lesson or the item. Separate supporting product skills from official exam claims.
+
 | Objective | Official source, date and scope | Primary lesson | Example or demonstration if useful | Goal check and any assessed reasoning | Gap or verification needed |
 |---|---|---|---|---|---|
 

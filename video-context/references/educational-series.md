@@ -73,6 +73,8 @@ materially different behavior.
 
 ## Quiz and Mock-Exam Contract
 
+For exam prep, a short spoken cue and a distinctive slide can highlight the deciding condition and show how changing it would change the decision. Consider leaving the product evidence visible beside the explanation. For a later quiz, a different worked example can teach the reasoning without revealing the item or its key. A useful review is to locate that moment in the finished lesson. Avoid implying a topic is frequently tested without evidence.
+
 Distinguish assessment location from feedback timing. For a separate section quiz, keep each item, its feedback and review-lesson link in the quiz plan; review the evidence taught in the video. If both are used, distinguish in-video practice from the external scored items. Apply screen, hold and reveal checks below only to questions shown in the video. Set count, coverage and feedback timing for this course; for in-video questions also agree on thinking time. Skip quiz checks for ungraded lessons without questions.
 
 | Gate | Required evidence |

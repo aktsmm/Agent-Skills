@@ -44,6 +44,8 @@ Enlarge code or shrink the avatar when needed.
 
 ## Principles
 
+For a product certification demo, consider opening with the decision the learner will make. Follow a feature from request to output, then show what a person checks independently and what could change the decision. If a generic example takes over, try returning to the actual control, proposed change or result at that moment. Label staged responses clearly. A concept diagram may work better when no UI action contributes evidence.
+
 - **Open the way agreed in the brief**, including any title card / agenda scene (see `hearing-plan.md`). Never default to a question opening; do not open with an unframed feature list.
 - For a lesson recap, try shifting emphasis from the action to one takeaway within the final shot. Hold the evidence through any sign-off and check that the ending reads with sound off.
 - Build the explanation through diagrams, flows, comparisons, timelines or charts. Use motion to show one relationship at a time. Keep one idea per screen.
