@@ -6,7 +6,10 @@ The storyboard is the blueprint: when, what is on screen, what is said. The qual
 
 Write the initial state, the single changed condition and the resulting state
 beside the spoken cue. Trace a route for data flow, expand a branch for hierarchy,
-highlight matching rows for a filter, or align bars against a fixed deadline.
+highlight matches for a filter, or align bars to a deadline.
+For peers, give each item equal visual weight before highlighting a pair together.
+Numbering only one side can imply a term and its definition. Use that layout when
+the second side really explains the first. Check the count again in the recap.
 For numeric comparisons, diff the inputs and recompute derived values in both
 states. Verify the intended invariant (e.g. scaling a vector preserves direction),
 units and scale. Use a static comparison when motion adds no information.

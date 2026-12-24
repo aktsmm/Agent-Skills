@@ -12,7 +12,7 @@ gates, state transitions or provenance checks automatically.
    PNGs/contact sheets at readable scale. Check long Japanese labels, tables,
    missing-image placeholders, empty cells, title clipping and avatar/subtitle
    reserved areas. Font metrics and heuristic QA alone do not prove readability.
-   Match stable labels across diagram, captions and chapters (A vs. エー).
+   Match labels across diagrams, captions and chapters (A vs. エー). For grouped lists, mute the overview and recap, hide captions and count the peers. Check that highlighting preserves their relationship and that reused legends and footnotes still match the explanation.
    Keep numbers, units and identifiers together when wrapping. In Japanese,
    use digits for quantities and ordinals unless the style guide says otherwise.
    Preserve idioms, names and literal quotes. Check actual reduced thumbnails
