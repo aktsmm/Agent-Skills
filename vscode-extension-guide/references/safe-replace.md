@@ -5,7 +5,7 @@ Use when a feature overwrites a folder or file set the user may have edited: rei
 ## Sequence
 
 1. Resolve the exact target (root + relative path; match by name only when it is unique) and pin the source to one revision. A passive update needs a recorded source; only an explicit user action may rebind an install that has none.
-2. Ask before overwriting possible local edits. Declining must cause no download and no write. Stop (never auto-save) when a dirty editor document is inside the target; compare resolved real paths, since a junction, symlink or 8.3 short name opens the same file under another path.
+2. Ask before overwriting possible local edits. Declining must cause no download and no write. Stop (never auto-save) when a dirty editor document is inside the target; compare resolved real paths, since a junction, symlink or 8.3 short name opens the same file under another path. In a modal the first button is the Enter default, so never list overwrite or delete first; pin the button order with a test.
 3. Download into a hidden transaction folder on the **same filesystem and inside the managed root**, so renames stay atomic, and exclude it from scanners and ignore-file sync. Verify completeness (no placeholder-only, partial or unsafe entries) before touching the old copy.
 4. Re-check right before the swap: the content snapshot equals the one taken before the download, no dirty documents, ownership metadata unchanged.
 5. Move the old copy aside inside the transaction folder, place the new one, and compare both against their snapshots. Any conflict, cancellation or failure restores the old copy.
