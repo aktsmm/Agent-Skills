@@ -56,7 +56,7 @@ A single component can wear out while the rest of the page stays healthy: a type
 
 - Reloading often does **not** clear it. When the app restores its state from the server or session storage, the reloaded page rebuilds the same wedged component. A passing reload is not evidence that the component recovered.
 - A fresh owned background tab may rebuild the component. Choose this as the single recovery after the initial failure, not an extra attempt after two failures. Preserve the original dirty tab and verify the replacement's authentication and resource identity.
-- Assert the widget's actual success signal. Before replaying a write, establish non-application or use duplicate protection; unknown outcomes stop the operation. No new tab, tool, or script resets the shared two-attempt budget.
+- Assert the widget's actual success signal. Before replaying a write, establish non-application or use duplicate protection; unknown outcomes stop the operation. A `networkidle` wait can time out on ad-heavy or long-polling pages after the write already succeeded, so read the result back independently. No new tab, tool, or script resets the shared two-attempt budget.
 - For long loops, persist completed item IDs and the last verified stage. Resume only unresolved work after ownership and state checks, and do not confuse healthy asynchronous progress with another failed attempt.
 
 ## Context / Page Selection

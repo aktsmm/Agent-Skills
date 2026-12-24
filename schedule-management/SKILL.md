@@ -84,6 +84,11 @@ metadata:
   recipients, keep the Teams meeting off unless requested (Outlook on the web
   turns it on once an attendee is added), then read back the event and the sent
   item.
+- Removing an attendee sends that person a cancellation. Through Microsoft Graph,
+  update only `attendees` with the full remaining list so only changed attendees
+  are notified (removing a distribution-list member updates everyone). In the
+  sent `Canceled:` item, `toRecipients` can be empty with the removed person in
+  `bccRecipients`.
 - To offer time candidates for an external meeting whose length is flexible,
   read the user's calendar for the target dates and split events into fixed
   (others invited) and movable (user-only prep, follow-up, learning or
