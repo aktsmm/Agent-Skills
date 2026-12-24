@@ -32,7 +32,7 @@ gates, state transitions or provenance checks automatically.
    Compare openings at the same spoken beat. Can a newcomer identify each
    problem from the image and follow the first decision without a previous
    episode? Check what was shown and said before flagging a late caption.
-   Flag missing layers. At phone size compare the same wrapped cue with controls shown and hidden. Toggle selectable captions. Move covered slide text, evidence or avatars and recheck. Flag untested players.
+   Flag missing layers. At phone size compare the same wrapped cue with controls shown and hidden. Toggle selectable captions. With captions off, look for unused space around a tiny screenshot. Try fitting the image on both axes while keeping key details clear of wrapped captions. Move covered slide text, evidence or avatars and recheck. Flag untested players.
 6. Compare speech rates on the same excerpt, matching by cue when durations
    differ. Record the chosen rate and affected lines. For explanation-only
    changes, retime just those lines once from the baseline, keep thinking
