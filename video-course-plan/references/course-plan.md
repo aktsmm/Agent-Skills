@@ -71,7 +71,7 @@ when feasible, and specify why to stop. Keep fixed-choice keys unambiguous.
 
 ## Orientation and motivation
 
-For an ordered course, suggest a map when the path needs explaining, a demo when the result is recognizable, or a story when the problem needs context. Revisit a map only where it helps navigation. For independent entries or inserts, supply just the context needed.
+For a course, suggest a map for navigation, a demo for a recognizable result or a story for context. Revisit maps where useful. If lessons use category codes, try pairing each code with its name on the map and in any narration. For an existing guide, trace one lookup to the lesson label and recheck order and timings after revisions. Give standalone entries and inserts only the context needed.
 Match the takeaway to the goal. A definition can stand alone. When the format is open, suggest a one-sentence preview, a visible shift to one takeaway and a brief spoken sign-off naming the topic. A demo cue can serve as the preview. Carry the agreed format forward.
 A finale can connect earlier decisions. Promise only planned next
 steps. Limit sample questions and recaps to what the viewer actually sees.
