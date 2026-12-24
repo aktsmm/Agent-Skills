@@ -19,7 +19,10 @@ extend all affected stages and regression coverage before relying on new metadat
   Compare terms on the same dimension. Add an example if it clarifies the distinction.
   Show the problem, principle and remedy together. Vary one condition
   to distinguish similar principles. Omit arithmetic unless it informs the
-  decision or is the task. For calculations, try one changing row.
+  decision or is the task. For a familiar word with a technical meaning,
+  keep its standard name and vary one input to show its effect. When a
+  calculation recurs, label what each row compares and what the total means.
+  Try changing one row while the others stay visible.
   When a different approach could prevent confusion, propose a sample slide
   and explain what it clarifies. Respect the agreed format and keep any map labels consistent.
   Remove the setting and test what becomes unclear. Keep the facts needed

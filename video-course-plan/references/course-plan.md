@@ -20,7 +20,9 @@ Recover the learner's starting point from a concrete task. If uncertain, offer c
 - When several lessons depend on the same unfamiliar cluster, compare the cost of repetition with a foundation lesson. A relationship map gives orientation. A foundation lesson teaches the missing operation. They can coexist. Restore the minimum premise wherever independent entry matters.
 - For mixed audiences, consider optional, searchable one-term videos. Tell beginners when to revisit them and experienced learners what they can skip. Keep essential premises in the main lesson. Move optional depth to a glossary or extension. Omit incidental jargon. Skip known basics unless a misconception changes the outcome.
 
-For important dependencies record first need, teaching location, depth and later use. Example: before an audience interprets attention weights, show how softmax converts scores to weights with a tiny example. If they already know that step, trace its effect instead. Keep agreed terminology and assessment rules.
+For key prerequisites, record first need, teaching point, depth and reuse. Keep agreed terminology and assessment rules. Show a familiar word’s technical meaning by varying one condition, e.g. how sampling temperature shifts the probabilities of the same candidates. Explain the name if helpful and supported.
+
+Before interpreting attention weights, work a small softmax example. If learners already know how, trace its effect. Ask what sums to one in each use. Compare weights across eligible positions for one query and head with probabilities across candidate tokens at one prediction step.
 ## Decision
 
 State the viewer, prerequisite, learning goal, format, target viewing context, assumptions and proposed scale. Explain the main tradeoff and what evidence could change it.
