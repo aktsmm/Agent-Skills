@@ -2,7 +2,9 @@
 
 Pick the shortest path that matches the request; ask for approval first only when scenes or length change a lot (state the scenes to add, the key lines and the expected length; stop at the checkpoints the user chose). Commands use `$S` (skill dir), `$W` (work folder), `{slug}` as in SKILL.md.
 
-Keep the approved frame rate and sound mode. In every row below, synthesize only changed spoken content in narrated cuts. Apply speech fitting only where speech is present and mix only the selected tracks. For silent revisions omit all speech preparation, mixing and audio-level checks. For music alone preserve the track when timing is unchanged or refit music without TTS. For speech, after cutting or reordering lines, rebind each reveal, highlight and sound to the intended words, even when the old `L(i)` remains valid. Inspect the changed transitions.
+Pin the script, cue sheet, media and review paths to one cut through export and queued checks. Wait for dependent jobs before switching shared paths. If revisions mix, identify the matching inputs and rerun affected checks before updating the player.
+
+Keep the approved frame rate and sound mode. Synthesize only changed lines, fit speech where present and mix only selected tracks. Silent cuts skip speech preparation, mixing and level checks. For music alone, retain the track if timing holds or refit without TTS. After cuts or reordering, rebind reveals, highlights and sounds to their words even if the old `L(i)` still resolves. Inspect changed transitions.
 
 | Request | Do |
 |---|---|

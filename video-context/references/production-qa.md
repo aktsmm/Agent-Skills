@@ -6,8 +6,10 @@ gates, state transitions or provenance checks automatically.
 
 ## Before Expensive Rendering
 
-1. Freeze a source/configuration revision. Regenerate intermediate JSON after
-   source/parser changes; reconcile expected slide/audio counts and semantic IDs.
+1. Pin sources, settings, timings and media to one revision through queued QA.
+   Keep shared paths stable until dependent jobs finish. If versions mix,
+   verify artifact provenance and rerun affected checks on the intended cut.
+   After source/parser edits regenerate JSON and reconcile slide/audio counts and semantic IDs.
 2. Render every slide through the production renderer and inspect the actual
    PNGs/contact sheets at readable scale. Check long Japanese labels, tables,
    missing-image placeholders, empty cells, title clipping and avatar/subtitle
@@ -16,7 +18,7 @@ gates, state transitions or provenance checks automatically.
    Keep numbers, units and identifiers together when wrapping. In Japanese,
    use digits for quantities and ordinals unless the style guide says otherwise.
    Preserve idioms, names and literal quotes. Check actual reduced thumbnails
-   for readable series/episode IDs and consistent units and chart scales.
+   for readable series and topic labels, any required episode IDs, consistent units and chart scales.
 3. Inspect all quiz/thinking/reveal screens, not just the first. Screenshot
    highlights, guide numbers/colors, narration and readable source text must
    identify the same claim; inspect the final overlay, not only the base slide.
