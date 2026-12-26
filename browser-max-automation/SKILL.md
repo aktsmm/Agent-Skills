@@ -71,7 +71,7 @@ Run predictable steps locally in order. Return compact assertions and failures, 
 
 For coordinate-based actions, use a current screenshot and map any crop/scale to the input coordinate frame. Re-observe after navigation, scrolling, resize, or modal/layout changes. Inspect unknown branches, permission prompts, and consequential-action boundaries before continuing; do not batch past them. Never locate a control by an offset from its text label when a destructive control (trash, delete, remove) sits beside it: use the control's accessible name (for example `Edit <item>`); if an unexpected delete confirmation opens, Cancel it and re-read that the item still exists before continuing.
 
-For downloads, save a durable extension-bearing copy before context/runner cleanup and verify its bytes/content, not its browser-history name or icon; see [download handling](references/instructions/ui-fallbacks.md#durable-downloads-and-guid-filenames).
+Persist [downloads](references/instructions/ui-fallbacks.md#durable-downloads-and-guid-filenames) with extensions and verify bytes and content before cleanup. For [PDF export and Save As](references/instructions/ui-fallbacks.md#pdf-export-and-save-as), verify destination and coverage.
 
 Wait for required controls or an explicit empty state. A title, route or tab-click success proves neither authentication nor that the selected view matches rendered rows. Distinguish parse failure from empty data: preserve raw text, normalize observed invisible label characters only in an extraction copy, and test explicit zero, missing fields and mismatched IDs through the collector. Never inject an expected ID to pass validation. A readiness deadline ends in unverified state, not inferred logout.
 

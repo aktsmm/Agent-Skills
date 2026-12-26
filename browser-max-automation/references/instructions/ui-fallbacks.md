@@ -76,7 +76,13 @@ With Playwright MCP, a chooser opened inside `browser_run_code_unsafe` becomes M
 
 - `browser_run_code_unsafe` with `filename` wraps the file as `(<content>)(page)`. A workspace formatter that saves the file with a trailing `};` breaks it with `SyntaxError: Unexpected token ';'`; strip the trailing semicolon or keep the script outside formatted paths.
 - Do not await download completion inside `browser_run_code_unsafe` (`waitForEvent('download')`, CDP `Browser.downloadProgress`). On a headed browser attached over CDP the event may never arrive and the tool call hangs until the user cancels. Trigger the download, return, then verify the file on disk from the shell. After two hangs on the same route, stop and ask the user. A file shown only in a `blob:` tab can be saved by creating an `<a download>` for the blob URL in that page and clicking it; the file lands in the browser's download folder, so confirm it from the shell.
-- `page.pdf()` works on a headed Chromium/Edge attached over CDP. For a site "Print" button that opens a print-layout popup, stub `window.print` with `context.addInitScript` first, wait for the popup `load`, verify its text, then `popup.pdf()` and close it. Prefer this over printing the input form page, which captures editable boxes and caret.
+
+### PDF Export and Save As
+
+- Prefer a matching original or site export. For a rendered copy, use direct PDF output if supported. On headed Chromium/Edge over CDP, check for Playwright’s `page.pdf()`. For a print popup in an authorized isolated context, stub `window.print` via `context.addInitScript` before opening it. Verify loaded content, call `popup.pdf()` and close the owned popup. Printing the input form can capture fields and the caret.
+- Even after “Load more”, print can clip an inner scroll area. Record boundary rows, counts and available totals while paging through the requested range. Check them against the reopened PDF. If clipped, flag the gap and prefer a complete export or capture only the missing range. Label transcriptions separately.
+- For authorized foreground printing to file, verify the tab and **Save as PDF** destination. A disabled parent or lingering preview may hide a pending Save As dialog. Inspect owned child windows and current screen regions. Never repeat Save while the outcome is uncertain.
+- On Windows a stale accessibility target may report folder search instead of **File name**. Refresh the dialog and check for an applied edit first. If unchanged, use the displayed filename mnemonic (e.g. `Alt+N`) and verify the selection visually before typing. Stop if focus is unclear. Read back folder and filename before separately invoking Save (e.g. `Alt+S` where shown). Stop on unexpected overwrite prompts. Verify the file on disk.
 
 ### Durable Downloads and GUID Filenames
 
