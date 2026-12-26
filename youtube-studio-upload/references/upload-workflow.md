@@ -34,12 +34,12 @@ Fill fields **one call at a time** (serial writes prevent contenteditable corrup
 
 ## 4. Step 2: Video Elements (`動画の要素`) — Timed `.srt` Subtitles
 
-1. Click `#subtitles-button` -> `追加` / `Add`.
-2. In the subtitles modal, click `ファイルをアップロード` / `Upload file`.
+1. Use `追加` / `Add` in Video Elements. For a saved video, match its ID and visibility, then open `字幕` / Subtitles. Check any existing manual track before replacing it.
+2. In the correct language editor, choose `ファイルをアップロード` / Upload file. If automatic cues already occupy the editor, look under its `オプション` / Options. Scope the control to subtitles to avoid the thumbnail chooser.
 3. Keep `タイムコードあり` / `With timing` selected and click `続行` / `Continue` alone to open the file chooser.
 4. Call file upload alone with the `.srt` path (lowercase drive letter `c:\` on Windows if required).
 5. Verify cues appear in the subtitle timeline region without garbling, including beginning/end text and timing, then click `完了` / `Done`. Reopen the saved subtitle track after finishing; an auto-generated track is not proof the supplied `.srt` was saved.
-6. Click `次へ` / `Next` through Step 3 (`チェック` / `Checks`).
+6. In the wizard, click `次へ` / Next through Checks. On a saved video, verify the subtitle save and video visibility separately. A subtitle publication notice does not establish video visibility.
 
 ## 5. Step 4: Visibility (`公開設定`) & Durable Verification
 
@@ -52,7 +52,8 @@ Fill fields **one call at a time** (serial writes prevent contenteditable corrup
    - `.tablecell-date` publish/upload date; for scheduling, reopen the saved exact date/time and timezone rather than inferring them from a date-only row
 4. For a batch, repeat steps 2–5 per video. Before an approved bulk visibility change, match the selected IDs and count to the verified revisions. Reload after completion and check each row. If the subtitle indicator disagrees, reopen the supplied language track and check cues before retrying.
 5. For an approved playlist switch, capture the original entries including duplicates. After verifying all new videos are public, reload the viewer page and compare every ID in order. Date sorting can override insertion order. Use manual order for an approved fixed sequence. Stop before retiring old videos on any mismatch. Removing a playlist entry and deleting a video require distinct authorization.
-6. Delete temporary Playwright MCP snapshot/console files created during the session so signed-in account data is not left behind in the workspace.
+6. Check incoming links from other playlists, descriptions and end screens. Hold affected old IDs until references are resolved or link loss is accepted. Obtain approval for changes outside the series. Reopen the saved element to verify its new target, timing and surrounding elements.
+7. Delete temporary Playwright MCP snapshot/console files created during the session so signed-in account data is not left behind in the workspace.
 
 ## 6. Empty Drafts, Retries and Later Edits
 
