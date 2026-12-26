@@ -30,7 +30,7 @@ Use this skill for all X/Twitter browser operations: browsing and analysis, foll
 4. If screenshots or HTML outputs include notification badges, DMs, private handles, or unrelated personal data, mask or omit them.
 5. Every mutation (including bookmark changes, posts, replies, DMs, engagement, follow/unfollow, block/mute, list edits, and profile changes) requires explicit approval binding account, target, operation, exact body/field value, attachments, and visibility, including explicit absence where applicable. Reuse existing explicit approval only when ALL these dimensions are exactly unchanged; any change requires renewed approval before execution. Drafting, research, or inspection never authorizes sending or mutation.
 6. Bookmark folder creation, renaming, deletion, and assignment are permitted after the user explicitly approves the organization plan.
-7. Before any write or relationship-changing action, verify the acting account identity from the account switcher or profile UI and confirm it matches the intended account for this task.
+7. Before any write or relationship-changing action, verify the acting account identity from the account switcher or profile UI and confirm it matches the intended account for this task. The switcher's account list can load late: wait for it (or reopen it) before concluding an account is missing and asking the user to sign in.
 8. Reacquire the exact target and current controls before each mutation. Confirm persisted UI state independently afterward; a click, toast, or vanished element is insufficient. If a write result is uncertain, stop writes and inspect before retrying; never blindly repeat a send or toggle.
 9. Keep all collection and mutations within finite task-specific bounds. Stop on rate limits, repeated access failures, login redirects, or challenges; report partial results without bypassing refusals or replaying internal APIs with extracted credentials.
 10. Use task-owned tabs with stable identifiers when supported; preserve the user's foreground, unrelated tabs, and unsaved work. Close only task-owned tabs. If tool capabilities cannot safely bind a target or verify a write, stop that action as unverified rather than inventing a selector or API.
@@ -41,6 +41,16 @@ Use this skill for all X/Twitter browser operations: browsing and analysis, foll
 - Require `valid === true` and `weightedLength <= maxWeightedTweetLength` from that configuration for a standard post. For another composer/account format, verify actual constraints instead of treating 280 as universal.
 - Let the parser apply URL transformation (`transformedURLLength`, currently 23) and emoji parsing; do not count by visible glyphs or `String.length`.
 - If a compatible parser or configuration is unavailable, report the draft as length-unverified rather than claiming it is ready to post. Do not install dependencies globally merely to validate a draft.
+
+## Compose Preparation
+
+When asked to prepare a post up to, but not including, sending:
+
+1. Switch to the requested account and confirm the composer shows its avatar. Restore the original account after the user finishes.
+2. Paste multiline text into the composer (a `paste` event keeps line breaks) and compare the composer text, whitespace-stripped, with the draft.
+3. Attach files through the composer's file input and confirm the attachment count. Do not press Post.
+4. A multi-image grid crops thumbnails to landscape. Crop a tall image around its subject before attaching, then check the preview.
+5. After the user posts, verify the live post (text and media count) before recording it.
 
 ## Bookmark Management
 
