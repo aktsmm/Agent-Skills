@@ -37,7 +37,7 @@ Sanitize Windows-invalid characters: `\ / : * ? " < > |`.
 Prefer the no-admin path first.
 
 1. **Teams Web CDP path (default)**: open Teams Web in a dedicated Edge profile, attach Playwright over CDP, scroll the conversation, and save visible `img[alt="メディア"]` / `img[alt="Media"]` blob images.
-2. **ASM full-size enhancement (not implemented in the script)**: capturing `asm.skype.com/.../views/imgpsh_fullsize*` responses would give originals instead of preview blobs; today the script saves the rendered blob images only.
+2. **Full-size originals**: when preview quality is not enough, run `scripts/download_fullsize_images.py` with a saved messages response. It reuses the signed-in tab's media authorization in memory to fetch `views/imgpsh_fullsize_anim` (see Full-size Download).
 3. **Graph hostedContents path (only if consent works)**: use `Chat.Read` or `ChannelMessage.Read.All` and `hostedContents/$value` for original-quality download.
 4. **SPO/OneDrive attachment path**: use when `attachments[].contentUrl` points to a file in SharePoint/OneDrive. Inline pasted images usually are not stored there.
 
@@ -78,12 +78,25 @@ Useful options:
 --keep-browser-open      Do not close the dedicated Edge
 ```
 
+## Full-size Download
+
+1. Get the chat or thread messages with inline images (Graph or WorkIQ `messages` response) and save the JSON.
+2. Use your own signed-in Edge with a CDP port, then run:
+
+```powershell
+python "%USERPROFILE%\.copilot\skills\teams-photo-export\scripts\download_fullsize_images.py" messages.json `
+  --chat-title "Chat name in the list" --port <cdp-port> --out <folder> --dry-run
+```
+
+Drop `--dry-run` to save. `--message-id` limits messages (repeatable). Verify the pixel size of the saved files, not only the count.
+
 ## Safety Rules
 
 - Only export content the signed-in user can access.
 - Never send, forward, or share exported images automatically.
 - Keep outbound summaries generic; images and chat metadata are private user data.
 - Do not log bearer tokens or authenticated Graph URLs.
+- The full-size script borrows the media authorization header in memory only: send it only to Teams media hosts, never follow redirects with it, and never print or save it.
 - Prefer a dedicated Edge user-data-dir so regular browser sessions are not disturbed.
 - Do not overwrite existing files; use hashes to skip duplicates and sequence numbers for new files.
 

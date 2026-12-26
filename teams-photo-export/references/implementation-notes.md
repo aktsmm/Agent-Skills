@@ -48,7 +48,7 @@ Limitations:
 
 Enhancement:
 
-- Capture Network responses for `asm.skype.com/.../views/imgpsh_fullsize*` after clicking/opening images to improve quality when available.
+- Full-size originals are implemented in `scripts/download_fullsize_images.py`: message `hostedContents` IDs base64-decode to `url=https://<region>.asyncgw.teams.microsoft.com/v1/objects/<id>/views/imgo`, and the same object's `views/imgpsh_fullsize_anim` returns the original (verified: 30/30 photos at 4032px). The media service is an undocumented internal API and can change.
 
 ## Native Teams
 
