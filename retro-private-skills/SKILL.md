@@ -40,7 +40,7 @@ Never write to these targets for this workflow unless the user explicitly asks t
 - workspace `.github/**`, `AGENTS.md`, or repository-specific instructions
 - memories, public sync output or remote targets other than the verified private origin authorized by safe-auto
 
-If the best target appears to be an instruction, prompt, memory, or agent, stop with `scope 不一致`. For this skill, `New Skill Proposal` means a proposed or created `.github/skills/<new-skill>/SKILL.md`, not an instruction file. Content written back to a skill must be self-contained and portable; do not depend on a workspace file, memory note, local absolute path, or environment-specific ledger remaining available, and do not name another skill or delegate rules to it (describe out-of-scope work generically).
+If an instruction, prompt, memory or agent owns a learning, mark that item `scope 不一致` and hand it off. `New Skill Proposal` means a proposed or created `.github/skills/<new-skill>/SKILL.md`, not an instruction file. Keep skills portable: no dependency on workspace files, memory notes, local absolute paths or environment-specific ledgers. Describe out-of-scope work generically; do not name another skill or delegate rules to it.
 
 ## Intake Pre-Step (optional)
 
@@ -60,7 +60,7 @@ After resolution, verify that `.github/skills/` exists. If not, stop with `priva
 ## Mode
 
 - Default: `safe-auto`
-- `PLAN`, `review-only`, `dry-run`, or `プレビュー`: propose target changes and stop before editing
+- `PLAN`, `review-only`, `read-only`, `dry-run`, `確認だけ`, or `プレビュー`: propose only, even alongside approval. No intake writes, edits, commits or pushes.
 - In `safe-auto`, edit directly when scope is clear, the safety gate passes, and the change is small or medium
 - Confirm unclear scope, new privileges/destinations/visibility/defaults, destructive deletion or uncertain sensitive data. Otherwise use safe-auto without reapproval; read-only and holds take precedence.
 - In `safe-auto`, create a focused local commit and push it in the same run. There is no ahead-count threshold: several PCs share this repo, so a local commit left behind means the next machine starts from a stale tree. Invoking this skill counts as the push approval. To keep a draft local instead, use `review-only` or `dry-run`.
@@ -70,15 +70,11 @@ After resolution, verify that `.github/skills/` exists. If not, stop with `priva
 ## Routing Rules
 
 1. Review the full available history of the relevant task by default, from its earliest context. Honor any narrower scope and state gaps in coverage. Look across phases for user corrections, recurring friction, and verified fixes.
-   - Extract `Learning / Evidence / Impact` for each item. Check current guidance and implementation for what remains unreflected. When revising a plan, carry forward prior candidates and their applied, approved, or deferred status.
-2. Prioritize by `Impact x Recurrence` as P1/P2/P3.
-3. Inspect existing private skills before creating anything.
-4. Route to the most specific existing owner, including related owners not named by the user when they address the same request or learning; never expand into unrelated cleanup or new goals.
-   4b. **Multi-target case**: when a learning is a cross-cutting principle that several skills must own independently to stay Self-Contained (for example: tool-platform constraints, push-threshold rules, gate items that each skill verifies locally), apply it to every affected skill as a 1-line gate. Each copy must be a tiny independent SSOT, not a hard reference to a primary; same wording across files is allowed when portability requires it. Do not copy the same long block — keep each insertion to one line of judgment.
-   4c. **Multi-learning case**: when one incident produces several independent learnings with different owning skills, split them and update each owning skill in the same retro turn. Do not force all learnings into the first plausible skill. Example: deck artifact folder design belongs to planning/workspace skills, while generation/editing mechanics belong to automation skills.
-5. If no existing skill owns the behavior and the learning is reusable as a workflow, create a new private skill folder.
-6. If the learning is workspace/customer/project-specific, abstract it before writing; if it cannot be safely abstracted, stop with `scope 不一致` and suggest a workspace-scoped record or workflow instead.
-7. A `scope 不一致` or hand-off stop applies only to that learning; continue independent in-scope learnings. Stop the whole run only when overall safety is unresolved. For an out-of-scope learning, name the recommended destination and why, and confirm it exists; if unconfirmed, report `確認待ち` and the missing information instead of switching to a forbidden target.
+2. Split each incident into independent decisions before choosing files. Record `Learning / Evidence / Impact` and rank by impact and recurrence (P1/P2/P3). On replan, distinguish proposed, approved, applied and deferred items; revisit only decisions affected by new evidence, scope or approval.
+3. Keep a workflow only if it remains reusable after removing customer and project specifics. Hand off project rules and personal policies; do not turn them into generic advice.
+4. Check the most specific existing owners and implementations, including directly affected skills not named. Read known sources directly. Search across layers once, limited to likely owners, only if unclear ownership or suspected conflict could change the decision. Skip covered items; if only the installed copy lags, report a distribution gap instead of editing.
+5. Address all affected skills in the same retro, without unrelated cleanup. If several must enforce the same condition independently, keep one self-contained line in each (e.g. a local approval check). Identical wording is fine; no copied blocks or dependencies on other skills.
+6. `scope 不一致` stops only that item. Continue independent work unless overall safety is unresolved. Name the handoff destination and why; confirm it exists or report `確認待ち` and what is missing. Never switch to a forbidden target.
 
 ## Edit Rules
 
@@ -95,17 +91,17 @@ After resolution, verify that `.github/skills/` exists. If not, stop with `priva
 - Resolve private repo root.
 - Verify `.github/skills/` exists.
 - Run the Git preflight in [Git Safety Procedure](references/git-safety.md#resolve-and-inspect).
-- List candidate skills and read the most likely `SKILL.md` files. For large repos or thorough audits, delegate this inventory step to a sub-agent so scope is settled before extracting learnings.
+- Split and scope the learnings first, then list candidate skills and read the likely `SKILL.md` files. For large repos or thorough audits, delegate the scoped inventory to a sub-agent.
 - If the private repo has its own skill authoring guide, follow its structure and review guidance for new or heavily changed skills.
 
 ### 2. Decide Target
 
-Choose exactly one:
+For each learning, cover every responsible skill and combine actions as needed (e.g. update the entry and add a reference):
 
-- **Update existing skill**: the learning changes how an existing workflow should behave.
-- **Add reference to existing skill**: the detail is useful but too long for `SKILL.md`.
-- **Create new private skill**: the learning forms a distinct reusable workflow and no existing skill owns it.
-- **Stop**: the input is not actionable or belongs outside private `.github/skills/`.
+- **Update** an existing workflow when its behavior changes.
+- **Add or update a reference** for detail too long for `SKILL.md`.
+- **Create** a private skill only for a distinct reusable workflow with no existing owner.
+- **Skip** non-actionable items. **Hand off** out-of-scope items without blocking independent changes.
 
 ### 3. Apply
 

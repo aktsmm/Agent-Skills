@@ -24,8 +24,8 @@ Turn verified evidence into a minimal update to user-level customization. Write 
   Another host's profile grants no permission.
 - Default `safe-auto`: apply small or medium, clearly owned changes after all
   gates pass; no repeated approval for that bounded work.
-- `PLAN`, `review-only`, `dry-run`, `確認だけ`, or `プレビュー`: inspect and propose;
-  do not create, edit, rename, delete, or change configuration.
+- `PLAN`, `review-only`, `read-only`, `dry-run`, `確認だけ` or `プレビュー` override
+  concurrent approval: inspect and propose only; make no file or configuration changes.
 - Confirm unclear scope, new privileges, approval policy, sandboxing,
   authentication, external destinations, visibility, default models, other
   sensitive defaults, destructive deletion, or uncertain sensitive data unless
@@ -46,7 +46,8 @@ Turn verified evidence into a minimal update to user-level customization. Write 
 - Workspace-only lessons and private Skill authoring are handoffs, not fallback
   write targets. Use the host-provided active workspace for a workspace handoff;
   do not create or propose an unrelated project folder.
-- Match verified, committed implementation, not a local draft. Defer unsupported
+- Use verified, committed behavior, not a draft. If only the installed copy lags
+  the source, report a sync gap rather than editing again. Defer unsupported
   operations rather than inventing settings, tools, or capabilities.
 
 ## Workflow
@@ -56,15 +57,18 @@ Turn verified evidence into a minimal update to user-level customization. Write 
    user corrections, recurring friction, and verified fixes. Use logs, diffs,
    or existing assets to corroborate them. Treat failed, interrupted, repeated,
    or long runs as observations. Ask for input only if no usable evidence exists.
-2. **Extract learnings.** Write `Learning / Evidence / Impact` for each candidate;
-   prioritize by impact and recurrence (P1/P2/P3). Stop for unsupported,
-   one-off, already-covered, environment-only, typo-only, or non-actionable items.
-   Compare candidates with current user-level instructions and settings for the
-   selected host. When revising a plan, carry forward prior candidates and their
-   applied, approved, or deferred status.
-3. **Choose the owner.** Confirm the selected host profile, personal scope, file
-   ownership and writability. Prefer the most specific existing file/section and
-   explain the target choice.
+2. **Extract learnings.** Split incidents into independent decisions. Record
+   `Learning / Evidence / Impact` and rank by impact and recurrence (P1/P2/P3).
+   Skip unsupported, one-off, environment-only, typo-only or non-actionable items.
+   On replan, keep proposed, approved, applied and deferred items distinct;
+   revisit only decisions affected by new evidence, scope or approval.
+3. **Choose the owner.** Separate personal policy from project rules and reusable
+   procedures before choosing files. Cross-repo reuse alone is not personal scope.
+   Hand off out-of-scope items and continue independent ones. Check the selected
+   host's instructions and settings directly; skip covered items. Only search
+   across layers if ambiguous ownership or suspected conflict could change the
+   decision, limiting it to one targeted lookup. Explain the most specific target
+   and verify host, ownership and writability.
 4. **Run the safety gate.** Check the proposed rule against one different case
    where it should apply and one nearby case where it must not. Narrow it or
    hand it off if either check fails. Keep only non-sensitive evidence and

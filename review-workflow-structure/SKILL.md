@@ -42,7 +42,8 @@ metadata:
 
 次を確認する。
 
-- Placement / SSOT: always-loaded、path-scoped、task prompt、skill、agent、docs の置き場が正しいか。
+- Placement / SSOT: 誰がいつ使うかで always-loaded、path-scoped、task prompt、skill、agent、docs の配置を判断する。表現が違っても適用条件・行動・例外が同じ判断を別々に管理していないか。単独動作に必要な短い安全確認は残す。
+  - 対象全件の全文確認は維持する。層をまたぐ照合は差分（なければレビュー対象）と既知の正本を起点に、結論が変わり得る候補だけ追加で調べる。横断棚卸しは明示依頼時のみ、Scope Gate の範囲内で行う。
 - Migration Closure: 移管後は残存する指示の独立責務・名前・description・applyToを再評価し、転送だけの指示と補助CLI本体の存廃を分けて提案する。
 - Always-On Boundary: `copilot-instructions.md` と `AGENTS.md` が短い入口に留まり、catalog / workflow map / reference list を昇格させていないか。
 - Primitive / SRP: prompt / instruction / skill / agent / hook の選択が最小で、1 agent が 1 責務か。

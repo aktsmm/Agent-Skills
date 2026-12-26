@@ -73,7 +73,7 @@ metadata:
 
 ### 5. Script Simplicity
 
-- 重複した処理・validation・CLI 呼び出し・変換ロジック、複数箇所に持たれた設定値・path・output schema、既存 helper で済む連続処理がないか
+- 処理・validation・CLI 呼び出し・変換の重複、設定値・path・output schema・判定条件の二重管理、既存 helper で済む連続処理がないか。条件の再定義と、同じ条件を別の入口で確認する必要性を区別する
 - 長い分岐・copy-paste block を小さな helper へ切り出せるか
 - リファクタ後も CLI contract、exit code、output schema、side effect が変わらないか
 
@@ -100,7 +100,7 @@ metadata:
 - 壊れた相対リンクや stale script path の修正（正しい実在 path が一意に分かる場合）
 - workflow 資産側の CLI example / option 名 / output field 名の修正（script 実装が正本として確認できる場合）
 - frontmatter、typo、deprecated wording、明らかな重複説明の圧縮
-- 冗長な helper / validation / option handling の統合（CLI contract、output schema、side effect が変わらない場合）
+- 冗長な helper / validation / option handling の統合（CLI contract、output schema、side effect が変わらず、単独実行時の安全確認と結果の独立検証を保てる場合）
 - 長い処理を読みやすい小関数へ切り出すリファクタ（テストまたは構文確認で検証できる場合）
 - read-only validation のための一時 script 作成と作業後 cleanup
 - 小さな guard / validation 追加で、外部副作用や既存 CLI contract を変えないもの

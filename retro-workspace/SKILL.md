@@ -22,9 +22,9 @@ metadata:
 
 参照できる会話履歴を入力に含める。必要に応じてエラーログ、Git diff、ターミナル履歴で補い、判断に使える証拠がなければ追加情報を求める。
 
-## Workspace 検出（反映先決定）
+## Workspace 検出
 
-実行環境によっては active workspace を取得できない場合がある。知見抽出の前に反映先を決める。
+先に対象 workspace だけを確定し、具体的な反映先は知見を分けてから選ぶ。
 
 1. ユーザーまたは host context が workspace path を明示している場合: repo marker の有無を問わず、その folder を反映先にする。CWD や外部の新規プロジェクト候補で上書きしない
 2. 明示 workspace path がない場合: CWD かその親に `.git` / `.github/` / `AGENTS.md` のいずれかがあれば、その repo ルートを反映先にする
@@ -35,21 +35,21 @@ metadata:
 ## Mode
 
 - 既定は `safe-auto`。workspace scope が明確で、既存資産への小〜中規模更新で済む場合は確認なしで反映してよい
-- `PLAN` / `review-only` / `確認だけ` / `dry-run` / `プレビュー` が明示された場合だけ、変更案の提示で停止する
+- `PLAN` / `review-only` / `read-only` / `確認だけ` / `dry-run` / `プレビュー` は同時に承認の言葉があっても優先し、変更案の提示で止める
 - Confirm only unclear scope, new privileges/destinations/visibility/defaults, destructive deletion or uncertain sensitive data. Bounded fixes need no reapproval; code/hooks widening permissions still do.
 
 ## Scope Gate
 
 - 反映先は選択workspaceの承認済み指示・automation資産（例: `AGENTS.md`、`.github/copilot-instructions.md`、個別 `.instructions.md`、repo scripts/tasks、明示呼び出し専用の workspace skill）に限定する。ホスト名で反映先を固定せず、適用範囲と依頼で決める。他ホストの資産やoverride fileへ勝手に広げない
 - secret / 認証情報 / 個人情報 / 顧客情報 / ローカル絶対パス / 端末固有値 / `/memories/**` は反映しない
-- user-wide configuration と installed Skill mirrors はホストを問わずscope不一致として停止する
-- 選択workspaceの `.github/skills/<skill>/` は、frontmatter が `disable-model-invocation: true`（明示呼び出し専用。旧 prompt file の後継）の skill だけ、既存 workspace 資産と同様に編集してよい。それ以外の skill は直接編集せず、SKILL 向きなら提案して停止する。編集前に frontmatter を読んで判定し、frontmatter 自体（`name`・`description`・`disable-model-invocation`）は変更しない
+- user-wide configuration と installed Skill mirrors はホストを問わず対象外。担当外の知見だけを引き継ぎ、独立した対象は続ける。正本に反映済みで配布版だけが古い場合は配布差分として報告し、再編集しない
+- 選択 workspace の `.github/skills/<skill>/` は編集前に frontmatter を読み、`disable-model-invocation: true`（明示呼び出し専用）の場合だけ既存 workspace 資産と同様に扱う。その他の skill は提案のみとし、frontmatter 自体は変更しない
 - このworkflowから公開・配布は行わない
 
 ## Edit Rules
 
 - 新規ファイルより既存への統合を優先し、`削除 → 統合 → 分離 → 追加` の順で検討する
-- 新しいルールを書く前に、同じ判断が scripts / 生成物 / 既存資産に実装済みでないか確認する。実装と矛盾するルールは、次の run に正しい資産を壊させる
+- 既知の正本と関連する実装・生成物を直接確認し、同じ判断を重ねて書かない。他の層は、反映先の曖昧さや競合の疑いで結論が変わり得る場合に限り、候補を絞って一度だけ検索する
 - 設定を根拠にする場合はnested値までparseして機微値を除去し、raw設定blockやsecret-bearing行を貼らない
 - Use an isolated clean checkout for authorized Git mutations; preserve unrelated dirty, avoid blanket staging/autostash, and group owning-scope edits. Refresh ledger IDs before appending and verify uniqueness after an authorized commit. Do not add unrequested commits/pushes.
 - When delegating edits, forbid git writes in the prompt, compare HEAD before/after, and stage only after every delegate finishes; do not rewrite a delegate's unrequested commit, report it.
@@ -62,19 +62,16 @@ metadata:
 
 ## 実行手順
 
-### 0. Pre-Flight Inventory
-
-知見抽出に入る前に、反映先候補を inventory する。どの `.instructions.md` / `tasks.json` / `scripts/` / `AGENTS.md` / 明示呼び出し専用 skill が受け皿になりそうか、適用される scope gate は何かを先に見る。これで scope を早めに定め、複数ファイルへの分散反映や既存資産との重複を防ぐ。
-
-### 1. 知見抽出
+### 1. 知見抽出と振り分け
 
 - 範囲指定がなければ、対象作業の最初から参照可能な履歴を工程順に確認し、ユーザーの訂正、繰り返した手戻り、検証できた解決策を拾う。履歴に欠ける範囲は明記する。
 - 一度の否定的観測（「その機能は無い」）を規則にしない。認証状態、拡張のアクティブ化、モードを潰してから確定し、潰しきれないなら観測条件を添えて残す
-- 1 件ごとに Learning / Evidence / Impact を作り、現行の指示と実装を照合して未反映のものを残す。再PLANでは前回の候補と反映済み・承認済み・保留の状態を引き継ぐ。
+- 出来事を判断ごとに分け、Learning / Evidence / Impact を整理する。この workspace で共有する固有の決まりと手順を残し、他案件でもそのまま使える手順や個人方針は引き継ぐ。
+- 再 PLAN では提案・承認・反映済み・保留を区別して引き継ぎ、根拠・範囲・承認が変わった判断だけを見直す。
 
 ### 2. 変更案作成
 
-- 優先度: Impact x Recurrence（P1/P2/P3）。まず既存 workspace 資産（既存 runner / script directory を含む）へ統合できるかを確認する
+- Impact x Recurrence（P1/P2/P3）順に、未反映分だけを最も適した既存 workspace 資産（runner / scripts を含む）へ統合できるか確認する
 - レポート/HTML化で実画面を扱う場合は、actual UI screenshots と生成した evidence view を明示的に分け、Teams/チャット等の共有画面は投稿先・ユーザー・チャネル・URL周辺をマスクしてから反映する
 - entry file では追加より先に圧縮を検討し、`AGENTS.md` と `.github/copilot-instructions.md` の役割差分を崩さない
 - safe-auto では最小差分で反映し、review-only と Gate 停止時だけ提案に留める
