@@ -21,11 +21,11 @@ metadata:
 
 ## Production Gates
 
-- 単発・試作・順不同・講座内・定期更新・発表用を区別し、見本・視聴者・目的で範囲を決める。表示の読み方には検証済みの実画面を優先し、拡大や身近な例と注目点をそろえた比較を提案する。位置が重要なら、全景の目印から図の枠ごと広げ、小さな全景を添える案もある。字幕で余白が目立つなら、要点を上や横に寄せ、背景や画面の続きを下まで見せてもよい。探す時間と読む時間が必要なら両画面を長めに見せる。文字を比べるなら、読める大きさの切り抜きを並べる方法もある。操作中心なら録画向きの制作経路を提案する。
+- 単発・試作・順不同・講座内・定期更新・発表用を区別し、見本・視聴者・目的で範囲を決める。表示の読み方には検証済みの実画面を優先し、拡大や身近な例と注目点をそろえた比較を提案する。初出はマスク済みの全景でタブなどを目印に対象を囲み、同じ画像から拡大する。別の欄へ移るときは全景に戻るか、位置が分かる縮図を添える。字幕で余白が目立つなら、要点を上や横に寄せ、背景や画面の続きを下まで見せてもよい。探す時間と読む時間を取り、文字の比較には読める切り抜きを並べる。操作中心なら録画向きの制作経路を提案する。
 - 方針を変える未決事項だけを短くまとめ、具体案とおすすめの理由を添える。例にない条件や別案も検討し、既決・委任事項は聞き直さない。確認は必要な工程の前に行う。
 - 教材では[講座設計と確認問題](references/educational-series.md)に沿い、必要な用語を説明する。単発や非教材に講座マップや設問を自動で加えない。依頼された単発クイズには該当する検査を使う。
 - **VOICEVOX**: [全発話の読み確認・試聴と立ち絵の口パク](references/voiced-mascot.md)。全発話を台本順に原文と合成用の発音かなで突き合わせ、未登録語・複合語の末尾・直後の助詞まで確認する。[自動照合](scripts/check_voicevox_readings.py) の合格だけで済ませない。修正した語は全出現を前後ごと再確認し、変更箇所を完成音声で試聴する。未確認範囲は明記する。
-- Review every production PNG and narration before a long render, then inspect actual final-MP4 frames and audio/timeline evidence; JSON/Auto QA or file existence is insufficient. Use [production-qa.md](references/production-qa.md).
+- Before rendering, inspect every production PNG and listen to each line at delivery speed. Verify the final MP4 frames, sound and timing beyond automated checks. Use [production-qa.md](references/production-qa.md).
 - Keep local rendering/review separate from upload, schedule, publication, deletion, paid resources and changed quality criteria; external mutations require approval of exact target/content/state. A render completion marker is never a review approval.
 - These extended checks are workflow requirements, not bundled implementations: discover the project's renderer/validators first; do not assume project-only fields or scripts exist here.
 

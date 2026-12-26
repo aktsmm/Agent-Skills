@@ -64,7 +64,7 @@ Agree the brief and plan, then storyboard, build HTML, check, fit any speech, re
 | B. With a production brief | monthly refreshes, strict design rules, reproducible builds | storyboard -> **production brief (Markdown)** -> HTML |
 | C. From demo recordings or real screenshots | product demos with real screens | analyze clips/screens -> storyboard -> HTML embedding the clips or screenshots (callouts, highlight frames, zoom) |
 
-Use A for sources, B for recurring briefs and C for real screens. Propose the exact view even without footage. Prefer verified captures. When location matters, try marking the target in the full window, then easing in. Try fading side notes and expanding the frame around fine print. Background can extend under captions if the target stays clear throughout the zoom. For comparison, a stable split view may help. Anchor callouts to the source or reveal them after motion. Allow extra time to locate and read when useful, holding the overview and close-up without slowing speech or pausing per sentence. Pull back to reorient or crop directly if location is clear. Check motion and endpoints.
+Use A for sources, B for recurring briefs and C for real screens. Propose a specific view even without footage. Prefer verified captures. Introduce a new screen by naming the page and outlining the target on the masked overview. Ease in, hold for reading and pull back before changing targets. Stay close for the same target. For fine print, expand the frame and fade side notes. Keep targets clear of captions, anchor callouts or delay them until still. Consider a stable split view for comparisons. Hold overview and detail long enough to locate and read without slowing speech. Check motion and endpoints.
 
 ## Decisions to collect (Step 1)
 
@@ -157,7 +157,7 @@ Pass `--readings "$W/readings_extra.tsv"` and `--voice NAME` to `prepare` when c
 4. `fit` writes real durations into HTML (`--keep` never shortens; `--gap/--tail` tunes pacing; `hold: seconds` keeps tail time on a scene).
 5. External audio: `prepare` -> synthesize `batchNN_turns.json` -> `split --audio batch01=file.mp3` (add `--factor 1` for audio already at the chosen pace) -> `fit`.
 6. **Review pronunciation** in two layers (`narration-bgm.md`):
-   - **Review every line** in `narr/lines.json` against the source and engine reading when available. Check polyphonic kanji, compound endings, particles, names, counters and dates beyond the word list. Add contextual phrases (`人が<TAB>ひとが`), never bare characters. Recheck each occurrence and surrounding words after edits. Listen to changed spans in the final mix and state any gaps. A script pass cannot establish pronunciation.
+   - **Review every line** in `narr/lines.json` against the source and engine reading when available. Check polyphonic kanji, compound endings, particles, names, counters and dates beyond the word list. Add contextual phrases (`人が<TAB>ひとが`), never bare characters. Listen to every take at delivery speed, even if script checks pass. Recheck repeats in context after edits. Replay changes with captions in the final mix and report gaps.
    - **Script check**: `python "$S/scripts/review_narration.py" --work "$W/narr" --listen-wav "$W/narr/listen.wav"` (ASR optional); fix via `readings_extra.tsv`, re-`synth`, `fit`.
 
 ### Step 7: Render the silent MP4

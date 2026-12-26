@@ -26,8 +26,11 @@ gates, state transitions or provenance checks automatically.
 4. Check authored and generated spoken text before TTS. Use longest-match-first
    phrase readings; flag unapproved Latin residue for Japanese VOICEVOX, and keep
    display terminology separate. Do not conceal a source issue with normalization.
-   For exhaustive listening, match every script cue ID to its reviewed audio version,
-   including repeated words in questions and answers. Flag gaps, duplicates and replaced takes.
+   Match every cue ID to the take heard at delivery speed, including repeats in
+   questions and answers. Check vowel length, word and particle joins, stress,
+   intonation and stray sounds in or between phrases even when transcripts match.
+   Flag missing or duplicate reviews. Compare suspect repetitions, then replay
+   replacements with adjacent speech and captions in the final MP4.
 5. Render one representative pilot through TTS, composition and final mixing.
    Review title/body/end credits, actual audio, mouth/blink poses and timing
    before launching the remaining episodes. Compare a reduced-size sequence of
