@@ -76,6 +76,10 @@ gates, state transitions or provenance checks automatically.
   comes first. A blank frame or silence on the next slide gives no review time.
   At normal speed, can viewers trace the change? Reveal earlier, simplify or
   hold the result longer. Recheck after a pace change.
+  If the narration feels continuous, try measuring from the cut to the next
+  audible word as well. Compare both sides of the cut at normal speed,
+  counting silence already in the recording once. A subtitle gap alone
+  cannot tell you when the speaker stopped or resumed.
 - For each in-video question, start the clock once the final spoken cue ends
   and the complete question is readable. Stop at the first visible or audible
   clue, or the next task for deferred feedback. Compare the measured wait with
