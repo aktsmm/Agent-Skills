@@ -76,7 +76,7 @@ when feasible, and specify why to stop. Keep fixed-choice keys unambiguous.
 ## Orientation and motivation
 
 Use a map for navigation, a demo for results or a story for context. Separate course position from lesson goals. On a visual outline, name branches in teaching order, mark the active one at transitions and return to the same layout with results. Pair category codes with names on screen and in speech. Trace a guide lookup and recheck order and timing after edits. Keep inserts self-contained and record omitted setup for the full lesson.
-Carry the agreed format forward. If open, suggest a one-sentence preview (or demo cue), one visible takeaway and a brief spoken sign-off naming the topic. A definition can stand alone. For concept lessons, follow the hook with the term and goal. Beyond resolving the example, plan a closing explanation of what the concept means, why it matters and where to use it.
+Carry the agreed format forward. If open, suggest a one-sentence preview (or demo cue), one visible takeaway and a brief spoken sign-off naming the topic. A definition can stand alone. For concept lessons, sketch how viewers will recognize the term and what they will learn to do before the example needs detailed setup. A brief result can do both. Beyond resolving the example, plan a closing explanation of what the concept means, why it matters and where to use it.
 A finale can connect earlier decisions. Promise only planned next
 steps. Limit sample questions and recaps to what the viewer actually sees.
 For code, trace input → operation → output before zooming into the relevant
