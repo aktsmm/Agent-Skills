@@ -23,7 +23,7 @@ extend all affected stages and regression coverage before relying on new metadat
   and explain what it clarifies. Respect the agreed format and keep any map labels consistent.
   Remove the setting and test what becomes unclear. Keep the facts needed
   to understand a cause, constraint, responsibility or consequence. Supply prerequisites locally.
-  Place practice and feedback where agreed. Keep the takeaway readable through any sign-off.
+  Place practice and feedback where agreed. Test the distinction introduced on the first slide. After the reveal, bring back all terms in a comparison. Keep the takeaway readable through the close. Listen to the last line alone for the rule and a natural ending. Check the same point on the final slide without sound or captions.
 - Match the audience and agreed depth. Reuse a heading, a label beside the operation or a stable term above changing actions when it helps orientation. Keep evidence visible. Check topic recognition mid-scene without sound or captions. Reconcile syllabus, UI and assessment wording.
 - Choose a short explanation, a worked section or a shared primer for recurring concepts. Restore essential premises for independent viewing. Keep optional details in a glossary. Where required by the course or learning goal, show and say verified full names and abbreviations together with their role.
   Introduce each when needed, before the first task that depends on it. On a

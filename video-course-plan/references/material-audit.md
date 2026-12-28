@@ -10,6 +10,9 @@ For a series, propose a representative segment, then one or two complete
 lessons if pacing or fatigue remains uncertain. State what feedback would
 change the template before scaling, and respect any existing review boundary.
 Label a sample's coverage, intended full lesson and untested decisions.
+Compare each short lesson’s opening, any question and its final explanation.
+Could someone pass the check without learning the promised distinction?
+Credit feedback that teaches the rule even without a separate recap slide.
 Check whether the opening orients the intended viewer. A map, story or demo
 can work. If learners lose their way, suggest a cue. Check for a map when the brief requires it.
 Compare the story with a short example of the same concept. What would a
@@ -18,7 +21,7 @@ misunderstanding. For transfer goals, check that learners can apply the rule els
 without recalling the original characters or plot.
 Test a middle lesson in isolation. Keep callbacks if newcomers can identify
 the concept, recover the prerequisites and follow the explanation.
-Check adjacent promises and links after a swap.
+Check adjacent promises and links after a swap. Reconcile values in recurring examples or mark changed assumptions.
 For each key term, compare its first visible use (including headings and diagrams),
 spoken introduction, explanation of its role and first use that requires it.
 Locate candidates in captions, then verify the actual sequence. Flag unexplained
