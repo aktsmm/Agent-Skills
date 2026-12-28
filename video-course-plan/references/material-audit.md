@@ -12,8 +12,12 @@ For a series, propose a representative segment, then one or two complete
 lessons if pacing or fatigue remains uncertain. State what feedback would
 change the template before scaling, and respect any existing review boundary.
 Label a sample's coverage, intended full lesson and untested decisions.
-Compare each short lesson’s opening, any question and its final explanation.
-Could someone pass the check without learning the promised distinction?
+Compare each short lesson’s opening, explanation, any question and close.
+Could someone pass without learning the promised distinction? For each glossary
+term, set the story aside. Can a beginner explain what it is, its purpose and
+how it differs from related terms? Mask the terms in the question. If matching
+IDs or dates still solves it, flag that shortcut separately from gaps in teaching.
+Try a fresh case and ask which term fits and why.
 Credit feedback that teaches the rule even without a separate recap slide.
 Check whether the opening orients the intended viewer. A map, story or demo
 can work. If learners lose their way, suggest a cue. Check for a map when the brief requires it.
