@@ -31,7 +31,7 @@ extend all affected stages and regression coverage before relying on new metadat
   invented expansions. For quizzes preview the task and rules only. Defer any
   revealing name, expansion or emphasis until the explanation. Clear clues
   before the question appears. Check the transition and last thinking frame.
-- Size each slide for its purpose, such as orientation, recognition or a decision. Avoid padding.
+- Size each slide for its purpose and avoid padding. Compare adjacent slides. If the same sequence of icons implies steps where none exist, try aligned choices, paired states or a highlighted source passage. Keep repetition that aids orientation. For exam prep, consider showing how one condition rules out a plausible alternative without revealing the test item.
 - Before batch work, pilot the densest comparison and environment map when present, using real wording through the production renderer. Include question and answer cards when the video carries them. An explicitly requested early sample covers only the selected passage.
 
 ## Verify Applicability, Not Merely Citations
