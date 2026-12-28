@@ -51,7 +51,7 @@ Enlarge code or shrink the avatar when needed.
 
 For a product certification demo, consider opening with the decision the learner will make. Follow a feature from request to output, then show what a person checks independently and what could change the decision. If a generic example takes over, try returning to the actual control, proposed change or result at that moment. For delegated work, consider pairing a completion message with the actual changes or run log. If the live run succeeds, a separately labeled teaching example can illustrate a failure. Label staged responses clearly. A concept diagram may work better when no UI action contributes evidence. For an abstract principle, try holding the task constant and varying one assumption. Show whose outcome changes, how it connects to the product’s output and which causes remain unproven. A second case can open with the same decision to explain the transition.
 
-- **Follow the agreed opening**, including title or agenda (`hearing-plan.md`). A technical title can pair a term with a question without requiring a spoken question. Avoid unframed feature lists. In concept lessons, pair the term with the decision or action before explaining the example. A result-first hook can show both. Keep the term visible as the example takes over.
+- **Follow the agreed opening**, including title or agenda (`hearing-plan.md`). A title can pair a term with an unspoken question. Explain why listed features matter. For full concept lessons show the term and task immediately. If narrated, say both in one sentence (about five seconds). A result can show both. Keep the term visible and connect the example back to it.
 - For a recap, focus the final shot on one takeaway. Go beyond the example’s result to meaning, purpose and one use. Hold the evidence through sign-off and check it reads on mute.
 - Build the explanation through diagrams, flows, comparisons, timelines or charts. Use motion to show one relationship at a time. Keep one idea per screen.
 - For product comparisons, show the same task side by side or in adjacent shots. Give each product’s steps and result even after a summary table. Label unique steps, verified gaps and unknowns. Timing may vary.
@@ -83,7 +83,7 @@ For a product certification demo, consider opening with the decision the learner
 
 ## Fix the meaning of colors
 
-Decide once and keep it: e.g. brand color = the main subject, green = gains/good, orange = declines, gold = the one thing to remember, navy = text. Avoid red (reads as an error) unless the meaning is danger.
+Keep color roles stable (e.g. green for gains, red only for danger). Compare palettes on identical frames, including neutral choices and recaps. Check fixed text separately from changing backgrounds.
 
 ## Template
 
@@ -125,6 +125,6 @@ Decide once and keep it: e.g. brand color = the main subject, green = gains/good
 
 ## Several episodes
 
-Separate course position from lesson content. For reorderable lessons, use topics instead of episode numbers or adjacent-lesson cues in visuals, speech, captions and chapters. Keep the topic visible beside changing scene headings. Check it mid-cut and at the close. Keep map layouts stable, highlight each branch as taught and revisit it with evidence. Keep clips standalone, restore omitted setup in full lessons and supply premises for callbacks. Show terms with their evidence.
+Separate course position from lesson content. For reorderable lessons, use topics instead of episode numbers or adjacent-lesson cues in visuals, speech, captions and chapters. Keep the topic visible beside changing scene headings. For concept lessons, check the goal on the muted first frame and in narration alone if present. Recheck the topic midway and at the close. Keep map layouts stable, highlight each branch as taught and revisit it with evidence. Keep clips standalone, restore omitted setup in full lessons and supply premises for callbacks. Show terms with their evidence.
 
 Preview only assessment tasks and rules. Hide clues, including topic labels and map highlights that reveal answers, through the last thinking frame. Restore them with feedback. Leave reviewable evidence for external tests. Check the final frame, speech and audio tail together. Suggest a pilot for untested designs. Reuse approved HTML or proceed within delegated batch scope without asking again. Honor review stops and resolve out-of-scope changes before reuse. End samples at the agreed cut.

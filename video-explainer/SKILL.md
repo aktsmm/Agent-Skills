@@ -182,7 +182,7 @@ Narrated mix defaults to `--bgm auto` (pop) and `--sfx auto`. Choose pad, tech, 
 
 ### Step 9: Verify and deliver
 
-- Probe the final size, fps, duration and stream layout against the brief. For silent output verify no audio stream and comprehension from visuals alone. Otherwise decode and listen, check levels with `volumedetect` and `ebur128`, and confirm music-only has no other sounds.
+- Probe size, fps, duration and streams against the brief. Use one path per FFmpeg `-i` and `-n` for new samples. Extra matches can overwrite files. Verify silent cuts read clearly with no audio stream. Otherwise decode, listen, check `volumedetect` and `ebur128`, and verify music-only has no other sound.
 - Extract frames from the **final** MP4 at scene/short-hold boundaries and interiors (fixed cue offsets can sample the next scene). Inspect captions/highlights/logos and early/late sync. For questions check the last neutral frame, reveal and explanation separately. Avoid early hints and clear distractor highlights when returning to the answer. Then report sampled vs unreviewed coverage, and list named products whose icon fell back.
 - Test fixed, selectable, key-only or absent captions in playback. At a wrapped cue, compare the same frame with controls shown and hidden, toggling captions where possible. Try comparing normal and raised positions if useful. Label simulations, retest obscured details after moving them, and flag untested players.
 - For speech report narration lines checked by `review_narration.py` vs listened to by a person (ASR alone never proves pronunciation).

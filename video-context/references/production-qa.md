@@ -7,8 +7,9 @@ gates, state transitions or provenance checks automatically.
 ## Before Expensive Rendering
 
 1. Pin sources, settings, timings and media to one revision through queued QA.
-   Keep shared paths stable until dependent jobs finish. If versions mix,
-   verify artifact provenance and rerun affected checks on the intended cut.
+   Keep paths stable through QA. Use one path per FFmpeg `-i` and `-n` for new
+   samples. Extra glob matches can become outputs. If cuts mix, check sources
+   and repeat affected tests on the intended cut.
    After source/parser edits regenerate JSON and reconcile slide/audio counts and semantic IDs.
 2. Render every slide through the production renderer and inspect the actual
    PNGs/contact sheets at readable scale. Check long Japanese labels, tables,
@@ -37,9 +38,9 @@ gates, state transitions or provenance checks automatically.
    Review title/body/end credits, actual audio, mouth/blink poses and timing
    before launching the remaining episodes. Compare a reduced-size sequence of
    adjacent frames for repeated layouts, tiny code and competing avatar motion.
-   Compare openings at the same spoken beat. Can a newcomer identify each
-   problem from the image and follow the first decision without a previous
-   episode? Check what was shown and said before flagging a late caption.
+   Compare openings at the same beat. For concept lessons, can newcomers name
+   the topic and task from the muted first frame and from speech alone before
+   the case? Check both before flagging late captions. Test the first decision without prior lessons.
    Flag missing layers. For reused or replaced screenshots, try checking the menu and target label in the final cut. A cached slide may still show the old language. At phone size compare the same wrapped cue with controls shown and hidden. Toggle selectable captions. With captions off, look for unused space around a tiny screenshot. Try fitting the image on both axes while keeping key details clear of wrapped captions. Move covered slide text, evidence or avatars and recheck. Flag untested players.
 6. Compare speech rates on the same excerpt, matching by cue when durations
    differ. Record the chosen rate and affected lines. For explanation-only
