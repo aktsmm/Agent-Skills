@@ -2,10 +2,12 @@
 
 ## Separate the failure modes
 
-For a visual complaint, sample adjacent scenes at the intended viewing size
-and compare the narration with each reveal. Distinguish a wrong explanation
-from a diagram that hides the difference, and a correct caption from a spoken
-misreading. Plan a same-content comparison so that the change is testable.
+For visual complaints, sample adjacent scenes at viewing size. Compare each
+reveal with the narration. Separate a wrong explanation, a diagram that hides
+the difference and a misreading despite correct captions. Test on the same content.
+If the visuals feel repetitive, use edit timings to find lines where changes
+end early. Inspect the later words. A missed action needs a cue. Reading a
+result may need a hold. Counts alone cannot distinguish them.
 For a series, propose a representative segment, then one or two complete
 lessons if pacing or fatigue remains uncertain. State what feedback would
 change the template before scaling, and respect any existing review boundary.

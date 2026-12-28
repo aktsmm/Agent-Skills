@@ -11,7 +11,7 @@
 - Compare requirements, prohibitions, scope qualifiers, exceptions and modal strength (`may`, `should`, `must`). Permission must not become obligation; requirements must not weaken; authorization must not broaden.
 - State applicability in the rule itself when headings alone could hide a routing, execution, verification or stop conflict.
 - Compare representative normal, exception and stop decisions, not just retained keywords. Separate authorized behavior changes from compression.
-- Keep implemented-but-unverified obligations pending until evidence establishes completion. Preserve prior text in existing history or an authorized review artifact; this does not authorize a commit.
+- Keep implemented-but-unverified obligations pending until evidence establishes completion. Routine edits need no backup. This check does not authorize a commit.
 - Character and line counts indicate context cost, not correctness. Material compression needs an independent old/new evidence review; if unavailable or prohibited, record `NOT_RUN`, retain unresolved obligations and do not claim verified equivalence.
 
 ## Trigger decisions

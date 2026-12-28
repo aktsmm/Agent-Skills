@@ -87,8 +87,9 @@ gates, state transitions or provenance checks automatically.
   the agreed, announced and displayed durations. Check the last neutral frame
   and first frame after the wait.
 - Inspect actual final-MP4 frames at exact short-cue starts and through thinking
-  holds/reveals. Sample moving states between endpoints for premature results
-  and crossed labels. A fixed positive offset can land in the next scene. Combine
+  holds/reveals. Within a spoken line, check each named step against the row
+  or field in focus. Sample between steps for premature results, crossed labels
+  or a highlight passing over an unrelated choice. A fixed offset can miss the cue. Combine
   periodic samples with sparse boundary frames or bounded extraction batches,
   and reconcile exported frames with the requested manifest.
 - Before encoding, reconcile every scene, line and caption in order against the

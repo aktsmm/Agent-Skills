@@ -19,10 +19,12 @@ zoom regardless of meaning, try branching at a decision, following a request
 and its reply, or changing only the affected field. Keep repetition that aids
 orientation.
 
-For a multi-step explanation, keep the input anchored while the spoken cue
-adds or changes a link, row or value. At the landing, let viewers trace that
-same input through the operation to its result. Compare short clips at phone
-size with identical audio, timing and caption placement. When testing density,
+Anchor the input. If one line describes several actions, cue each to its verb.
+Let viewers trace the input to the result. Reverse the path when tracing evidence back.
+When explaining a function call, keep the caller identifiable as you enter
+the function. Route arguments clear of unrelated variables. If the result is
+assigned, show it at the call before it moves to the target. Compare short clips at
+phone size with identical audio, timing and caption placement. When testing density,
 include a type-only change to see whether the new layout adds useful evidence.
 Remove redundant labels before shrinking evidence. Time the readable view
 from the last essential detail settling until the next move. At normal speed,
