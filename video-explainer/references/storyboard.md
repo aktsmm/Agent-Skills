@@ -50,7 +50,9 @@ counts and verdicts until the visible items support them, even mid-animation.
 Reveal a total only when the bar reaches the tick. If the caption already states the final ratio, hold the values steady and animate a pointer, or delay the spoken result and its caption together until the bars settle.
 Use a neutral pending state if needed. Watch at normal speed too. A warning
 color must wait for the fault, and a blocked action must never look completed.
-Enlarge code or shrink the avatar when needed.
+At phone width with captions, trace a row or code line to its result.
+If needed, enlarge the excerpt, highlight it on cue or shrink the avatar.
+Replay at normal speed.
 
 ## Principles
 
@@ -130,6 +132,6 @@ Keep color roles stable (e.g. green for gains, red only for danger). Compare pal
 
 ## Several episodes
 
-Separate course position from lesson content. For reorderable lessons, use topics instead of episode numbers or adjacent-lesson cues in visuals, speech, captions and chapters. Keep the topic visible beside changing scene headings. For concept lessons, check the goal on the muted first frame and in narration alone if present. Recheck the topic midway and at the close. Keep map layouts stable, highlight each branch as taught and revisit it with evidence. Keep clips standalone, restore omitted setup in full lessons and supply premises for callbacks. Show terms with their evidence.
+Separate course position from lesson content. For reorderable lessons, use topics instead of episode numbers or adjacent-lesson cues in visuals, speech, captions and chapters. Keep the topic visible beside changing scene headings. Compare adjacent openings on mute. If a generic icon hides the distinction, sketch the relationship taught, such as one row matching two. Check the goal in the first frame and narration alone if present. Recheck the topic midway and at the close. Keep map layouts stable, highlight each branch as taught and revisit it with evidence. Keep clips standalone, restore omitted setup in full lessons and supply premises for callbacks. Show terms with their evidence.
 
 Preview only assessment tasks and rules. Hide clues, including topic labels and map highlights that reveal answers, through the last thinking frame. Restore them with feedback. Leave reviewable evidence for external tests. Check the final frame, speech and audio tail together. Suggest a pilot for untested designs. Reuse approved HTML or proceed within delegated batch scope without asking again. Honor review stops and resolve out-of-scope changes before reuse. End samples at the agreed cut.

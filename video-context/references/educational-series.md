@@ -12,7 +12,10 @@ extend all affected stages and regression coverage before relying on new metadat
 - Agree count, role, titles, order, duration, sources and upload criteria. For technical lessons, check that the title names the concept and the example answers the viewer’s question. Distinguish a news hook, demand test and course. Label hooks as needed. Track slides omitted from a pilot for the full lesson.
 - Honor requested result, story or map openings. Skip duplicate title slides. For reorderable lessons, use topics in slides, speech, captions and chapters. Omit episode numbers and “next episode” cues. Keep step numbers.
 - For full concept lessons, show the topic and task first and say both in about five seconds. Link the ensuing case to that goal. Separate course position from lesson goals and recheck both midway. Keep map labels and positions stable, highlight the active branch and recap covered branches. For each glossary term, pair its name with what it is and what it does before showing the example. Align comparable roles in rows.
-  Show any overlap. Distinguish a product from an item created with it and the place people use that item.
+  Show overlap. Distinguish the product, what it creates and where people use it.
+  Check the first spoken and visible use, including the opening dialogue.
+  If adjacent lessons use similar names, identify each by role on first use
+  (e.g. a product vs. a design pattern).
   Show the problem, principle and remedy together. Vary one condition
   to distinguish similar principles. Omit arithmetic unless it informs the
   decision or is the task. For a familiar word with a technical meaning,
