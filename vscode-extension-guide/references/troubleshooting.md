@@ -27,6 +27,7 @@ Prefer Output Channel logs for extension diagnostics. Use **Help** → **Toggle 
 | Listing icon missing                                             | Missing PNG or incorrect manifest path              | Check the top-level icon and packaged PNG                                                               |
 | Activity Bar entry missing                                       | Missing container, SVG or hidden/relocated view     | Check viewsContainers.activitybar, views[containerId], packaged SVG and saved view placement            |
 | `End of central directory record signature not found` on install | Truncated / corrupt VSIX (build interrupted)        | Re-run `vsce package`; verify with `code --install-extension <vsix> --force` before publish             |
+| Published version never arrives                                  | Extension pinned by a VSIX or `@version` install    | [Publishing](publishing.md#marketplace-propagation-notes)                                               |
 
 ### Inspect VSIX Contents
 
