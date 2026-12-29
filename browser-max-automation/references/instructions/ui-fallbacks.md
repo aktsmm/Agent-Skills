@@ -237,8 +237,13 @@ Some enterprise forms keep a separate active-row state, right-pane state, and pe
 - If a pending overlay such as `fastEditRailsMode`, `ShellBlockingDiv`, or `Your last action is still being worked on` appears, stop issuing new writes until it disappears.
 - Prefer screenshots plus targeted DOM reads for verification. Large snapshots can be stale or too noisy, while DOM-only reads can miss visually obvious row/detail mismatches.
 
+## Trusted Types editors
+
+- On pages that require Trusted Types (Outlook on the web compose, for example), `execCommand('insertHTML', ...)` fails with `requires 'TrustedHTML' assignment`. Dispatch one `ClipboardEvent('paste')` with a `DataTransfer` carrying `text/html` on the focused editor instead, then read the editor back (text, tables, links) before saving.
+
 ## Virtualized feeds and per-item mutations
 
+- A virtualized data grid renders only the rows near the viewport. Before treating it as the inventory, compare the rendered row count with the grid's total (`aria-rowcount`) and enlarge the viewport if needed. An empty folder may render no grid at all, and row IDs can be positional and renumber after inserts, so track rows by name.
 - For infinite-scroll feeds, collect a stable item ID or canonical URL for the current batch, then re-resolve that item immediately before each mutation. Do not retain a locator or accessibility ref across a scroll or another item mutation; virtualized DOM nodes are routinely recycled.
 - Treat a missing picker option, modal, or navigation as **unknown**, not success. Confirm the persistent assignment state (or an equivalent destination-specific DOM state) before recording an item as done; distinguish an already-assigned item from a picker-render failure.
 - Process one bounded batch, persist its completed stable IDs in the active run, then scroll until new IDs appear. End only after several end-of-feed scrolls yield no new stable IDs, and report any unverified items separately.

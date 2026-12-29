@@ -61,7 +61,9 @@ A single component can wear out while the rest of the page stays healthy: a type
 
 ## Context / Page Selection
 
-`connect_over_cdp()` can expose multiple browser contexts and profiles. Never assume `contexts[0].pages[0]` is the right page.
+`connect_over_cdp()` can expose multiple browser contexts and profiles. Never assume `contexts[0].pages[0]` is the right page, and do not pick by tab order (`pages[-1]`) either: with several tabs of the same app, text can land in another conversation. Match the page by its heading or counterpart name, require exactly one match, and re-check before typing.
+
+When `connect_over_cdp()` times out after `<ws connected>`, a single frozen (often restored) tab can be the cause. Send `Runtime.evaluate` to each target's `webSocketDebuggerUrl` with a short timeout, and close only the unresponsive tab you own (`/json/close/<id>`).
 
 Safe selection:
 
