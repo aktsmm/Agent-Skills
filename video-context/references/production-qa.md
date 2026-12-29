@@ -105,9 +105,12 @@ gates, state transitions or provenance checks automatically.
   While paused on a question, check visible chapter and jump labels in every
   version for early answers. Version links by media content even at fixed
   timing. Retest first and last jumps. Label versions and switch both ways,
-  checking file and timestamp. Visual-only comparisons require identical
-  audio and playhead. For retimed narration, map the same utterance to each
-  cut’s own start time. Flag unmatched cues. Indexes can shift after insertions.
+  checking file and timestamp. For visual-only tests, verify matching final
+  audio, captions, duration and holds. Switch at the same instant during
+  playback and pause. Replay the lead-in to the decision in the other cut.
+  For revised explanations, label the earlier edition separately. Match by
+  topic if scenes differ, by utterance start in each cut if retimed. Flag
+  unmatched cues. Insertions can shift indexes.
 - For compilations, record source hashes and retained frame ranges. Rebase
   captions, chapter starts and quiz holds on the cumulative retained frames
   after cuts. Check both sides of every join for gaps, overlap or clipped

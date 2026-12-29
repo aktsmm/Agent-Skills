@@ -95,4 +95,6 @@ When names overlap, identify the general concept, format, open-source implementa
 
 ## Pilot and next decision
 
-Name the risk, representative segment, scene timing, visual change and narration intent. Set a pass condition, failure response and retest. For practice, include the task, expected answer and reasoning. Separate checks already run from proposed tests. List open decisions and the order of production after approval.
+Name the risk, segment, timing, visual change and narration intent. Define what would pass, what to revise and how to retest. For practice, give the task, answer and reasoning.
+
+For a redesign, sample distinct learning risks (orientation, tracing a change, applying a rule). Ask what a newcomer can predict, explain with evidence and apply to a fresh case. Compare teaching sequences as a whole. To isolate motion, plan the same passage and timing with intermediate movement or discrete states. For independent review, ask where a newcomer might infer the wrong cause. Distinguish reviewer predictions from observed learning. Recommend a treatment per task. List tests run or proposed, open decisions and production order after approval.

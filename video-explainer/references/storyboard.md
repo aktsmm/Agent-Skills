@@ -7,15 +7,17 @@ The storyboard is the blueprint: when, what is on screen, what is said. The qual
 Write the initial state, the single changed condition and the resulting state
 beside the spoken cue. Trace a route for data flow, expand a branch for hierarchy,
 highlight matches for a filter, or align bars to a deadline.
-Give peers equal weight in the overview. For a spoken comparison, keep positions
-stable. Mark each audible phrase onset, its target and the intended change or hold,
+Give peers equal weight. Separate an overview from a process if aligned rows
+would imply a false correspondence. Keep comparison positions stable.
+Mark each audible phrase onset, its target and the intended change or hold,
 including the opening and recap. Follow the recorded words. Hold a group described
 together. When one caption covers two actions, make the second highlight wait
 for its phrase. If the renderer changes only at cue boundaries, split the cue
-at that phrase. In the final video check every handoff at
-normal speed and inspect frames on both sides. Record early, stale or misplaced
-emphasis by time and target. Retest the edited sequence, including the time to
-orient after a cut and read the last change. Caption alignment alone cannot prove this.
+at that phrase. Tie every sign of one event to one state change (e.g. opening a
+file and incrementing its read count). Keep a request distinct from execution.
+Check each handoff at normal speed and on adjacent exported frames. Log early,
+stale or misplaced emphasis by time and target. Retest orientation and reading
+time after edits. Caption sync alone cannot prove this.
 Hold the whole comparison still when viewers need to scan it.
 Numbering only one side can imply a term and its definition. Use that layout when
 the second side really explains the first. Check the count again in the recap.
