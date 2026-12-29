@@ -21,11 +21,14 @@
   it. Preserve/reassert only approved values, then re-read the final API state.
 - Scheduling uses private + RFC3339 UTC `publishAt` and is limited to videos
   never previously public; check current API requirements and audit restrictions.
-- For a series replacement, record each playlist entry ID separately from its
-  video ID (one video can occupy multiple slots). Verify every approved revision
-  before publishing the batch. Read back visibility, switch the approved list,
-  then reload the viewer page and compare the full ordered ID sequence including
-  duplicates. Check manual sorting if publication dates override positions.
+- For a public series, check the signed-out playlist after publication or reordering.
+  Match each title link to its video ID, playlist ID and position. Keep duplicates.
+  Exclude Play All and Shuffle. Check manual sorting if dates override positions.
+  In playback, verify configured end-screen targets and the subscription channel.
+  Expand the subscribe card to check for overlap.
+- For replacements, record each playlist entry ID separately from the video ID.
+  Verify all approved revisions before publishing. Read back visibility, switch
+  the approved list and repeat the viewer check.
   Block retirement on any mismatch. Delete only explicitly approved, distinct
   old video IDs after checking ownership and excluding all replacements.
   Check other lists, descriptions and end screens for incoming links. Resolve them or get acceptance of broken links before retiring affected IDs. Get approval for out-of-scope edits. Verify saved targets, old ID absence and no ghost entries. A corrected draft has its own ID and scope.
@@ -149,7 +152,7 @@ def insert_first_caption(yt, video_id, lang, name, srt_path):
 
 - 対象動画の `captions.list(part="snippet")` の全件を渡す。動画の字幕有無と食い違う場合も[字幕トラック](https://developers.google.com/youtube/v3/docs/captions)を直接確認し、一覧表示だけで再投入しない。
 - 初回の `NO_MATCH` で転送履歴もなければ、承認済みの時刻付き SRT を `captions.insert` で送る。返却 ID を保存し、再照合時は必ず渡す。中断時は先に転送結果を照合する。
-- `PENDING` は公開保留。`SERVING` でも承認済みの取得手段で字幕本文と時刻を原稿に照合する。差し替えは対象 ID と許可を確認し、同名トラックを一括削除しない。
+- `PENDING` は公開保留。`SERVING` でも、保存した手動字幕の ID を指定し、承認済みの手段で取り直す。承認済み SRT と全区間の本文・折り返し・開始終了時刻を照合し、件数と最大時刻差を記録する。取得できなければ未確認とする。差し替えは対象 ID と許可を確認し、同名トラックを一括削除しない。
 - クォータ: `captions.insert` = 400 units/本（通常バケット 10,000 units/日から消費）。
 
 ## カスタムサムネは別の認証ゲート

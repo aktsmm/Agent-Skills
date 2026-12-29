@@ -89,7 +89,7 @@ certifications, separate exam code from credential, level, role, prerequisites
 and assessed tasks. For decision practice, consider revisiting the opening case. Mark unscored demonstrations separately from unique scored
 questions. Reconcile numbering, references, recaps and totals after insertions.
 
-For a case reused across lessons, define what one row represents, its key and version. Recompute expected results from the same small input after a correction, a replay and a late older version when relevant. Mark illustrative values separately from measurements.
+For a shared case, define what each row represents, its key and version. Where relevant, recalculate from the same small input after a correction, a replay or a late arrival of an older version. For rates, identify which rows contribute to each numerator and denominator. Compare the pooled rate with the mean of group rates when weighting matters. Distinguish examples from measurements.
 
 When names overlap, identify the general concept, format, open-source implementation and managed service by role. Ask what each stores or executes before presenting alternatives. Compare released chapters and planned lessons separately by the decisions they teach.
 

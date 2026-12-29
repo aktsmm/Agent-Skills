@@ -87,7 +87,8 @@ gates, state transitions or provenance checks automatically.
   and the complete question is readable. Stop at the first visible or audible
   clue, or the next task for deferred feedback. Compare the measured wait with
   the agreed, announced and displayed durations. Check the last neutral frame
-  and first frame after the wait.
+  and first frame after the wait. When feedback revisits a wrong choice,
+  check that only the right choice carries the correct-answer color on return.
 - Inspect actual final-MP4 frames at exact short-cue starts and through thinking
   holds/reveals. Pause each decision after any transient setup cue clears.
   With sound off, can you recover the givens and choices from that frame

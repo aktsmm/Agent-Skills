@@ -34,6 +34,6 @@ For a motion comparison, switch between final cuts at the same word or silent ac
 
 After audio or timing changes, rerun `check` and probe the final MP4 for the agreed audio mode and duration matching the HTML total before reporting. Extract fresh stills. For partial replacements, check both joins for missing or repeated frames, clipped speech and shifted captions. Match adjacent retained material to the original by cue, allowing for the edit’s duration change.
 
-After a recut, even valid row numbers can point to different lines. Match chapter and glossary jumps by cue identity and wording. Rebuild times from the final cut and test revised jumps in the delivered player.
+After recuts or chapter merges, match jumps by cue identity and wording. Row numbers can drift. Link each abbreviation to its first spoken expansion in that lesson. Link practice to the question before any reveal. Rebuild times from the final cut and test the landing in the delivered player.
 
 For approved cleanup of your temporary renders, verify the master and trace rebuild inputs first. A superseded export still used by the current edit is a source. Keep originals, work folders, unique material and uncertain matches. A hash cannot restore footage. Compare video and audio separately for segments in playback order. Recheck retained files and links. Count hard-linked files once by identity and report measured free-space changes separately.
