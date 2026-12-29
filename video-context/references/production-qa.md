@@ -40,8 +40,8 @@ gates, state transitions or provenance checks automatically.
    adjacent frames for repeated layouts, tiny code and competing avatar motion.
    Compare openings at the same beat. In concept lessons, check the topic and task
    on the muted first frame and by ear before the case. Check both before flagging
-   late captions. Where abbreviations need expanding, listen to the first mention
-   in each lesson. Can you hear the full name, abbreviation and role together?
+   late captions. Check the final cut at the first explanation of each target abbreviation
+   in each lesson. Can you see and hear the original full name and short form together and explain their role?
    Flag missing or delayed readings. Test the first decision without prior lessons.
    Flag missing layers. For reused or replaced screenshots, try checking the menu and target label in the final cut. A cached slide may still show the old language. At phone size compare the same wrapped cue with controls shown and hidden. Toggle selectable captions. With captions off, look for unused space around a tiny screenshot. Try fitting the image on both axes while keeping key details clear of wrapped captions. Move covered slide text, evidence or avatars and recheck. Flag untested players.
 6. Compare speech rates on the same excerpt, matching by cue when durations

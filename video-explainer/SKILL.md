@@ -107,7 +107,7 @@ Read documents fully. For news/finance/current-events topics, research with prim
 
 ### Step 2: Storyboard
 
-Use the agreed terminology and legible cues. For teaching, show how an unfamiliar operation works. If an answer looks like proof that a tool ran, consider tracing the request, recorded call, response and source. Try keeping the current step visible through zooms. Can a newcomer tell what ran and what remains unverified? Keep questions neutral through the wait. Flag gaps in locked scripts without rewriting them.
+Use agreed terms and legible cues. Before synthesis, check each abbreviation taught in beginner or glossary lessons for its full name in both storyboard and spoken script. For teaching, show how an unfamiliar operation works. If an answer looks like proof that a tool ran, consider tracing the request, recorded call, response and source. Try keeping the current step visible through zooms. Can a newcomer tell what ran and what remains unverified? Keep questions neutral through the wait. Flag gaps in locked scripts without rewriting them.
 
 Write `$W/storyboard.md` per [references/storyboard.md](references/storyboard.md): per scene = seconds, screen, captions, narration (if spoken), and (for 3D/Hybrid) spatial layout + camera move vs 2D HUD labels ([references/threejs-guide.md](references/threejs-guide.md)). Follow a user-supplied storyboard word for word. Show it and wait for approval if "storyboard" is a checkpoint; otherwise state the key points and continue.
 

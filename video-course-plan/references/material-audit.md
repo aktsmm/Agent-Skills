@@ -31,7 +31,7 @@ Check adjacent promises and links after a swap. Reconcile values in recurring ex
 For each key term, locate cues in captions. Verify the first visual use
 (including headings and diagrams), spoken introduction, role and first
 dependent task in the cut. Flag unexplained labels and names lost in recuts.
-When expansion is required, time the first abbreviation and full name separately
+For each target abbreviation, time the short form and original full name separately
 on screen and in speech per lesson. Flag missing and late readings separately.
 Pause before the example and ask what changes and why. Keep clear lessons, repair orientation or move the explanation
 earlier as needed. If the need for a method emerges late, try showing the error
