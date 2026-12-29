@@ -33,7 +33,8 @@ spoken introduction, explanation of its role and first use that requires it.
 Locate candidates in captions, then verify the actual sequence. Flag unexplained
 labels or a spoken name lost in a recut. Pause before the example and ask what
 changes and why. Keep clear lessons, repair orientation or move the explanation
-earlier as needed. Mark missing evidence provisional.
+earlier as needed. If the need for a method emerges late, try showing the error
+first and replaying the same input with the fix. Mark missing evidence provisional.
 
 ## Count units, not exports
 
@@ -47,6 +48,8 @@ For a coverage review, reconcile the selected edition's chapter or objective IDs
 with the actual headings. Exclude previews and cross-references. Map each ID once
 to its destination(s), including partial, optional and deferred work with reasons.
 Distinguish a mention, explanation, demonstration and independent decision.
+If a section promises a combined task, locate one case that requires all its
+decisions together. Separate exercises cover only the parts.
 Credit only the depth supported by the planned task or observed evidence. Report
 unmapped and duplicate IDs separately from topics added in the new course.
 

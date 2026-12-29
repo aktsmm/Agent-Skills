@@ -9,9 +9,10 @@ beside the spoken cue. Trace a route for data flow, expand a branch for hierarch
 highlight matches for a filter, or align bars to a deadline.
 Give peers equal weight in the overview. For a spoken comparison, keep positions
 stable. Mark each audible phrase onset, its target and the intended change or hold,
-including the opening and recap. A single caption may name several things. Follow
-the recorded words rather than staggering outlines on a timer. If the speaker
-describes the group, hold the group. In the final video check every handoff at
+including the opening and recap. Follow the recorded words. Hold a group described
+together. When one caption covers two actions, make the second highlight wait
+for its phrase. If the renderer changes only at cue boundaries, split the cue
+at that phrase. In the final video check every handoff at
 normal speed and inspect frames on both sides. Record early, stale or misplaced
 emphasis by time and target. Retest the edited sequence, including the time to
 orient after a cut and read the last change. Caption alignment alone cannot prove this.

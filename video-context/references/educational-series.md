@@ -21,7 +21,9 @@ extend all affected stages and regression coverage before relying on new metadat
   decision or is the task. For a familiar word with a technical meaning,
   keep its standard name and vary one input to show its effect. When a
   calculation recurs, label what each row compares and what the total means.
-  Try changing one row while the others stay visible.
+  Try changing one row while the others stay visible. If totals match, trace
+  which records contribute and how often. Two purchases of the same amount
+  can look like one purchase counted twice.
   When a different approach could prevent confusion, propose a sample slide
   and explain what it clarifies. Respect the agreed format and keep any map labels consistent.
   Remove the setting and test what becomes unclear. Keep the facts needed
