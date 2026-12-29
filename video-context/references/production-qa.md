@@ -100,16 +100,20 @@ gates, state transitions or provenance checks automatically.
   and reconcile exported frames with the requested manifest.
 - Before encoding, reconcile every scene, line and caption in order against the
   current script and audio timing. Stop on missing, stale or shifted content.
-  Preserve complete text across wrapping, splits or grouped cues. Check speech
-  end separately from scene end so pauses extend captions only by design.
+  Preserve all text across wraps, splits and grouped cues. Play the shortest
+  and densest runs at normal speed. Group fragments by meaning and keep the
+  original word cues for emphasis. Check speech and scene ends separately.
+  Extend captions into pauses only by design. Never let grouping cross a
+  speaker change, scene cut or answer reveal.
 - Distinguish sidecar, embedded and burned-in captions. Inspect readability in
   playback. For selectable captions, reopen the saved language track and
   compare a distinctive timed line with the approved file. A language badge
   alone can reflect automatic text. Derive chapters from verified final scene
   starts and test each
   revised link against the intended scene, including any separate preview.
-  While paused on a question, check visible chapter and jump labels in every
-  version for early answers. Version links by media content even at fixed
+  Seek back to a question in each version. Check captions, transcripts,
+  chapter titles and jump labels for early answers up to the
+  reveal. Resume and check the first answer cue. Version links by media content even at fixed
   timing. Retest first and last jumps. Label versions and switch both ways,
   checking file and timestamp. For visual-only tests, verify matching final
   audio, captions, duration and holds. Switch at the same instant during
