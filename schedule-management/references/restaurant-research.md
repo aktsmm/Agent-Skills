@@ -9,9 +9,10 @@ Explicit limits such as "営業時間だけ" or "文面だけ" take precedence.
 
 ## Read the conversation
 
-Keep each date's time window, party size, area and preferences together. Attribute
-each preference to its speaker, distinguish tentative from agreed, and apply later
-corrections to the affected option only. Never infer romance or who pays.
+Keep each date's time, party size, area and speaker preferences together.
+Separate proposals from agreements. Apply corrections only to the affected
+option. If a user narrows the area, drop out-of-area picks and retain the
+other constraints. Never infer romance or who pays.
 Ask only for gaps that change the choice or block a slot check. Continue independent
 research while waiting.
 
@@ -40,7 +41,7 @@ Check what "予約可" covers. Product pickup, private hire or dinner bookings
 do not establish café seating. Prefer official terms for the requested service
 and flag unresolved conflicts. Distinguish ordinary tables from paid rooms,
 quoting fee, time unit and booking channel. Separate booking policy from actual
-availability, especially for phone-only checks.
+availability. Keep phone and walk-in options when online booking is optional.
 
 On the booking page, recheck the displayed date and party size after changes.
 Test the exact start time and any required seating or menu choice without placing
@@ -53,6 +54,7 @@ confirmed time. Record the result for each requested combination:
 
 - 空席確認済み — the exact slot is selectable for that party and intended use.
 - 空席表示あり — only a listing or day-level indication is visible.
+- リクエスト受付可 — the shop must approve. Use 確定待ち only after submission.
 - 要電話確認 — phone is the only verification route.
 - 未確認 — missing inputs, access limits or unresolved conflicting evidence.
 - 予約不可 — sold out, excluded use or incompatible terms. Give the reason.
