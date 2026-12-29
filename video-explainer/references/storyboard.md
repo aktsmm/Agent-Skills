@@ -34,7 +34,15 @@ Anchor the input. If one line describes several actions, cue each to its verb.
 Let viewers trace the input to the result. Reverse the path when tracing evidence back.
 When explaining a function call, keep the caller identifiable as you enter
 the function. Route arguments clear of unrelated variables. If the result is
-assigned, show it at the call before it moves to the target. Compare short clips at
+assigned, show it at the call before it moves to the target. Match each spoken
+operation to the active code and its effect. In `x = read()`, highlight `x`
+as it receives the value. Highlight `print(x)` only for display. When tracing
+back, keep the original call count and side effects intact.
+For comparisons, keep shared inputs across both cases. If showing test results,
+pair differences with coverage. Two checks with no differences, a partial run
+and a skipped run need distinct labels. Leave untested results unknown.
+
+Compare short clips at
 phone size with identical audio, timing and caption placement. When testing density,
 include a type-only change to see whether the new layout adds useful evidence.
 Remove redundant labels before shrinking evidence. Time the readable view
@@ -43,7 +51,8 @@ can viewers trace the change and read the result? Simplify, settle earlier or
 extend the hold if needed. Recheck the final cut after fitting speech.
 For technical lessons, use a stable heading or nearby label when the topic would be lost. Keep controls visible. For exams match syllabus, UI and quiz wording. Check orientation midway without sound or captions. For a demo preserve the action and result, even when a persistent label would obscure them.
 Clear answer clues before the first frame of a question, including outgoing
-labels, colors and chapter links. Check the final thinking frame and reveal.
+labels, colors and chapter links. Keep necessary conditions visible when the
+setup caption clears. Check the final thinking frame and reveal.
 Carry IDs, order and baseline values through cuts and zooms. Trace arrows from
 the specific changed row or code line to its result. If two labels point to the same object, try sharing one marker until the action creates a new object.
 Keep choices neutral and stationary. Start the agreed thinking time once all

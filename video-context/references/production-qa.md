@@ -89,7 +89,10 @@ gates, state transitions or provenance checks automatically.
   the agreed, announced and displayed durations. Check the last neutral frame
   and first frame after the wait.
 - Inspect actual final-MP4 frames at exact short-cue starts and through thinking
-  holds/reveals. Within a spoken line, check each named step against the row
+  holds/reveals. Pause each decision after any transient setup cue clears.
+  With sound off, can you recover the givens and choices from that frame
+  without seeing the answer? Recheck the last hold frame if the layout changes.
+  Within a spoken line, check each named step against the row
   or field in focus. Sample between steps for premature results, crossed labels
   or a highlight passing over an unrelated choice. A fixed offset can miss the cue. Combine
   periodic samples with sparse boundary frames or bounded extraction batches,
