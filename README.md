@@ -76,7 +76,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [powerpoint-automation](powerpoint-automation/) | Create a new PPTX from a manuscript, outline, or content.json; convert articles into slides, translate or rebuild a deck, or edit an open deck with COM. Use for actual PPTX prod... |
 | [project-workspace](project-workspace/) | Set up dedicated project workspaces and coordinate meeting notes, actions, and workstreams for ongoing customer accounts and internal projects or V-Teams (formerly named custome... |
 | [prompt-to-skill-reconcile](prompt-to-skill-reconcile/) | Prompt ファイル (.prompt.md) から Skill へ移行した後に、ワークスペース内の instructions / agents / README / Skill 本文 / スクリプトに残る旧 Prompt 前提の参照と運用手順を点検し、承認後に最小修正する。Use when: Prompt から Skill に移行した、migrat... |
-| [receipt-expense-workflow](receipt-expense-workflow/) | Company expense receipt workflow. OCR, rename, sort, summarize, and prepare receipt images/PDFs/videos for D365 expense mapping and attachment |
+| [receipt-expense-workflow](receipt-expense-workflow/) | Company expense receipt workflow. OCR, rename, sort, summarize, and prepare receipt images/PDFs/videos for D365 expense mapping and attachment, or retrieve missing booking-site... |
 | [receipt-tax-ocr](receipt-tax-ocr/) | Organize receipt images and subscription invoice/receipt PDFs for Japanese sole-proprietor or side-business bookkeeping: extract evidence, rename files, and update monthly memos... |
 | [record-work-notes](record-work-notes/) | Use when: 作業メモ、事象別ログ、調査・相談・確認・実装・トラブル対応の経緯を残す。会話と作業結果を既存記録へ整理し、継続案件・時系列・出典・残事項を追える形で保存する |
 | [refactor-context](refactor-context/) | 指定した instruction / agent / skill の重複・矛盾・冗長性と配置を整理し、統合・分割・参照化の要否を判断する。単一ファイルや workspace / user 横断のコンテキスト最適化に使い、新規 workflow の設計・構築は扱わない |
@@ -89,7 +89,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [review-workflow-runtime](review-workflow-runtime/) | ワークフロー定義と参照 scripts/hooks/validators を横断し、実行時ロジック・I/O・冪等性・冗長処理・検証ゲートをレビューし、低リスク修正まで行う |
 | [review-workflow-structure](review-workflow-structure/) | ワークフロー設計資産としての agent / instruction / skill / AGENTS を横断レビューし、SSOT・整合性・構造の問題を検出する |
 | [rewrite-x-post](rewrite-x-post/) | Use when: 短い日常文、下書き、思いつき、愚痴、感想、作業ログ、近況を、本人らしさを残したX投稿候補へリライトする。ニュース起点の投稿生成はこの skill の対象外 |
-| [schedule-management](schedule-management/) | Plan, create, update, and verify personal calendar events across Outlook, Google Calendar, and TimeTree, propose meeting time windows from the user's calendar, and build a date-... |
+| [schedule-management](schedule-management/) | Manage calendars and find restaurants or cafés (お店探し, カフェ探し, 飲み会の候補, どっかいいとこ). Use for LINE chats, screenshots and area changes about where to eat or drink, even without a sched... |
 | [screenpresso-troubleshoot](screenpresso-troubleshoot/) | Screenpresso のシステム音声録音エラーを調査し、64 ビット側の wavemapper 登録欠落時だけ復旧する。Screenpresso の音が録れない、システム音声録音エラー、BadDeviceId calling waveOutOpen の調査・復旧を依頼されたときに使う。 |
 | [session-handoff](session-handoff/) | Create a compact handoff note for another session. Use for セッションを閉じる, 引き継ぎを作る, 伝言を作る, create/export a handoff, or resume later. Do not create another handoff when a pasted note... |
 | [share-session-learnings](share-session-learnings/) | Use when: 今の一連の作業で得た改善点・反省点を、他セッションや別 repo へ渡す共有メモにしたい。命令文ではない叙述の報告として書き、横展開の実装はしない |

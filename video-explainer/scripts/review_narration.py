@@ -9,12 +9,12 @@ What it does
    context-dependent kanji (assets/risky.<lang>.tsv, ja only).
 2. Optional ASR check of the per-line audio. The transcript is compared WORD BY WORD: the expected form of each risky word
    must appear. Do not diff whole sentences (kanji/kana variants and dropped long vowels produce mostly false alarms).
-   ASR back-transcribes what it hears, so a misread usually shows up as a different word
-   (e.g. the TTS says "nin" for "人" and the transcript says "忍"). Any ASR works:
+   Transcripts can normalize different pronunciations to the same spelling.
+   A match still queues context-dependent kanji for listening. Any ASR works:
      --asr whisper       OpenAI Whisper if installed (an example, not a requirement)
      --transcripts DIR   plain-text files DIR/<scene>_<idx>.txt (e.g. s2_01.txt) from any other ASR
      --asr none          skip the ASR check
-3. Writes a report and, with --listen-wav, one short WAV of only the lines that deserve a human listen.
+3. Writes a report and, with --listen-wav, a WAV of priority lines for listening. Review all takes separately.
 An ASR pass is a screen, not proof (ASR can also "correct" a misreading): listen to the flagged and risky lines.
 """
 import argparse, json, os, re, subprocess, sys, unicodedata, wave
@@ -167,14 +167,16 @@ def main():
         if heard is not None:
             hn = norm(heard)
             missing = [t for t in toks if t[0] != 'latin?' and not heard_has(hn, t[2], t[0])]
-        verdict = 'FLAG' if missing else ('ok' if not toks else ('listen' if heard is None or any(t[0] in ('latin?', 'number') for t in toks) else 'ok'))
+        # Kanji spelling alone cannot establish the spoken reading.
+        needs_audio = any(t[0] in ('kanji', 'latin?', 'number') for t in toks)
+        verdict = 'FLAG' if missing else 'listen' if toks and (heard is None or needs_audio) else 'ok'
         if verdict != 'ok':
             listen.append(wav)
         rows.append((ln, toks, missing, heard, verdict))
     n_flag = sum(r[4] == 'FLAG' for r in rows)
     rep = ['# Narration pronunciation review', '',
-           f'ASR: {asr.name}. FLAG = an expected word was not heard (a misreading, an ASR error, or a dropped word): listen to it. '
-           '"listen" = the line was not ASR-checked, or has words ASR cannot verify (Latin words without a registered reading, numbers). "ok" = no risky words, or all were heard. This is a screen, not proof.', '',
+           f'ASR: {asr.name}. FLAG = transcript mismatch. Check the audio. '
+           '"listen" = unchecked risky line, context-dependent kanji, unregistered Latin word or number. "ok" = no automated flag. Listen to every take.', '',
            '| # | line | script | risky words | missing in transcript | heard | verdict |', '|---|---|---|---|---|---|---|']
     for i, (ln, toks, missing, heard, v) in enumerate(rows, 1):
         rep.append(f"| {i} | {ln['key']} | {ln['text']} | {'; '.join(f'{t[1]} ({t[3]})' for t in toks) or '-'} | {'; '.join(t[1] for t in missing) or '-'} | {(heard or '-').strip()} | {v} |")

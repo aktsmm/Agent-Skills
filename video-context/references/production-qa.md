@@ -38,9 +38,11 @@ gates, state transitions or provenance checks automatically.
    Review title/body/end credits, actual audio, mouth/blink poses and timing
    before launching the remaining episodes. Compare a reduced-size sequence of
    adjacent frames for repeated layouts, tiny code and competing avatar motion.
-   Compare openings at the same beat. For concept lessons, can newcomers name
-   the topic and task from the muted first frame and from speech alone before
-   the case? Check both before flagging late captions. Test the first decision without prior lessons.
+   Compare openings at the same beat. In concept lessons, check the topic and task
+   on the muted first frame and by ear before the case. Check both before flagging
+   late captions. Where abbreviations need expanding, listen to the first mention
+   in each lesson. Can you hear the full name, abbreviation and role together?
+   Flag missing or delayed readings. Test the first decision without prior lessons.
    Flag missing layers. For reused or replaced screenshots, try checking the menu and target label in the final cut. A cached slide may still show the old language. At phone size compare the same wrapped cue with controls shown and hidden. Toggle selectable captions. With captions off, look for unused space around a tiny screenshot. Try fitting the image on both axes while keeping key details clear of wrapped captions. Move covered slide text, evidence or avatars and recheck. Flag untested players.
 6. Compare speech rates on the same excerpt, matching by cue when durations
    differ. Record the chosen rate and affected lines. For explanation-only
@@ -49,7 +51,7 @@ gates, state transitions or provenance checks automatically.
 
 ## Validate the Media, Not Just Metadata
 
-- Check the earliest heading or diagram against the first spoken explanation and the first decision. For planned expansions, listen for both names at introduction and the customary name on reuse. Compare final speech, captions and diagram with any prior cut. A label alone cannot satisfy a required spoken introduction. Check accepted variants, homonyms and shifts in later scenes or lessons in context. Record cue times and mark unheard audio unverified. Counts only locate candidates.
+- Check the earliest heading or diagram against the first spoken explanation and the first decision. For planned expansions, listen for both names at introduction and the customary name on reuse. Compare final speech, captions and diagram with any prior cut. A label alone cannot satisfy a required spoken introduction. For any voice engine, match repeated words and spelling variants to slide and cue times across lessons. Listen to each occurrence in the final MP4, including reused clips. Record gaps separately from transcript matches. Correct spelling in captions or ASR can mask a wrong reading.
 
 - Check actual decodable duration, audible loudness and unexpected silence; a
   present audio stream may contain a silent fallback. Keep analysis logs:

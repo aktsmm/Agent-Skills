@@ -1,4 +1,4 @@
-# Context-dependent Japanese words a TTS voice may misread. Format: regex<TAB>note (the intended reading). Matched text must appear in the transcript.
+# Context-dependent Japanese words a TTS voice may misread. Format: regex<TAB>note (the intended reading). A transcript match still needs listening.
 # Keep this short: only words where the wrong reading is plausible. Add project-specific cases to a copy if needed.
 人(?=[がはをにのもとでだへ、。])	ひと (not にん)
 一人	ひとり
@@ -9,6 +9,10 @@
 明日	あした
 上手	じょうず
 下手	へた
+売り?上げ?	うりあげ (noun, check verb forms in context)
+夜空	よぞら
+遊び方	あそびかた
+一行(?=分|だけ)	いちぎょう (one line, check context)
 行番号	ぎょうばんごう
 倉庫	そうこ
 行う	おこなう
