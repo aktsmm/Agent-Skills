@@ -8,8 +8,13 @@ Write the initial state, the single changed condition and the resulting state
 beside the spoken cue. Trace a route for data flow, expand a branch for hierarchy,
 highlight matches for a filter, or align bars to a deadline.
 Give peers equal weight in the overview. For a spoken comparison, keep positions
-stable and shift emphasis as each name is spoken. Check the cut just before and
-after each handoff for a lingering highlight or a result emphasized too early.
+stable. Mark each audible phrase onset, its target and the intended change or hold,
+including the opening and recap. A single caption may name several things. Follow
+the recorded words rather than staggering outlines on a timer. If the speaker
+describes the group, hold the group. In the final video check every handoff at
+normal speed and inspect frames on both sides. Record early, stale or misplaced
+emphasis by time and target. Retest the edited sequence, including the time to
+orient after a cut and read the last change. Caption alignment alone cannot prove this.
 Hold the whole comparison still when viewers need to scan it.
 Numbering only one side can imply a term and its definition. Use that layout when
 the second side really explains the first. Check the count again in the recap.
