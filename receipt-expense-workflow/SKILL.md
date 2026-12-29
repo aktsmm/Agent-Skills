@@ -1,6 +1,6 @@
 ---
 name: receipt-expense-workflow
-description: "Company expense receipt workflow. OCR, rename, sort, summarize, and prepare receipt images/PDFs/videos for D365 expense mapping and attachment. Use when sorting company expense receipts, organizing travel expense files, OCR renaming, receipt sorting, expense sorting, レシート仕分け, 出張経費バッチ, D365経費仕分け, D365経費カテゴリマッピング, or D365経費精算. Not for personal or sole-proprietor tax receipts (確定申告)."
+description: "Company expense receipt workflow. OCR, rename, sort, summarize, and prepare receipt images/PDFs/videos for D365 expense mapping and attachment, or retrieve missing booking-site and Amazon receipts. Use when sorting company expense receipts, organizing travel expense files, OCR renaming, receipt sorting, expense sorting, レシート仕分け, 出張経費バッチ, D365経費仕分け, D365経費カテゴリマッピング, or D365経費精算. Not for personal or sole-proprietor tax receipts (確定申告)."
 argument-hint: "仕分けたい領収書フォルダ、対象プロジェクト、必要な出力"
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -123,6 +123,8 @@ OCR 後のファイルを D365 Expense に添付する運用はこの skill の�
 - D365 UI の stale 表示や active row ずれの回避
 
 詳細は [references/d365-expense-guide.md](references/d365-expense-guide.md) を参照。
+
+経費明細の領収書が不足し、予約サイトや EC（楽天トラベル、Amazon）から取得する場合は [references/receipt-retrieval.md](references/receipt-retrieval.md) を参照。
 
 ## Known Limitations
 

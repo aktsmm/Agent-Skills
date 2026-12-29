@@ -73,6 +73,17 @@ Corporate card / AMEX 由来の未添付 expense がある場合は、新規 out
 - Exact amount + exact date が一致する imported card line は、report に追加して receipt を紐付ける
 - 近い候補（例: 数日差、同額、同 merchant）は、勝手に採用せず候補としてユーザーへ確認する
 - imported card line の amount / date / merchant / payment method は変更しない
+- imported card line の自動 category は誤ることがある（宿泊が Airfare、ギフトカードが Office Supplies など）。領収書で確認して直す
+- 対象 report の提出後に上がった明細は、追加の report で申請する
+
+## Special Budgets with Internal Order
+
+福利厚生などの特別予算で IO（Internal Order）が指定される場合。
+
+- IO と Expense Category は案内メールだけで確定せず、最新のチャット投稿（編集・訂正を含む）でも確認する
+- report header は CC と IO の片方だけにする。IO を使う場合は既定の CC を空にしないと `Create` が拒否される
+- IO 入力は `Tab` で確定し、IO description が切り替わったことを読み戻す。確定前は旧名称が残ることがある
+- ギフト系の category は policy が Guests / Gift Recipients を要求することがある。受取人はユーザーに確認して入力する
 
 ## Card Statement Reconciliation
 
@@ -103,6 +114,8 @@ Corporate card / AMEX 由来の未添付 expense がある場合は、新規 out
 Upload 後は toast だけで成功扱いにしない。`Receipts -> Edit` の一覧に表示される `File name` が対象ファイルであること、かつ grid の対象行が `Receipts attached = Yes` になったことを確認する。
 
 ファイルは `Browse` のファイル選択ダイアログ経由で渡す。hidden input への直接セットは D365 側がファイルを認識しない。
+
+画面操作ツールで、native の「開く」画面にファイル名欄が出ない、またはファイル選択後も `Upload` が無効に見える状態が続く場合は、反復せずユーザーにパスの貼り付けや `Upload` / `OK` を依頼する。
 
 ### Files Outside the Workspace
 
@@ -227,6 +240,8 @@ node <skill-dir>/scripts/inspect-d365-expense.mjs --report <REPORT_NUMBER>
 ## Browser Automation Note
 
 D365 のブラウザ操作は MCP Playwright tools (`browser_type` / `browser_click` / `browser_snapshot`) が安定しやすい。Playwright 直接スクリプトは動的 DOM で壊れやすい。
+
+desktop の画面操作（computer-use など）は応答が大きく遅くなりやすいので、native ダイアログや、ブラウザ自動化が応答しない場合の補助にする。専用プロファイルのブラウザで対象ページが `hidden` になりクリックが timeout する場合は、初回起動で開いた別タブと前面タブを確認する。
 
 繰り返し操作は、手順が固まった後に UI automation helper へ切り出す。安全な自動化対象は、open expenses の抽出、対象行の選択、新規 report 作成、line-level receipt upload、カテゴリ / Country / tax group / Description 入力、`Save and continue` 後の検証まで。D365 書き込み API は entity / attachment contract / 認証境界が確認できるまで既定にせず、UI automation を正本にする。
 
