@@ -19,6 +19,11 @@ success-contract evidence: <what proves the workflow is complete>
 commands skipped: <command> - <why it is not relevant>
 ```
 
+For pinned license evidence, check the distributed bytes too. If results differ,
+compare the notice and template in Git with a fresh checkout under the intended
+settings. LF and CRLF look alike but hash differently. Report each failing form.
+Keep the recorded hashes and validation checks intact.
+
 For a no-helper Skill, this lane is sufficient when the record passes.
 
 When host-specific frontmatter is present, record the target hosts and fallback

@@ -1,7 +1,7 @@
 ---
 name: youtube-studio-upload
 description: "Upload videos (.mp4) and timed subtitles (.srt) to YouTube Studio through a visible dedicated browser, with chaptered descriptions, channel verification, completed-media checks and visibility, schedule and optional playlist order verification. Use for YouTube アップロード, YouTube Studio 投稿, 動画公開, 字幕アップロード, 公開予約, アップロード確認, or upload to YouTube. Not for video production, YouTube Data API bulk automation, live streaming, or channel administration."
-argument-hint: "動画パス (.mp4), 字幕 (.srt 任意), 対象チャンネル名, 公開範囲 (Unlisted/Private/Draft/Public), 予約日時・タイムゾーン (任意), ログイン ID・切替先リストと動画順 (任意)"
+argument-hint: "動画 (.mp4)、チャンネル名、公開範囲 (Unlisted/Private/Draft/Public)、子ども向け設定。予約時は日時とタイムゾーン。任意で字幕 (.srt) と言語、ログイン用メールアドレス、再生リストと動画順、終了画面の対象とリンク先"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:

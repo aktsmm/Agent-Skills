@@ -98,6 +98,9 @@ gates, state transitions or provenance checks automatically.
   or a highlight passing over an unrelated choice. A fixed offset can miss the cue. Combine
   periodic samples with sparse boundary frames or bounded extraction batches,
   and reconcile exported frames with the requested manifest.
+- For pixel comparisons, match frame, crop and resampling on both sides.
+  Inspect mismatches at native size before changing tolerances. Check that a
+  known wrong frame (e.g. the previous caption) fails in the affected region.
 - Before encoding, reconcile every scene, line and caption in order against the
   current script and audio timing. Stop on missing, stale or shifted content.
   Preserve all text across wraps, splits and grouped cues. Play the shortest

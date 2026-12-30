@@ -1,7 +1,7 @@
 ---
 name: skill-creator-plus
 description: Create or review a reusable skill (SKILL.md) that packages a workflow, and decide whether the request should be a skill instead of a prompt, instruction, agent, or hook. Use when creating a new skill, extracting a workflow from a conversation, updating an existing skill, reviewing SKILL.md quality, or fixing weak skill triggering. Triggers on "create skill", "/create-skill", "new skill", "review skill", "fix skill trigger", "SKILL.md", "スキル作成".
-argument-hint: "作りたい skill の目的、trigger、入れたい resources"
+argument-hint: "作成するスキルの目的、または見直すスキルと確認点。任意で呼び出し例、同梱資料、対象環境"
 user-invocable: true
 license: Apache-2.0
 metadata:

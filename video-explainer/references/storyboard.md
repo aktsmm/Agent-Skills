@@ -15,6 +15,8 @@ together. When one caption covers two actions, make the second highlight wait
 for its phrase. If the renderer changes only at cue boundaries, split the cue
 at that phrase. Tie every sign of one event to one state change (e.g. opening a
 file and incrementing its read count). Keep a request distinct from execution.
+If a refresh fails, show whether the previous value is still usable. Check that
+the label, highlight and next action agree before, during and after the failure.
 Check each handoff at normal speed and on adjacent exported frames. Log early,
 stale or misplaced emphasis by time and target. Retest orientation and reading
 time after edits. Caption sync alone cannot prove this.
