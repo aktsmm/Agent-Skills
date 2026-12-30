@@ -9,7 +9,7 @@
   private for verification before separately approved publication/scheduling;
   do not infer consent from permission to render.
 - Record file/revision hashes, video IDs, privacy, `publishAt`, duration and
-  processing state. Journal each write by operation and ID. If save and readback disagree, re-read the same target before retrying. Verify the intended change and unchanged fields.
+  processing state. Journal writes by operation and ID. After an interruption or conflicting save, compare fresh state with prior and intended values, including fields to preserve. Record success if saved. Retry only confirmed missing work. Hold partial or ambiguous results.
 - After upload and after the last metadata mutation, verify using
   `videos.list(part="status,contentDetails,processingDetails")`: expected
   visibility/schedule, nonzero duration matching the final local MP4, successful
@@ -24,8 +24,11 @@
 - For a public series, check the signed-out playlist after publication or reordering.
   Match each title link to its video ID, playlist ID and position. Keep duplicates.
   Exclude Play All and Shuffle. Check manual sorting if dates override positions.
-  In playback, verify configured end-screen targets and the subscription channel.
-  Expand the subscribe card to check for overlap.
+  If a timestamp link stalls, open the video from the signed-out list, verify
+  playback advances and seek in the player. Log route and sign-in state separately
+  for list and playback checks. Verify end-screen targets and subscription channel.
+  Expand the subscribe card to check overlap. For a playlist link, recheck the
+  first playable video once all episodes are public.
 - For replacements, record each playlist entry ID separately from the video ID.
   Verify all approved revisions before publishing. Read back visibility, switch
   the approved list and repeat the viewer check.
@@ -223,7 +226,7 @@ YouTubeの現行チャプター要件も確認し、表示された章を保存�
 | ----------------------- | -------------------------------------------------------------------- |
 | OAuth token 期限切れ    | `creds.refresh(Request())` で自動更新。失敗時はフロー再実行          |
 | upload 中ネットワーク断 | `resumable=True` で resumable upload。`req.next_chunk()` でリトライ  |
-| クォータ超過 (403)      | 24h 待機 / 翌日に回す / クォータ増加申請                             |
+| クォータ超過 (403)      | 対象の書き込みを止める。枠の回復後に同じIDを再照合し、未反映分だけ再開する。必要なら増枠を提案する |
 | メタデータ拒否 (400)    | タイトル 100字超 / カテゴリ無効 等。lint してから insert             |
 | 動画削除されたい        | `yt.videos().delete(id=video_id).execute()` (1日のクォータ 50 units) |
 

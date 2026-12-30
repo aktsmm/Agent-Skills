@@ -105,12 +105,12 @@ gates, state transitions or provenance checks automatically.
   original word cues for emphasis. Check speech and scene ends separately.
   Extend captions into pauses only by design. Never let grouping cross a
   speaker change, scene cut or answer reveal.
-- Distinguish sidecar, embedded and burned-in captions. Inspect readability in
-  playback. For selectable captions, reopen the saved language track and
-  compare a distinctive timed line with the approved file. A language badge
-  alone can reflect automatic text. Derive chapters from verified final scene
-  starts and test each
-  revised link against the intended scene, including any separate preview.
+- Check sidecar, embedded and burned-in captions for readability in playback.
+  Reopen the saved selectable track and match a timed line to the approved file.
+  A language badge can reflect automatic text. If the video also has burned-in text,
+  compare the same shot with player captions on and off. Record overlap and player.
+- Derive chapters from verified final scene starts and test revised links against
+  the intended scene, including any separate preview.
   Seek back to a question in each version. Check captions, transcripts,
   chapter titles and jump labels for early answers up to the
   reveal. Resume and check the first answer cue. Version links by media content even at fixed

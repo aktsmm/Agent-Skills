@@ -6,7 +6,7 @@ user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
   display-name: 文章から動画化
-  author: yamapan
+  author: yamapan (https://github.com/aktsmm)
 ---
 
 # 文章から動画化（video-context）

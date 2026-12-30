@@ -11,7 +11,7 @@ extend all affected stages and regression coverage before relying on new metadat
 - When design or subtitle preferences are open, compare two or three layouts of the same slide and offer always-visible captions, viewer-toggleable subtitles, key terms only, none, or a custom combination. In the finished video, verify the chosen mode, text size and position with controls shown. A sidecar SRT requires a compatible player; test both on and off for switchable subtitles.
 - Agree count, role, titles, order, duration, sources and upload criteria. For technical lessons, check that the title names the concept and the example answers the viewer’s question. Distinguish a news hook, demand test and course. Label hooks as needed. Track slides omitted from a pilot for the full lesson.
 - Honor requested result, story or map openings. Skip duplicate title slides. For reorderable lessons, use topics in slides, speech, captions and chapters. Omit episode numbers and “next episode” cues. Keep step numbers.
-- For full concept lessons, show the topic and task first and say both in about five seconds. Link the ensuing case to that goal. Separate course position from lesson goals and recheck both midway. Keep map labels and positions stable, highlight the active branch and recap covered branches. For each glossary term, pair its name with what it is and what it does before showing the example. Align comparable roles in rows. Keep a category above or beside its members. For a table and a record, show the same table and mark one row. If the voice names two items, make those two visually distinct from any shared heading. Check the first spoken comparison against the delivered slide before reusing its layout.
+- Show and say the topic and task of a full concept lesson first (about five seconds). If the case depends on unfamiliar terms, try pairing each with its role on one map. Say how the parts connect. Link the case to the goal. Keep labels and positions stable, highlight the active branch and recap those covered. Recheck goal and course position separately midway. For each glossary term, pair its name with what it is and what it does before showing the example. Align comparable roles in rows. Keep a category above or beside its members. For a table and a record, show the same table and mark one row. If the voice names two items, make those two visually distinct from any shared heading. Check the first spoken comparison against the delivered slide before reusing its layout.
   Show overlap. Distinguish the product, what it creates and where people use it.
   Check the first spoken and visible use, including the opening dialogue.
   If adjacent lessons use similar names, identify each by role on first use
@@ -19,11 +19,14 @@ extend all affected stages and regression coverage before relying on new metadat
   Show the problem, principle and remedy together. Vary one condition
   to distinguish similar principles. Omit arithmetic unless it informs the
   decision or is the task. For a familiar word with a technical meaning,
-  keep its standard name and vary one input to show its effect. When a
+  keep its standard name and vary one input to show its effect. Check a later
+  comparison with and without sound. Can learners still name the concepts,
+  or has one generic label replaced both? When a
   calculation recurs, label what each row compares and what the total means.
   Try changing one row while the others stay visible. If totals match, trace
-  which records contribute and how often. Two purchases of the same amount
-  can look like one purchase counted twice.
+  which records contribute and how often. Two equal purchases can resemble one
+  counted twice. Check both counts even if rates match. Both 4/100 and
+  8/200 give 4%.
   When a different approach could prevent confusion, propose a sample slide
   and explain what it clarifies. Respect the agreed format and keep any map labels consistent.
   Remove the setting and test what becomes unclear. Keep the facts needed
@@ -76,7 +79,7 @@ materially different behavior.
 
 For exam prep, a short spoken cue and a distinctive slide can highlight the deciding condition and show how changing it would change the decision. Consider keeping the evidence visible. If exam wording and current UI labels differ, a dated comparison can distinguish a rename from a changed or retired workflow. Extra features can be labeled as context. For a later quiz, a different worked example can teach the reasoning without revealing the item or its key. When reusing slides or changing a title, try the finished narration and visuals without the quiz. Could a learner explain the idea, its consequences and the reasoning in a different case? If only the arithmetic or story comes through, consider shortening it and bringing the concept back into view. Avoid implying a topic is frequently tested without evidence.
 
-Separate quiz placement from feedback timing. Keep each external item, feedback and review link together in the plan. After edits, try following each link by item ID into the final cut. Check the relevant reasoning on screen and in any narration and update any draft times. Keep in-video practice distinct from scored items. Apply screen, hold and reveal checks only to questions shown. Agree on count, coverage, feedback timing and, for video questions, thinking time. Skip quiz checks for lessons without questions.
+Agree on count, coverage, placement and feedback timing separately. Map external item IDs to feedback and review links. After edits, open the deliverable in an authorized preview. Follow each rendered review link to the intended video and time. Check the reasoning on screen and in any narration. Fix stale times. Exclude unused URLs in the source from link counts. Separate practice from scored items. Agree on thinking time and check screens, holds and reveals for in-video questions only. Skip quiz checks when absent.
 
 | Gate | Required evidence |
 |---|---|
