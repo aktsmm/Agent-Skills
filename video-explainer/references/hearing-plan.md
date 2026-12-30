@@ -65,7 +65,7 @@ For a course respect the agreed orientation. When the opening matters, propose d
 
 Compare ways to teach the same point, including the route from opening to explanation. If a stronger option emerges, show the first frame or line, what it clarifies and what it costs. For instance, show a delay and replay a timeline if viewers can spot the wait. If they cannot yet read the timeline, label the start and finish on one request first. Mix approaches by section. Preserve agreed constraints and review points.
 
-For an ordered course, orient learners early. For a product demonstration, lead with the result or the action, then hold on the evidence. For a presenter insert, enter at the agreed cue. Use a title or agenda only if useful. For assessments, withhold any revealing labels until feedback.
+Start a section guide with its goal. For a product lesson, name the product and task first. An action or result can show both. Hold on the evidence. For a presenter insert, enter at the agreed cue. Use a title or agenda only if useful. For assessments, withhold any revealing labels until feedback.
 
 ### Skip the brief when
 

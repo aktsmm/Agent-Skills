@@ -11,7 +11,7 @@ extend all affected stages and regression coverage before relying on new metadat
 - When design or subtitle preferences are open, compare two or three layouts of the same slide and offer always-visible captions, viewer-toggleable subtitles, key terms only, none, or a custom combination. In the finished video, verify the chosen mode, text size and position with controls shown. A sidecar SRT requires a compatible player; test both on and off for switchable subtitles.
 - Agree count, role, titles, order, duration, sources and upload criteria. For technical lessons, check that the title names the concept and the example answers the viewer’s question. Distinguish a news hook, demand test and course. Label hooks as needed. Track slides omitted from a pilot for the full lesson.
 - Honor requested result, story or map openings. Skip duplicate title slides. For reorderable lessons, use topics in slides, speech, captions and chapters. Omit episode numbers and “next episode” cues. Keep step numbers.
-- Show and say the topic and task of a full concept lesson first (about five seconds). If the case depends on unfamiliar terms, try pairing each with its role on one map. Say how the parts connect. Link the case to the goal. Keep labels and positions stable, highlight the active branch and recap those covered. Recheck goal and course position separately midway. For each glossary term, pair its name with what it is and what it does before showing the example. Align comparable roles in rows. Keep a category above or beside its members. For a table and a record, show the same table and mark one row. If the voice names two items, make those two visually distinct from any shared heading. Check the first spoken comparison against the delivered slide before reusing its layout.
+- Open each section guide with its goal. For every lesson or demo, show the topic and task on the first slide and say both in the first sentence. Name the options in comparisons. Add a case only if useful, after any terms it needs. Keep labels and positions stable, highlight the active branch and recap those covered. Recheck goal and course position separately midway. For each glossary term, pair its name with what it is and what it does before showing the example. Align comparable roles in rows. Keep a category above or beside its members. For a table and a record, show the same table and mark one row. If the voice names two items, make those two visually distinct from any shared heading. Check that the first spoken comparison matches the slide.
   Show overlap. Distinguish the product, what it creates and where people use it.
   Check the first spoken and visible use, including the opening dialogue.
   If adjacent lessons use similar names, identify each by role on first use
@@ -50,7 +50,7 @@ prerequisites and version/preview status. UI location does not establish where a
 agent runs. Explain renames at first use; unqualified product/agent names can hide
 materially different behavior.
 
-- Classify slides by environment, shared principle or comparison. Make scope legible on every slide and on both sides of comparisons. Narrate scope changes.
+- Classify slides by environment, shared principle or comparison. Show scope on each slide and both sides of comparisons. Name the app and first control before a task and at switches. Separate where to set up a feature from where to use it.
 - Review slides and narration in sequence. Flag shared examples that cover only one product after a comparison table. Check each product’s steps and result there, or an explicit gap or unknown. Allow unequal time and labeled product-specific detours.
 - Check supported/unsupported/unknown per feature. Missing docs or one failed
   observation is not proof of non-support. Qualify unresolved contradictions.
@@ -99,7 +99,7 @@ neither assessment fairness nor product applicability.
 ## Review by scope
 
 - For a sample, inspect the requested passage and state what remains untested. For a short lesson, self-review the slides, narration and transitions at viewing size.
-- For a complete release, including short lessons, check all production PNGs, narration, transitions and the finished video against current hashes. Label any agreed sampling as partial. Recommend an independent reviewer for high-risk material or large batches. Honor agreed independent reviews and approval gates.
+- For a complete release, including short lessons, check all production PNGs, narration, transitions and the finished video against current hashes. For each lesson test the first sentence by ear and the first frame on mute, without captions or player titles. Does each convey the topic and goal? Label agreed samples as partial. Recommend an independent reviewer for high-risk material or large batches. Honor agreed independent reviews and approval gates.
 - Record coverage and issues. For production reviews include slide ID, visible/spoken scope, source/date, image path and verdict or fix. Missing scope, answer leakage or unreadable choices block approval. Check every in-video question and reveal in the final MP4. For separate quizzes verify items, feedback and review links in an authorized preview or mark it unverified.
 
 After fixes, reopen changed images plus affected neighbors and separately review

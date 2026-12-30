@@ -23,7 +23,7 @@ metadata:
 
 - 単発・試作・順不同・講座内・定期更新・発表用を区別し、見本・視聴者・目的で範囲を決める。表示の読み方には検証済みの実画面を優先し、拡大や身近な例と注目点をそろえた比較を提案する。初出はマスク済みの全景でタブなどを目印に対象を囲み、同じ画像から拡大する。別の欄へ移るときは全景に戻るか、位置が分かる縮図を添える。字幕で余白が目立つなら、要点を上や横に寄せ、背景や画面の続きを下まで見せてもよい。探す時間と読む時間を取り、文字の比較には読める切り抜きを並べる。AIの回答と一次資料が紛らわしければ、拡大後も出典名を添え、対応箇所を強調する案がある。途中から無音で見ても、誰の回答でどこまで裏付けられたか分かるか。操作中心なら録画向きの制作経路を提案する。
 - 方針を変える未決事項だけを短くまとめ、具体案とおすすめの理由を添える。例にない条件や別案も検討し、既決・委任事項は聞き直さない。確認は必要な工程の前に行う。
-- 教材では[講座設計と確認問題](references/educational-series.md)に沿う。初学者向けや用語解説は、各回で教える略語と原語の正式名を音声生成前に照合する。単発や非教材に講座マップや設問を自動で加えない。依頼された単発クイズには該当する検査を使う。
+- 教材は[講座設計と確認問題](references/educational-series.md)に沿い、各講義の最初の画面と第一声で主題と到達点を伝える。初学者向けや用語解説は、各回で教える略語と原語の正式名を音声生成前に照合する。単発や非教材に講座マップや設問を自動で加えない。依頼された単発クイズには該当する検査を使う。
 - **VOICEVOX**: [全発話の読み確認・試聴と立ち絵の口パク](references/voiced-mascot.md)。全発話を台本順に原文と合成用の発音かなで突き合わせ、未登録語・複合語の末尾・直後の助詞まで確認する。[自動照合](scripts/check_voicevox_readings.py) の合格だけで済ませない。修正した語は全出現を前後ごと再確認し、変更箇所を完成音声で試聴する。未確認範囲は明記する。
 - Before rendering, inspect every production PNG and listen to each line at delivery speed. Verify the final MP4 frames, sound and timing beyond automated checks. Use [production-qa.md](references/production-qa.md).
 - Keep local rendering/review separate from upload, schedule, publication, deletion, paid resources and changed quality criteria; external mutations require approval of exact target/content/state. A render completion marker is never a review approval.

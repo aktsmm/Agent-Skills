@@ -97,7 +97,7 @@ python3 "$S/scripts/check_env.py" --lang en --backend none  # replace none with 
 Details, questions and the plan template: [references/hearing-plan.md](references/hearing-plan.md).
 
 1. **Read** request/attachments first; skim source size and structure. If a file is unreadable (encrypted/blocked), report it and ask for a readable copy.
-2. Ask only unresolved questions that change production. Recommend a treatment with a concrete opening and a tradeoff. Record decisions and delegation.
+2. Ask only unresolved questions that change production. Explain the opening choice. By default, lessons show and say the topic and task first. Record decisions and delegation.
 3. Save the agreed scope, evidence, exceptions and output in `$W/{slug}_plan.md` when a file is wanted. Stop at the commissioned stage.
 4. Obtain plan approval before a new storyboard unless already approved or explicitly delegated. For a bounded fix preserve the original brief. Delegation never grants rights, spending, external transfers or publication.
 
