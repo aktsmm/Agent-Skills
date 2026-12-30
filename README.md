@@ -62,6 +62,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [goal-loop](goal-loop/) | Run an explicit end-to-end goal loop with frozen Scope/criteria, worker delegation, external verification, evaluator review, and bounded retries |
 | [html-pdf-slides](html-pdf-slides/) | Make good-looking slide-style PDFs fast with HTML + headless Chrome instead of PowerPoint: a ready 1280x720 template (Microsoft-style cover / content slide / ending), a render s... |
 | [humanize-writing](humanize-writing/) | Remove AI-generated tone and make writing sound more human in Japanese and English |
+| [ime-dictionary-manager](ime-dictionary-manager/) | Manage the Microsoft IME Japanese user dictionary on Windows with PowerShell. Search, edit, back up, and restore entries without opening the GUI. |
 | [integrate-external-knowledge](integrate-external-knowledge/) | Use when: 他案件、会議メモ、チャット、資料、URLから再利用可能な知見を抽出し、指定フォーカスまたは現在のworkspace目的に合わせて既存ナレッジへ整理・統合する |
 | [local-media-transcription](local-media-transcription/) | Transcribe local MP4/M4A/MP3/WAV/WEBM audio or video with ffmpeg and Whisper, then optionally produce diarized transcripts, customer-facing meeting minutes, action items, and PP... |
 | [microsoft-forms-builder](microsoft-forms-builder/) | Create and configure Microsoft Forms surveys through an owned browser session (Playwright over CDP): title, description, text/choice questions, free-text 'Other', required flags... |
