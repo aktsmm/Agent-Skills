@@ -42,7 +42,7 @@ Set `--voice` for anything else. Match `VIDEO.lang` to the narration language so
 
 ## Privacy and rights
 
-- Do not clone or imitate a real person's voice. Check the terms of the chosen voice/service for commercial use and for attribution (for example VOICEVOX credit notation).
+- Never clone or imitate a real person’s voice. Check commercial terms and exact attribution for each voice and service. If a description suffices, verify the credit there. Recheck standalone exports.
 
 ## Behavior
 

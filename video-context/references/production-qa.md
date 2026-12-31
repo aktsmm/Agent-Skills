@@ -11,10 +11,10 @@ gates, state transitions or provenance checks automatically.
    samples. Extra glob matches can become outputs. If cuts mix, check sources
    and repeat affected tests on the intended cut.
    After source/parser edits regenerate JSON and reconcile slide/audio counts and semantic IDs.
-2. Render every slide through the production renderer and inspect the actual
-   PNGs/contact sheets at readable scale. Check long Japanese labels, tables,
-   missing-image placeholders, empty cells, title clipping and avatar/subtitle
-   reserved areas. Font metrics and heuristic QA alone do not prove readability.
+2. Render every slide in production. Inspect PNGs or contact sheets at reading
+   size for long Japanese labels, tables, empty cells, missing images, title
+   clipping and avatar/subtitle clearance. An opaque image margin can hide
+   part of a label even when font and width checks pass.
    Match labels across diagrams, captions and chapters (A vs. エー). For grouped lists, mute the overview and recap, hide captions and count the peers. Check that highlighting preserves their relationship and that reused legends and footnotes still match the explanation.
    Keep numbers, units and identifiers together when wrapping. In Japanese,
    use digits for quantities and ordinals unless the style guide says otherwise.
@@ -128,7 +128,7 @@ gates, state transitions or provenance checks automatically.
 - For compilations, record source hashes and retained frame ranges. Rebase
   captions, chapter starts and quiz holds on the cumulative retained frames
   after cuts. Check both sides of every join for gaps, overlap or clipped
-  speech, then verify final sync and any required credits in the export.
+  speech. Verify final sync and required credits where viewers will find them.
 - Count complete PCM frames: a WAV header may advertise data absent from the
   payload. Reject premature EOF/partial frames and sample-count mismatches;
   publish a completed output atomically, not a partly written deliverable.
