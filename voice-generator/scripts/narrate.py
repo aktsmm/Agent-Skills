@@ -257,6 +257,39 @@ def assemble(folder, cues, tempo):
     return frames
 
 
+def export_scenes(folder, cues, ends):
+    """Split the finished PCM, including each trailing pause, without another tempo pass."""
+    target = folder / "scenes"
+    target.mkdir()
+    regions = []
+    first = 0
+    with wave.open(str(folder / "audio.wav"), "rb") as source:
+        for index, end in enumerate(ends):
+            offset = cues[first]["start_frame"]
+            stop = cues[end]["start_frame"] if end < len(cues) else source.getnframes()
+            path = target / f"audio_{index:02d}.wav"
+            require(source.tell() == offset, "Scene boundary mismatch")
+            with wave.open(str(path), "wb") as dst:
+                dst.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
+                while source.tell() < stop:
+                    block = source.readframes(min(RATE, stop - source.tell()))
+                    require(block, "Incomplete scene audio")
+                    dst.writeframesraw(block)
+            with path.open("rb") as saved:
+                checksum = hashlib.sha256()
+                for chunk in iter(lambda: saved.read(1024 * 1024), b""):
+                    checksum.update(chunk)
+                digest = checksum.hexdigest()
+            regions.append(dict(file=path.name, frames=stop - offset, sha256=digest,
+                                cues=[dict(text=c["text"], start=c["start_frame"] - offset,
+                                           end=c["end_frame"] - offset) for c in cues[first:end]]))
+            first = end
+    # Strip cast, readings, model and account data. The text and audio are still private.
+    timing = dict(version=1, hz=RATE, scenes=regions)
+    (target / "timing.json").write_text(json.dumps(timing, ensure_ascii=False, indent=2),
+                                        encoding="utf-8", newline="\n")
+
+
 def run():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("name", type=voice.name)
@@ -268,6 +301,8 @@ def run():
     p.add_argument("--batch-size", type=int, choices=range(1, 7), default=1)
     p.add_argument("--from", dest="source", type=voice.name)
     p.add_argument("--redo", type=int, nargs="+", default=[])
+    p.add_argument("--scene-ends", nargs="+", type=int, metavar="CUE",
+                   help="Also export timed scene WAVs ending at these 1-based cue numbers, including the last")
     p.add_argument("--asr", type=Path, help="Trusted local Whisper .pt weights")
     p.add_argument("--auto-retry", action="store_true")
     args = p.parse_args()
@@ -283,6 +318,9 @@ def run():
     require(not args.redo or (args.source and all(1 <= i <= len(cues) for i in args.redo)),
             "Use --redo with --from and valid cue numbers")
     source = voice.local("jobs", args.source, "") if args.source else None
+    if args.scene_ends:
+        require(0 < args.scene_ends[0] and args.scene_ends == sorted(set(args.scene_ends))
+                and args.scene_ends[-1] == len(cues), "Use increasing scene ends through the final cue")
     records = resolve(cues)
     needs_adjust = any(not c.get("preset_paced") for c in cues) if args.tempo is None else args.tempo != 1
     require(not needs_adjust or shutil.which("ffmpeg"), "Install local FFmpeg for tempo adjustment")
@@ -295,6 +333,8 @@ def run():
         render(pending, folder)
         review(folder, cues, args.asr, args.auto_retry, render)
         frames = assemble(folder, cues, args.tempo)
+        if args.scene_ends:
+            export_scenes(folder, cues, args.scene_ends)
         job = dict(version=1, source=args.source, tempo=args.tempo or voice.STANDARD_TEMPO,
                    hz=RATE, frames=frames, cues=cues)
         data = json.dumps(job, ensure_ascii=False, indent=2).encode()

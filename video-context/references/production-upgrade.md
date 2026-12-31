@@ -32,7 +32,7 @@ def tts_azure(text: str, out_path: str, voice: str = "ja-JP-NanamiNeural"):
     synth.speak_text_async(text).get()
 ```
 
-`scripts/build_video.py` の `tts()` をこれに差し替えるだけ。声名は edge-tts と同じものが多くそのまま使える。
+外部送信と料金が承認された経路でのみ実行する。案件側で実際の声を確認し、完成音声を場面別のWAVに変換して `--audio-dir` に渡す。
 
 参考: https://learn.microsoft.com/ja-jp/azure/ai-services/speech-service/
 

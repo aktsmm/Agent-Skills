@@ -2,6 +2,20 @@
 
 The storyboard is the blueprint: when, what is on screen, what is said. The quality of the video is decided here. Show it to the user before building the HTML (if it is a checkpoint).
 
+## Mixed scenes
+
+Keep one timeline. Record **scene ID, learner task, view, source, spoken or elapsed cue, change, hold and check** in the project’s existing format. In a short insert use the parent’s timing and style. When the whole piece follows a recording or continuous motion, build the still comparisons here and keep the recording’s action times. Do not rebuild the whole lesson just to animate one passage.
+
+| # | Scene and task | View, source and cue | Change, hold and check |
+|---|---|---|---|
+| 1 | Find two rows | Still table with fictional partial counts 2 and 4 | Highlight the factory key. Hold long enough to read both rows. |
+| 2 | Follow grouping | Silent animation on “group by factory” | Move those rows together once. Hold the grouped state. No total yet. |
+| 3 | Explain the sum | Return to a still at the next speech cue | Reveal 6. Can the viewer point to the contributing rows? |
+
+For a timed handoff, get the insert's start, end, frame rate and local cue offsets from the approved edit. If speech exists, subtract the scene start from the measured speech times. Use empty narration and elapsed animation cues for an insert with an existing voice track. Keep labels, masks and caption clearance consistent across both cuts.
+
+For example, to supply a 1920×1080, 30 fps silent insert, build that scene at the agreed dimensions. Render with `node "$S/scripts/render.mjs" mp4 "$W/group.html" --fps 30 --out "$W/group.mp4"` in a fresh folder. Check the result has exactly one video stream. Deliver the filename, scene ID, measured frames, cue offsets and the intended final hold. Count the hold once. If a clip runs long, refit it before assembly. When a short clip ends on a readable still, the editor can extend that state explicitly. Check the frame before the insert, the first motion, the settled state and the return in the final master.
+
 ## Motion that explains a decision
 
 Write the initial state, the single changed condition and the resulting state

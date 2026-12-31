@@ -4,17 +4,19 @@
 
 Use the following for spoken cuts. Silent output stops at the visual render. For music only pass `--music-only --bgm pad` or another approved track to `mix.py`, omitting placement and speech captions.
 
-- Narration is synthesized by a real neural TTS (see [tts-backends.md](tts-backends.md)). Never use robotic fallbacks (espeak, pyttsx3) for the deliverable.
-- **Each line is synthesized separately** (`narration.py synth`): exact per-line durations, no silence-based cutting, parallel and cached. Re-running only re-synthesizes lines whose text/voice/settings changed.
+- Reuse approved narration and timing. For new speech [choose a route](tts-backends.md), check a representative phrase and use the selected voice consistently. Never switch to an unapproved fallback.
+- `narration.py synth` measures each line and caches verified takes. Review changed lines locally before resynthesis. Use one worker unless concurrency is approved.
 - **Pace**: TTS originals stay in `narr/raw/`. FFmpeg applies the selected raw-voice factor once per line into `narr/wav/`. For new speech prioritize the approved pace. With no selection the tool uses Japanese ×1.1, others ×0.88. To reproduce a reference, compare the same phrase at candidate rates. An existing manifest retains its factor until explicitly changed. Use `--pace standard` for the language default, legacy presets `normal` (raw ×0.88), `slow` (×0.80), `fast` (×1.0), or an explicit raw `--factor` (0.5–1.25). Keep thinking pauses in seconds.
-- After synthesis, `fit` writes the **real durations** into the HTML so scenes, captions and animation match the audio, then the MP4 is rendered. Audio can never overrun a scene.
+- After synthesis, `fit` writes the **real durations** into the HTML so scenes, captions and animation match the audio, then the MP4 is rendered. Check the actual render against the current placement before mixing.
 - If the audio comes from outside this script (a TTS web UI, a podcast generator, a colleague), use the batch route: `prepare` -> synthesize the turns -> `split` -> `fit`.
 
 ## Steps
 
+The following is an option synopsis. Use [the local example](production-steps.md) for a runnable sequence. Online speech requires separate permission and `--allow-online`. Preserve the approved rate or use `--factor 1` for already paced speech. Preserve long action cues with `fit --keep` and verify them against the recording.
+
 ```bash
-python "$S/scripts/narration.py" prepare --html "$W/{slug}.html" --work "$W/narr" [--lang en] [--readings "$W/readings_extra.tsv"] [--voice NAME] [--backend edge]
-python "$S/scripts/narration.py" synth   --work "$W/narr" --backend edge [--voice NAME] [--pace standard|fast|normal|slow] [--jobs 3] [--only s2:1,s3:0] [--force]
+python "$S/scripts/narration.py" prepare --html "$W/{slug}.html" --work "$W/narr" [--lang en] [--readings "$W/readings_extra.tsv"] [--voice NAME] [--backend <chosen-backend>]
+python "$S/scripts/narration.py" synth   --work "$W/narr" --backend <chosen-backend> [--voice NAME] [--pace standard|fast|normal|slow] [--jobs 1] [--only s2:1,s3:0] [--force]
 python "$S/scripts/narration.py" pace    --work "$W/narr" --pace slow     # change the pace later, no TTS call; then fit -> render -> mix
 python "$S/scripts/narration.py" fit     --html "$W/{slug}.html" --work "$W/narr" [--gap 0.7 --tail 1.3] [--keep]
 node "$S/scripts/render.mjs" check "$W/{slug}.html"
@@ -26,8 +28,8 @@ node "$S/scripts/render.mjs" check "$W/{slug}.html"
 - For a rushed cut, keep speech rate, music and continuous actions intact. Split the pause between the settled outgoing image (`hold`) and the incoming first line (`at`). Count existing silence once. Check both sides at normal speed, captions against speech and chapter jumps against picture cuts.
 - For a timed question check the fitted interval through the next scene's first clue. Existing silence, a longer tail or a delayed reveal can extend the agreed wait even when `hold` matches.
 - Check the shortest and densest subtitles at delivery speed. If changing emphasis makes captions flash, group related fragments for display and retain the original motion cues. Keep speaker, scene and answer boundaries intact.
-- `pace`: to change speed after synthesis, choose a preset or raw `--factor`. It rewrites `narr/wav` from `narr/raw`, updates `audio_lines.json` and prints `Next: fit -> render -> mix`. A work folder made before pacing existed has no `raw/`: the first `pace` run keeps its current audio as the original.
-- Changed a few lines only: edit the HTML narration, re-run `prepare` then `synth` (cache), then `fit`.
+- `pace`: to change speed after synthesis, choose a preset or raw `--factor`. It rewrites `narr/wav` from `narr/raw`, updates `audio_lines.json` and prints `Next: fit -> render -> mix`. For a pre-hash project, verify every legacy WAV against its original text and rate in a copy. Only then use `pace --accept-legacy` with the verified factor. For projects predating pace, the current WAV becomes the raw source. Do not stretch it again if it is already paced.
+- To change speech, update the HTML and rerun `prepare` with the same reading files. Review `lines.json` before `synth`. `--only` must include every changed line. Finish all lines before `fit`. Rerun `fit` in a copied folder to recreate local paths. After a change to a prepared take, rerender and mix with that version’s `placement.json`. For a sidecar-only typo, edit and verify only the subtitle file.
 
 ## Batch route (external audio)
 
@@ -45,8 +47,7 @@ python "$S/scripts/narration.py" fit   --html "$W/{slug}.html" --work "$W/narr"
 - Screen text and subtitles stay as written; **only the TTS script** is rewritten (`assets/readings.<lang>.tsv`, auto-picked).
 - Per-project additions go in `readings_extra.tsv` (`written<TAB>spoken`), passed with `--readings`; they override the defaults. Longer surface forms are applied first. Several videos in one project share **one** file passed to every `prepare` (rebuild scripts included): a per-video copy silently drops entries added elsewhere (a phrase such as 人が went back to the wrong reading after a rebuild), so after any rebuild read the "changed by readings" list for the expected entries.
 - Latin surface forms match on word boundaries; replacements touching CJK text get no extra spaces.
-- A voice given to `prepare --voice` is kept by `synth`; `synth --voice` overrides it (a note is printed). Without either, the backend/language default (a female voice for ja) applies, so check the `voice:` line `synth` prints.
-- After `prepare`, read the "changed by readings" list and the warnings about leftover Latin words (ja) or acronyms (other languages). When unsure how a name is read, ask the user before synthesizing, then add it.
+- `prepare --voice` selects the voice unless overridden by `synth --voice`. Otherwise check the selected backend’s language default. Examine `lines.json` for all spoken forms, reading substitutions, Latin words, names and acronyms. Resolve uncertain names before synthesis.
 - Japanese: numbers, dates and counters are safest as whole phrases (`2026年3月<TAB>にせんにじゅうろくねん さんがつ`, `40分前<TAB>よんじっぷんまえ`). Brackets are dropped from the TTS script, so add a comma where you need a pause. `/ | ->` become commas, `~` becomes "から", `%` becomes "パーセント".
 - English: write spoken forms for acronyms or names that the voice mishandles (`SQL<TAB>sequel`). Currency like `$173.73` is read correctly by the neural voices tested; check the audio.
 - Never put readings text on screen.
@@ -73,6 +74,8 @@ python "$S/scripts/review_narration.py" --work "$W/narr" [--readings "$W/reading
 5. `listen.wav` can omit cues. Match every cue ID to the take heard at delivery speed, including repeats in questions and answers. Check vowel length, joins with particles, accent, intonation and stray sounds within or between phrases. For a suspect term, locate all occurrences across lessons by caption and reading, including spelling variants. Listen at each timestamp in the delivered MP4s, including reused cuts. Record expected, heard and unchecked occurrences separately. If the text is right but the delivery is off, save the old take and bypass the cache for that line only (`synth --only KEY --force` with the same settings). Compare both at matching speed. Refit and check adjacent speech and subtitles in the final mix. Resolve missing or duplicate reviews. Report machine checks and unheard lines separately.
 
 ## BGM and mixing
+
+Use fresh, distinct MP4, SRT and optional segment names. A previous render may still be needed as a reference. Verify the actual inputs before reusing a mix. For a legacy placement without hashes, refit in a copy or manually check each take and timing before using `mix.py --accept-legacy`. A hash mismatch, overlap or out-of-range cue needs a corrected placement. Recheck existing files after an interrupted export before choosing new output paths.
 
 ```bash
 python "$S/scripts/mix.py" --video "$W/{slug}.mp4" --placement "$W/narr/placement.json" --out "$W/{Title}_YYYYMMDD.mp4" [--bgm auto|pad|pop|tech|none|bgm.mp3] [--sfx auto|off] [--lang en]

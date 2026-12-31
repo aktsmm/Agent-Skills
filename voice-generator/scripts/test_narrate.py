@@ -52,6 +52,33 @@ class NarrationTests(unittest.TestCase):
         with self.assertRaises(voice.InputError):
             self.run_job("first")
 
+    def test_scene_handoff_keeps_final_audio_and_private_details_separate(self):
+        self.rows.append({"voice": "voicevox:2", "text": "最後です。", "pause_ms": 400})
+        self.run_job("scenes", "--tempo", "1", "--pause-ms", "333", "--scene-ends", "1", "3")
+        folder = self.jobs / "scenes"
+        timing = json.loads((folder / "scenes" / "timing.json").read_bytes())
+        self.assertEqual(timing["hz"], n.RATE)
+        a, b = timing["scenes"]
+        self.assertEqual(a["cues"], [dict(text="入口はA。", start=0, end=72000)])
+        self.assertEqual(a["frames"], 79992)
+        self.assertEqual(b["cues"][1]["start"], 79992)
+        self.assertEqual(b["frames"] - b["cues"][-1]["end"], 9600)
+        pieces = []
+        for i, part in enumerate((a, b)):
+            self.assertEqual(part["file"], f"audio_{i:02d}.wav")
+            path = folder / "scenes" / part["file"]
+            self.assertEqual(n.hashlib.sha256(path.read_bytes()).hexdigest(), part["sha256"])
+            with wave.open(str(path)) as wav:
+                pieces.append(wav.readframes(wav.getnframes()))
+        with wave.open(str(folder / "audio.wav")) as wav:
+            self.assertEqual(b"".join(pieces), wav.readframes(wav.getnframes()))
+
+    def test_invalid_scene_boundaries_stop_before_synthesis(self):
+        for bad in (["1"], ["0", "2"], ["2", "2"], ["3", "2"]):
+            with self.assertRaisesRegex(voice.InputError, "scene ends"):
+                self.run_job("invalid", "--scene-ends", *bad)
+        self.engine.assert_not_called()
+
     def test_long_output_exceeds_single_clip_limit(self):
         self.rows = [self.rows[0]] * 120
         self.assertEqual(self.run_job("long", "--pause-ms", "0", "--tempo", "1")["seconds"], 360)

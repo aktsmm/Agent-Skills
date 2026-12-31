@@ -10,7 +10,7 @@ Run `python scripts/check_env.py --lang <ja|en|...> --backend <selected backend 
 | ffmpeg with an H.264 encoder | `winget install Gyan.FFmpeg` / `brew install ffmpeg` / `apt install ffmpeg`, or `pip install imageio-ffmpeg` (bundled binary; found automatically). `FFMPEG` env var overrides |
 | Node.js 18+ and Playwright | `npm i -g playwright` then `npx playwright install chromium` (or set `XV_PLAYWRIGHT` to a folder containing `node_modules`) |
 | A browser | Playwright's Chromium, or an installed Chrome/Edge (found automatically); `XV_CHROME` overrides |
-| edge-tts (default voice) | `pip install edge-tts` |
+| edge-tts (only for an approved online route) | `pip install edge-tts` |
 | CJK captions | a CJK font on the machine (Windows/macOS have one; Linux: `apt install fonts-noto-cjk`) |
 
 Locked-down machines may block public package registries (npm/PyPI). Use the organization's mirror or approved internal feeds instead of bypassing the policy; or run the build somewhere unrestricted (CI, a container).
@@ -20,8 +20,9 @@ Locked-down machines may block public package registries (npm/PyPI). Use the org
 | Symptom | Cause | Fix |
 |---|---|---|
 | MP4 probe or decode fails during export | the encoder may still be writing | Check the writer's exit status. After success, retry on the completed file and tie the result to its hash. Investigate persistent errors before delivery. |
-| Robotic narration | a simple local synthesizer was used | use `narration.py synth` with edge/openai/azure/voicevox |
-| `synth` fails with HTTP 403 (edge) | the unofficial endpoint changed; old edge-tts | `pip install -U edge-tts`; otherwise switch backend |
+| Robotic narration | source, rate or voice mismatch | Verify the agreed take, rate and engine. Compare samples before a change. |
+| Speech denied, failed or interrupted | permission, provider, credentials, service, or local dependency | Stop the affected calls. Record completed keys without text. Check approval, job state, cost and the [selected route](tts-backends.md) before another attempt. |
+| `fit` or `mix` rejects stale data | mismatched lines, timing or WAV files | Restore the verified set in a new work folder or follow the [repair path](revisions.md). Keep original inputs. |
 | Name or acronym mispronounced | missing reading | add to `readings_extra.tsv`, re-run `prepare` + `synth` (only that line is re-synthesized); find these before delivery with `review_narration.py` |
 | `synth` used a different voice than chosen | older flow ignored `prepare --voice`; or `--voice` omitted on another backend | check the `voice:` line printed by `synth`; pass `--voice` to both |
 | Embedded icon is invisible | an empty SVG (no shapes) | `icons.py embed` refuses it; fetch another source, view `icons.py sheet` |

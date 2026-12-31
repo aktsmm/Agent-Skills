@@ -47,9 +47,18 @@ def encoders():
     return set(re.findall(r'^\s*V\S+\s+(\S+)', out, re.M))
 
 
+def local_input(path):
+    """Only regular media files are inputs. Disallow network protocols even inside a playlist."""
+    name = os.fspath(path)
+    if (name.replace('\\', '/').startswith('//') or re.match(r'^[a-zA-Z][\w+.-]*://', name)
+            or not os.path.isfile(name) or os.path.realpath(name).replace('\\', '/').startswith('//')):
+        sys.exit('Choose an approved local media file.')
+    return ['-protocol_whitelist', 'file', '-i', os.path.abspath(name)]
+
+
 def media_info(path):
     """ffprobe-free probe: parse `ffmpeg -i` output. Returns duration (s), video size/fps and audio info when present."""
-    err = subprocess.run([ffmpeg_or_exit(), '-hide_banner', '-i', path], capture_output=True, text=True).stderr
+    err = subprocess.run([ffmpeg_or_exit(), '-hide_banner', *local_input(path)], capture_output=True, text=True).stderr
     info = {'file': path}
     m = re.search(r'Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)', err)
     if m:

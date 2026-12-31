@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that the toolchain for the explainer-video skill is ready, and say how to fix what is missing.
 
-  python check_env.py [--lang ja] [--backend edge]
+  python check_env.py [--lang ja] [--backend <selected-backend>]
 
 Checks: Python deps (numpy, edge-tts, Pillow optional), ffmpeg + an H.264 encoder, node, Playwright, a Chromium-family browser,
 and (for CJK languages) a CJK-capable system font. Exit code 0 when the required pieces are present.
@@ -27,7 +27,7 @@ def row(name, ok, detail, fix='', required=True):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--lang', default='en'); ap.add_argument('--backend', default='edge')
+    ap.add_argument('--lang', default='en'); ap.add_argument('--backend', help='check dependencies for the selected route')
     ap.add_argument('--mode', choices=('2d', '3d', 'hybrid'), default='2d', help='require headless WebGL when 3d or hybrid')
     a = ap.parse_args()
 

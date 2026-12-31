@@ -2,12 +2,14 @@
 and composite onto the base slide video.
 
 Usage:
-    python ellipse_overlay.py --project D:\path\to\project
+    python ellipse_overlay.py --project <build-root>
     python ellipse_overlay.py --project ... --size 320 --margin 56 --ring 0xFF6B6B
 """
 from __future__ import annotations
 import argparse
+import json
 import os
+from add_avatar import checksum
 import subprocess
 from pathlib import Path
 
@@ -35,6 +37,12 @@ def main():
         if not p.exists():
             raise SystemExit(f"missing: {p}")
 
+    record = avatar.parent / "source.json"
+    if record.exists():
+        if json.loads(record.read_text(encoding="utf-8")) != dict(base=checksum(base), overlay=checksum(avatar)):
+            raise SystemExit("Avatar and base video belong to different builds")
+    elif (base.parent / "timeline.json").exists():
+        raise SystemExit("Missing avatar source record")
     if args.ffmpeg_dir:
         os.environ["PATH"] = args.ffmpeg_dir + os.pathsep + os.environ["PATH"]
 
@@ -57,11 +65,11 @@ def main():
         f"b='if(between(hypot((X-{cx})/{cx},(Y-{cx})/{cx}),0.94,1),{b},b(X,Y))':"
         f"a='if(lte(hypot((X-{cx})/{cx},(Y-{cx})/{cx}),1),255,0)'"
         "[av];"
-        f"[0:v][av]overlay=W-w-{M}:H-h-{M}:shortest=1[v]"
+        f"[0:v][av]overlay=W-w-{M}:H-h-{M}:eof_action=repeat[v]"
     )
 
     cmd = [
-        "ffmpeg", "-y",
+        "ffmpeg", "-n",
         "-i", str(base),
         "-i", str(avatar),
         "-filter_complex", filt,

@@ -5,16 +5,17 @@
                 [--bgm auto|pad|pop|tech|none|music.mp3] [--sfx auto|off] [--sfx-db -24] [--duck-db 8] [--bgm-db -30] [--lufs -16] [--split-mb 190] [--lang en]
 
 - Narration is placed at the start times in placement.json (written by narration.py fit).
-- BGM: `auto` (default) = `pop` = bright 120 BPM; `pad` = soft synthesized pad (92 BPM, calm, can feel sleepy); `tech` = driving 128 BPM (all generated, no copyright concerns). Pass a file to loop/cut it instead (you must hold the rights).
+- BGM: `auto` (default) = `pop` = bright 120 BPM; `pad` = soft synthesized pad (92 BPM, calm, can feel sleepy); `tech` = driving 128 BPM (synthesized locally). Pass a file to loop/cut it instead (you must hold the rights).
 - BGM ducks under the narration; the final mix is normalized to -16 LUFS / -1.5 dBTP.
 - The video stream is copied (no re-encode). Audio is AAC 48 kHz stereo 192 kbps. faststart.
 - Subtitles use the on-screen wording (before readings) and the real audio timing.
 """
-import argparse, json, os, re, subprocess, sys, wave
+import argparse, hashlib, json, math, os, re, shutil, subprocess, sys, tempfile, wave
+from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _common import setup_stdio, ffmpeg_or_exit, media_info  # noqa: E402
+from _common import setup_stdio, ffmpeg_or_exit, media_info, local_input  # noqa: E402
 
 setup_stdio()
 SR = 48000
@@ -22,6 +23,8 @@ SR = 48000
 
 def read_wav(path):
     with wave.open(path, 'rb') as w:
+        if w.getsampwidth() != 2 or w.getnchannels() not in (1, 2) or w.getnframes() == 0:
+            sys.exit('Expected nonempty 16-bit mono or stereo audio.')
         x = np.frombuffer(w.readframes(w.getnframes()), dtype='<i2').astype(np.float32) / 32768
         if w.getnchannels() == 2:
             x = x.reshape(-1, 2).mean(axis=1)
@@ -31,7 +34,7 @@ def read_wav(path):
 
 
 def decode(path, ch=2):
-    raw = subprocess.run([ffmpeg_or_exit(), '-v', 'error', '-i', path, '-ac', str(ch), '-ar', str(SR), '-f', 'f32le', '-'], check=True, capture_output=True).stdout
+    raw = subprocess.run([ffmpeg_or_exit(), '-v', 'error', *local_input(path), '-ac', str(ch), '-ar', str(SR), '-f', 'f32le', '-'], check=True, capture_output=True).stdout
     return np.frombuffer(raw, dtype=np.float32).reshape(-1, ch).copy()
 
 
@@ -109,9 +112,8 @@ def write_wav(path, x):
 
 
 def srt_time(s):
-    s = max(0.0, s)
-    h, m = int(s // 3600), int(s // 60) % 60
-    return f'{h:02d}:{m:02d}:{int(s) % 60:02d},{int(round((s - int(s)) * 1000)) % 1000:03d}'
+    seconds, ms = divmod(round(max(0.0, s) * 1000), 1000)
+    return f'{seconds // 3600:02d}:{seconds // 60 % 60:02d}:{seconds % 60:02d},{ms:03d}'
 
 
 def wrap_sub(text, lang, width=None):
@@ -176,7 +178,19 @@ def main():
     ap.add_argument('--duck-db', type=float, default=8.0, help='extra BGM reduction under narration (dB)'); ap.add_argument('--voice-db', type=float, default=-20.0)
     ap.add_argument('--lufs', type=float, default=-16.0); ap.add_argument('--srt'); ap.add_argument('--split-mb', type=float, default=0, help='split the result into parts if larger than this many MB')
     ap.add_argument('--lang', help='subtitle wrapping language (default: from narr/manifest.json, else en)')
+    ap.add_argument('--accept-legacy', action='store_true', help='use only for manually verified pre-hash placement')
     a = ap.parse_args()
+    target = Path(a.out)
+    srt = Path(a.srt) if a.srt else target.with_suffix('.srt')
+    outputs = [target] if a.music_only else [target, srt]
+    if len(set(p.resolve() for p in outputs)) != len(outputs) or any(
+            os.path.lexists(p) or not p.parent.is_dir() for p in outputs):
+        ap.error('Choose new, distinct output paths in existing folders.')
+    if not math.isfinite(a.split_mb) or a.split_mb < 0:
+        ap.error('Invalid split size.')
+    if a.split_mb and any(p.name.casefold().startswith((target.stem + '_part').casefold())
+                          and p.suffix.lower() == '.mp4' for p in target.parent.iterdir()):
+        ap.error('Choose a fresh output name for split parts.')
     if a.music_only:
         if a.bgm == 'none' or a.srt or a.timing or a.sfx == 'auto':
             ap.error('--music-only requires music without speech subtitles or SFX')
@@ -192,14 +206,33 @@ def main():
 
     vdur = media_info(a.video)['duration']
     pl = {'lines': []} if a.music_only else json.load(open(a.placement, encoding='utf-8'))
+    if not a.music_only and not pl.get('lines'):
+        sys.exit('No narration in placement. Use an explicit music-only cut if intended.')
+    if 'total' in pl and (not math.isfinite(pl['total']) or abs(vdur - float(pl['total'])) > 0.1):
+        sys.exit('Video length differs from placement. Refit the current cut and re-render.')
+    for i, line in enumerate(pl['lines']):
+        start = line['start']
+        if not line.get('sha256') and not a.accept_legacy:
+            sys.exit('Unverified placement. Refit, or check every legacy take before --accept-legacy.')
+        if (not math.isfinite(start) or not math.isfinite(line['dur']) or start < 0 or line['dur'] <= 0
+                or (i and start <= pl['lines'][i-1]['start'] + 0.05)):
+            sys.exit('Invalid or overlapping cue starts. Review the fitted timeline.')
     n = int(vdur * SR)
     voice = np.zeros(n, np.float32)
     mask = np.zeros(n, np.float32)
     over = []
+    previous_end = 0
     for ln in pl['lines']:
+        local_input(ln['file'])
+        if 'sha256' in ln and hashlib.sha256(Path(ln['file']).read_bytes()).hexdigest() != ln['sha256']:
+            sys.exit(f"Audio changed after fit for {ln['key']}. Review this take and refit.")
         x = read_wav(ln['file'])
         s = int(ln['start'] * SR)
-        e = min(n, s + len(x))
+        # Fit rounds starts to centiseconds and records durations to milliseconds.
+        if abs(len(x) / SR - ln['dur']) > .001 or s + round(.006 * SR) < previous_end:
+            sys.exit('Wrong duration or overlapping narration. Check the actual takes and refit.')
+        previous_end = s + len(x)
+        e = min(n, previous_end)
         if s >= n:
             over.append(ln['key']); continue
         voice[s:e] += x[:e - s]
@@ -207,7 +240,7 @@ def main():
         if s + len(x) > n:
             over.append(ln['key'])
     if over:
-        print('WARNING lines that do not fit in the video: ' + ', '.join(over) + ' (check the HTML durations and re-render the MP4)')
+        sys.exit('Lines exceed the video: ' + ', '.join(over) + '. Check durations and re-render the MP4.')
     speech = voice[mask > 0]
     if len(speech):
         voice *= 10 ** ((a.voice_db - rms_db(speech[np.abs(speech) > 1e-4])) / 20)
@@ -231,15 +264,15 @@ def main():
         bgm *= 10 ** ((a.bgm_db - rms_db(bgm)) / 20)
         # ducking: down in 0.12 s, back up in 0.9 s, as piecewise-linear ramps
         g_low = 10 ** (-a.duck_db / 20)
-        target = np.where(mask > 0, g_low, 1.0).astype(np.float32)
-        env = np.empty_like(target)
+        duck_gain = np.where(mask > 0, g_low, 1.0).astype(np.float32)
+        env = np.empty_like(duck_gain)
         down, up = 1 / (0.12 * SR), 1 / (0.9 * SR)
         g = 1.0
-        idx = np.flatnonzero(np.diff(target) != 0) + 1
+        idx = np.flatnonzero(np.diff(duck_gain) != 0) + 1
         bounds = np.concatenate([[0], idx, [n]])
         for i in range(len(bounds) - 1):
             s, e = bounds[i], bounds[i + 1]
-            tg = target[s]
+            tg = duck_gain[s]
             step = down if tg < g else up
             L = e - s
             ramp = g + np.sign(tg - g) * step * (1 - g_low) * np.arange(1, L + 1)
@@ -275,39 +308,52 @@ def main():
             sfx_count += 1
 
     mix = bgm + sfx_bus + voice[:, None]
-    tmp = os.path.splitext(a.out)[0] + '.__mix.wav'
-    write_wav(tmp, mix * 0.7)
-    af = f'loudnorm=I={a.lufs}:TP=-1.5:LRA=11,aresample={SR}'
-    subprocess.run([ffmpeg_or_exit(), '-y', '-v', 'error', '-i', a.video, '-i', tmp, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy',
-                    '-af', af, '-c:a', 'aac', '-b:a', '192k', '-ar', str(SR), '-ac', '2', '-t', f'{vdur:.3f}', '-movflags', '+faststart', a.out], check=True)
-    os.remove(tmp)
-
-    if not a.music_only:
-        srt = a.srt or os.path.splitext(a.out)[0] + '.srt'
-        L = pl['lines']
-        cues = []
-        for i, ln in enumerate(L):
-            end_limit = (L[i + 1]['start'] - 0.05) if i + 1 < len(L) else vdur
-            span = max(0.5, min(ln['dur'] + 0.25, end_limit - ln['start']))
-            cues += split_cues(ln['text'], lang, ln['start'], span)
-        with open(srt, 'w', encoding='utf-8', newline='\r\n') as f:
-            for i, (s0, d0, tx) in enumerate(cues):
-                f.write(f"{i + 1}\n{srt_time(s0)} --> {srt_time(min(s0 + d0, vdur))}\n{wrap_sub(tx, lang)}\n\n")
-
-    info = media_info(a.out)
+    with tempfile.TemporaryDirectory(dir=target.parent) as folder:
+        tmp = Path(folder) / 'mix.wav'
+        rendered = Path(folder) / 'rendered.mp4'
+        write_wav(str(tmp), mix * 0.7)
+        af = f'loudnorm=I={a.lufs}:TP=-1.5:LRA=11,aresample={SR}'
+        subprocess.run([ffmpeg_or_exit(), '-n', '-v', 'error', *local_input(a.video), *local_input(tmp), '-map', '0:v:0',
+                        '-map', '1:a:0', '-c:v', 'copy', '-af', af, '-c:a', 'aac', '-b:a', '192k', '-ar', str(SR),
+                        '-ac', '2', '-t', f'{vdur:.3f}', '-movflags', '+faststart', rendered], check=True)
+        info = media_info(str(rendered))
+        deliver = []
+        if not a.music_only:
+            cues = []
+            lines = pl['lines']
+            for i, ln in enumerate(lines):
+                end_limit = (lines[i + 1]['start'] - 0.05) if i + 1 < len(lines) else vdur
+                span = min(max(0.5, ln['dur'] + 0.25), end_limit - ln['start'])
+                cues += split_cues(ln['text'], lang, ln['start'], span)
+            subs = Path(folder) / 'captions.srt'
+            with subs.open('x', encoding='utf-8', newline='\r\n') as f:
+                for i, (s0, d0, tx) in enumerate(cues):
+                    if round(s0 * 1000) >= round((s0 + d0) * 1000):
+                        sys.exit('Subtitle interval too short. Review the placement.')
+                    f.write(f"{i + 1}\n{srt_time(s0)} --> {srt_time(min(s0 + d0, vdur))}\n{wrap_sub(tx, lang)}\n\n")
+            deliver.append((subs, srt))
+        if a.split_mb and info.get('size_mb', 0) > a.split_mb:
+            parts = math.ceil(info['size_mb'] / a.split_mb)
+            subprocess.run([ffmpeg_or_exit(), '-n', '-v', 'error', *local_input(rendered), '-c', 'copy', '-map', '0',
+                            '-f', 'segment', '-segment_time', f'{vdur/parts:.2f}', '-reset_timestamps', '1',
+                            '-movflags', '+faststart', Path(folder) / 'part%02d.mp4'], check=True)
+            for part in sorted(Path(folder).glob('part*.mp4')):
+                deliver.append((part, target.with_name(target.stem + '_' + part.name)))
+        deliver.append((rendered, target))
+        if len({p.resolve() for _, p in deliver}) != len(deliver) or any(os.path.lexists(p) for _, p in deliver):
+            sys.exit('Output collision. Choose a fresh name.')
+        for src, dst in deliver:
+            with src.open('rb') as inp, dst.open('xb') as out:
+                shutil.copyfileobj(inp, out)
     print(f"Wrote MP4 with audio: {a.out} ({info.get('duration', 0):.1f} s, {info.get('size_mb', 0):.1f} MB)")
     if sfx_count:
         print(f'SFX cues mixed: {sfx_count} (--sfx off to disable)')
     if not a.music_only:
         print(f'Subtitles: {srt}')
     print(f"video: {info.get('vcodec')} {info.get('width')}x{info.get('height')} {info.get('fps')}fps | audio: {info.get('acodec')} {info.get('sample_rate')} Hz {info.get('channels')}")
-    if a.split_mb and info.get('size_mb', 0) > a.split_mb:
-        parts = int(np.ceil(info['size_mb'] / a.split_mb))
-        seg = vdur / parts
-        base = os.path.splitext(a.out)[0]
-        subprocess.run([ffmpeg_or_exit(), '-y', '-v', 'error', '-i', a.out, '-c', 'copy', '-map', '0', '-f', 'segment', '-segment_time', f'{seg:.2f}',
-                        '-reset_timestamps', '1', '-movflags', '+faststart', f'{base}_part%02d.mp4'], check=True)
-        print(f'Larger than {a.split_mb:.0f} MB, split into {parts} parts: {base}_part01.mp4 ...')
+    for _, path in deliver:
+        if path not in outputs:
+            print('Part:', path)
 
 
 if __name__ == '__main__':

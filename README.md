@@ -104,19 +104,19 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [teams-photo-export](teams-photo-export/) | Export photos and inline images from Microsoft Teams chats or channel threads into dated local folders |
 | [tweet-x-csa-microsoft](tweet-x-csa-microsoft/) | X 投稿文（ポスト案・ツイート文）を、日本マイクロソフト CSA の視点でフォーマルに作る。Microsoft / Azure / VS Code / GitHub Copilot の話題向け。ニュース起点の投稿生成と短文リライトは対象外 |
 | [update-slide-json-pdf](update-slide-json-pdf/) | Design and build a one-update-one-slide pipeline that stores each slide as schema-validated JSON, renders it to a PDF page with HTML + headless Chrome, and lets a static site me... |
-| [video-context](video-context/) | Turn source material into narrated slide-based MP4s, including YouTube educational series, certification lessons and quizzes, with subtitles and optional VOICEVOX mascot or avat... |
-| [video-course-plan](video-course-plan/) | Plan a single educational video or a course from scratch, or redesign existing teaching materials into a video syllabus with a quality audit and pilot brief |
-| [video-explainer](video-explainer/) | Create an explainer, product demo or motion video (MP4, narrated, music only or silent) from docs, articles, research or demo recordings, in 2D diagram, 3D motion (Three.js), or... |
+| [video-context](video-context/) | Build a narrated slide-led MP4 from articles, decks, notes or educational material, including quizzes, subtitles, optional mascots and prepared motion inserts |
+| [video-course-plan](video-course-plan/) | Plan a single educational video, redesign teaching materials, or review a course and propose a syllabus, learning checks and pilot scenes |
+| [video-explainer](video-explainer/) | Make or revise an explainer MP4, a motion insert for slides, a screencast with commentary, or a translated video. Use for 2D diagrams, Three.js animation, product walkthroughs,... |
 | [video-hype](video-hype/) | Produce a 45-second code-rendered release hype video (1920x1080, 60 fps, synthesized music, no voice-over) from a product's changelog, plus a 280-character post. Use for 告知動画, 新... |
 | [video-watch](video-watch/) | Prepare video URLs or local video files for GitHub Copilot analysis by extracting captions, sampled frames, contact sheets, and a prompt packet |
 | [visualize-as-infographic](visualize-as-infographic/) | Create colorful infographic PNGs from a conversation, topic, file, skill, or workflow |
-| [voice-generator](voice-generator/) | 日本語の台本からローカルでナレーションWAVを作る。長文の分割・結合、複数話者の対話、SRT字幕、話速の変更、誤読候補の確認・部分再生成、同梱6声の試聴・読み上げ、VOICEVOXの声の調整、用途別の新しい声の設計、本人音声の登録、採用した声のグループ登録・番号指定・比較試聴、保存した声で別の文を読み上げる依頼に使う。一般の音声の文字起こし、動画編集、... |
+| [voice-generator](voice-generator/) | 日本語の台本からローカルでナレーションWAVを作る。長文の分割・結合、複数話者の対話、SRT字幕、動画用の場面別WAVと字幕時刻、話速の変更、誤読候補の確認・部分再生成、同梱6声の試聴・読み上げ、VOICEVOXの声の調整、用途別の新しい声の設計、本人音声の登録、採用した声のグループ登録・番号指定・比較試聴、保存した声で別の文を読み上げる依頼に使う。一... |
 | [vscode-extension-guide](vscode-extension-guide/) | Guide for creating VS Code extensions and plugins from scratch through Marketplace publication |
 | [web-accessibility](web-accessibility/) | Build and review accessible web products using WCAG 2.2 AA |
 | [write-tests](write-tests/) | 指定したコードの自動テストを追加・実行するときに使う。既存テストを調べ、正常系・異常系・境界値・状態遷移を計画し、1件ずつ実装して検証する。対象ファイルやパスが不明なら確認する。 |
 | [x-post-research](x-post-research/) | Research public X posts from keywords, hashtags, OR queries, domains, post screenshots, or known post URLs, then verify linked primary sources, official docs, repositories, benc... |
 | [x-twitter-browser-ops](x-twitter-browser-ops/) | X/Twitter browser analysis and explicitly approved mutations. Use for follower/following/mutual/verified analysis, X saved-post folder management, content/profile operations, or... |
-| [youtube-studio-upload](youtube-studio-upload/) | Upload videos (.mp4) and timed subtitles (.srt) to YouTube Studio through a visible dedicated browser, with chaptered descriptions, channel verification, completed-media checks... |
+| [youtube-ops](youtube-ops/) | Review YouTube performance and monetization, plan improvements, or manage uploads and releases in YouTube Studio or through an authorized API |
 <!-- public-skills-table:end -->
 
 ## Usage / 使い方

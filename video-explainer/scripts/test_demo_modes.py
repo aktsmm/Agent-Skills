@@ -2,6 +2,7 @@
 
 Run directly with the renderer's dependencies. No live recording, TTS or upload.
 """
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -65,7 +66,24 @@ class Delivery(unittest.TestCase):
             run(ff, '-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1',
                 '-ar', '48000', 'cue.wav')
             cue = dict(key='demo', file='cue.wav', start=0.25, dur=1, text='Result')
-            (d / 'p.json').write_text(json.dumps(dict(lines=[cue])), encoding='utf8')
+            def placement(*lines):
+                (d / 'p.json').write_text(json.dumps(dict(lines=lines)), encoding='utf8')
+
+            placement(cue)
+            run(*mix, 'bad.mp4', '--placement', 'p.json', ok=False)
+            cue['sha256'] = hashlib.sha256((d / 'cue.wav').read_bytes()).hexdigest()
+            placement(cue, dict(cue, key='overlap', start=0.8))
+            run(*mix, 'bad.mp4', '--placement', 'p.json', ok=False)
+            placement(cue)
+            (d / 'old.srt').write_bytes(b'preserve')
+            run(*mix, 'old.mp4', '--placement', 'p.json', ok=False)
+            run(*mix, 'bad.mp4', '--placement', 'p.json', '--srt', 'bad.mp4', ok=False)
+            run(*mix, 'music.mp4', '--placement', 'p.json', ok=False)
+            (d / 'old_part00.mp4').write_bytes(b'original')
+            run(*mix, 'old.mp4', '--music-only', '--split-mb', '1', ok=False)
+            self.assertEqual((d / 'old.srt').read_bytes(), b'preserve')
+            self.assertEqual((d / 'old_part00.mp4').read_bytes(), b'original')
+            self.assertFalse((d / 'old.mp4').exists() or (d / 'bad.mp4').exists())
             run(*mix, 'voice.mp4', '--placement', 'p.json', '--bgm', 'none', '--sfx', 'off')
             self.assertIn('Result', (d / 'voice.srt').read_text(encoding='utf8'))
             for name in ('voice.mp4', 'music.mp4'):

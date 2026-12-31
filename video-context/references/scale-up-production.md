@@ -184,4 +184,4 @@ python scripts\orchestrate.py --from 2 --to 5 --upload
 | 「PoCのコードコピペで動かない」         | 絶対パスがハードコードされてる。`--project` 引数で抽象化                            |
 | 「マスコットが話によって変わる」        | `assets/mascot/` から固定的に読まない。各 episode 直下に置いて編集してしまう        |
 | 「同じトピックを2週連続で扱った」       | `db/topics_used` テーブルでチェックする習慣を入れる                                 |
-| 「secrets を git に push してしまった」 | `.gitignore` 設定済みでも `git rm --cached` で履歴清掃。token は速やかに失効/再発行 |
+| 認証情報を公開した | 配布を止め、漏れた認証情報を失効・再発行する。`git rm --cached` は追跡を外すだけで過去の履歴には残る。履歴への対処は影響範囲を確認して相談する |

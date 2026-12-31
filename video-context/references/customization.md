@@ -9,11 +9,11 @@
 | `en-US-AvaMultilingualNeural`    | 女性・英語/多言語 | 自然・推奨            |
 | `en-US-AndrewMultilingualNeural` | 男性・英語/多言語 | 落ち着き              |
 
-全リスト: `edge-tts --list-voices`。edge-tts の日本語音声は Nanami / Keita のみ（`ja-JP-AoiNeural` などは Azure Speech 側の音声）。
+選択済みのオンライン経路でのみ、使用可能な声を確認する。上記は例。
 
 ## 配色変更
 
-`scripts/build_video.py` 上部の定数を編集:
+案件用の描画設定に合わせる。付属ツールの既定例は次のとおり。
 
 ```python
 BG     = (15, 23, 42)    # 背景
@@ -26,7 +26,7 @@ MUTED  = (148, 163, 184) # 補助テキスト
 
 ## アスペクト比
 
-`W, H` を変えるだけ:
+付属ツールは横長専用。別の制作経路では解像度、テキスト配置、素材、字幕領域、最終合成を同時に合わせる。
 
 - 16:9 横 (既定): `1920, 1080`
 - 9:16 縦 (X/Reels): `1080, 1920`
@@ -36,7 +36,7 @@ MUTED  = (148, 163, 184) # 補助テキスト
 
 ## フォント
 
-`FONT_B` / `FONT_R` を差し替え。Windows なら:
+環境変数 `SLIDE_FONT_BOLD` と `SLIDE_FONT_REGULAR` に使用するフォントのパスを指定する。Windows の例。
 
 - BIZ UDGothic (既定)
 - `YuGothB.ttc` / `YuGothR.ttc` (Yu Gothic)

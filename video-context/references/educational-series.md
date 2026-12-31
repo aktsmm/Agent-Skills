@@ -105,3 +105,11 @@ neither assessment fairness nor product applicability.
 After fixes, reopen changed images plus affected neighbors and separately review
 changed narration. Carry forward only hash-identical evidence; label fresh versus
 carried-forward review instead of claiming a new full pass.
+
+## Screen evidence
+
+For each new surface identify the app, language, environment and approved area. Use a verified capture when the viewer needs to recognize a control. Record whether the image is a recording, local still, official illustration or reconstruction. A lost tab or interrupted login is a capture gap. Rebind the intended target before continuing. Label any substitute and leave the demonstrated action unverified.
+
+Mask the widest view before deriving details. Use the same image for the overview and crop, marking the tab and target first. Use a small locator when moving between fields. Let viewers find the control, then read it. For comparisons, keep the relevant lines side by side. Label an AI answer and its source separately through the zoom. Can a late viewer tell what was verified without sound?
+
+Place key content above or beside captions. Continue the background beneath them. Test with playback controls, then inspect every transition for revealed text, cut-off arrows and unreadable labels.

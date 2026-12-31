@@ -53,6 +53,22 @@ For persistent labels, mark where each starts, changes, hides and returns. For e
 
 Label hard limits and estimates separately. Keep the original budget beside pilot timings. Before scaling, compare the next lesson's timed content and any practice with the pilot. Split or trim overload. Report core and full playlist totals separately, including compilations only in the latter. Count each graded question once, excluding unscored trials and repeats from coverage weights. For a single video use scene time ranges. Plan pronunciation and captions. Budget reading time at viewing size separately from speech rate. If a transition feels rushed, consider two separate beats in the pilot. Let learners finish reading the result, then give them time to locate the subject on the next screen before the next explanation. Keep continuous steps together. Try the same passage at the agreed speech rate before changing the whole course. For in-video questions, budget the agreed thinking time separately, once the final spoken cue ends and the whole question is readable.
 
+## Scene choices
+
+Select the evidence for each decision, even within one lesson. Reuse the current outline and the agreed visual system. Carry known choices forward together with their scope. Reopen a decision only when the new task changes it.
+
+| What must the learner do? | Proposed view | What could mislead them? |
+|---|---|---|
+| Name or compare | Stable labels and a still diagram or aligned table | A literal translation replacing the term, or rows suggesting a false match |
+| Trace a change | Animate only the changing object between two readable states | The result appearing before the action, or an item counted twice |
+| Locate a control | Verified overview, marked region, enlarged detail anchored to the same source | An isolated crop or a reconstructed image presented as a real screen |
+| Repeat a procedure | A continuous recording from input through response, with a readable pause | A static screenshot offered as evidence of execution |
+| Choose unaided | Static prompt with plausible options until the reveal | A heading, highlight, preceding example or subtitle giving away the answer |
+
+For a mixed passage, reuse the project’s scene records or give a compact row with **scene ID, learner task, view, source, spoken or elapsed cue, change, hold and check**. Keep numbers in the production notes when order may change. Label illustrations and synthetic data. For a real screen, specify app, language, target, capture method and what must be masked. If unavailable, list the missing evidence and an explicitly labeled fallback. Planning does not authorize capture.
+
+Example with fictional data: a still table shows two partial counts of 2 and 4. At “group by factory”, move the matching rows without showing a total. Hold the regrouped rows, reveal 6, then ask the learner which records contributed. Keep the source, style, narration and pace constant when comparing two treatments. For each pilot record the risk, proposed task, reasoning, pass criterion and retest separately from actual observations.
+
 ## Coverage and assessment
 
 For exam prep, map practice to official objectives and separate supporting product skills. For concept lessons, name the principle and the decision it changes. Does the lesson teach its title without the quiz? Could someone pass the entire quiz by arithmetic or matching words without understanding that principle? If so, keep useful practice and replace a redundant item with a changed condition. Ask what changes and why the nearest alternative fails. Trace both reasons from the overview through the first example to the first scored decision. Check for a single familiar feature standing in for the product. Try a fresh case using only required lessons. Move a prerequisite or revise the example or item if the reasoning breaks.

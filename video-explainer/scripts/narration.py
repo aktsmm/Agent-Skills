@@ -4,7 +4,7 @@
   prepare : read the narration lines from the video HTML, apply pronunciation readings, write the TTS script
       python narration.py prepare --html video.html --work narr [--lang en] [--readings extra.tsv] [--voice NAME]
   synth   : synthesize EVERY LINE separately with a TTS backend (parallel, cached) -> narr/raw (as spoken) + narr/wav (paced) + audio_lines.json
-      python narration.py synth --work narr --backend edge|openai|azure|voicevox|command [--voice NAME] [--jobs 3]
+      python narration.py synth --work narr --backend edge|openai|azure|voicevox|command [--voice NAME] [--allow-online] [--jobs 1]
   split   : alternative for audio produced outside this script: cut batch MP3s (one file per batch, one line per
             utterance, silence between lines) into per-line WAVs by detecting silences
       python narration.py split --work narr --audio batch01=/path/a.mp3 [batch02=...] --factor 1   # already paced
@@ -20,11 +20,13 @@ Needs: python 3.9+, numpy, ffmpeg (or imageio-ffmpeg), node (render.mjs reads th
 Backends: edge needs `pip install edge-tts`; openai needs OPENAI_API_KEY; azure needs AZURE_SPEECH_KEY + AZURE_SPEECH_REGION;
 voicevox needs a running engine (VOICEVOX_URL, default http://127.0.0.1:50021). See references/tts-backends.md.
 """
-import argparse, concurrent.futures as cf, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata, urllib.error, urllib.request, wave
+import argparse, concurrent.futures as cf, hashlib, json, os, re, shutil, subprocess, sys, tempfile, unicodedata, urllib.error, urllib.request, wave
+from pathlib import Path
+from urllib.parse import urlsplit
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _common import HERE, SKILL, setup_stdio, ffmpeg_or_exit, run_ffmpeg  # noqa: E402
+from _common import HERE, SKILL, setup_stdio, ffmpeg_or_exit, run_ffmpeg, local_input  # noqa: E402
 
 setup_stdio()
 SR = 48000
@@ -39,7 +41,6 @@ DEFAULT_VOICES = {
     'edge': {'ja': 'ja-JP-NanamiNeural', 'en': 'en-US-AriaNeural', 'zh': 'zh-CN-XiaoxiaoNeural', 'ko': 'ko-KR-SunHiNeural',
              'es': 'es-ES-ElviraNeural', 'fr': 'fr-FR-DeniseNeural', 'de': 'de-DE-KatjaNeural', 'pt': 'pt-BR-FranciscaNeural', 'it': 'it-IT-ElsaNeural'},
     'openai': {'*': 'alloy'},
-    'voicevox': {'*': '2'},
 }
 DEFAULT_VOICES['azure'] = DEFAULT_VOICES['edge']
 
@@ -57,23 +58,25 @@ def default_voice(backend, lang):
 def html_timing(html, strip_fit=False):
     """Read the scene/line timing with render.mjs check. strip_fit=True reads the raw values, ignoring any FIT block."""
     ffmpeg_or_exit()
-    src, tmp = html, None
-    if strip_fit:
-        s = open(html, encoding='utf-8').read()
-        s2 = re.sub(r'/\*FIT-BEGIN\*/.*?/\*FIT-END\*/', '/*FIT-BEGIN*/const FIT = null;/*FIT-END*/', s, flags=re.S)
-        tmp = os.path.join(os.path.dirname(os.path.abspath(html)), '.__xv_nofit.html')
-        open(tmp, 'w', encoding='utf-8').write(s2)
-        src = tmp
-    out = os.path.join(os.path.dirname(os.path.abspath(html)), '.__xv_timing.json')
-    try:
-        r = subprocess.run(['node', os.path.join(HERE, 'render.mjs'), 'check', src, '--json', out], capture_output=True, text=True)
-        if not os.path.exists(out):
-            sys.exit('render.mjs check failed:\n' + (r.stdout + r.stderr)[-1500:])
-        return json.load(open(out, encoding='utf-8'))
-    finally:
-        for f in (tmp, out):
-            if f and os.path.exists(f):
-                os.remove(f)
+    html = Path(html).resolve()
+    with tempfile.TemporaryDirectory() as work:
+        out = Path(work) / 'timing.json'
+        tmp = None
+        try:
+            if strip_fit:
+                source = re.sub(r'/\*FIT-BEGIN\*/.*?/\*FIT-END\*/', '/*FIT-BEGIN*/const FIT = null;/*FIT-END*/',
+                                html.read_text(encoding='utf-8'), flags=re.S)
+                with tempfile.NamedTemporaryFile('w', suffix='.html', dir=html.parent, encoding='utf-8', delete=False) as f:
+                    tmp = f.name
+                    f.write(source)
+            result = subprocess.run(['node', os.path.join(HERE, 'render.mjs'), 'check', tmp or html, '--json', out],
+                                    capture_output=True, text=True, encoding='utf-8', errors='replace')
+            if result.returncode or not out.is_file():
+                sys.exit('render.mjs check failed. Review the local scene and timing diagnostics.')
+            return json.loads(out.read_text(encoding='utf-8'))
+        finally:
+            if tmp:
+                Path(tmp).unlink(missing_ok=True)
 
 
 # ------------------------------------------------------------------ readings / text normalization
@@ -166,9 +169,11 @@ def stretch_file(src, dst, factor):
         if os.path.abspath(src) != os.path.abspath(dst):
             shutil.copyfile(src, dst)
         return
-    tmp = dst + '.tmp.wav'
-    run_ffmpeg(['-v', 'error', '-y', '-i', src, '-filter:a', f'atempo={factor:.4f}', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_s16le', tmp], check=True)
-    os.replace(tmp, dst)
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(dst)) as folder:
+        tmp = os.path.join(folder, 'paced.wav')
+        run_ffmpeg(['-v', 'error', '-n', *local_input(src), '-filter:a', f'atempo={factor:.4f}',
+                    '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_s16le', tmp], check=True)
+        os.replace(tmp, dst)
 
 
 def apply_pace(work, lines, factor, legacy_ok):
@@ -195,14 +200,92 @@ def save_manifest(work, man, factor, name):
     json.dump(man, open(os.path.join(work, 'manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 
+def selection(lines, only=None):
+    keys = set()
+    for line in lines:
+        scene, idx = line['scene'], line['idx']
+        if (not isinstance(scene, str) or not re.fullmatch(r'[\w.-]+', scene) or scene in ('.', '..')
+                or type(idx) is not int or idx < 0 or line['key'] != f'{scene}:{idx}'
+                or line['key'].casefold() in keys):
+            sys.exit('Check scene identifiers and unique per-scene line numbers.')
+        keys.add(line['key'].casefold())
+    if not lines:
+        sys.exit('No narration lines.')
+    if only is None:
+        return {line['key'] for line in lines}
+    selected = [value.strip() for value in only.split(',')]
+    if len(selected) != len(set(selected)) or set(selected) - {line['key'] for line in lines}:
+        sys.exit('Unknown, empty or duplicate --only key. Check lines.json.')
+    return set(selected)
+
+
+def fingerprint(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def audio_paths(work, line):
+    name = f"{line['scene']}_{line['idx']:02d}.wav"
+    return Path(work) / 'raw' / name, Path(work) / 'wav' / name
+
+
+def applied_options(man, factor=None):
+    return dict(voice=man.get('voice') if man.get('voice_set') else None,
+                backend=man.get('backend'), lang=man.get('lang'),
+                factor=round(man.get('pace_factor', 1) if factor is None else factor, 4))
+
+
+def audio_row(work, line):
+    raw, wav = audio_paths(work, line)
+    with wave.open(str(wav), 'rb') as w:
+        if (w.getnchannels(), w.getsampwidth(), w.getframerate()) != (1, 2, SR) or not w.getnframes():
+            sys.exit(f"Invalid WAV for {line['key']}")
+        duration = w.getnframes() / SR
+    return dict(line, file=str(wav), dur=round(duration, 3), raw_sha256=fingerprint(raw), sha256=fingerprint(wav))
+
+
+def verified_audio(work, lines, accept_legacy=False, retiming=False):
+    selection(lines)
+    man = json.loads((Path(work) / 'manifest.json').read_text(encoding='utf-8'))
+    expected = applied_options(man)
+    index = Path(work) / 'audio_lines.json'
+    if not index.is_file():
+        sys.exit('No audio index. Run synth or split first.')
+    saved = json.loads(index.read_text(encoding='utf-8'))
+    rows = {item['key']: item for item in saved}
+    if len(rows) != len(saved) or set(rows) != {line['key'] for line in lines}:
+        sys.exit('Missing, extra or duplicate audio lines. Finish the current cut before fitting.')
+    for line in lines:
+        key = line['key']
+        row = rows[key]
+        raw, wav = audio_paths(work, line)
+        legacy = accept_legacy and 'sha256' not in row and 'raw_sha256' not in row
+        if (any(row.get(k) != line[k] for k in ('tts', 'text', 'scene', 'idx')) or not wav.is_file()
+                or (not legacy and not raw.is_file())):
+            sys.exit(f'Missing or stale audio for {key}. Review the prepared script and source files.')
+        if legacy:
+            continue
+        actual = row.get('applied', {})
+        if any(actual.get(k) != v for k, v in expected.items() if not (retiming and k == 'factor')):
+            sys.exit('Voice, language or pace changed. Synthesize or import the new takes, or retime a pace-only edit.')
+        current = audio_row(work, line)
+        if any(row.get(k) != current[k] for k in ('raw_sha256', 'sha256', 'dur')):
+            sys.exit(f'Stale or unverified audio for {key}. Check the script, source and WAV before proceeding.')
+        rows[key] = current
+    return rows
+
+
 # ------------------------------------------------------------------ prepare
 def cmd_prepare(a):
     os.makedirs(a.work, exist_ok=True)
     tm = html_timing(a.html, strip_fit=True)
     lang = (a.lang or tm.get('lang') or 'en').lower()
-    voice = a.voice or default_voice(a.backend, lang) or ''
     old_mp = os.path.join(a.work, 'manifest.json')
     old_man = json.load(open(old_mp, encoding='utf-8')) if os.path.exists(old_mp) else {}
+    backend = a.backend or old_man.get('backend')
+    same_route = backend == old_man.get('backend') and lang == old_man.get('lang')
+    saved_voice = old_man.get('voice') if same_route and old_man.get('voice_set') else None
+    chosen_voice = a.voice or saved_voice
+    voice = chosen_voice or default_voice(backend, lang) or ''
     factor, pname = pace_factor(a, old_man, lang)
     base = [] if a.no_default_readings else [os.path.join(SKILL, 'assets', f'readings.{lang[:2]}.tsv')]
     readings = load_readings(base + (a.readings or []))
@@ -213,19 +296,19 @@ def cmd_prepare(a):
     if not lines:
         sys.exit('No narration lines found (SCENES[].narration is empty).')
     prefix = 'batch'
-    if a.only:
-        # re-synthesize only the lines that changed (batch/external route); other lines keep their audio
-        keys = {k.strip() for k in a.only.split(',') if k.strip()}
+    keys = selection(lines, a.only)
+    if a.only is not None:
         lj = os.path.join(a.work, 'lines.json')
         old = {l['key']: l for l in json.load(open(lj, encoding='utf-8'))} if os.path.exists(lj) else {}
         n = 1 + sum(1 for f in os.listdir(a.work) if f.startswith('patch') and f.endswith('_turns.json'))
         prefix = f'patch{n:02d}-'
         for ln in lines:
-            if ln['key'] not in keys and ln['key'] in old:
-                ln['batch'] = old[ln['key']].get('batch')
+            if ln['key'] not in keys:
+                saved = old.get(ln['key'], {})
+                if any(saved.get(k) != ln[k] for k in ('text', 'tts')):
+                    sys.exit('Include every changed line in --only, or prepare the full script.')
+                ln['batch'] = saved.get('batch')
         todo = [ln for ln in lines if ln['key'] in keys]
-        if not todo:
-            sys.exit('--only matched no lines (example: --only s2:1,s3:0)')
     else:
         todo = lines
     batches, cur, cur_sec, cur_chars = [], [], 0.0, 0
@@ -236,7 +319,7 @@ def cmd_prepare(a):
         cur.append(ln); cur_sec += e; cur_chars += len(ln['tts'])
     if cur:
         batches.append(cur)
-    manifest = {'title': tm['title'], 'slug': tm['slug'], 'lang': lang, 'voice': voice, 'voice_set': bool(a.voice), 'pace': pname, 'pace_factor': round(factor, 4), 'batches': []}
+    manifest = {'title': tm['title'], 'slug': tm['slug'], 'lang': lang, 'voice': voice, 'voice_set': bool(chosen_voice), 'backend': backend, 'pace': pname, 'pace_factor': round(factor, 4), 'batches': []}
     for bi, b in enumerate(batches, 1):
         name = f'{prefix}{bi:02d}' if prefix != 'batch' else f'batch{bi:02d}'
         for ln in b:
@@ -254,21 +337,14 @@ def cmd_prepare(a):
     for b in manifest['batches']:
         print(f"  {b['name']}: {b['lines']} lines, estimated {b['est_sec']} s  (external/batch route: filename={b['filename']})")
     if changed:
-        print('## Lines changed by readings (TTS script only; screen and subtitles are untouched)')
-        for l in changed[:40]:
-            print(f"  {l['key']}: {l['tts']}")
-    left = sorted(set(re.findall(r'[A-Za-z][A-Za-z0-9.+\-]*', ' '.join(l['tts'] for l in lines))))
-    if left and lang[:2] == 'ja':
-        print('WARNING Latin words left in the script (check how they will be read): ' + ', '.join(left[:30]))
-    elif lang[:2] != 'ja':
-        acr = [w for w in left if re.fullmatch(r'[A-Z]{2,6}s?', w)]
-        if acr:
-            print('NOTE acronyms in the script (add readings if the voice mispronounces them): ' + ', '.join(acr[:30]))
+        print('## Reading overrides applied. Review lines.json locally for: ' + ', '.join(l['key'] for l in changed))
+    if any(re.search(r'[A-Z]{2,}|[A-Za-z]' if lang[:2] == 'ja' else r'[A-Z]{2,}', l['tts']) for l in lines):
+        print('Check Latin words or acronyms in lines.json locally before using this voice.')
 
 
 # ------------------------------------------------------------------ audio helpers
 def decode(path):
-    raw = subprocess.run([ffmpeg_or_exit(), '-v', 'error', '-i', path, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], check=True, capture_output=True).stdout
+    raw = subprocess.run([ffmpeg_or_exit(), '-v', 'error', *local_input(path), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], check=True, capture_output=True).stdout
     return np.frombuffer(raw, dtype=np.float32).copy()
 
 
@@ -320,13 +396,68 @@ def write_wav(path, x):
 
 
 # ------------------------------------------------------------------ synth backends
+def destination(a):
+    """Resolve a single permitted route before reading the script or starting workers."""
+    if a.backend == 'command':
+        if not a.cmd_tpl:
+            sys.exit('Supply a trusted local --cmd using {text_file} and {out}.')
+        try:
+            argv = json.loads(a.cmd_tpl) if a.cmd_tpl.lstrip().startswith('[') else a.cmd_tpl.split()
+        except ValueError:
+            sys.exit('Check the --cmd JSON argument list.')
+        if (not isinstance(argv, list) or not argv or not all(isinstance(v, str) for v in argv)
+                or not argv[0] or Path(argv[0]).suffix.lower() in ('.bat', '.cmd')
+                or '{text_file}' not in argv[1:] or '{out}' not in argv[1:]
+                or any(('{' in v or '}' in v) and v not in ('{voice}', '{text_file}', '{out}') for v in argv)
+                or '{' in argv[0]):
+            sys.exit('Use a local executable with separate {text_file} and {out} arguments. No inline text.')
+        a.command = argv
+        return 'command'
+    if a.backend != 'voicevox' and not a.allow_online:
+        sys.exit('External speech requires approval of the destination, text and cost before --allow-online.')
+    if a.backend == 'edge':
+        return 'edge'
+    if a.backend == 'azure':
+        region = os.environ.get('AZURE_SPEECH_REGION', '').lower()
+        if not re.fullmatch(r'[a-z0-9-]+', region):
+            sys.exit('Set a valid AZURE_SPEECH_REGION.')
+        return f'https://{region}.tts.speech.microsoft.com'
+    endpoint = (os.environ.get('VOICEVOX_URL', 'http://127.0.0.1:50021') if a.backend == 'voicevox'
+                else os.environ.get('OPENAI_BASE_URL', 'https://api.openai.com/v1')).rstrip('/')
+    try:
+        url = urlsplit(endpoint)
+        host = url.hostname
+        port = url.port
+    except ValueError:
+        sys.exit('Check the speech endpoint.')
+    if (not host or url.scheme not in ('http', 'https') or url.username is not None or url.query or url.fragment
+            or re.search(r'[\s\\#?]', endpoint) or '%' in url.netloc or url.netloc.endswith(':') or port == 0):
+        sys.exit('Invalid speech endpoint. Omit credentials, query and fragment.')
+    if a.backend == 'voicevox' and host in ('127.0.0.1', 'localhost', '::1'):
+        return endpoint
+    if url.scheme != 'https' or not a.allow_online:
+        sys.exit('Remote speech requires HTTPS and explicit --allow-online approval.')
+    if not (a.backend == 'openai' and url.netloc.lower() == 'api.openai.com'):
+        if url.netloc.lower() != (a.approved_host or '').lower():
+            sys.exit('Check the custom destination and pass its exact --approved-host (including any port).')
+    return endpoint
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
 def _http(url, data=None, headers=None, timeout=120, method=None):
     req = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
+    handlers = [NoRedirect()]
+    if urlsplit(url).hostname in ('127.0.0.1', '::1', 'localhost'):
+        handlers.append(urllib.request.ProxyHandler({}))
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.build_opener(*handlers).open(req, timeout=timeout) as r:
             return r.read()
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f'HTTP {e.code} from {url.split("?")[0]}: {e.read()[:300].decode("utf-8", "replace")}')
+        raise RuntimeError(f'Speech request returned HTTP {e.code}.') from None
 
 
 def synth_edge(text, voice, a, out):
@@ -345,7 +476,7 @@ def synth_openai(text, voice, a, out):
     key = os.environ.get('OPENAI_API_KEY')
     if not key:
         sys.exit('OPENAI_API_KEY is not set.')
-    base = os.environ.get('OPENAI_BASE_URL', 'https://api.openai.com/v1').rstrip('/')
+    base = a.destination
     body = {'model': a.model or 'gpt-4o-mini-tts', 'voice': voice, 'input': text, 'response_format': 'mp3'}
     if a.instructions:
         body['instructions'] = a.instructions
@@ -357,15 +488,15 @@ def synth_openai(text, voice, a, out):
 
 
 def synth_azure(text, voice, a, out):
-    key, region = os.environ.get('AZURE_SPEECH_KEY'), os.environ.get('AZURE_SPEECH_REGION')
-    if not key or not region:
-        sys.exit('Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION (e.g. japaneast; for :DragonHD voices use eastus, southeastasia, westeurope, etc.).')
-    if ':DragonHD' in voice and region.lower() in ('japaneast', 'japanwest'):
-        sys.exit(f'AZURE_SPEECH_REGION={region} does not host standalone DragonHD voices ({voice}). Use an HD-enabled region such as eastus, eastus2, westus2, southeastasia, westeurope, or swedencentral.')
+    key = os.environ.get('AZURE_SPEECH_KEY')
+    if not key:
+        sys.exit('Set AZURE_SPEECH_KEY for the chosen region.')
+    if not re.fullmatch(r'[a-zA-Z0-9:._-]+', voice):
+        sys.exit('Check the Azure voice name.')
     from xml.sax.saxutils import escape
     lang = '-'.join(voice.split('-')[:2]) or 'en-US'
     ssml = f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='{lang}'><voice name='{voice}'>{escape(text)}</voice></speak>"
-    data = _http(f'https://{region}.tts.speech.microsoft.com/cognitiveservices/v1', ssml.encode('utf-8'),
+    data = _http(a.destination + '/cognitiveservices/v1', ssml.encode('utf-8'),
                  {'Ocp-Apim-Subscription-Key': key, 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-96kbitrate-mono-mp3', 'User-Agent': 'explainer-video'})
     open(out, 'wb').write(data)
     return out
@@ -373,7 +504,7 @@ def synth_azure(text, voice, a, out):
 
 def synth_voicevox(text, voice, a, out):
     from urllib.parse import quote
-    base = os.environ.get('VOICEVOX_URL', 'http://127.0.0.1:50021').rstrip('/')
+    base = a.destination
     q = _http(f'{base}/audio_query?speaker={quote(str(voice))}&text={quote(text)}', b'', method='POST')
     if a.speed:
         qj = json.loads(q); qj['speedScale'] = float(a.speed); q = json.dumps(qj).encode()
@@ -383,15 +514,13 @@ def synth_voicevox(text, voice, a, out):
 
 
 def synth_command(text, voice, a, out):
-    """Any CLI TTS: --cmd 'mytts --voice {voice} --in {text_file} --out {out}' (output may be wav/mp3/ogg: anything ffmpeg can read)."""
-    if not a.cmd_tpl:
-        sys.exit('--backend command needs --cmd with {text_file} and {out} placeholders.')
     tf = out + '.txt'
-    open(tf, 'w', encoding='utf-8').write(text)
-    cmd = a.cmd_tpl.format(text_file=tf, out=out, voice=voice, text=text.replace('"', '\\"'))
-    r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
-    if r.returncode != 0 or not os.path.exists(out):
-        raise RuntimeError(f'command failed ({r.returncode}): {(r.stderr or r.stdout)[-300:]}')
+    Path(tf).write_text(text, encoding='utf-8')
+    values = {'{text_file}': tf, '{out}': out, '{voice}': voice}
+    cmd = [values.get(v, v) for v in a.command]
+    result = subprocess.run(cmd, shell=False, capture_output=True)
+    if result.returncode != 0 or not os.path.exists(out):
+        raise RuntimeError(f'Local command failed ({result.returncode}).')
     return out
 
 
@@ -399,6 +528,7 @@ BACKENDS = {'edge': (synth_edge, '.mp3'), 'openai': (synth_openai, '.mp3'), 'azu
 
 
 def cmd_synth(a):
+    a.destination = destination(a)
     lj = os.path.join(a.work, 'lines.json')
     if not os.path.exists(lj):
         sys.exit('Run `prepare` first (lines.json is missing).')
@@ -406,82 +536,95 @@ def cmd_synth(a):
     man = json.load(open(os.path.join(a.work, 'manifest.json'), encoding='utf-8'))
     lang = man.get('lang', 'en')
     # a voice chosen with `prepare --voice` is kept; otherwise the backend/language default applies
-    voice = a.voice or (man.get('voice') if man.get('voice_set') else None) or default_voice(a.backend, lang)
-    if not voice:
-        sys.exit('Set --voice for this backend/language.')
+    saved = man.get('voice') if man.get('voice_set') and man.get('backend') in (None, a.backend) else None
+    voice = a.voice or saved or default_voice(a.backend, lang)
+    if not voice or (a.backend == 'voicevox' and not re.fullmatch('[0-9]+', voice)):
+        sys.exit('Set --voice for this backend/language. VOICEVOX needs an approved numeric style ID.')
     if man.get('voice_set') and a.voice and a.voice != man.get('voice'):
         print(f"NOTE: --voice {a.voice} overrides the voice given to prepare ({man.get('voice')}).")
     print(f"voice: {voice} ({a.backend})")
     fn, ext = BACKENDS[a.backend]
     factor, pname = pace_factor(a, man, lang)
     if abs(factor - 1.0) > 1e-3 and (a.speed or (a.rate or '+0%') not in ('+0%', '0%')):
-        print('WARNING backend speed and post-synthesis pace multiply. Use --factor 1 to keep the backend speed.')
+        sys.exit('Choose one pace adjustment. Use --factor 1 to keep the backend speed.')
     print(f'pace: {pace_label(pname, factor)}')
     rawdir = os.path.join(a.work, 'raw'); os.makedirs(rawdir, exist_ok=True)
     wavdir = os.path.join(a.work, 'wav'); os.makedirs(wavdir, exist_ok=True)
     cache_p = os.path.join(a.work, 'synth_cache.json')
     cache = json.load(open(cache_p, encoding='utf-8')) if os.path.exists(cache_p) else {}
-    sel = {k.strip() for k in a.only.split(',')} if a.only else None
-    todo = [l for l in lines if sel is None or l['key'] in sel]
+    selected = selection(lines, a.only)
+    todo = [line for line in lines if line['key'] in selected]
 
-    def key_of(l):
-        return hashlib.sha1(json.dumps([a.backend, voice, a.rate, a.pitch, a.volume, a.model, a.speed, a.instructions, a.cmd_tpl, l['tts']], ensure_ascii=False).encode()).hexdigest()
+    def key_of(line):
+        options = [a.backend, a.destination, voice, a.rate, a.pitch, a.volume, a.model, a.speed,
+                   a.instructions, a.cmd_tpl, line['tts']]
+        return hashlib.sha256(json.dumps(options, ensure_ascii=False).encode()).hexdigest()
 
-    def work(l):
-        raw_wav = os.path.join(rawdir, f"{l['scene']}_{l['idx']:02d}.wav")
-        out_wav = os.path.join(wavdir, f"{l['scene']}_{l['idx']:02d}.wav")
-        k = key_of(l)
-        if not a.force and cache.get(l['key']) == k and os.path.exists(raw_wav):
-            return l, out_wav, True
-        last = None
-        for attempt in range(4):
-            tmp = os.path.join(tempfile.gettempdir(), f"xv_{os.getpid()}_{l['scene']}_{l['idx']}{ext}")
+    prev_p = Path(a.work) / 'audio_lines.json'
+    previous = {r['key']: r for r in json.loads(prev_p.read_text(encoding='utf-8'))} if prev_p.is_file() else {}
+    hits = set()
+    for line in lines:
+        key = line['key']
+        raw, wav = audio_paths(a.work, line)
+        item = cache.get(key)
+        row = previous.get(key, {})
+        owned = (isinstance(item, dict) and raw.is_file() and item.get('sha256') == fingerprint(raw)
+                 and (not wav.exists() or (row.get('source') == 'synth' and row.get('sha256') == fingerprint(wav))))
+        if owned and item.get('key') == key_of(line):
+            hits.add(key)
+        elif key not in selected and (raw.exists() or wav.exists() or item or row):
+            sys.exit(f'Unselected audio is stale for {key}. Review and include the changed lines.')
+        elif not a.force and not owned and (raw.exists() or wav.exists() or item or row):
+            sys.exit(f'Unverified recording for {key}. Preserve the original and approve regeneration before --force.')
+
+    def work(line):
+        key = line['key']
+        raw, _ = audio_paths(a.work, line)
+        if not a.force and key in hits:
+            return key, cache[key], True
+        with tempfile.TemporaryDirectory() as tmp:
             try:
-                fn(l['tts'], voice, a, tmp)
-                x = decode(tmp)
-                if len(x) < SR * 0.2:
-                    raise RuntimeError('audio too short / empty')
-                write_wav(raw_wav, trim(x, -50.0))
-                return l, out_wav, False
-            except SystemExit:
-                raise
-            except Exception as e:  # network hiccups, rate limits
-                last = e; time.sleep(1.5 * (attempt + 1))
-            finally:
-                for f in (tmp, tmp + '.txt'):
-                    if os.path.exists(f):
-                        os.remove(f)
-        raise RuntimeError(f"{l['key']}: synthesis failed after retries: {last}")
+                out = str(Path(tmp) / ('take' + ext))
+                fn(line['tts'], voice, a, out)
+                x = decode(out)
+                if len(x) < SR * 0.2 or not np.isfinite(x).all() or np.max(np.abs(x)) < 1e-4:
+                    raise RuntimeError('Invalid or silent clip.')
+                write_wav(str(raw), trim(x, -50.0))
+            except Exception as error:
+                detail = str(error) if isinstance(error, RuntimeError) and str(error).startswith('Speech request returned HTTP') else type(error).__name__
+                raise RuntimeError(f'{key}: {detail}. Check the service and local take before retrying.') from None
+        return key, dict(key=key_of(line), sha256=fingerprint(raw)), False
 
-    done = {}
     try:
-        with cf.ThreadPoolExecutor(max_workers=max(1, a.jobs)) as ex:
-            for l, f, hit in ex.map(work, todo):
-                cache[l['key']] = key_of(l)
-                done[l['key']] = (f, hit)
-                print(f"  {l['key']:8s} {'cached' if hit else 'synth '}  {l['tts'][:60]}")
-    except RuntimeError as e:
-        json.dump(cache, open(cache_p, 'w', encoding='utf-8'))
-        sys.exit(f'ERROR ({a.backend}): {e}\nHint: see references/tts-backends.md (credentials, engine URL, edge-tts upgrade for HTTP 403).')
-    json.dump(cache, open(cache_p, 'w', encoding='utf-8'))
-    # the audio the rest of the pipeline uses is the paced copy of every line's raw audio
-    _, missing = apply_pace(a.work, lines, factor, legacy_ok=False)
-    save_manifest(a.work, man, factor, pname)
-    for k in missing:
-        if sel is None:
-            sys.exit(f'No raw audio for {k}.')
+        # Bound in-flight work. A failed request never silently starts another attempt.
+        batch_size = max(1, a.jobs)
+        with cf.ThreadPoolExecutor(max_workers=batch_size) as ex:
+            for offset in range(0, len(todo), batch_size):
+                jobs = [ex.submit(work, line) for line in todo[offset:offset + batch_size]]
+                errors = []
+                for job in jobs:
+                    try:
+                        key, cache_entry, hit = job.result()
+                    except (RuntimeError, SystemExit) as error:
+                        errors.append(str(error))
+                        continue
+                    cache[key] = cache_entry
+                    print(f"  {key:8s} {'cached' if hit else 'synth '}")
+                if errors:
+                    sys.exit(f"ERROR ({a.backend}): {errors[0]}")
+    finally:
+        Path(cache_p).write_text(json.dumps(cache), encoding='utf-8')
 
-    prev_p = os.path.join(a.work, 'audio_lines.json')
-    prev = {l['key']: l for l in json.load(open(prev_p, encoding='utf-8'))} if os.path.exists(prev_p) else {}
-    for l in lines:
-        if l['key'] in missing or not (sel is None or l['key'] in sel or l['key'] in prev):
-            continue
-        f = os.path.join(wavdir, f"{l['scene']}_{l['idx']:02d}.wav")
-        with wave.open(f, 'rb') as w:
-            dur = w.getnframes() / w.getframerate()
-        prev[l['key']] = dict(l, file=f, dur=round(dur, 3))
-    final = [prev[l['key']] for l in lines if l['key'] in prev]
-    json.dump(final, open(prev_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    ready = [line for line in lines if line['key'] in selected or line['key'] in hits]
+    _, missing = apply_pace(a.work, ready, factor, legacy_ok=False)
+    if missing:
+        sys.exit('Missing raw audio. Check the current cut.')
+    man.update(voice=voice, voice_set=True, backend=a.backend)
+    save_manifest(a.work, man, factor, pname)
+    final = [dict(audio_row(a.work, line), applied=applied_options(man), source='synth') for line in ready]
+    prev_p.write_text(json.dumps(final, ensure_ascii=False, indent=1), encoding='utf-8')
+    if len(ready) != len(lines):
+        print('Partial sample only. Finish all lines before fit.')
     lo, hi = (4.0, 12.0) if is_cjk(lang) else (1.2, 4.6)
     bad = 0
     print('line      sec   units/s')
@@ -541,10 +684,17 @@ def cmd_split(a):
     lang = man.get('lang', 'en')
     factor, pname = pace_factor(a, man, lang)
     print(f'pace: {pace_label(pname, factor)}')
+    selection(lines)
     audio = dict(x.split('=', 1) for x in a.audio)
+    if len(audio) != len(a.audio) or set(audio) - {line.get('batch') for line in lines}:
+        sys.exit('Duplicate or unknown batch. Check the current lines.json.')
     os.makedirs(os.path.join(a.work, 'wav'), exist_ok=True); os.makedirs(os.path.join(a.work, 'raw'), exist_ok=True)
     prev_path = os.path.join(a.work, 'audio_lines.json')
     prev = {l['key']: l for l in json.load(open(prev_path, encoding='utf-8'))} if os.path.exists(prev_path) else {}
+    applied = applied_options(man, factor)
+    for line in lines:
+        if line['batch'] not in audio and line['key'] in prev and prev[line['key']].get('applied') != applied:
+            sys.exit('Changed voice, language or pace. Import the full set together, or use pace for a speed change.')
     out, report = [], []
     for bname in sorted(audio):
         bl = [l for l in lines if l.get('batch') == bname]
@@ -569,7 +719,7 @@ def cmd_split(a):
             stretch_file(os.path.join(a.work, 'raw', name), f, factor)
             with wave.open(f, 'rb') as w:
                 dur = w.getnframes() / w.getframerate()
-            out.append(dict(l, file=f, dur=round(dur, 3)))
+            out.append(dict(audio_row(a.work, l), applied=applied, source='recording'))
             report.append((l['key'], bname, how, dur, units(l['tts'], lang) / dur if dur > 0 else 0))
     merged = dict(prev)
     merged.update({l['key']: l for l in out})
@@ -601,19 +751,18 @@ def cmd_pace(a):
     if not a.pace and a.factor is None:
         sys.exit('Choose a --pace preset or a raw --factor (0.5-1.25).')
     factor, pname = pace_factor(a, man, lang)
-    # a folder made before pacing existed has no pace in its manifest: its wav files are the original audio
-    done, missing = apply_pace(a.work, lines, factor, legacy_ok='pace_factor' not in man)
+    verified_audio(a.work, lines, a.accept_legacy, retiming=True)
+    saved = json.loads((Path(a.work) / 'audio_lines.json').read_text(encoding='utf-8'))
+    sources = {r['key']: r.get('source', 'recording') for r in saved}
+    legacy = a.accept_legacy and 'pace_factor' not in man
+    if not legacy and any(not audio_paths(a.work, line)[0].is_file() for line in lines):
+        sys.exit('Missing raw takes. Do not stretch paced audio twice.')
+    done, missing = apply_pace(a.work, lines, factor, legacy_ok=legacy)
     if missing:
         sys.exit('No raw audio for: ' + ', '.join(missing) + '. Run synth (or split) first.')
     save_manifest(a.work, man, factor, pname)
     ap_p = os.path.join(a.work, 'audio_lines.json')
-    al = {l['key']: l for l in json.load(open(ap_p, encoding='utf-8'))} if os.path.exists(ap_p) else {}
-    out = []
-    for l in lines:
-        f = os.path.join(a.work, 'wav', f"{l['scene']}_{l['idx']:02d}.wav")
-        with wave.open(f, 'rb') as w:
-            dur = w.getnframes() / w.getframerate()
-        out.append(dict(al.get(l['key'], l), file=f, dur=round(dur, 3)))
+    out = [dict(audio_row(a.work, line), applied=applied_options(man), source=sources[line['key']]) for line in lines]
     json.dump(out, open(ap_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     tot = sum(e['dur'] for e in out)
     print(f'Pace {pace_label(pname, factor)}: {len(done)} line(s) rewritten without calling TTS; narration total {tot:.1f} s.')
@@ -627,8 +776,14 @@ def cmd_pace(a):
 
 # ------------------------------------------------------------------ fit
 def cmd_fit(a):
-    al = {l['key']: l for l in json.load(open(os.path.join(a.work, 'audio_lines.json'), encoding='utf-8'))}
+    prepared = json.loads((Path(a.work) / 'lines.json').read_text(encoding='utf-8'))
+    al = verified_audio(a.work, prepared)
     tm = html_timing(a.html, strip_fit=True)
+    current = [(f"{sc['id']}:{ln['idx']}", ln['text']) for sc in tm['scenes'] for ln in sc['lines']]
+    if current != [(line['key'], line['text']) for line in prepared]:
+        sys.exit('The HTML narration changed. Run prepare and review the affected lines before fit.')
+    if min(a.gap, a.tail) < 0:
+        sys.exit('Use nonnegative gaps and tails.')
     fit, place, scenes_out, sfx_out, T = {}, [], [], [], 0.0
     for sc_idx, sc in enumerate(tm['scenes']):
         lines = []
@@ -642,7 +797,7 @@ def cmd_fit(a):
             at = round(at, 2)
             lines.append({'at': at, 'dur': round(d, 3)})
             prev_end = at + d
-            place.append({'key': key, 'scene': sc['id'], 'idx': ln['idx'], 'start': round(T + at, 3), 'dur': round(d, 3), 'file': al[key]['file'], 'text': ln['text']})
+            place.append({'key': key, 'scene': sc['id'], 'idx': ln['idx'], 'start': round(T + at, 3), 'dur': round(d, 3), 'file': al[key]['file'], 'sha256': al[key]['sha256'], 'text': ln['text']})
         tail = max(a.tail, float(sc.get('hold') or 0))
         need = (prev_end + tail) if prev_end is not None else sc['duration']
         dur = round(max(sc['duration'], need) if a.keep or prev_end is None else need, 2)
@@ -670,7 +825,8 @@ def cmd_fit(a):
     sfx_out.sort(key=lambda x: x['t'])
     fitobj = {'source': 'narration', 'gap': a.gap, 'tail': a.tail, 'mode': 'keep' if a.keep else 'tight', 'scenes': fit}
     s = open(a.html, encoding='utf-8').read()
-    if '/*FIT-BEGIN*/' not in s:
+    if (s.count('/*FIT-BEGIN*/') != 1 or s.count('/*FIT-END*/') != 1
+            or s.index('/*FIT-BEGIN*/') > s.index('/*FIT-END*/')):
         sys.exit('The HTML has no /*FIT-BEGIN*/ ... /*FIT-END*/ block (rebuild it from the template).')
     s = re.sub(r'/\*FIT-BEGIN\*/.*?/\*FIT-END\*/', lambda m: '/*FIT-BEGIN*/const FIT = ' + json.dumps(fitobj, ensure_ascii=False) + ';/*FIT-END*/', s, flags=re.S)
     open(a.html, 'w', encoding='utf-8').write(s)
@@ -692,19 +848,22 @@ def main():
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('prepare'); p.add_argument('--html', required=True); p.add_argument('--work', required=True)
     p.add_argument('--lang', help='override VIDEO.lang (ja, en, zh, ko, es, ...)'); p.add_argument('--readings', action='append', help='extra readings TSV (surface<TAB>reading); overrides the defaults')
-    p.add_argument('--backend', default='edge', help='only used to choose the default voice'); p.add_argument('--voice')
+    p.add_argument('--backend', choices=sorted(BACKENDS), help='only used to choose the default voice'); p.add_argument('--voice')
     p.add_argument('--max-sec', type=float, default=140, help='batch size for the external/batch route'); p.add_argument('--only', help='prepare only these lines, e.g. s2:1,s3:0')
     p.add_argument('--no-default-readings', action='store_true')
     add_pace_options(p)
-    p = sub.add_parser('synth'); p.add_argument('--work', required=True); p.add_argument('--backend', choices=sorted(BACKENDS), default='edge')
+    p = sub.add_parser('synth'); p.add_argument('--work', required=True); p.add_argument('--backend', choices=sorted(BACKENDS), required=True)
+    p.add_argument('--allow-online', action='store_true', help='approved external synthesis only')
+    p.add_argument('--approved-host', help='exact authorized custom HTTPS host, including any port')
     p.add_argument('--voice'); p.add_argument('--rate', default='+0%', help='edge: speaking rate such as +10%% or -10%%'); p.add_argument('--pitch', default='+0Hz'); p.add_argument('--volume', default='+0%')
     p.add_argument('--model', help='openai: model (default gpt-4o-mini-tts)'); p.add_argument('--instructions', help='openai gpt-4o-mini-tts: tone/style instructions'); p.add_argument('--speed', help='openai/voicevox speed multiplier')
-    p.add_argument('--cmd', dest='cmd_tpl', help='command backend template with {text_file} {out} {voice}'); p.add_argument('--jobs', type=int, default=3)
+    p.add_argument('--cmd', dest='cmd_tpl', help='local command argument list with {text_file} {out} and optional {voice}'); p.add_argument('--jobs', type=int, default=1)
     p.add_argument('--only', help='synthesize only these line keys, e.g. s2:1,s3:0'); p.add_argument('--force', action='store_true', help='ignore the cache')
     add_pace_options(p)
     p = sub.add_parser('split'); p.add_argument('--work', required=True); p.add_argument('--audio', nargs='+', required=True); p.add_argument('--skip-head', type=int, default=0)
     add_pace_options(p)
     p = sub.add_parser('pace'); p.add_argument('--work', required=True); add_pace_options(p)
+    p.add_argument('--accept-legacy', action='store_true', help='only after verifying pre-hash audio in a working copy')
     p = sub.add_parser('fit'); p.add_argument('--html', required=True); p.add_argument('--work', required=True)
     p.add_argument('--gap', type=float, default=0.7); p.add_argument('--tail', type=float, default=1.3); p.add_argument('--keep', action='store_true', help='never make line starts/scene durations shorter than the HTML values')
     a = ap.parse_args()

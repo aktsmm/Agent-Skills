@@ -1,12 +1,22 @@
 # Avatar Mode (SadTalker)
 
-GPU(VRAM 8GB+)があるなら、SadTalker で右下にアバターを足せる。完全無料・ローカル完結。
+承認済みの顔素材と手元の環境を使い、SadTalker で右下にアバターを足す例。下記のセットアップは既存の環境がない時だけ検討し、外部取得やインストールの範囲を確認する。
+
+## 版と音声を合わせる
+
+`--project` は試写した版の出力ルート。直下の `avatar/` に承認済みの素材と利用環境を用意する。立ち絵を使う案件で既存の合成方法がある場合はそちらを優先する。
+
+```sh
+python scripts/add_avatar.py --project <build-root> --face <approved-face>
+python scripts/ellipse_overlay.py --project <build-root>
+```
+
+`output/timeline.json` の映像・音声ハッシュと場面順に従う。各WAVは末尾の間を含む。生成した表情を場面のフレーム数に合わせるため、口が早く止まらないか完成動画で確認する。既存のクリップを上書きしない。旧形式のMP3だけの案件は音声順と映像との対応を事前に確認し、別の版を混ぜない。
 
 ## 制約 / 期待値
 
 - フォトリアル顔は若干違和感がある(SadTalker 256px の限界)。`--size 512 --enhancer gfpgan` で改善するが処理時間 2〜3 倍
 - 顔は **正面・笑顔・髪が顔にかかっていない** ものほど安定
-- thispersondoesnotexist.com は **西洋顔バイアスが強い**。日本人/アジア風が必要なら Stable Diffusion で自前生成 (推奨) か利用者自身の写真
 - イラスト/アニメ顔も使えるが、SadTalker は実写最適化なので口パクの自然さは下がる
 
 ## 初回セットアップ (30〜40分)
@@ -16,7 +26,7 @@ GPU(VRAM 8GB+)があるなら、SadTalker で右下にアバターを足せる�
 uv python install 3.10
 
 # 2. 専用 venv
-cd <project>\avatar
+Set-Location -LiteralPath "<build-root>\avatar"
 uv venv --python 3.10 .\venv
 $py = ".\venv\Scripts\python.exe"
 
@@ -50,20 +60,13 @@ winget install --id Gyan.FFmpeg -e
 
 ## 顔画像の選び方
 
-| 出所                          | 品質             | 著作権             | 日本人風             |
-| ----------------------------- | ---------------- | ------------------ | -------------------- |
-| 自分の顔写真                  | ◎                | 完全クリア         | (自分)               |
-| Stable Diffusion ローカル生成 | ◎                | クリア             | プロンプトで自由制御 |
-| thispersondoesnotexist.com    | ○                | クリア (CC0扱い)   | △ 西洋寄り           |
-| ICONS8 generated photos       | ○                | 要ライセンス確認   | フィルタあり         |
-| イラスト/フリー素材           | △ (口パク違和感) | 各ライセンスに従う | 自由                 |
+| # | 出所 | 使用前に確認すること |
+| --- | --- | --- |
+| 1 | 写真 | 撮影者の利用許諾と、本人が顔の加工・口パク・公開範囲に同意していること |
+| 2 | 生成した顔 | 入力素材・モデル・配布元の条件、既存の人物やキャラクターへの類似 |
+| 3 | 配布画像やイラスト | 加工、動画利用、収益化、帰属表示や素材の再配布に関する条件 |
 
-**YouTube 定期投稿で本キャラ固定するなら Stable Diffusion で1枚生成 → 永久使用が最強**。プロンプト例:
-
-```
-photorealistic portrait of a Japanese woman in her 30s, friendly smile,
-news anchor style, clean background, soft lighting, high detail
-```
+採用した素材とモデルの出所、条件と確認日を記録する。不明ならその素材の利用を保留する。
 
 ## 前処理: SD 生成顔は要パディング
 
@@ -93,13 +96,18 @@ pad.save(FACE_JPG, quality=95)
 ## 推論コマンド
 
 ```powershell
-$py = ".\venv\Scripts\python.exe"
-cd SadTalker
-& $py inference.py `
-  --driven_audio  <path>\audio_00.mp3 `
-  --source_image  ..\input\face.jpg `
-  --result_dir    ..\clips `
-  --still --preprocess full --size 256
+# <build-root>/avatar で実行。試写の出力先を本番の clips から分ける。
+$py = (Resolve-Path -LiteralPath ".\venv\Scripts\python.exe").Path
+$trial = New-Item -ItemType Directory -Path ("trial-" + [guid]::NewGuid())
+Push-Location -LiteralPath ".\SadTalker"
+try {
+  & $py inference.py `
+    --driven_audio "..\..\audio\audio_00.wav" `
+    --source_image "..\input\face.jpg" `
+    --result_dir $trial.FullName `
+    --still --preprocess full --size 256
+  if ($LASTEXITCODE) { throw "Trial failed" }
+} finally { Pop-Location }
 ```
 
 オプション:
