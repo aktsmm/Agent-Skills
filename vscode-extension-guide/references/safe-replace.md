@@ -12,6 +12,7 @@ Use when a feature overwrites a folder or file set the user may have edited: rei
 6. If restoring fails or the destination changed, keep the backup, report where it is, and stop automatic work for that item. Delete the transaction folder only when no backup is retained.
 7. After a verified success, delete the staged copy and the old copy; keep the old copy and show its location only when saved local edits were overwritten. Keeping every old copy forever piles up silent leftovers.
 8. Before the first rename, write a per-target recovery record (target, transaction, backup) outside every scanned root. Remove it only after verified success or rollback; while it exists, refuse further updates of that target. A host exit mid-swap then leaves evidence instead of a skill that is silently missing.
+9. A record that blocks updates needs a way out, or the item stays blocked forever. Recover automatically only with proof (owner process gone, target missing, backup complete); otherwise offer a user-confirmed release only when no backup exists, rechecked under the lock, touching no user file. Make every message give the same steps, and test a crash before the first rename.
 
 ## Comparison details
 

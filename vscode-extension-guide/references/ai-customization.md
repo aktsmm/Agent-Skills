@@ -17,6 +17,7 @@
 
 - Skill は `contributes.chatSkills: [{ "path": "./skills/<name>/SKILL.md" }]`。フォルダ名と frontmatter `name` が一致しないと読み込まれない（小文字・数字・ハイフン、最大 64 文字、名前空間 prefix 不可）。
 - 他拡張の同梱資産を検出する場合の既知 root と manifest 宣言は SKILL.md の Extension Host 境界を参照する。
+- `SKILL.md` の frontmatter を自前で読む場合は、`>-` / `|` のブロック、引用符（`""` を含む）、次の行から始まる値をテストする。1行用の正規表現は説明を `>-` や空として保存する。
 
 ## Instructions File フォーマット
 

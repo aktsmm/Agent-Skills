@@ -44,7 +44,7 @@ python "$S/scripts/narration.py" fit   --html "$W/{slug}.html" --work "$W/narr"
 
 ## Readings (pronunciation)
 
-- Screen text and subtitles stay as written; **only the TTS script** is rewritten (`assets/readings.<lang>.tsv`, auto-picked).
+- Keep literal names in captions and on screen. Rewrite **only TTS input** (`assets/readings.<lang>.tsv`, auto-picked). When teaching code, show the identifier by its spoken onset. Cue code and caption together from actual speech, shifting focus between names within a line. Retiming audio invalidates those cues.
 - Per-project additions go in `readings_extra.tsv` (`written<TAB>spoken`), passed with `--readings`; they override the defaults. Longer surface forms are applied first. Several videos in one project share **one** file passed to every `prepare` (rebuild scripts included): a per-video copy silently drops entries added elsewhere (a phrase such as 人が went back to the wrong reading after a rebuild), so after any rebuild read the "changed by readings" list for the expected entries.
 - Latin surface forms match on word boundaries; replacements touching CJK text get no extra spaces.
 - `prepare --voice` selects the voice unless overridden by `synth --voice`. Otherwise check the selected backend’s language default. Examine `lines.json` for all spoken forms, reading substitutions, Latin words, names and acronyms. Resolve uncertain names before synthesis.

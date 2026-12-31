@@ -43,6 +43,8 @@ The Trash is not isolated by those variables: a `useTrash` delete of a disposabl
 
 When two extensions write the same folders, install both release candidates in one isolated profile before publishing either: run their bulk operations concurrently, confirm every single-item path names the other extension when its lock or recovery marker blocks, that each ignores the other's staging folders, and that lock waits outlast a busy sibling without a false stale-lock warning. Separate suites and runs can all pass while these fail.
 
+When both implement one shared contract, have each side review the other's diff with the same test cases before release; the second implementation exposes the first one's bugs.
+
 Before a release, compare behaviour with the last published version, not only the manifest: clicks, confirmations and their defaults, notifications, settings effects and time to first feedback. List each difference as intended or not, fix the unintended ones and show the rest to the user.
 
 If the isolated account does not expose the target model or capability, report that path as unverified and keep a static guard; do not select a hidden model or treat a nearby model's successful smoke as proof for it.
