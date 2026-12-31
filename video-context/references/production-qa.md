@@ -96,8 +96,9 @@ gates, state transitions or provenance checks automatically.
   Within a spoken line, check each named step against the row
   or field in focus. Sample between steps for premature results, crossed labels
   or a highlight passing over an unrelated choice. A fixed offset can miss the cue. Combine
-  periodic samples with sparse boundary frames or bounded extraction batches,
-  and reconcile exported frames with the requested manifest.
+  periodic samples with sparse boundary frames or bounded batches. If FFmpeg
+  rejects a long sum of `select` terms, group them with parentheses or split
+  the request. Match exported frame IDs to the full manifest across batches.
 - For pixel comparisons, match frame, crop and resampling on both sides.
   Inspect mismatches at native size before changing tolerances. Check that a
   known wrong frame (e.g. the previous caption) fails in the affected region.

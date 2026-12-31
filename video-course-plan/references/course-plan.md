@@ -60,6 +60,7 @@ Select the evidence for each decision, even within one lesson. Reuse the current
 | What must the learner do? | Proposed view | What could mislead them? |
 |---|---|---|
 | Name or compare | Stable labels and a still diagram or aligned table | A literal translation replacing the term, or rows suggesting a false match |
+| Relate parts in space | A labeled cutaway checked against a reference, paired with a cleared photo when identifying a specific model | A realistic rendering mistaken for a historical photo or proof of scale |
 | Trace a change | Animate only the changing object between two readable states | The result appearing before the action, or an item counted twice |
 | Locate a control | Verified overview, marked region, enlarged detail anchored to the same source | An isolated crop or a reconstructed image presented as a real screen |
 | Repeat a procedure | A continuous recording from input through response, with a readable pause | A static screenshot offered as evidence of execution |
