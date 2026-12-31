@@ -38,7 +38,7 @@ gates, state transitions or provenance checks automatically.
    Review title/body/end credits, actual audio, mouth/blink poses and timing
    before launching the remaining episodes. Compare a reduced-size sequence of
    adjacent frames for repeated layouts, tiny code and competing avatar motion.
-   For named code, sample before, during and after each spoken identifier in the final cut. Check exact spelling in both captions and source, the intended occurrence, readable emphasis and no early answer.
+   Before, during and after each spoken identifier, check final code and captions for exact spelling, clear emphasis and no early answer. Verify repeated names by role (key vs variable, or both if compared).
    Compare openings at the same beat. In concept lessons, check the topic and task
    on the muted first frame and by ear before the case. Check both before flagging
    late captions. Check the final cut at the first explanation of each target abbreviation
