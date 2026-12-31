@@ -50,7 +50,7 @@ prerequisites and version/preview status. UI location does not establish where a
 agent runs. Explain renames at first use; unqualified product/agent names can hide
 materially different behavior.
 
-- Classify slides by environment, shared principle or comparison. Show scope on each slide and both sides of comparisons. Name the app and first control before a task and at switches. Separate where to set up a feature from where to use it.
+- Classify slides by environment, shared principle or comparison. Show scope on each slide and both sides of comparisons. Name the app and first control before a task and at switches. When using stills, try pairing the selected menu item in one frame with the matching heading in the next. A short labeled route can bridge a missing intermediate view. Separate where to set up a feature from where to use it.
 - Review slides and narration in sequence. Flag shared examples that cover only one product after a comparison table. Check each product’s steps and result there, or an explicit gap or unknown. Allow unequal time and labeled product-specific detours.
 - Check supported/unsupported/unknown per feature. Missing docs or one failed
   observation is not proof of non-support. Qualify unresolved contradictions.
