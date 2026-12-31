@@ -94,9 +94,11 @@ gates, state transitions or provenance checks automatically.
   holds/reveals. Pause each decision after any transient setup cue clears.
   With sound off, can you recover the givens and choices from that frame
   without seeing the answer? Recheck the last hold frame if the layout changes.
-  Within a spoken line, check each named step against the row
-  or field in focus. Sample between steps for premature results, crossed labels
-  or a highlight passing over an unrelated choice. A fixed offset can miss the cue. Combine
+  Match each spoken step to the row or field in focus. Check between steps for
+  early results, even a change in type weight or color before the mark appears.
+  Watch for strokes crossing labels or unrelated choices, especially at line breaks.
+  Check the number and placement of accumulated marks at each step.
+  A fixed offset can miss the cue. Combine
   periodic samples with sparse boundary frames or bounded batches. If FFmpeg
   rejects a long sum of `select` terms, group them with parentheses or split
   the request. Match exported frame IDs to the full manifest across batches.

@@ -62,6 +62,7 @@ Select the evidence for each decision, even within one lesson. Reuse the current
 | Name or compare | Stable terms and aligned rows. Compare mechanisms on the same task and input before varying one condition. | A literal translation displacing the term, mismatched rows or a change of task |
 | Relate parts in space | A labeled cutaway checked against a reference, paired with a cleared photo when identifying a specific model | A realistic rendering mistaken for a historical photo or proof of scale |
 | Trace a change | Animate only the changing object between two readable states | The result appearing before the action, or an item counted twice |
+| Apply a rule | Pair the relevant clause with a worked example. On a calendar, trace the count from the first day to the deadline. | A generic icon hides whether the starting day counts |
 | Locate a control | Verified overview, marked region, enlarged detail anchored to the same source | An isolated crop or a reconstructed image presented as a real screen |
 | Repeat a procedure | A continuous recording from input through response, with a readable pause | A static screenshot offered as evidence of execution |
 | Choose unaided | Static prompt with plausible options until the reveal | A heading, highlight, preceding example or subtitle giving away the answer |

@@ -41,10 +41,16 @@ For numeric comparisons, diff the inputs and recompute derived values in both
 states. Verify the intended invariant (e.g. scaling a vector preserves direction),
 units and scale. Use a static comparison when motion adds no information.
 
-Compare neighboring scenes and lessons. If each uses the same icon chain or
-zoom regardless of meaning, try branching at a decision, following a request
-and its reply, or changing only the affected field. Keep repetition that aids
-orientation.
+Compare adjacent scenes and lessons. If a repeated zoom or icon chain hides
+a distinction, try branching at a decision, tracing a request and reply, or
+changing one field. Keep familiar landmarks.
+
+For a worked example, try annotating the same document as you speak.
+On a separate layer, draw an arrow from a short margin note to the starting
+value or underline the words that justify the decision. Lift the pen between
+lines. For a running count, start with equally styled entries and circle only
+those reached so far. Keep dates and figures on illustrations editable and
+check them against the source.
 
 Anchor the input. If one line describes several actions, cue each to its verb.
 Let viewers trace the input to the result. Reverse the path when tracing evidence back.
