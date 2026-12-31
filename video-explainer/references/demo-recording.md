@@ -6,6 +6,7 @@ Record the real product screen, then add callouts, highlight frames and narratio
 
 - Record in segments of about 2 minutes; some agents/uploaders cap attachments (often ~200 MB). Name them in order (`01_request.mp4`, `02_plan.mp4`, ...).
 - Trim incidental waits. When elapsed time is evidence, keep real timing visible and identify other cuts or speed changes.
+- If a take stalls, check what completed before retrying. Recover within the approved scope and recapture the intended path through its visible result. Keep incidental failures out of the lesson unless teaching recovery. If still blocked, mark the shot pending. Keep necessary permission decisions visible and mask credentials.
 - Verify the active account and environment in each product, even in a shared browser. Close the profile panel and use demo data without personal names or customer details.
 - Screenshots or recordings taken from a real environment: agree the masking scope with the owner in the brief (section 7), state the masking in the on-screen note, and keep unmasked originals out of the deliverable folder.
 
