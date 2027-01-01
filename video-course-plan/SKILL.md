@@ -1,7 +1,7 @@
 ---
 name: video-course-plan
 description: "Plan a single educational video, redesign teaching materials, or review a course and propose a syllabus, learning checks and pilot scenes. Use when asked for 動画講座の企画, 既存講座の改善, 用語集の構成, 資格対策動画の設計, 問題集の講座化 or a lesson plan combining slides, motion and real screens. Ends with design and evidence gaps. Excludes transcript-only analysis, finished scripts, recording, rendering, editing and publishing."
-argument-hint: "テーマまたは資料（フォルダ・URL・動画・字幕・問題集など）、任意で単発/続編/コース内の位置・受講者・前提知識・用語の深さ・到達目標・形式・尺・確認問題の置き場所・ナレーションの有無や希望話者・画面と字幕の希望・実演や図解の候補・改善点・保存先"
+argument-hint: "テーマまたは資料（フォルダ・URL・動画・字幕・問題集など）、任意で単発/続編/コース内の位置・受講者・前提知識・用語の深さ・到達目標・形式・尺・確認問題の置き場所・ナレーションの有無や希望話者・話速・間・画面と字幕の希望・実演や図解の候補・改善点・保存先"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:

@@ -19,6 +19,8 @@ from urllib.parse import urlencode
 import urllib.request as http
 import wave
 
+from comma_pauses import shorten
+
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 ROOT = Path.home() / ".voice-generator"
 MODELS = {"design": "1.7B-VoiceDesign", "base": "0.6B-Base"}
@@ -276,7 +278,24 @@ def bundled(selectors=()):
     return selected
 
 
-def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None, *, consent_for=()):
+def comma_wave(data, text, mode):
+    if mode == "keep":
+        return data, []
+    with wave.open(io.BytesIO(data), "rb") as src:
+        if src.getparams()[:3] != (1, 2, 24000):
+            return data, []
+        pcm, cuts = shorten(src.readframes(src.getnframes()), text)
+    if not cuts:
+        return data, []
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as out:
+        out.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
+        out.writeframes(pcm)
+    return buf.getvalue(), cuts
+
+
+def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None, *,
+            consent_for=(), comma_pauses="natural"):
     dest = local("output", label, ".html")
     require(not dest.exists(), "Choose an unused comparison name")
     if selectors is not None:
@@ -301,7 +320,8 @@ def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None
                 text=[text] * len(batch), language="Japanese", ref_audio=refs,
                 ref_text=[records[n]["transcript"] for n in batch])
             for n, samples in zip(batch, waves, strict=True):
-                clips[n] = pace_wave(encode_wave(samples, rate), tempo)
+                paced = pace_wave(encode_wave(samples, rate), tempo)
+                clips[n], _ = comma_wave(paced, text, comma_pauses)
     for n in entries:
         if n not in clips:
             clips[n] = speak_preset(text, records[n], tempo)
@@ -376,6 +396,8 @@ def run():
             g.add_argument("--builtins", nargs="*", metavar="VOICE")
             p.add_argument("--batch-size", type=int, choices=range(1, 7), default=6)
         if task in ("speak", "compare"):
+            p.add_argument("--comma-pauses", choices=("natural", "keep"), default="natural",
+                           help="Shorten matched Japanese Qwen comma gaps after pacing, or keep the take")
             p.add_argument("--tempo", type=float, help="Absolute output tempo (1 = unscaled, standard = 1.1)")
         if task in ("design", "speak", "compare"):
             p.add_argument("label", type=name)
@@ -433,7 +455,7 @@ def run():
         return compare(a.label, None, None, None, a.builtins)
     if a.task == "compare":
         return compare(a.label, a.cast, read_text(a.text), a.device, a.builtins, a.batch_size, a.tempo,
-                       consent_for=a.consent_for)
+                       consent_for=a.consent_for, comma_pauses=a.comma_pauses)
     if a.task == "speak":
         if a.own or a.authorized:
             require(a.auditioned and a.transcript, "Use --auditioned and --transcript")
@@ -472,7 +494,9 @@ def run():
     dest = local("candidates" if a.task == "design" else "output", a.label, ".wav")
     require(not dest.exists(), "Choose an unused output name")
     text = read_text(a.text)
+    is_clone = True
     if a.task == "design":
+        is_clone = False
         data = qwen(text, a.device, instruction=read_text(a.brief, 500))
     elif a.own or a.authorized:
         reference = load_audio(a.own or a.authorized)
@@ -494,13 +518,23 @@ def run():
         if "reference" in record:
             data = pace_wave(qwen(text, a.device, **record), a.tempo)
         else:
+            is_clone = False
             data = speak_preset(text, record, a.tempo)
     else:
         require(a.speed is None or 0.5 <= a.speed <= 2, "Speed outside 0.5–2")
+        is_clone = False
         data = speak_preset(text, {"speaker": a.speaker, "speed": a.speed}, a.tempo)
+    details = {}
+    if is_clone:
+        original = data
+        data, cuts = comma_wave(data, text, a.comma_pauses)
+        if cuts:
+            before = local("output", a.label, ".before.wav")
+            save(before, original)
+            details = dict(before=str(before), comma_cuts=cuts)
     info = inspect(data)
     save(dest, data)
-    return dict(wav=str(dest), **info)
+    return dict(wav=str(dest), **info, **details)
 
 
 def load_audio(path):

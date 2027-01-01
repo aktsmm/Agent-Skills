@@ -1,7 +1,7 @@
 ---
 name: video-context
 description: "Build a narrated slide-led MP4 from articles, decks, notes or educational material, including quizzes, subtitles, optional mascots and prepared motion inserts. Use when asked for 記事を動画化, スライド解説, 資格講座, 模擬試験動画, ずんだもん動画, VOICEVOX読み確認 or to mix existing clips with slides. For new motion design, live demo commentary, video translation, channel management or uploads choose a workflow suited to that task."
-argument-hint: "資料、視聴者・目的・言語、単発/シリーズ、見本、希望する字幕・音声の有無・話者や配役・話速・キャラクター、差し込み映像、出力先。任意で尺、確認問題、場面別WAV。読み照合は発話JSONL・規則JSON・任意の台本と確認済み発話。"
+argument-hint: "資料、視聴者・目的・言語、単発/シリーズ、見本、希望する字幕・音声の有無・話者や配役・話速・間・キャラクター、差し込み映像、出力先。任意で尺、確認問題、場面別WAV。読み照合は発話JSONL・規則JSON・任意の台本と確認済み発話。"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:

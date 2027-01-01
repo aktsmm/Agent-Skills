@@ -1,7 +1,7 @@
 ---
 name: video-explainer
 description: "Make or revise an explainer MP4, a motion insert for slides, a screencast with commentary, or a translated video. Use for 2D diagrams, Three.js animation, product walkthroughs, and silent, music-only or narrated edits. 日本語で「解説動画を作って」「スライドの途中で図を動かして」「操作デモを動画に」「録画に声を付けて」「シーンを直して」。For a static deck, a slide-led assembly with finished clips, audio alone or channel operations, use the matching workflow."
-argument-hint: "題材・資料・デモ録画、視聴者、任意で単発/継続・見本・音声の有無・画面の基調・実演や図解・字幕の出し方・見本の範囲・尺・言語・希望話者・配役・利用可能な音声・話速・出力先"
+argument-hint: "題材・資料・デモ録画、視聴者、任意で単発/継続・見本・音声の有無・画面の基調・実演や図解・字幕の出し方・見本の範囲・尺・言語・希望話者・配役・利用可能な音声・話速・間・出力先"
 disable-model-invocation: true
 user-invocable: true
 license: CC BY-NC-SA 4.0

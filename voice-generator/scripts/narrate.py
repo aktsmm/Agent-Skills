@@ -14,6 +14,7 @@ import unicodedata
 import wave
 
 import voice
+from comma_pauses import shorten
 from voice import adjust_pcm as adjust
 from voice import require
 
@@ -44,7 +45,7 @@ def parse_script(path, speaker, pause):
     cues = []
     for i, row in enumerate(rows, 1):
         require(isinstance(row, dict) and "text" in row
-                and set(row) <= {"text", "voice", "reading", "pause_ms"}, f"Invalid fields at cue {i}")
+                and set(row) <= {"text", "voice", "reading", "pause_ms", "comma_pauses"}, f"Invalid fields at cue {i}")
         text = row["text"]
         reading = row.get("reading", text)
         for value in (text, reading):
@@ -56,6 +57,9 @@ def parse_script(path, speaker, pause):
         require(isinstance(who, str) and who, f"Specify voice at cue {i}")
         require(type(gap) is int and 0 <= gap <= 10000, f"Invalid pause at cue {i}")
         cues.append(dict(id=i, voice=who, text=text.strip(), reading=reading.strip(), pause_ms=gap))
+        if "comma_pauses" in row:
+            require(row["comma_pauses"] in ("keep", "natural"), f"Invalid comma mode at cue {i}")
+            cues[-1]["comma_pauses"] = row["comma_pauses"]
     return cues
 
 
@@ -230,7 +234,7 @@ def timestamp(frames):
     return f"{hours:02}:{minutes:02}:{seconds:02},{ms:03}"
 
 
-def assemble(folder, cues, tempo):
+def assemble(folder, cues, tempo, comma_pauses="natural"):
     frames = 0
     subtitles = []
     audio = folder / "audio.wav"
@@ -242,6 +246,14 @@ def assemble(folder, cues, tempo):
                 factor = tempo if tempo is not None else (1 if c.get("preset_paced") else voice.STANDARD_TEMPO)
                 c["tempo"] = factor
                 raw = adjust(src.readframes(src.getnframes()), factor)
+                mode = c.get("comma_pauses", comma_pauses)
+                if comma_pauses == "keep":
+                    mode = "keep"
+                c["comma_pauses"] = mode
+                c["paced_frames"] = len(raw) // 2
+                c["comma_cuts"] = []
+                if mode == "natural" and c["engine"] == "qwen":
+                    raw, c["comma_cuts"] = shorten(raw, c["reading"])
                 frames += len(raw) // 2
                 c.update(start_frame=start, end_frame=frames)
                 gap = c["pause_ms"] * RATE // 1000
@@ -297,6 +309,8 @@ def run():
     p.add_argument("--voice")
     voice.add_consent_option(p)
     p.add_argument("--tempo", type=float, help="Absolute final tempo, 0.5–2.0 (standard 1.1; 1 = unscaled)")
+    p.add_argument("--comma-pauses", choices=("natural", "keep"), default="natural",
+                   help="Shorten matched Japanese Qwen comma gaps after pacing, or keep the take")
     p.add_argument("--pause-ms", type=int, default=200)
     p.add_argument("--device", choices=["cpu", "cuda:0"], default="cpu")
     p.add_argument("--batch-size", type=int, choices=range(1, 7), default=1)
@@ -334,17 +348,18 @@ def run():
         pending = reuse(source, folder, cues, args.redo)
         render(pending, folder)
         review(folder, cues, args.asr, args.auto_retry, render)
-        frames = assemble(folder, cues, args.tempo)
+        frames = assemble(folder, cues, args.tempo, args.comma_pauses)
         if args.scene_ends:
             export_scenes(folder, cues, args.scene_ends)
         job = dict(version=1, source=args.source, tempo=args.tempo or voice.STANDARD_TEMPO,
-                   hz=RATE, frames=frames, cues=cues)
+                   hz=RATE, frames=frames, comma_pauses=args.comma_pauses, cues=cues)
         data = json.dumps(job, ensure_ascii=False, indent=2).encode()
         require(len(data) <= voice.LIMIT, "Split the job into smaller scripts")
         (folder / "manifest.json").write_bytes(data)
         require(not dest.exists(), "Choose an unused job name")
         folder.rename(dest)
     return dict(folder=str(dest), seconds=round(frames / RATE, 3), cues=len(cues),
+                comma_cuts=sum(len(c["comma_cuts"]) for c in cues),
                 reused=len(cues) - len(pending), asr=bool(args.asr),
                 review=[c["id"] for c in cues if c["status"] == "review"],
                 retries=[c["id"] for c in cues if "retry" in c],
