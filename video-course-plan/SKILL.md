@@ -1,7 +1,7 @@
 ---
 name: video-course-plan
 description: "Plan a single educational video, redesign teaching materials, or review a course and propose a syllabus, learning checks and pilot scenes. Use when asked for 動画講座の企画, 既存講座の改善, 用語集の構成, 資格対策動画の設計, 問題集の講座化 or a lesson plan combining slides, motion and real screens. Ends with design and evidence gaps. Excludes transcript-only analysis, finished scripts, recording, rendering, editing and publishing."
-argument-hint: "テーマまたは資料（フォルダ・URL・動画・字幕・問題集など）、任意で単発/続編/コース内の位置・受講者・前提知識・用語の深さ・到達目標・形式・尺・確認問題の置き場所・声・画面と字幕の希望・実演や図解の候補・改善点・保存先"
+argument-hint: "テーマまたは資料（フォルダ・URL・動画・字幕・問題集など）、任意で単発/続編/コース内の位置・受講者・前提知識・用語の深さ・到達目標・形式・尺・確認問題の置き場所・ナレーションの有無や希望話者・画面と字幕の希望・実演や図解の候補・改善点・保存先"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -20,7 +20,7 @@ Deliver a decision-ready teaching plan in the user's language. Stop at the plan,
 - **Single lesson** — Plan a short scene sequence. If practice is requested, suggest a task suited to the goal. Skip series totals and domain quotas. For a review only, stop at prioritized findings, remedies and verification.
 - **Series** — Choose a short demand test, a full course or a supplement according to the goal. If the audience or demand is uncertain, explain what the pilot can test. Keep discovery metrics separate from evidence of learning.
 
-Use the designated source and agreed settings. For a certification course, verify the official exam audience and scope before offering choices about learners or structure. Use the [opening brief](references/course-plan.md#opening-brief) for decisions the sources leave open; recommend an option and invite alternatives. Carry forward approved or delegated choices. Separate viewing order from reuse. Decide where to teach prerequisites and which choices carry to later videos. Plan auditions for changes, mark evidence gaps and continue independent work while awaiting decisions.
+Use the designated source and agreed settings. For a certification course, verify the official exam audience and scope before offering choices about learners or structure. Use the [opening brief](references/course-plan.md#opening-brief) for decisions the sources leave open; recommend an option and invite alternatives. Carry forward approved or delegated choices. Separate viewing order from reuse. Decide where to teach prerequisites and which choices carry to later videos. For new or changing narration, plan speaker selection and auditions without generating audio. Flag evidence gaps and continue independent work while awaiting decisions.
 
 ## Build the plan
 

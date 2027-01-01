@@ -38,12 +38,17 @@ When material, compare looks and caption modes separately. Check legibility with
 | 2 | Length and count? | One video, 2-3 min; short (<= 1 min); one video, ~5 min; series of several |
 | 3 | Visual mode & FX tier? | **2D diagram** (clean & fastest, default); **Hybrid** (3D Three.js key scenes + 2D detail); **3D motion** (Three.js throughout). When 3D/Hybrid is chosen, pick look (**Dark Neon** or **Clean Studio**) and FX tier (**`standard`** fast default, or **`rich`** with bloom, Fresnel rim & space dust; `--draft` auto-skips heavy FX) |
 | 4 | What should be heard? | Speech with or without music, music only, silent, or a supplied track. Confirm external processing before sending content. |
+| 4a | Who speaks, if narrated? | Recommend an available speaker or cast and explain why it suits the audience. Offer an alternative, another choice or delegation. |
 | 4b | Speaking pace? | Match a reference or compare the same line at two speeds. Record rate and holds separately. |
 | 5 | Where will it be used? | Public / customer-facing (no confidential data); internal only |
 | 6 | Language? | Same as the request; English; Japanese; both |
 | 7 | Must include / avoid? | Nothing special; free text |
 | * | Review stage? | Plan, storyboard, sample, full cut. Respect previously agreed stops. |
 | ** | Opening? | Compare concrete first shots when the opening affects the task. |
+
+Keep speaker selection within the short round. For new speech, check the local roster, bundled voices and available engines before naming candidates. Skip the question for silent or music-only cuts, supplied narration, an agreed cast or delegated choices. When delegated, explain the selection. “My voice” selects the user's own [authorized local profile](tts-backends.md#privacy-and-rights). Clarify ambiguous or missing matches. Before auditioning a guest voice model, verify the speaker authorized this use. Never substitute another speaker silently.
+
+If the choice depends on hearing it, offer two or three playable takes of the same representative 10–15 seconds at matched pace and loudness. Change only the open role. Record the chosen cast and scope separately from pace. For a plan, describe the audition only.
 
 - Resolve high-impact forks first, including permitted screens, masking and the claims supported by the material. Keep conditions that affect interpretation with the claim.
 - **Several videos in one set** (series, deck inserts): before building, list each video with its placement (linked from the deck / shared afterwards), length, overlap and which version it supersedes; compare the total with the time available. Suggest merging duplicates. Ask only about material choices left open by prior approvals or delegation.
@@ -70,7 +75,7 @@ Start a section guide with its goal. For a product lesson, name the product and 
 ### Skip the brief when
 
 - The user says "just do it", "no questions", "decide for me".
-- A storyboard or production brief is already supplied (only voice/BGM left to decide).
+- A storyboard or production brief is already supplied. Resolve only remaining decisions such as voice or music before producing the affected material.
 - The request is a fix to an existing video ("change scene 3").
 
 Honor existing approvals. Otherwise confirm the plan before a new storyboard unless decisions were explicitly delegated. Still summarize delegated choices. Ask if the topic is missing.

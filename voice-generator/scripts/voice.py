@@ -193,7 +193,7 @@ def pace_wave(data, tempo):
     return buf.getvalue()
 
 
-def profile(label, expected=None):
+def profile(label, expected=None, *, consent_for=()):
     path = local("profiles", label, ".json")
     require(path.stat().st_size < 2 * LIMIT, "Oversized profile")
     raw = path.read_bytes()
@@ -205,7 +205,10 @@ def profile(label, expected=None):
         require(set(record) == {"speaker", "speed", "pitch", "intonation", "identity"},
                 "Invalid preset")
     else:
-        require(source in ("design", "own"), "Unknown profile type")
+        require(source in ("design", "own", "authorized"), "Unknown profile type")
+        # 登録時の保存許可と今回の台本への利用許可は別。許可を次回へ持ち越さない。
+        if source == "authorized":
+            require(label in consent_for, "Check speaker consent for this use and pass --consent-for NAME")
         data = base64.b64decode(record["wav"], validate=True)
         inspect(data, True)
         require(isinstance(record["transcript"], str) and 0 < len(record["transcript"]) <= 240,
@@ -214,7 +217,7 @@ def profile(label, expected=None):
     return digest, record
 
 
-def cast(label, members=None):
+def cast(label, members=None, *, consent_for=()):
     path = local("casts", label, ".json")
     if members:
         entries = []
@@ -222,7 +225,7 @@ def cast(label, members=None):
             number, sep, key = item.partition("=")
             require(sep and re.fullmatch(r"[0-9]{1,3}", number) and int(number) > 0,
                     "Use number=profile, for example 2=guide")
-            entries.append([int(number), name(key), profile(key)[0]])
+            entries.append([int(number), name(key), profile(key, consent_for=consent_for)[0]])
     else:
         require(path.stat().st_size <= 16000, "Oversized cast")
         entries = json.loads(path.read_bytes())
@@ -273,7 +276,7 @@ def bundled(selectors=()):
     return selected
 
 
-def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None):
+def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None, *, consent_for=()):
     dest = local("output", label, ".html")
     require(not dest.exists(), "Choose an unused comparison name")
     if selectors is not None:
@@ -281,7 +284,7 @@ def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None
     else:
         members = cast(group)
         require(len(members) <= 12, "Compare up to 12 voices at a time")
-        entries = {n: (pair[0], "", profile(*pair)[1]) for n, pair in members.items()}
+        entries = {n: (pair[0], "", profile(*pair, consent_for=consent_for)[1]) for n, pair in members.items()}
     records = {n: item[2] for n, item in entries.items()}
     if text is None:
         require(selectors is not None, "Preview only supports bundled voices")
@@ -349,11 +352,18 @@ def doctor():
     return status
 
 
+def add_consent_option(parser):
+    parser.add_argument("--consent-for", action="append", default=[], type=name, metavar="NAME",
+                        help="Confirm this use is covered by the named guest's consent; repeat per profile")
+
+
 def run():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="task", required=True)
     for task in ("doctor", "speakers", "profiles", "preset", "design", "register", "speak", "check", "cast", "compare", "presets", "preview"):
         p = sub.add_parser(task)
+        if task in ("cast", "compare", "speak"):
+            add_consent_option(p)
         if task == "cast":
             p.add_argument("label", nargs="?", type=name)
             p.add_argument("--members", nargs="+")
@@ -379,52 +389,57 @@ def run():
             p.add_argument("--speed", type=float, help="Store an explicit VOICEVOX engine speed")
             p.add_argument("--pitch", type=float, default=0)
             p.add_argument("--intonation", type=float, default=1)
-        if task == "register":
-            p.add_argument("label", type=name)
+        if task in ("register", "speak"):
             g = p.add_mutually_exclusive_group(required=True)
-            g.add_argument("--candidate", type=name)
+            if task == "register":
+                p.add_argument("label", type=name)
+                g.add_argument("--candidate", type=name)
+                p.add_argument("--confirm-storage", action="store_true",
+                               help="Speaker explicitly permits storage and reuse of this recording")
+            else:
+                g.add_argument("--speaker", type=int)
+                g.add_argument("--profile", type=name)
+                g.add_argument("--builtin")
+                g.add_argument("--cast", type=name)
+                p.add_argument("--number", type=int)
+                p.add_argument("--speed", type=float)
             g.add_argument("--own", type=Path)
-            p.add_argument("--transcript", type=Path, required=True)
+            g.add_argument("--authorized", type=Path, help="Recording of a consenting guest speaker")
+            p.add_argument("--transcript", type=Path, required=task == "register")
             p.add_argument("--confirm-own", action="store_true")
-            p.add_argument("--auditioned", action="store_true", required=True)
-        if task == "speak":
-            g = p.add_mutually_exclusive_group(required=True)
-            g.add_argument("--speaker", type=int)
-            g.add_argument("--profile", type=name)
-            g.add_argument("--builtin")
-            g.add_argument("--own", type=Path)
-            p.add_argument("--transcript", type=Path)
-            p.add_argument("--confirm-own", action="store_true")
-            p.add_argument("--auditioned", action="store_true")
-            g.add_argument("--cast", type=name)
-            p.add_argument("--number", type=int)
-            p.add_argument("--speed", type=float)
+            p.add_argument("--confirm-consent", action="store_true",
+                           help="Guest explicitly permits voice synthesis for the intended purpose")
+            p.add_argument("--auditioned", action="store_true", required=task == "register")
         if task == "check":
             p.add_argument("wav", type=Path)
     a = parser.parse_args()
     if getattr(a, "tempo", None) is not None:
         require(0.5 <= a.tempo <= 2, "Output tempo must be 0.5–2.0")
         require(getattr(a, "speed", None) is None, "Choose either output tempo or engine speed")
+    if a.task in ("register", "speak"):
+        require(bool(a.own) == a.confirm_own, "Use --confirm-own only with your own recording")
+        require(bool(a.authorized) == a.confirm_consent, "Use --authorized with --confirm-consent")
+        if a.task == "register":
+            require(bool(a.authorized) == a.confirm_storage,
+                    "Guest registration requires separate --confirm-storage")
     if a.task == "cast":
         if not a.label:
             require(not a.members, "Give the cast a name")
             return sorted(p.stem for p in local("casts", "probe", ".json").parent.glob("*.json"))
-        return {f"{n:02}": pair[0] for n, pair in cast(a.label, a.members).items()}
+        return {f"{n:02}": pair[0] for n, pair in cast(a.label, a.members, consent_for=a.consent_for).items()}
     if a.task == "presets":
         return {f"{n:02}": dict(name=key, style=style) for n, (key, style, _) in bundled().items()}
     if a.task == "preview":
         return compare(a.label, None, None, None, a.builtins)
     if a.task == "compare":
-        return compare(a.label, a.cast, read_text(a.text), a.device, a.builtins, a.batch_size, a.tempo)
+        return compare(a.label, a.cast, read_text(a.text), a.device, a.builtins, a.batch_size, a.tempo,
+                       consent_for=a.consent_for)
     if a.task == "speak":
-        # 単発でも本人の試聴と利用許可が必要。登録用の情報は残さない。
-        if a.own:
-            require(a.confirm_own and a.auditioned and a.transcript,
-                    "Use --own with --confirm-own, --auditioned and --transcript")
-            require(a.speed is None, "Use --tempo for your recording")
+        if a.own or a.authorized:
+            require(a.auditioned and a.transcript, "Use --auditioned and --transcript")
+            require(a.speed is None, "Use --tempo for a recording")
         else:
-            require(not (a.confirm_own or a.auditioned or a.transcript),
-                    "Recording options require --own")
+            require(not (a.auditioned or a.transcript), "Recording options require --own or --authorized")
         require(bool(a.cast) == (a.number is not None), "Use --cast and --number together")
     if a.task == "doctor":
         return doctor()
@@ -445,12 +460,12 @@ def run():
         save(path, json.dumps(record).encode())
         return record
     if a.task == "register":
-        require(bool(a.own) == a.confirm_own, "Confirm ownership for your own recording only")
         path = local("profiles", a.label, ".json")
-        src = a.own or local("candidates", a.candidate, ".wav")
+        src = a.own or a.authorized or local("candidates", a.candidate, ".wav")
         data = load_audio(src)
         info = inspect(data, True)
-        record = dict(source="own" if a.own else "design", transcript=read_text(a.transcript),
+        source = "authorized" if a.authorized else "own" if a.own else "design"
+        record = dict(source=source, transcript=read_text(a.transcript),
                       wav=base64.b64encode(data).decode("ascii"))
         save(path, json.dumps(record).encode())
         return dict(profile=a.label, **info)
@@ -459,8 +474,8 @@ def run():
     text = read_text(a.text)
     if a.task == "design":
         data = qwen(text, a.device, instruction=read_text(a.brief, 500))
-    elif a.own:
-        reference = load_audio(a.own)
+    elif a.own or a.authorized:
+        reference = load_audio(a.own or a.authorized)
         inspect(reference, True)
         data = pace_wave(qwen(text, a.device, reference=reference,
                               transcript=read_text(a.transcript)), a.tempo)
@@ -473,9 +488,9 @@ def run():
         if a.cast:
             members = cast(a.cast)
             require(a.number in members, "No such number in cast")
-            _, record = profile(*members[a.number])
+            _, record = profile(*members[a.number], consent_for=a.consent_for)
         else:
-            _, record = profile(a.profile)
+            _, record = profile(a.profile, consent_for=a.consent_for)
         if "reference" in record:
             data = pace_wave(qwen(text, a.device, **record), a.tempo)
         else:

@@ -63,13 +63,13 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def resolve(cues):
+def resolve(cues, consent_for=()):
     records, fingerprints, aliases = {}, {}, {}
     for cue in cues:
         key = cue["voice"]
         if key not in records:
             if key.startswith("profile:"):
-                digest, record = voice.profile(key[8:])
+                digest, record = voice.profile(key[8:], consent_for=consent_for)
             elif re.fullmatch(r"voicevox:[0-9]+", key):
                 number = int(key[9:])
                 identity = voice.speakers().get(str(number))
@@ -295,6 +295,7 @@ def run():
     p.add_argument("name", type=voice.name)
     p.add_argument("--script", required=True, type=Path)
     p.add_argument("--voice")
+    voice.add_consent_option(p)
     p.add_argument("--tempo", type=float, help="Absolute final tempo, 0.5–2.0 (standard 1.1; 1 = unscaled)")
     p.add_argument("--pause-ms", type=int, default=200)
     p.add_argument("--device", choices=["cpu", "cuda:0"], default="cpu")
@@ -321,7 +322,8 @@ def run():
     if args.scene_ends:
         require(0 < args.scene_ends[0] and args.scene_ends == sorted(set(args.scene_ends))
                 and args.scene_ends[-1] == len(cues), "Use increasing scene ends through the final cue")
-    records = resolve(cues)
+    # キャッシュ再利用や一部再生成でも、台本中の指定を許諾の代わりにしない。
+    records = resolve(cues, args.consent_for)
     needs_adjust = any(not c.get("preset_paced") for c in cues) if args.tempo is None else args.tempo != 1
     require(not needs_adjust or shutil.which("ffmpeg"), "Install local FFmpeg for tempo adjustment")
     render = renderer(records, args.device, args.batch_size)

@@ -1,7 +1,7 @@
 ---
 name: video-context
 description: "Build a narrated slide-led MP4 from articles, decks, notes or educational material, including quizzes, subtitles, optional mascots and prepared motion inserts. Use when asked for 記事を動画化, スライド解説, 資格講座, 模擬試験動画, ずんだもん動画, VOICEVOX読み確認 or to mix existing clips with slides. For new motion design, live demo commentary, video translation, channel management or uploads choose a workflow suited to that task."
-argument-hint: "資料、視聴者・目的・言語、単発/シリーズ、見本、希望する字幕・音声・キャラクター、差し込み映像、出力先。任意で尺、確認問題、場面別WAV。読み照合は発話JSONL・規則JSON・任意の台本と確認済み発話。"
+argument-hint: "資料、視聴者・目的・言語、単発/シリーズ、見本、希望する字幕・音声の有無・話者や配役・話速・キャラクター、差し込み映像、出力先。任意で尺、確認問題、場面別WAV。読み照合は発話JSONL・規則JSON・任意の台本と確認済み発話。"
 user-invocable: true
 license: CC BY-NC-SA 4.0
 metadata:
@@ -18,7 +18,7 @@ metadata:
 ## 制作の判断
 
 - 最初に単発・試作・順不同の講義・定期更新を区別する。目的と見本から判断し、説明に必要な場面だけ動かす。実画面では[全景から詳細へ](references/educational-series.md#screen-evidence)。図と製品の実物を区別する。
-- 方針を変える未決事項だけを短くまとめ、具体案とおすすめの理由を添える。例にない条件や別案も検討し、既決・委任事項は聞き直さない。確認は必要な工程の前に行う。
+- 方針を変える未決事項だけを短くまとめ、具体案とおすすめの理由を添える。例にない条件や別案も検討し、既決・委任事項は聞き直さない。確認は必要な工程の前に行い、新規音声は[話者選びと試聴](references/customization.md#話者選びと試聴)を参照する。
 - 教材は[講座設計と確認問題](references/educational-series.md)に沿い、各講義の最初の画面と第一声で主題と到達点を伝える。初学者向けや用語解説は、各回で教える略語と原語の正式名を音声生成前に照合する。単発や非教材に講座マップや設問を自動で加えない。依頼された単発クイズには該当する検査を使う。
 - **VOICEVOX**: [全発話の読み確認・試聴と立ち絵の口パク](references/voiced-mascot.md)。全発話を台本順に原文と合成用の発音かなで突き合わせ、未登録語・複合語の末尾・直後の助詞まで確認する。[自動照合](scripts/check_voicevox_readings.py) の合格だけで済ませない。修正した語は全出現を前後ごと再確認し、変更箇所を完成音声で試聴する。未確認範囲は明記する。
 - 映像化の前に全PNGと差し込み映像を確認し、採用速度で全発話を聞く。完成後は[実メディアの検査と中断復旧](references/production-qa.md)を行う。案件独自の検査機能が同梱されていると仮定しない。

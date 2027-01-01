@@ -114,6 +114,38 @@ class TestVoice(unittest.TestCase):
         self.assertEqual(path.read_bytes(), tone())
         self.assertNotEqual(record.save_take(raw)[0], path)
 
+    def test_guest_permissions(self):
+        # 合成トーンだけで、単発・登録・再利用の許可を個別に検査する。
+        raw = ("--authorized", self.wav, "--transcript", self.line, "--auditioned")
+        trial = ("speak", "trial", "--text", self.line, "--tempo", "1")
+        with patch.object(voice, "qwen", return_value=tone()) as model:
+            for bad in (raw, raw + ("--confirm-own",), raw[:-1] + ("--confirm-consent",)):
+                with self.assertRaises(voice.InputError):
+                    self.call(*trial, *bad)
+            model.assert_not_called()
+            self.call(*trial, *raw, "--confirm-consent")
+            self.assertEqual(self.call("profiles"), [])
+            for flags in (("--confirm-consent",), ("--confirm-storage",)):
+                with self.assertRaises(voice.InputError):
+                    self.call("register", "guest", *raw, *flags)
+            self.call("register", "guest", *raw, "--confirm-consent", "--confirm-storage")
+            consent = ("--consent-for", "guest")
+            with self.assertRaises(voice.InputError):
+                self.call("cast", "guests", "--members", "1=guest")
+            self.call("cast", "guests", "--members", "1=guest", *consent)
+            model.reset_mock()
+            for route in (("--profile", "guest"), ("--cast", "guests", "--number", "1")):
+                for flags in ((), ("--consent-for", "other")):
+                    with self.assertRaises(voice.InputError):
+                        self.call("speak", "retry", *route, "--text", self.line, *flags)
+            with patch.object(voice, "load_model") as load:
+                with self.assertRaises(voice.InputError):
+                    self.call("compare", "pair", "--cast", "guests", "--text", self.line)
+                load.assert_not_called()
+            model.assert_not_called()
+            self.call("speak", "approved", "--profile", "guest", "--text", self.line, *consent)
+            self.assertEqual(model.call_args.kwargs["reference"], tone())
+
     def test_own_and_collision(self):
         args = ("register", "sample", "--own", self.wav, "--transcript", self.line,
                 "--confirm-own", "--auditioned")

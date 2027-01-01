@@ -36,6 +36,30 @@ class NarrationTests(unittest.TestCase):
         self.assertEqual(parts, ["「保存」を選ぶ。", "「完了！」", "あ"*60, "あ。"])
         self.assertEqual(list(n.split_text("始めますか！？\nはい。")), ["始めますか！？", "はい。"])
 
+    def test_guest_dialogue_scope(self):
+        # 台本だけでは許可を与えられない。配役ごとの指定が必要。
+        import base64
+        data = json.dumps(dict(source="authorized", transcript="例", wav=base64.b64encode(tone()).decode()))
+        for label in ("guest", "partner"):
+            voice.save(voice.local("profiles", label, ".json"), data.encode())
+        self.rows = [{"voice": "profile:" + key, "text": "例。"} for key in ("guest", "partner")]
+        with patch.object(n, "renderer") as renderer:
+            with self.assertRaises(voice.InputError):
+                self.run_job("test", "--consent-for", "guest")
+            renderer.assert_not_called()
+        self.assertFalse(self.jobs.exists())
+        def render(cues, folder):
+            for cue in cues:
+                n.clip(folder, cue).write_bytes(tone())
+
+        with patch.object(n, "renderer", return_value=render):
+            job = self.run_job("allowed", "--tempo", "1", "--consent-for", "guest",
+                               "--consent-for", "partner")
+            self.assertEqual(job["cues"], 2)
+            self.assertTrue((self.jobs / "allowed" / "audio.wav").is_file())
+            with self.assertRaises(voice.InputError):
+                self.run_job("reused", "--from", "allowed", "--tempo", "1")
+
     def test_mix_and_subtitles(self):
         result = self.run_job("first", "--pause-ms", "333", "--tempo", "1")
         self.assertEqual(result["seconds"], 6.333)

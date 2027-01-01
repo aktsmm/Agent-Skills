@@ -110,7 +110,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [video-hype](video-hype/) | Produce a 45-second code-rendered release hype video (1920x1080, 60 fps, synthesized music, no voice-over) from a product's changelog, plus a 280-character post. Use for 告知動画, 新... |
 | [video-watch](video-watch/) | Prepare video URLs or local video files for GitHub Copilot analysis by extracting captions, sampled frames, contact sheets, and a prompt packet |
 | [visualize-as-infographic](visualize-as-infographic/) | Create colorful infographic PNGs from a conversation, topic, file, skill, or workflow |
-| [voice-generator](voice-generator/) | 日本語の台本からローカルでナレーションWAVを作る。長文の分割・結合、複数話者の対話、SRT字幕、動画用の場面別WAVと字幕時刻、話速の変更、誤読候補の確認・部分再生成、同梱6声の試聴・読み上げ、VOICEVOXの声の調整、用途別の新しい声の設計、本人音声の登録、採用した声のグループ登録・番号指定・比較試聴、保存した声で別の文を読み上げる依頼に使う。一... |
+| [voice-generator](voice-generator/) | 日本語の台本からローカルでナレーションWAVを作る。長文の分割・結合、複数話者の対話、SRT字幕、動画用の場面別WAVと字幕時刻、話速の変更、誤読候補の確認・部分再生成、用途別の話者推薦、登録済みの声と同梱6声の試聴・読み上げ、VOICEVOXの声の調整、用途別の新しい声の設計、マイク録音、本人または許諾済み話者の音声クローニング・登録、登録した声の個... |
 | [vscode-extension-guide](vscode-extension-guide/) | Guide for creating VS Code extensions and plugins from scratch through Marketplace publication |
 | [web-accessibility](web-accessibility/) | Build and review accessible web products using WCAG 2.2 AA |
 | [write-tests](write-tests/) | 指定したコードの自動テストを追加・実行するときに使う。既存テストを調べ、正常系・異常系・境界値・状態遷移を計画し、1件ずつ実装して検証する。対象ファイルやパスが不明なら確認する。 |

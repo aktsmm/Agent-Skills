@@ -102,6 +102,36 @@ python scripts/voice.py register personal --own own.wav --transcript spoken.txt 
 python scripts/voice.py speak take-one --profile personal --text next.txt --tempo 1
 ```
 
+## 許諾済みの第三者の声
+
+本人用の `--own` と区別する。試聴版を含め、話者本人が音声合成を明示的に許可した根拠を確認する。台本または内容の範囲、用途、視聴者、公開・収益化の有無、期限を今回の依頼と照合する。録音の入手、出演許可、ネット公開、過去の登録だけでは合成しない。許諾の不足・失効・撤回時は該当役を保留する。無断模倣、なりすまし、実際の発言や推薦と誤認させる使い方は禁止。納品時に合成音声と明示する。
+
+- 参照音声は本人録音と同じ形式で、発話と参照文を一致させる。利用者が試聴済みで、話者の許諾範囲を確認できた場合に限り次のフラグを使う。フラグは確認の申告であり、同意の証拠ではない。許諾資料を台本やログに入れない。
+- 単発なら最初のコマンドだけを使う。生成WAVは残る。録音と参照文の保存・再利用も許可された場合だけ、別途 `register` を使う。プロファイルには許諾の範囲や証拠を保存しない。
+- 登録した声は今回の用途を照合してから `--consent-for 登録名` を話者ごとに指定する。`speak`、配役作成の `cast --members`、`compare --cast`、長文・対話の `narrate.py` が対象。台本から許諾を推定しない。以前の設定や別の話者名で代用しない。
+
+```sh
+python scripts/voice.py speak guest-trial --authorized guest.wav --transcript spoken.txt --auditioned --confirm-consent --text next.txt --tempo 1
+python scripts/voice.py register guest --authorized guest.wav --transcript spoken.txt --auditioned --confirm-consent --confirm-storage
+python scripts/voice.py speak guest-next --profile guest --consent-for guest --text other.txt --tempo 1
+```
+
+## 個人用OneDriveへのバックアップと復元
+
+単発の `speak --own` は登録を作らない。登録のみなら案内にとどめる。復元だけの依頼は[別PCでの復元手順](#別pcでの復元手順)へ進む。
+
+1. `python scripts/voice.py profiles` で登録名を照合する。コピー元はホームの `.voice-generator/profiles/<登録名>.json`。録音系のJSONには声と参照文が入っている。本人が指定した対象、個人用OneDriveへの保存、追加暗号化の要否を確認する。前の声の許可を別の声に流用しない。第三者の録音・設定は、話者本人がその保存先への外部保存や別端末への移行も許可している場合に限る。
+2. 同期アプリで個人用アカウントと同期ルートを確認する。Windowsでは `$env:OneDriveConsumer` と個人用アカウントの設定を照合する。職場・学校用や共有フォルダー、リンク先が不明な場所には置かない。識別できない場合は保存を保留する。
+3. 個人用ルートの `AI-Private-Assets/voice-generator/<登録名>/` を保存先とする。既存の同一バックアップは再利用し、差分がある場合は別の日時付きフォルダーにする。非共有の一時領域に `profiles/<登録名>.json` をコピーし、原本は残す。録音も指定された場合だけ、出所を確認できた原本と登録区間を `recordings/original.wav` と `recordings/reference.wav` に保存する。モデル、他の声、生成結果は含めない。
+4. 下記の復元手順を実際の登録名とファイル構成に合わせて `README.md` に書く。対象ファイルと手順書のSHA-256を相対パス付きで `SHA256SUMS.txt` に記録する。追加暗号化なしの指定なら一式を保存先にコピーする。暗号化する場合は同期前にまとめて暗号化し、暗号化済みのものだけをコピーする。鍵は同梱しない。
+5. コピー元と保存先の内容を照合し、空の非共有フォルダーに復元してJSONと参照音声の読み込みを確認する。VOICEVOXは設定のみ。同期アプリで全ファイルの完了を確認し、保存先と検証範囲を報告する。照合後は作成した一時コピーだけを片付ける。同期未確認ならローカル保存と区別し、再実行前に既存のファイルと同期状態を調べる。
+
+### 別PCでの復元手順
+
+- 個人用OneDriveから取得し、必要なら非共有領域で復号する。対象の登録名と相対パスを照合し、保存先の外を指すパスやリンク、ハッシュ不一致があれば復元を止める。スキルと[モデル環境](#新しい声と本人音声の準備)または元のVOICEVOX話者を用意する。
+- ホームの `.voice-generator/profiles/` に対象のJSONだけをコピーする。同名で内容が同じならそのまま使い、違う場合は別名にして以後その名前で指定する。再録音や再登録は不要。
+- スキル直下で `python scripts/voice.py doctor` と `python scripts/voice.py profiles` を確認後、guide を復元名、next.txt を非共有領域に用意した別文のUTF-8ファイルの絶対パスに置き換え、未使用の出力名で `python scripts/voice.py speak restore-test --profile guide --text next.txt --tempo 1` を実行する。実際に別文を聞き、声と語尾を確かめる。第三者の声なら対応版のスキルを使用し、試聴の許諾も照合して `--consent-for 復元名` を加える。VOICEVOXの保存済み話速を使う場合は `--tempo 1` を外す。
+
 ## 採用した声のグループ
 
 登録済みの声だけを指定する。番号は1〜999で、表示の先頭のゼロは省略できる。下記の名前と番号は例。実際に採用した組み合わせを使う。
