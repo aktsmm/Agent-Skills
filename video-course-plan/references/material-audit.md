@@ -28,9 +28,12 @@ without recalling the original characters or plot.
 Test a middle lesson in isolation. Keep callbacks if newcomers can identify
 the concept, recover the prerequisites and follow the explanation.
 Check adjacent promises and links after a swap. Reconcile values in recurring examples or mark changed assumptions.
-For each key term, locate cues in captions. Verify the first visual use
-(including headings and diagrams), spoken introduction, role and first
-dependent task in the cut. Flag unexplained labels and names lost in recuts.
+Use captions to locate each key term. Verify its first visual use (including
+headings and diagrams), spoken introduction, role and first dependent task.
+Flag unexplained labels and names lost in recuts. For terms learners should
+retain, follow the idea into the example, decision and takeaway where present.
+Read beyond keyword hits. If only a paraphrase survives, mark where naming the
+concept would help learners apply it. Avoid repetition quotas and global edits.
 For each target abbreviation, time the short form and original full name separately
 on screen and in speech per lesson. Flag missing and late readings separately.
 Pause before the example and ask what changes and why. Keep clear lessons, repair orientation or move the explanation

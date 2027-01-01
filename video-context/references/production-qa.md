@@ -52,7 +52,9 @@ gates, state transitions or provenance checks automatically.
 
 ## Validate the Media, Not Just Metadata
 
-- Check the earliest heading or diagram against the first spoken explanation and the first decision. For planned expansions, listen for both names at introduction and the customary name on reuse. Compare final speech, captions and diagram with any prior cut. A label alone cannot satisfy a required spoken introduction. For any voice engine, match repeated words and spelling variants to slide and cue times across lessons. Listen to each occurrence in the final MP4, including reused clips. Record gaps separately from transcript matches. Correct spelling in captions or ASR can mask a wrong reading.
+- Match the earliest heading or diagram to the first spoken explanation and decision. For planned expansions, listen for both names at introduction and the customary name on reuse. Compare final speech, captions and diagram with any prior cut. A label cannot replace a required spoken introduction.
+- For each term taught for later use, replay its application or recap. Can listeners connect the name to the action? Match the meaning to the diagram and check the exact spelling of any identifier in captions and code. A persistent heading or a match inside code can hide speech that uses only a paraphrase. Log gaps by time and recheck fixes in context. Keep quiz answers hidden until feedback.
+- For any voice engine, match repeated words and spelling variants to slide and cue times across lessons. Listen to each occurrence in the final MP4, including reused clips. Record gaps separately from transcript matches. Correct spelling in captions or ASR can mask a wrong reading.
 
 - Check actual decodable duration, audible loudness and unexpected silence; a
   present audio stream may contain a silent fallback. Keep analysis logs:
