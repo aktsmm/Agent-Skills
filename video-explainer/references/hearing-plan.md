@@ -46,7 +46,7 @@ When material, compare looks and caption modes separately. Check legibility with
 | * | Review stage? | Plan, storyboard, sample, full cut. Respect previously agreed stops. |
 | ** | Opening? | Compare concrete first shots when the opening affects the task. |
 
-Keep speaker selection within the short round. For new speech, check the local roster, bundled voices and available engines before naming candidates. Skip the question for silent or music-only cuts, supplied narration, an agreed cast or delegated choices. When delegated, explain the selection. “My voice” selects the user's own [authorized local profile](tts-backends.md#privacy-and-rights). Clarify ambiguous or missing matches. Before auditioning a guest voice model, verify the speaker authorized this use. Never substitute another speaker silently.
+Keep speaker selection within the short round. For new speech, check the local roster, bundled voices and available engines before naming candidates. Skip the question for silent or music-only cuts, supplied narration, an agreed cast or delegated choices. When delegated, explain the selection. Apply [speaker consent](tts-backends.md#privacy-and-rights) before trials. Clarify missing or ambiguous profiles and never silently substitute a speaker.
 
 If the choice depends on hearing it, offer two or three playable takes of the same representative 10–15 seconds at matched pace and loudness. Change only the open role. Record the chosen cast and scope separately from pace. For a plan, describe the audition only.
 

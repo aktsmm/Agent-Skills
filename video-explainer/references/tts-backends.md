@@ -42,7 +42,7 @@ Set `--voice` for anything else. Match `VIDEO.lang` to the narration language so
 
 ## Privacy and rights
 
-- Use the requesting user's own authorized local profile for “my voice”. For a guest, confirm the speaker explicitly permitted synthesis for this script or content range, purpose and audience, including any planned release or monetization. Permission to record, a public clip or a saved profile alone does not authorize synthesis. Check storage and reuse separately. If unclear, expired or withdrawn, pause the affected role. Never impersonate or imply a real endorsement.
+- “My voice” means the user's own authorized local profile. For guest voices, even in trials, verify the speaker’s explicit permission to synthesize the content for this purpose and audience, including any planned release or monetization. Check storage and reuse separately. Pause that role if consent is unclear, expired or withdrawn. No impersonation or false endorsement.
 - Keep reference recordings and profiles local. Use an approved local tool or import authorized finished audio. Distinguish synthetic speech from an original recording in the handoff.
 - Check commercial terms and exact attribution for each voice and service. If a description suffices, verify the credit there. Recheck standalone exports.
 
