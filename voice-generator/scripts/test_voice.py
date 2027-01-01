@@ -78,6 +78,42 @@ class TestVoice(unittest.TestCase):
         with self.assertRaises(voice.InputError):
             voice.local("output", "test", ".wav")
 
+    def test_single_take(self):
+        # 単発の合成ではプロファイルを作らず、未確認の音声をモデルに渡さない。
+        args = ("speak", "trial", "--text", self.line, "--tempo", "1")
+        flags = ("--own", self.wav, "--transcript", self.line, "--confirm-own", "--auditioned")
+        with patch.object(voice, "qwen", return_value=tone()) as model:
+            for bad in (flags[:-1], flags[:-2] + flags[-1:], flags[:2] + flags[-2:],
+                        ("--builtin", "02", "--confirm-own"), flags + ("--speed", "1")):
+                with self.assertRaises(voice.InputError):
+                    self.call(*args, *bad)
+            self.wav.write_bytes(tone(True))
+            with self.assertRaises(voice.InputError):
+                self.call(*args, *flags)
+            model.assert_not_called()
+            self.wav.write_bytes(tone())
+            result = self.call(*args, *flags)
+            model.assert_called_once_with("短い文です。", "cpu", reference=tone(), transcript="短い文です。")
+            self.assertEqual(Path(result["wav"]).read_bytes(), tone())
+            self.assertFalse((voice.ROOT / "profiles").exists())
+
+    def test_recorder(self):
+        import record
+        # マイクを開かず、入力の識別と保存境界を確認する。
+        listing = b'"Mic" (audio)\n"Camera" (video)\n"USB" (audio)\n"USB" (audio)'
+        with patch.object(subprocess, "CREATE_NO_WINDOW", 0, create=True), \
+                patch.object(subprocess, "run", return_value=Mock(stderr=listing)):
+            self.assertEqual(record.microphones("ffmpeg"), ["Mic"])
+        raw = tone()[44:]
+        for bad in (raw[:-2], bytes(len(raw))):
+            with self.assertRaises(voice.InputError):
+                record.save_take(bad)
+        self.assertFalse(voice.ROOT.exists())
+        path, info = record.save_take(raw)
+        self.assertEqual(info["seconds"], 3)
+        self.assertEqual(path.read_bytes(), tone())
+        self.assertNotEqual(record.save_take(raw)[0], path)
+
     def test_own_and_collision(self):
         args = ("register", "sample", "--own", self.wav, "--transcript", self.line,
                 "--confirm-own", "--auditioned")

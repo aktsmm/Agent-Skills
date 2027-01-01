@@ -1,7 +1,7 @@
 ---
 name: voice-generator
-description: "日本語の台本からローカルでナレーションWAVを作る。長文の分割・結合、複数話者の対話、SRT字幕、動画用の場面別WAVと字幕時刻、話速の変更、誤読候補の確認・部分再生成、同梱6声の試聴・読み上げ、VOICEVOXの声の調整、用途別の新しい声の設計、本人音声の登録、採用した声のグループ登録・番号指定・比較試聴、保存した声で別の文を読み上げる依頼に使う。一般の音声の文字起こし、動画編集、第三者の声の模倣は対象外。"
-argument-hint: "用途、台本または対話JSON、同梱名・番号、既存話者、新規設計、本人録音、保存名やグループ名。任意で口調、話速、間、CPU/CUDA、各場面の最終発話番号。部分再生成は元の出力名と対象区間番号"
+description: "日本語の台本からローカルでナレーションWAVを作る。長文の分割・結合、複数話者の対話、SRT字幕、動画用の場面別WAVと字幕時刻、話速の変更、誤読候補の確認・部分再生成、同梱6声の試聴・読み上げ、VOICEVOXの声の調整、用途別の新しい声の設計、マイク録音、自分の声で別文を試す音声クローニング・本人音声の登録、採用した声のグループ登録・番号指定・比較試聴、保存した声で別の文を読み上げる依頼に使う。一般の音声の文字起こし、動画編集、第三者の声の模倣は対象外。"
+argument-hint: "用途、台本または対話JSON、同梱名・番号、既存話者、新規設計、本人の録音ファイルまたは録音準備、単発試聴か登録、保存名やグループ名。任意で口調、話速、間、CPU/CUDA、各場面の最終発話番号。部分再生成は元の出力名と対象区間番号"
 license: CC BY-NC-SA 4.0
 metadata:
   author: Voice Generator contributors
@@ -16,7 +16,7 @@ metadata:
 
 ## すぐに試聴する
 
-「プリセット」「声を聴きたい」ならスキル直下で `python scripts/voice.py presets` で一覧を確認し、`python scripts/voice.py preview demo` で試聴用HTMLを作る。未使用の出力名を選ぶ。試聴だけならモデルやエンジンは不要。[同梱音声の使い方](references/run.md#同梱音声) に従い、指定した声で新しい文を読む場合だけBaseを用意する。
+同梱の声は `python scripts/voice.py presets` で一覧、`python scripts/voice.py preview demo` で試聴用HTMLを作る。未使用の出力名を選ぶ。試聴だけならモデルやエンジンは不要。[同梱音声の使い方](references/run.md#同梱音声) に従い、別文を読むときだけBaseを用意する。
 
 ## 進め方
 
@@ -29,7 +29,7 @@ metadata:
 | 1 | 保存した声 | `profiles` で名前を確認し `speak --profile` |
 | 2 | 既存の声、速度や音高の調整 | `speakers` → `speak --speaker`。設定を残すなら `preset` → `speak --profile` |
 | 3 | 録音せず声を新しく作る | VoiceDesignで `design` → 候補の試聴・選択 → `register --candidate` → Baseで別の文を `speak` |
-| 4 | 自分の声を再現 | 本人が所有し今回の保存・再合成に同意した録音だけを `register --own` → Baseで別の文を `speak` |
+| 4 | 自分の声で読む | [本人録音を使う](references/run.md#本人録音を使う)。本人所有・試聴・用途別の同意を確認。単発は `speak --own`、再利用は `register --own` → `speak --profile` |
 | 5 | 同梱音声で新しい文 | `speak --builtin 名前または番号`。複数なら `compare --builtins` |
 
 4. [声の比較と検証](references/audition.md) に従い、口調、読み方、声質を分けて調整する。試聴や同意を代行してフラグを付けない。応募者・顧客等の録音、著名人や既存話者を似せる指示は使用せず、一般的な声質の指定を提案する。

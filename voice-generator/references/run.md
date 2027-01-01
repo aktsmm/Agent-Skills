@@ -82,12 +82,24 @@ python scripts/voice.py speak guide-next --profile guide --text next.txt --devic
 
 ## 本人録音を使う
 
-静かな場所で音楽なし、話者一人、自然な声で10〜15秒ほど録音する。録音を本人が試聴し、保存と再利用を明示的に認めた場合だけ進む。入力はモノラルPCM16、16〜48 kHz、3〜30秒、16 MiB以内。発話どおりの文字起こしを用意する。
+1. 「録音の準備」なら待機画面まで。Windows では Tk と DirectShow 対応の FFmpeg を確認し、通常の表示環境で `python scripts/record.py` を起動する。本人が実際のマイクを選び「録音開始」を押す。静かな場所で音楽なし、一人で例文を自然に10〜15秒読む。停止時か20秒で非共有ホームの `.voice-generator/recordings` に別名保存。本人が「聞き返す」で確認する。入力が見えない場合は権限と実行環境を確認し、別の入力で勝手に録らない。他の環境では端末の録音アプリも使える。文字だけの音声入力では声を再現できない。
+2. 本人が指定した録音を使う。候補が複数なら特定してから進む。入力はモノラルPCM16 WAV、16〜48 kHz、3〜30秒、16 MiB以内。原本を保ち、必要ならローカルで別名変換する。下の own.wav は実際の録音パスに置き換える。
+3. 例文をそのまま転記せず、発話どおりの spoken.txt を用意する。導入済みのローカル音声認識（Whisper 等）で照合できる。冒頭の欠けや言い直しがあれば本人と確認し、文境界で音声と参照文を一緒に切りそろえる。不明なら録り直す。加工後の録音も本人が試聴する。
+4. 本人が所有し、試聴して今回の合成と出力保存を認めた場合だけ確認フラグを使う。単発なら別文 next.txt を等速で読み、参照音声・文字起こしをプロファイルに複製しない。入力ファイルと合成WAVは残る。CPUが既定で、GPUを使う場合だけ `--device cuda:0` を加える。
+
+```sh
+python scripts/voice.py check own.wav
+python scripts/voice.py speak trial --own own.wav --transcript spoken.txt --confirm-own --auditioned --text next.txt --tempo 1
+```
+
+元の録音と出力を聞き比べ、読み・声質・語尾を別々に確認する。必要なら原音を残して試聴用の音量を調整し、再度 `check` する。認識一致は声の類似度を示さない。CPU動作を検証するなら同梱音声で短文を実際に生成し、モデル読込込みの時間と音声の長さを区別する。
+
+継続用に録音と参照文を保存し再利用する明示的な同意がある場合だけ登録する。
 
 ```sh
 python scripts/voice.py check own.wav
 python scripts/voice.py register personal --own own.wav --transcript spoken.txt --confirm-own --auditioned
-python scripts/voice.py speak take-one --profile personal --text next.txt --device cuda:0
+python scripts/voice.py speak take-one --profile personal --text next.txt --tempo 1
 ```
 
 ## 採用した声のグループ

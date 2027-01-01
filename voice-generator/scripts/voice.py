@@ -392,6 +392,10 @@ def run():
             g.add_argument("--speaker", type=int)
             g.add_argument("--profile", type=name)
             g.add_argument("--builtin")
+            g.add_argument("--own", type=Path)
+            p.add_argument("--transcript", type=Path)
+            p.add_argument("--confirm-own", action="store_true")
+            p.add_argument("--auditioned", action="store_true")
             g.add_argument("--cast", type=name)
             p.add_argument("--number", type=int)
             p.add_argument("--speed", type=float)
@@ -413,6 +417,14 @@ def run():
     if a.task == "compare":
         return compare(a.label, a.cast, read_text(a.text), a.device, a.builtins, a.batch_size, a.tempo)
     if a.task == "speak":
+        # 単発でも本人の試聴と利用許可が必要。登録用の情報は残さない。
+        if a.own:
+            require(a.confirm_own and a.auditioned and a.transcript,
+                    "Use --own with --confirm-own, --auditioned and --transcript")
+            require(a.speed is None, "Use --tempo for your recording")
+        else:
+            require(not (a.confirm_own or a.auditioned or a.transcript),
+                    "Recording options require --own")
         require(bool(a.cast) == (a.number is not None), "Use --cast and --number together")
     if a.task == "doctor":
         return doctor()
@@ -447,6 +459,11 @@ def run():
     text = read_text(a.text)
     if a.task == "design":
         data = qwen(text, a.device, instruction=read_text(a.brief, 500))
+    elif a.own:
+        reference = load_audio(a.own)
+        inspect(reference, True)
+        data = pace_wave(qwen(text, a.device, reference=reference,
+                              transcript=read_text(a.transcript)), a.tempo)
     elif a.builtin is not None:
         require(a.speed is None, "Use --tempo for bundled voices")
         _, _, record = next(iter(bundled([a.builtin]).values()))
