@@ -34,7 +34,20 @@ def split_text(text, limit=60):
                 yield part
 
 
-def parse_script(path, speaker, pause):
+def inherited_voice(old, index, text, count):
+    """A line number alone cannot identify the speaker after an insertion or cut."""
+    voices = {item["voice"] for item in old.values()}
+    if len(voices) == 1:
+        return voices.pop()
+    prior = old.get(index)
+    if len(old) == count and prior and prior["text"] == text:
+        return prior["voice"]
+    matches = {item["voice"] for item in old.values() if item["text"] == text}
+    require(len(matches) == 1, f"Specify voice for changed dialogue at cue {index}")
+    return matches.pop()
+
+
+def parse_script(path, speaker, pause, previous=None):
     require(path.is_file() and path.stat().st_size <= 1024 * 1024, "Use a UTF-8 script up to 1 MiB")
     raw = path.read_text(encoding="utf-8-sig")
     if path.suffix.lower() == ".json":
@@ -53,6 +66,8 @@ def parse_script(path, speaker, pause):
                     and len(value.splitlines()) == 1 and "\0" not in value and "-->" not in value,
                     f"Expected a single line of 1–240 characters at cue {i}")
         who = row.get("voice", speaker)
+        if "voice" not in row and not speaker and previous:
+            who = inherited_voice(previous, i, text.strip(), len(rows))
         gap = row.get("pause_ms", pause if i < len(rows) else 0)
         require(isinstance(who, str) and who, f"Specify voice at cue {i}")
         require(type(gap) is int and 0 <= gap <= 10000, f"Invalid pause at cue {i}")
@@ -73,7 +88,7 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def resolve(cues, consent_for=()):
+def resolve(cues, consent_for=(), engine=voice.DEFAULT_ENGINE):
     records, fingerprints, aliases = {}, {}, {}
     for cue in cues:
         key = cue["voice"]
@@ -96,7 +111,9 @@ def resolve(cues, consent_for=()):
                 digest = sha(record["reference"] + record["transcript"].encode())
             records[key], fingerprints[key] = record, digest
         cue["source_sha256"] = fingerprints[key]
-        cue["engine"] = "qwen" if "reference" in records[key] else "voicevox"
+        cue["engine"] = engine if "reference" in records[key] else "voicevox"
+        if cue["engine"] != "voicevox":
+            cue["revision"] = voice.revision(engine)
         if cue["engine"] == "voicevox" and key.startswith("profile:"):
             cue["preset_paced"] = records[key]["speed"] is not None
     for record in records.values():
@@ -120,17 +137,12 @@ def renderer(records, device, batch_size):
         if not clones:
             return
         if model is None:
-            model = voice.load_model(device, False)
-        import soundfile as sf
+            model = voice.Cloner(clones[0]["engine"], device)
         for start in range(0, len(clones), batch_size):
             batch = clones[start:start + batch_size]
-            refs = [records[c["voice"]] for c in batch]
-            waves, rate = model.generate_voice_clone(
-                text=[c["reading"] for c in batch], language="Japanese",
-                ref_audio=[sf.read(io.BytesIO(r["reference"]), dtype="float32") for r in refs],
-                ref_text=[r["transcript"] for r in refs])
-            for cue, samples in zip(batch, waves, strict=True):
-                clip(folder, cue).write_bytes(voice.encode_wave(samples, rate))
+            waves = model.batch([c["reading"] for c in batch], [records[c["voice"]] for c in batch])
+            for cue, wav in zip(batch, waves, strict=True):
+                clip(folder, cue).write_bytes(wav)
     return render
 
 
@@ -144,16 +156,41 @@ def read_file(path, limit):
     return path.read_bytes()
 
 
-def reuse(source, folder, cues, redo):
-    old = {}
-    if source:
-        data = json.loads(read_file(source / "manifest.json", voice.LIMIT))
-        require(data["version"] == 1, "Unsupported job version")
-        old = {c["id"]: c for c in data["cues"]}
+def previous_job(source):
+    if not source:
+        return {}
+    data = json.loads(read_file(source / "manifest.json", voice.LIMIT))
+    require(data["version"] == 1, "Unsupported job version")
+    old = {c["id"]: c for c in data["cues"]}
+    require(old and len(old) == len(data["cues"]), "Invalid cue IDs in source")
+    for prior in old.values():
+        # Before Irodori, qwen was always the 0.6B Base checkpoint.
+        if prior.get("engine") == "qwen":
+            prior.setdefault("revision", "0.6B-Base")
+    return old
+
+
+def select_engine(old, requested):
+    if requested:
+        return requested
+    engines = {c.get("engine") for c in old.values()} - {"voicevox"}
+    if not engines:
+        return voice.DEFAULT_ENGINE
+    require(len(engines) == 1 and engines <= set(voice.ENGINES),
+            "Confirm the source model and specify --engine")
+    engine = engines.pop()
+    require(all(c.get("revision") == voice.revision(engine)
+                for c in old.values() if c["engine"] == engine),
+            "Source revision differs. Confirm --engine for regeneration")
+    return engine
+
+
+def reuse(old, source, folder, cues, redo):
     pending = []
     for cue in cues:
         prior = old.get(cue["id"])
-        same = prior and all(prior[k] == cue[k] for k in ("voice", "reading", "source_sha256"))
+        same = (prior and prior.get("revision") == cue.get("revision")
+                and all(prior.get(k) == cue[k] for k in ("voice", "reading", "source_sha256", "engine")))
         if same and cue["id"] not in redo:
             raw = read_file(clip(source, cue), voice.LIMIT)
             require(sha(raw) == prior["sha256"], f'Damaged clip. Use --redo {cue["id"]}')
@@ -217,7 +254,7 @@ def review(folder, cues, model, retry, render):
     for c in cues:
         c.update(score(c, heard[c["id"]]))
     pending = [c for c in cues if c["status"] == "review" and c["action"] != "reused"
-               and c["engine"] == "qwen"]
+               and c["engine"] in voice.ENGINES]
     if not retry or not pending:
         return
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
@@ -266,7 +303,7 @@ def assemble(folder, cues, tempo, comma_pauses="natural", lead_in_ms=voice.LEAD_
                 c["comma_pauses"] = mode
                 c["paced_frames"] = len(raw) // 2
                 c["comma_cuts"] = []
-                if mode == "natural" and c["engine"] == "qwen":
+                if mode == "natural" and c["engine"] in voice.ENGINES:
                     raw, c["comma_cuts"] = shorten(raw, c["reading"])
                 # Only the final mix gets a lead-in. Raw cues remain reusable.
                 if c is cues[0]:
@@ -326,11 +363,12 @@ def run():
     p.add_argument("name", type=voice.name)
     p.add_argument("--script", required=True, type=Path)
     p.add_argument("--voice")
+    voice.add_engine(p)
     voice.add_consent_option(p)
     voice.add_lead_option(p)
     p.add_argument("--tempo", type=float, help="Absolute tempo for cues without tempo, 0.5–2.0 (standard 1.1; 1 = unscaled)")
     p.add_argument("--comma-pauses", choices=("natural", "keep"), default="natural",
-                   help="Shorten matched Japanese Qwen comma gaps after pacing, or keep the take")
+                   help="Shorten matched Japanese comma gaps after pacing, or keep the take")
     p.add_argument("--pause-ms", type=int, default=200)
     p.add_argument("--device", choices=["cpu", "cuda:0"], default="cpu")
     p.add_argument("--batch-size", type=int, choices=range(1, 7), default=1)
@@ -350,15 +388,35 @@ def run():
     if args.asr:
         require(args.asr.suffix == ".pt" and args.asr.is_file() and shutil.which("whisper")
                 and shutil.which("ffmpeg"), "Check local Whisper CLI, .pt weights and FFmpeg")
-    cues = parse_script(args.script, args.voice, args.pause_ms)
+    source = voice.local("jobs", args.source, "") if args.source else None
+    old = previous_job(source)
+    engine = select_engine(old, args.engine)
+    if args.redo and args.engine:
+        require(all(c.get("engine") in ("voicevox", engine) and
+                    (c["engine"] == "voicevox" or c.get("revision") == voice.revision(engine))
+                    for c in old.values()), "A partial redo must keep the source engine and revision")
+    cues = parse_script(args.script, args.voice, args.pause_ms, old)
     require(not args.redo or (args.source and all(1 <= i <= len(cues) for i in args.redo)),
             "Use --redo with --from and valid cue numbers")
-    source = voice.local("jobs", args.source, "") if args.source else None
+    for cue in cues:
+        prior = old.get(cue["id"])
+        if old and args.tempo is None and "tempo" not in cue:
+            options = [c for c in old.values() if c["voice"] == cue["voice"]]
+            matching = [c for c in options if c["text"] == cue["text"]]
+            factors = {c.get("tempo") for c in (matching or options)}
+            if prior in options and len(old) == len(cues) and prior["text"] == cue["text"]:
+                factor = prior.get("tempo")
+            else:
+                require(len(factors) <= 1, f"Specify tempo at cue {cue['id']}")
+                factor = next(iter(factors), None)
+            if factor is not None:
+                require(type(factor) in (float, int) and 0.5 <= factor <= 2, "Invalid source tempo")
+                cue["tempo"] = factor
     if args.scene_ends:
         require(0 < args.scene_ends[0] and args.scene_ends == sorted(set(args.scene_ends))
                 and args.scene_ends[-1] == len(cues), "Use increasing scene ends through the final cue")
     # キャッシュ再利用や一部再生成でも、台本中の指定を許諾の代わりにしない。
-    records = resolve(cues, args.consent_for)
+    records = resolve(cues, args.consent_for, engine)
     needs_adjust = any(cue_tempo(c, args.tempo) != 1 for c in cues)
     require(not needs_adjust or shutil.which("ffmpeg"), "Install local FFmpeg for tempo adjustment")
     render = renderer(records, args.device, args.batch_size)
@@ -366,13 +424,15 @@ def run():
     dest.parent.mkdir(mode=0o700, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         folder = Path(tmp)
-        pending = reuse(source, folder, cues, args.redo)
+        pending = reuse(old, source, folder, cues, args.redo)
         render(pending, folder)
         review(folder, cues, args.asr, args.auto_retry, render)
         frames = assemble(folder, cues, args.tempo, args.comma_pauses, args.lead_in_ms)
         if args.scene_ends:
             export_scenes(folder, cues, args.scene_ends)
-        job = dict(version=1, source=args.source, tempo=args.tempo or voice.STANDARD_TEMPO,
+        inherited = {c["tempo"] for c in cues} if source else set()
+        tempo = args.tempo or (inherited.pop() if len(inherited) == 1 else voice.STANDARD_TEMPO)
+        job = dict(version=1, source=args.source, tempo=tempo,
                    hz=RATE, frames=frames, lead_in_ms=args.lead_in_ms, lead_added_frames=cues[0]["start_frame"],
                    comma_pauses=args.comma_pauses, cues=cues)
         data = json.dumps(job, ensure_ascii=False, indent=2).encode()
@@ -381,6 +441,7 @@ def run():
         require(not dest.exists(), "Choose an unused job name")
         folder.rename(dest)
     return dict(folder=str(dest), seconds=round(frames / RATE, 3), cues=len(cues),
+                engines=sorted({c["engine"] for c in cues}),
                 comma_cuts=sum(len(c["comma_cuts"]) for c in cues),
                 reused=len(cues) - len(pending), asr=bool(args.asr),
                 review=[c["id"] for c in cues if c["status"] == "review"],

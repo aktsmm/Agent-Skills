@@ -1,6 +1,6 @@
 ---
 name: visualize-as-infographic
-description: "Create colorful infographic PNGs from a conversation, topic, file, skill, or workflow. Use when: インフォグラフィック, 図解, 挿絵, 章扉, X投稿用画像, OGP, HTML→PNG, visualize session, poster image. Produces 2-3 self-contained HTML patterns, renders static PNGs, and verifies every image visually before reporting. Not for animated GIFs, architecture/sequence/flow diagrams (editable .drawio or interactive HTML), or HTML slide decks."
+description: "Create colorful infographic PNGs from a conversation, topic, file, skill, or workflow. Use when: インフォグラフィック, 図解, 挿絵, 章扉, X投稿用画像, OGP, HTML→PNG, visualize session, poster image. Produces self-contained HTML, renders static PNGs, and verifies every image visually before reporting. Not for animated GIFs, architecture/sequence/flow diagrams (editable .drawio or interactive HTML), or HTML slide decks."
 argument-hint: "図示する対象（省略時は直近の話題）、任意: 用途・主な閲覧端末・掲載幅・比率・パターン数"
 user-invocable: true
 license: CC BY-NC-SA 4.0
@@ -10,23 +10,23 @@ metadata:
 
 # Visualize As Infographic
 
-Turn a conversation summary, topic, file, skill, or workflow into 2-3 polished infographic PNGs. Generate one self-contained HTML file per pattern, render PNGs, inspect every PNG, fix visual defects, and report usable outputs.
+Turn a conversation summary, topic, file, skill, or workflow into one or more polished infographic PNGs. Generate one self-contained HTML file per pattern, render PNGs, inspect every PNG, fix visual defects, and report usable outputs.
 
 ## When To Use
 
-- User asks for `インフォグラフィック`, `図解`, `挿絵`, `章扉`, `X投稿用画像`, `OGP`, `visualize`, or `HTML→PNG`, wants multiple visual directions, and the artifact should be shareable as PNG and reproducible from HTML.
+- User asks for `インフォグラフィック`, `図解`, `挿絵`, `章扉`, `X投稿用画像`, `OGP`, `visualize`, or `HTML→PNG`, and the artifact should be shareable as PNG and reproducible from HTML.
 
 ## Inputs
 
 - Target: explicit argument if provided; otherwise summarize the latest relevant session context.
 - Usage: default to X / SNS; match the requested medium. For inline figures, measure the image slot in the primary reader's layout (account for sidebars), not the whole screen or automatically the narrowest viewport. Flag assumed widths. Estimate displayed type in CSS pixels: `font-size × displayed width / canvas width`.
-- If brightness, signature/title text, or aspect ratio are unspecified, ask once before authoring with compact choices: Brightness (default dark / brighter / white background); Signature or title mark (default none / small mark / specify text); Ratio (default X multi-pattern / 16:9 only / square only). `default` is the fallback when the user gives no preference.
+- When visual preferences materially affect the result, ask once with compact choices: Brightness (default dark / brighter / white background); Signature or title mark (default none / small mark / specify text); Ratio (default X multi-pattern / 16:9 only / square only). `default` is the fallback when the user gives no preference.
 - Ask additional clarifying questions only if the output would materially change.
 
 ## Output Defaults
 
-- 2-3 different patterns, one HTML per pattern, under `output/<topic>-diagrams/` as `<topic>-<pattern>.html` / `.png`.
-- Ratios: X / SNS 1200x675 and/or 1200x1200; blog OGP 1200x630; chapter insert / book figure matches the book tone (calm, high-readable).
+- Choose the count and aspect ratio for the story. For alternatives, offer 2-3 different patterns, one HTML per pattern, under `output/<topic>-diagrams/` as `<topic>-<pattern>.html` / `.png`.
+- Example ratios: X / SNS 1200x675 and/or 1200x1200; blog OGP 1200x630; chapter insert / book figure matches the book tone (calm, high-readable).
 
 ## Design Rules
 
@@ -34,6 +34,7 @@ Turn a conversation summary, topic, file, skill, or workflow into 2-3 polished i
 - Localize labels for the audience. Use natural Japanese for Japanese titles, captions, status and UI labels. Preserve official product names, API fields and proper nouns. On covers and social previews, show unfamiliar acronyms with their full names at a readable size. Avoid literal labels such as `段階で採点` when `定義した基準のどの段階に近いか` is meant.
 - Read numeric claims from the source artifact or SSOT instead of retyping them. State the measurement boundary (per request, serial total, end-to-end, estimate, or illustrative vs measured timing) in or next to the image. On time-series or numeric plots, space coordinates proportionally to actual intervals (months/days/values) or explicitly label the axis as non-uniform snapshots so slopes are not distorted.
 - Do not populate comparison matrices or legends with "unverified" / "could not confirm" placeholder cells or inconclusive trial rows; verify checkable specs in primary docs first, merge redundant rows, or keep only actionable options and observed rows.
+- For a series, lead with the most useful finding. Keep units and bar scales consistent across comparable panels, or label differing scales clearly. Check the smallest intended preview.
 - Shorten labels or split dense content by topic rather than shrinking type. For readability edits, keep the palette, hierarchy and comparisons; compare one revision with the original at the same display width before a batch redesign.
 - Use one color for one meaning. Show a second axis (e.g. measured versus expected) with line style (solid vs dashed) and a legend. Put a takeaway or decision rule in a full-width band, not as a card in a column grid.
 - Set `html, body` to exact poster `width` / `height` and `overflow: hidden`, and put outer `padding` on `body` or an inner wrapper only (setting `padding` on `html, body` applies it to both elements and clips footer notes); use Noto Sans JP for Japanese poster text unless a project style says otherwise; use stable dimensions for cards, badges, rails, and panels, and wrap numbers + units, parentheticals, and short Japanese compounds in `white-space: nowrap` or `inline-block` spans to prevent 1–2 character orphan wraps.

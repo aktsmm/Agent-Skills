@@ -107,7 +107,7 @@ class Commas(unittest.TestCase):
             p = Path(tmp)/"line.txt"
             p.write_text(LINE, encoding="utf8")
             with patch.object(voice, "qwen", return_value=wav(PCM)), \
-                    patch.object(sys, "argv", ["voice.py", "speak", "demo", "--builtin", "02",
+                    patch.object(sys, "argv", ["voice.py", "speak", "demo", "--engine", "qwen", "--builtin", "02",
                                                "--text", str(p), "--tempo", "1"]):
                 info = voice.run()
             self.assertEqual(Path(info["before"]).read_bytes(), wav(PCM))

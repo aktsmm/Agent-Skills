@@ -55,7 +55,6 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [export-knowledge](export-knowledge/) | Reusable learnings: セッション中の再利用知見を構造化し、ドメイン別（microsoft / copilot など）に振り分けて出力。Use when: knowledge, lessons learned, 知見化。作業ログ・対話再現は対象外 |
 | [export-session-log](export-session-log/) | Export the current chat session as a structured Markdown work timeline or blog-draft seed |
 | [fact-check](fact-check/) | ファイル、選択範囲、貼り付けた本文、URL 一覧に含まれる主張・数値・引用・参照先を 3 フェーズで検証する汎用ファクトチェック。 |
-| [generate-news-x-posts](generate-news-x-posts/) | Use when: 当日ニュース、ニュースURL、時事テーマから、事実確認済みのX投稿候補を複数作る。短い日常文や下書きのリライトはこの skill の対象外 |
 | [git-commit](git-commit/) | ディスク上の変更を作業単位でコミット（Pushなし） |
 | [git-commit-push](git-commit-push/) | ディスク上の変更を作業単位でコミット＆プッシュ |
 | [git-pull](git-pull/) | リモートからPullして変更箇所を表示 |
@@ -89,7 +88,6 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [review-security-structure](review-security-structure/) | Review owned or authorized code for security using structure-first evidence: AST/structure maps, call graphs, complexity, Source/Sink flow, and defensive findings |
 | [review-workflow-runtime](review-workflow-runtime/) | ワークフロー定義と参照 scripts/hooks/validators を横断し、実行時ロジック・I/O・冪等性・冗長処理・検証ゲートをレビューし、低リスク修正まで行う |
 | [review-workflow-structure](review-workflow-structure/) | ワークフロー設計資産としての agent / instruction / skill / AGENTS を横断レビューし、SSOT・整合性・構造の問題を検出する |
-| [rewrite-x-post](rewrite-x-post/) | Use when: 短い日常文、下書き、思いつき、愚痴、感想、作業ログ、近況を、本人らしさを残したX投稿候補へリライトする。ニュース起点の投稿生成はこの skill の対象外 |
 | [schedule-management](schedule-management/) | Manage calendars and find restaurants or cafés (お店探し, カフェ探し, 飲み会の候補, どっかいいとこ). Use for LINE chats, screenshots and area changes about where to eat or drink, even without a sched... |
 | [screenpresso-troubleshoot](screenpresso-troubleshoot/) | Screenpresso のシステム音声録音エラーを調査し、64 ビット側の wavemapper 登録欠落時だけ復旧する。Screenpresso の音が録れない、システム音声録音エラー、BadDeviceId calling waveOutOpen の調査・復旧を依頼されたときに使う。 |
 | [session-handoff](session-handoff/) | Create a compact handoff note for another session. Use for セッションを閉じる, 引き継ぎを作る, 伝言を作る, create/export a handoff, or resume later. Do not create another handoff when a pasted note... |
@@ -103,6 +101,8 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [teams-desktop-automation](teams-desktop-automation/) | Prepare and verify Microsoft Teams desktop chat drafts with Windows UI Automation, stopping before send. Use for Teamsチャット下書き, デスクトップTeams操作, 宛先確認, メッセージ入力, or when Teams Web/CD... |
 | [teams-photo-export](teams-photo-export/) | Export photos and inline images from Microsoft Teams chats or channel threads into dated local folders |
 | [tweet-x-csa-microsoft](tweet-x-csa-microsoft/) | X 投稿文（ポスト案・ツイート文）を、日本マイクロソフト CSA の視点でフォーマルに作る。Microsoft / Azure / VS Code / GitHub Copilot の話題向け。ニュース起点の投稿生成と短文リライトは対象外 |
+| [tweet-x-news](tweet-x-news/) | 明示指定専用。当日ニュース・URL・時事テーマから裏取りしたX（Twitter）の投稿案を作る。日常文のリライトは対象外。 |
+| [tweet-x-post](tweet-x-post/) | X（Twitter）の投稿文を作成・推敲する。「ツイート作って」「これをポストに」「検証結果をXで紹介」など。初稿の長さが未指定ならまず通常・長文・両方のどれかを聞く。実測比較や操作の紹介には図や短い動画も提案する。ニュース選定、CSA名義、投稿操作は対象外。 |
 | [update-slide-json-pdf](update-slide-json-pdf/) | Design and build a one-update-one-slide pipeline that stores each slide as schema-validated JSON, renders it to a PDF page with HTML + headless Chrome, and lets a static site me... |
 | [video-context](video-context/) | Build a narrated slide-led MP4 from articles, decks, notes or educational material, including quizzes, subtitles, optional mascots and prepared motion inserts |
 | [video-course-plan](video-course-plan/) | Plan a single educational video, redesign teaching materials, or review a course and propose a syllabus, learning checks and pilot scenes |
@@ -110,7 +110,7 @@ GitHub Copilot と Claude 向けの Agent Skills コレクションです。
 | [video-hype](video-hype/) | Produce a 45-second code-rendered release hype video (1920x1080, 60 fps, synthesized music, no voice-over) from a product's changelog, plus a 280-character post. Use for 告知動画, 新... |
 | [video-watch](video-watch/) | Prepare video URLs or local video files for GitHub Copilot analysis by extracting captions, sampled frames, contact sheets, and a prompt packet |
 | [visualize-as-infographic](visualize-as-infographic/) | Create colorful infographic PNGs from a conversation, topic, file, skill, or workflow |
-| [voice-generator](voice-generator/) | 日本語の台本からローカルでナレーションWAVを作る。長文の分割・結合、複数話者の対話、SRT字幕、動画用の場面別WAVと字幕時刻、話速の変更、長い読点の間の自動短縮・原音比較、誤読候補の確認・部分再生成、用途別の話者推薦、登録済みの声と同梱6声の試聴・読み上げ、VOICEVOXの声の調整、用途別の新しい声の設計、マイク録音、本人または許諾済み話者の音声... |
+| [voice-generator](voice-generator/) | 日本語の台本からローカルでナレーションWAVを作る。Irodori標準・PDD高速生成・従来のQwenに対応。長文の分割・結合、複数話者の対話、SRT字幕、動画用の場面別WAVと字幕時刻、話速の変更、長い読点の間の自動短縮・原音比較、誤読候補の確認・部分再生成、用途別の話者推薦、登録済みの声と同梱6声の試聴・読み上げ、VOICEVOXの声の調整、用途別... |
 | [vscode-extension-guide](vscode-extension-guide/) | Guide for creating VS Code extensions and plugins from scratch through Marketplace publication |
 | [web-accessibility](web-accessibility/) | Build and review accessible web products using WCAG 2.2 AA |
 | [write-tests](write-tests/) | 指定したコードの自動テストを追加・実行するときに使う。既存テストを調べ、正常系・異常系・境界値・状態遷移を計画し、1件ずつ実装して検証する。対象ファイルやパスが不明なら確認する。 |

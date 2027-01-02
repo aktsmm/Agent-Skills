@@ -1,0 +1,10 @@
+# Tested Python 3.12 inference versions. Select matching torch/torchaudio GPU builds.
+torch==2.5.1
+torchaudio==2.5.1
+transformers==4.57.3
+tokenizers==0.22.2
+safetensors==0.8.0
+numpy==2.3.5
+einops==0.8.2
+soundfile==0.14.0
+huggingface-hub==0.36.2

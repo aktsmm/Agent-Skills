@@ -26,7 +26,7 @@ python scripts/voice.py compare pair-new --text line.txt --builtins ren 05 --bat
 
 - `preview` はPython標準ライブラリで同梱原音を埋め込み、画面の「1.0倍」で原音の1.1倍を再生する。`speak` と `compare` は新しく読む発話にローカルFFmpegでこの標準を適用し、保存済みのVOICEVOX話速や明示指定を優先する。生成音声は等速で聴く。別工程で調速する場合は `--tempo 1` で原速の区間を渡す。
 - `--builtin` と `--builtins` は個人用の `--profile` や `--cast` とは独立している。個人用の登録、モデル学習、参照文の入力は不要。指定した話者を見つけられない場合は別の声で代用しない。破損検出時は配布元からスキル一式を復元する。
-- 新しい文には下記のBaseモデルと依存環境が必要。GPUなら `--device cuda:0` を指定する。メモリ不足時は `--batch-size 1` で1人ずつ比較できる。新しい台本の読みや語尾は再試聴する。
+- 新しい文では下記の合成モデルを用意し、読みや語尾を再試聴する。
 - 収録元は [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) で生成したオリジナル音声。KEIだけはその合成音声を参照して [Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base) で再生成した。モデル本体は同梱しない。
 
 ## 既存の声を使う
@@ -45,6 +45,26 @@ python scripts/voice.py check "$HOME/.voice-generator/output/adjusted.wav"
 
 2は例。実際の話者IDとスタイルを一覧から選ぶ。速度0.5〜2、音高−0.15〜0.15、抑揚0〜2。設定を変える場合は別名で保存する。checkには生成時に返ったWAVのフルパスを渡す。
 
+## 合成モデルの選択
+
+`speak`、`compare`、`narrate.py` の録音・同梱音声は Irodori-TTS v5 Small（通常40ステップ）が既定。高速指定時だけ `--engine pdd` でDeNAの専用4ステップ版を使う。通常版のステップ数だけを減らさない。従来の0.6B Baseは `--engine qwen`。VOICEVOXのプリセットと新規の声設計は専用の経路を維持する。
+
+```sh
+python scripts/voice.py speak example --builtin 02 --text line.txt --device cuda:0
+python scripts/voice.py speak example-fast --builtin 02 --text line.txt --device cuda:0 --engine pdd
+```
+
+`doctor` の `missing` は方式別の不足項目。実動確認は未使用名で短文を生成し `check` で読み戻す。Irodoriは一発話ずつ生成し、48 kHzから編集用24 kHzモノラルPCM16へ変換する。長文は `narrate.py` で分割する。自動音量補正なしの参照音声を使い、SilentCipher未導入時は電子透かしが入らない。共有前に音声と各モデルの利用条件を確認する。
+
+### Irodoriのローカル準備
+
+既存環境を優先する。検証構成はPython 3.12、[依存一覧](../scripts/irodori-requirements.txt)を参照。新規準備では配布元、ライセンス、既知の脆弱性を確認し、以下を非共有の作業領域に用意する。録音やプロファイルは取得先へ渡さない。
+
+- [公式実装の固定版](https://codeload.github.com/Aratako/Irodori-TTS/zip/671c62b078acc6477662488d12da8e5814029e45)を `src.zip`、[日本語コーデック](https://huggingface.co/Aratako/Semantic-DACVAE-Japanese-32dim/tree/2ad9673b0a5e8c81a387e50fe5a83b5d9af97444)を `weights.pth` として置く。
+- [通常版](https://huggingface.co/Aratako/Irodori-TTS-v5-Small/tree/041d283300abd513046421c706165700e0b2c1dd)と[高速版](https://huggingface.co/dena-ai/Irodori-TTS-v5-Small-PDD-4step/tree/a18e2a2f21398e3b870af86110804d551a6d216c)はそれぞれリポジトリ名のフォルダーに `model.safetensors` と `tokenizer/` を置く。
+- [DACVAE固定版](https://github.com/facebookresearch/dacvae/tree/414c20785fc3a28373073ea8ef7a1316eeeaca6e)を別のフォルダーに展開する。固定ハッシュと一致する原本を使う。
+- `python scripts/prepare_irodori.py --source 作業領域 --codec DACVAEのルート --apply` で検証後に個人用モデル領域へ配置する。学習用ツールへの依存を除いた推論用コピーを使う。既存先には上書きしない。引数なしでは重みとトークナイザーを再検査する。
+
 ## 新しい声と本人音声の準備
 
 モデル取得時のみネットワークを使用する。ダウンロードは数GB以上になる。対応する[PyTorch](https://pytorch.org/get-started/locally/)とtorchaudioを同じ環境に入れる。必要に応じてSoXを導入する。GPU使用時にはCUDA対応ビルドとドライバーを確認。専用仮想環境の例を示す。
@@ -61,7 +81,7 @@ hf download Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign --revision 5ecdb67327fd37bb2e04
 hf download Qwen/Qwen3-TTS-12Hz-0.6B-Base --revision 5d83992436eae1d760afd27aff78a71d676296fc --local-dir "$HOME/.voice-generator/models/0.6B-Base"
 ```
 
-仮想環境はスキル外に作成する。本人音声だけならBaseだけでよい。実行時はローカルモデルのみを読む。[公式のモデル別機能とセットアップ](https://github.com/QwenLM/Qwen3-TTS) を参照。
+仮想環境はスキル外に作成する。上記のBase取得は従来のQwenを使う場合のみ。実行時はローカルモデルのみを読む。[公式のモデル別機能とセットアップ](https://github.com/QwenLM/Qwen3-TTS) を参照。
 
 ## 候補を作って選ぶ
 

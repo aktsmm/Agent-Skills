@@ -31,6 +31,38 @@ class NarrationTests(unittest.TestCase):
         with patch.object(sys, "argv", ["narrate.py", "--script", str(self.script), *args]):
             return n.run()
 
+    def test_clone_selection_and_legacy_repair(self):
+        self.rows = [{"voice":"02","text":"一文目。"}, {"voice":"06","text":"二文目。"}]
+        def render(cues, folder):
+            for cue in cues:
+                n.clip(folder, cue).write_bytes(tone())
+        with patch.object(n, "renderer", return_value=render):
+            self.assertEqual(self.run_job("first", "--tempo", "1")["engines"], ["irodori"])
+            fast = self.run_job("fast", "--from", "first", "--engine", "pdd")
+            self.assertEqual((fast["reused"], fast["engines"]), (0, ["pdd"]))
+            self.assertEqual(self.run_job("again", "--from", "fast", "--redo", "2")["reused"], 1)
+            doc = json.loads((self.jobs/"again"/"manifest.json").read_bytes())
+            self.assertEqual([(c["engine"], c["tempo"]) for c in doc["cues"]], [("pdd", 1)]*2)
+            self.assertEqual(self.run_job("new", "--tempo", "1")["engines"], ["irodori"])
+            for c in doc["cues"]:
+                c.pop("revision")
+                c["engine"] = "qwen"
+            (self.jobs/"again"/"manifest.json").write_text(json.dumps(doc))
+            result = self.run_job("legacy", "--from", "again", "--redo", "1")
+            self.assertEqual((result["reused"], result["engines"]), (1, ["qwen"]))
+            with self.assertRaises(voice.InputError):
+                n.select_engine({1:{"engine":"unknown"}}, None)
+            with self.assertRaises(voice.InputError):
+                n.select_engine({1:{"engine":"pdd","revision":"old"}}, None)
+
+    def test_inherit_speaker_after_cut_or_insertion(self):
+        old = {1:dict(voice="02", text="開始。"), 2:dict(voice="06", text="続き。")}
+        self.assertEqual(n.inherited_voice(old, 1, "続き。", 1), "06")
+        with self.assertRaises(voice.InputError):
+            n.inherited_voice(old, 1, "追加。", 3)
+        old[2]["voice"] = "02"
+        self.assertEqual(n.inherited_voice(old, 3, "追加。", 3), "02")
+
     def test_split_preserves_quotes_and_limits(self):
         parts = list(n.split_text("「保存」を選ぶ。「完了！」\n" + "あ"*61 + "。"))
         self.assertEqual(parts, ["「保存」を選ぶ。", "「完了！」", "あ"*60, "あ。"])

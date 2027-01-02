@@ -41,6 +41,8 @@ class TestVoice(unittest.TestCase):
                               timeout=15)
 
     def call(self, *args):
+        if args[0] in ("speak", "compare") and "--engine" not in args:
+            args = (*args, "--engine", "qwen")
         with patch.object(sys, "argv", ["voice.py", *map(str, args)]):
             return voice.run()
 
@@ -49,6 +51,20 @@ class TestVoice(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["seconds"], 3)
         self.assertFalse(voice.ROOT.exists())
+
+    def test_new_clone_default_and_fast(self):
+        for label, options, expected in (("normal", [], "irodori"), ("fast", ["--engine","pdd"], "pdd"),
+                                         ("again", [], "irodori")):
+            argv = ["voice.py", "speak", label, "--builtin", "02", "--text", str(self.line),
+                    "--tempo", "1", *options]
+            with patch.object(sys, "argv", argv), patch.object(voice, "Cloner") as model:
+                model.return_value.batch.return_value = iter([tone()])
+                result = voice.run()
+                model.assert_called_once_with(expected, "cpu")
+                self.assertEqual(result["engine"], expected)
+        with patch.object(voice, "load_model") as qwen, self.assertRaises(voice.InputError):
+            voice.Cloner("pdd", "cpu")
+        qwen.assert_not_called()
 
     def test_bad_wav(self):
         for bad in (tone(True), tone()[:-200], b""):

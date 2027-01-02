@@ -20,6 +20,7 @@ import urllib.request as http
 import wave
 
 from comma_pauses import shorten
+from prepare_irodori import MODELS as IRODORI_MODELS, RUNTIME
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
 ROOT = Path.home() / ".voice-generator"
@@ -163,6 +164,80 @@ def qwen(text, device, *, instruction=None, reference=None, transcript=None):
         waves, rate = model.generate_voice_clone(text=text, language="Japanese",
                                                 ref_audio=(audio, sr), ref_text=transcript)
     return encode_wave(waves[0], rate)
+
+
+DEFAULT_ENGINE = "irodori"
+ENGINES = (*IRODORI_MODELS, "qwen")
+
+
+def add_engine(parser):
+    parser.add_argument("--engine", choices=ENGINES,
+                        help="New clones: irodori (default), pdd (fast), qwen (legacy)")
+
+
+def revision(engine):
+    return MODELS["base"] if engine == "qwen" else IRODORI_MODELS[engine][1]
+
+
+def missing(engine):
+    root = ROOT / "models"
+    if engine == "qwen":
+        paths = [root / MODELS["base"] / p for p in
+                 ("config.json", "model.safetensors", "speech_tokenizer/model.safetensors")]
+        packages = ["qwen_tts"]
+    else:
+        folder = root / RUNTIME
+        paths = [folder / p for p in ("weights.pth", "irodori_tts/inference_runtime.py",
+                                      "dacvae/model/dacvae.py")]
+        paths += [folder / IRODORI_MODELS[engine][0] / p for p in
+                  ("model.safetensors", "tokenizer/tokenizer.json", "tokenizer/tokenizer_config.json")]
+        packages = ["transformers", "torchaudio", "einops", "safetensors", "tokenizers", "huggingface_hub"]
+    return ([str(p.relative_to(root)) for p in paths if not p.is_file() or not p.stat().st_size]
+            + [p for p in packages + ["torch", "soundfile", "numpy"] if not importlib.util.find_spec(p)])
+
+
+class Cloner:
+    """One runtime per job, reused for all speakers and ASR retries."""
+    def __init__(self, engine, device):
+        self.engine = engine
+        if engine == "qwen":
+            self.model = load_model(device, False)
+        else:
+            absent = missing(engine)
+            require(not absent, f"{engine} missing: {', '.join(absent)}")
+            from irodori_backend import Synth
+            try:
+                self.model = Synth(ROOT, engine, device)
+            except RuntimeError as exc:
+                raise engine_error(engine, exc) from exc
+
+    def batch(self, texts, records):
+        if self.engine != "qwen":
+            for text, r in zip(texts, records, strict=True):
+                try:
+                    yield encode_wave(self.model.render(text, r["reference"]), 24000)
+                except RuntimeError as exc:
+                    raise engine_error(self.engine, exc) from exc
+            return
+        import soundfile as sf
+        waves, rate = self.model.generate_voice_clone(
+            text=texts, language="Japanese",
+            ref_audio=[sf.read(io.BytesIO(r["reference"]), dtype="float32") for r in records],
+            ref_text=[r["transcript"] for r in records])
+        for samples in waves:
+            yield encode_wave(samples, rate)
+
+
+def engine_error(engine, exc):
+    if "out of memory" in str(exc).lower():
+        return InputError(f"{engine}: insufficient memory. Check GPU usage or request CPU.")
+    return InputError(f"{engine}: check runtime versions and verify weights with prepare_irodori.py")
+
+
+def clone(engine, text, device, **record):
+    if engine == "qwen":
+        return qwen(text, device, **record)
+    return next(Cloner(engine, device).batch([text], [record]))
 
 
 def encode_wave(samples, rate):
@@ -331,7 +406,7 @@ def comma_wave(data, text, mode):
 
 
 def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None, *,
-            consent_for=(), comma_pauses="natural", lead_in_ms=LEAD_IN_MS):
+            engine=DEFAULT_ENGINE, consent_for=(), comma_pauses="natural", lead_in_ms=LEAD_IN_MS):
     dest = local("output", label, ".html")
     require(not dest.exists(), "Choose an unused comparison name")
     if selectors is not None:
@@ -348,22 +423,20 @@ def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None
     clips = {}
     keys = [n for n, record in records.items() if "reference" in record]
     if keys:
-        model = load_model(device, False)
-        import soundfile as sf
+        model = Cloner(engine, device)
         for i in range(0, len(keys), batch_size):
             batch = keys[i:i+batch_size]
-            refs = [sf.read(io.BytesIO(records[n]["reference"]), dtype="float32") for n in batch]
-            waves, rate = model.generate_voice_clone(
-                text=[text] * len(batch), language="Japanese", ref_audio=refs,
-                ref_text=[records[n]["transcript"] for n in batch])
-            for n, samples in zip(batch, waves, strict=True):
-                paced = pace_wave(encode_wave(samples, rate), tempo)
+            clips_raw = model.batch([text] * len(batch), [records[n] for n in batch])
+            for n, raw in zip(batch, clips_raw, strict=True):
+                paced = pace_wave(raw, tempo)
                 clips[n], _ = comma_wave(paced, text, comma_pauses)
     for n in entries:
         if n not in clips:
             clips[n] = speak_preset(text, records[n], tempo)
         clips[n] = with_lead(clips[n], lead_in_ms)
-    return save_player(dest, entries, clips, False)
+    result = save_player(dest, entries, clips, False)
+    result.update(engine=engine if keys else "voicevox", revision=revision(engine) if keys else None)
+    return result
 
 
 def save_player(dest, entries, clips, preview):
@@ -407,6 +480,8 @@ def doctor():
         status["torch_cuda"] = torch.cuda.is_available()
     except (ImportError, OSError):
         pass
+    status["default_engine"] = DEFAULT_ENGINE
+    status["missing"] = {key: missing(key) for key in ENGINES}
     return status
 
 
@@ -434,9 +509,11 @@ def run():
             g.add_argument("--builtins", nargs="*", metavar="VOICE")
             p.add_argument("--batch-size", type=int, choices=range(1, 7), default=6)
         if task in ("speak", "compare"):
+            add_engine(p)
+            p.set_defaults(engine=DEFAULT_ENGINE)
             add_lead_option(p)
             p.add_argument("--comma-pauses", choices=("natural", "keep"), default="natural",
-                           help="Shorten matched Japanese Qwen comma gaps after pacing, or keep the take")
+                           help="Shorten matched Japanese comma gaps after pacing, or keep the take")
             p.add_argument("--tempo", type=float, help="Absolute output tempo (1 = unscaled, standard = 1.1)")
         if task in ("design", "speak", "compare"):
             p.add_argument("label", type=name)
@@ -496,7 +573,7 @@ def run():
         return compare(a.label, None, None, None, a.builtins)
     if a.task == "compare":
         return compare(a.label, a.cast, read_text(a.text), a.device, a.builtins, a.batch_size, a.tempo,
-                       consent_for=a.consent_for, comma_pauses=a.comma_pauses, lead_in_ms=a.lead_in_ms)
+                       engine=a.engine, consent_for=a.consent_for, comma_pauses=a.comma_pauses, lead_in_ms=a.lead_in_ms)
     if a.task == "speak":
         if a.own or a.authorized:
             require(a.auditioned and a.transcript, "Use --auditioned and --transcript")
@@ -544,12 +621,12 @@ def run():
     elif a.own or a.authorized:
         reference = load_audio(a.own or a.authorized)
         inspect(reference, True)
-        data = pace_wave(qwen(text, a.device, reference=reference,
+        data = pace_wave(clone(a.engine, text, a.device, reference=reference,
                               transcript=read_text(a.transcript)), a.tempo)
     elif a.builtin is not None:
         require(a.speed is None, "Use --tempo for bundled voices")
         _, _, record = next(iter(bundled([a.builtin]).values()))
-        data = pace_wave(qwen(text, a.device, **record), a.tempo)
+        data = pace_wave(clone(a.engine, text, a.device, **record), a.tempo)
     elif a.profile or a.cast:
         require(a.speed is None, "Set speed when creating a preset")
         if a.cast:
@@ -559,7 +636,7 @@ def run():
         else:
             _, record = profile(a.profile, consent_for=a.consent_for)
         if "reference" in record:
-            data = pace_wave(qwen(text, a.device, **record), a.tempo)
+            data = pace_wave(clone(a.engine, text, a.device, **record), a.tempo)
         else:
             is_clone = False
             data = speak_preset(text, record, a.tempo)
@@ -575,6 +652,10 @@ def run():
             before = local("output", a.label, ".before.wav")
             save(before, original)
             details = dict(before=str(before), comma_cuts=cuts)
+    if is_clone:
+        details.update(engine=a.engine, revision=revision(a.engine))
+    else:
+        details["engine"] = "design" if a.task == "design" else "voicevox"
     if a.task == "speak":
         data = with_lead(data, a.lead_in_ms)
     info = inspect(data)
@@ -596,6 +677,8 @@ if __name__ == "__main__":
         sys.exit("Missing package. Check the optional backend requirements.")
     except FileNotFoundError:
         sys.exit("File missing. Check the input, profile and model paths.")
+    except MemoryError:
+        sys.exit("Insufficient memory; retry with --device cpu or a smaller batch.")
     except OSError as exc:
         sys.exit(f"{type(exc).__name__}: check engine availability and local file access")
     except Exception as exc:

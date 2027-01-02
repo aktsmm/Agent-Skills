@@ -42,7 +42,6 @@ Please refer to the `LICENSE.txt` file in each skill folder.
 | export-knowledge | CC BY-NC-SA 4.0 |
 | export-session-log | CC BY-NC-SA 4.0 |
 | fact-check | CC BY-NC-SA 4.0 |
-| generate-news-x-posts | CC BY-NC-SA 4.0 |
 | git-commit | CC BY-NC-SA 4.0 |
 | git-commit-push | CC BY-NC-SA 4.0 |
 | git-pull | CC BY-NC-SA 4.0 |
@@ -76,7 +75,6 @@ Please refer to the `LICENSE.txt` file in each skill folder.
 | review-security-structure | CC BY-NC-SA 4.0 |
 | review-workflow-runtime | CC BY-NC-SA 4.0 |
 | review-workflow-structure | CC BY-NC-SA 4.0 |
-| rewrite-x-post | CC BY-NC-SA 4.0 |
 | schedule-management | CC BY-NC-SA 4.0 |
 | screenpresso-troubleshoot | CC BY-NC-SA 4.0 |
 | session-handoff | CC BY-NC-SA 4.0 |
@@ -90,6 +88,8 @@ Please refer to the `LICENSE.txt` file in each skill folder.
 | teams-desktop-automation | CC BY-NC-SA 4.0 |
 | teams-photo-export | CC BY-NC-SA 4.0 |
 | tweet-x-csa-microsoft | CC BY-NC-SA 4.0 |
+| tweet-x-news | CC BY-NC-SA 4.0 |
+| tweet-x-post | CC BY-NC-SA 4.0 |
 | update-slide-json-pdf | CC BY-NC-SA 4.0 |
 | video-context | CC BY-NC-SA 4.0 |
 | video-course-plan | CC BY-NC-SA 4.0 |
