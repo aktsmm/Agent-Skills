@@ -30,7 +30,8 @@ metadata:
 - Freeze scope, AC, verifier, out-of-scope, must NOT, autonomy, and persistence before execution.
 - Keep a compact ledger: AC status, evidence, attempts, gaps, and next action.
 - Delegate broad research, mutation, and primary verification when workers are available; workers return evidence only.
-- Before parallel durable dispatch, checkpoint each partition identity, expected evidence, and wait deadline. After cancellation, retry, or a missing parent completion, reconcile durable evidence first and rerun only unresolved partitions.
+- Check overall and per-role limits before each dispatch or retry. Count in-flight attempts until completion or confirmed cancellation. Queue excess work and recheck as slots open.
+- For durable parallel work, checkpoint each partition's ID, expected evidence, and wait deadline before dispatch. After cancellation, retry, or missing parent completion, reconcile durable evidence first and rerun only unresolved partitions.
 - Judge by external signals first. Never PASS from self-evaluation, supporting checks alone, skipped tests, TODOs, or weakened criteria.
 - On failure, update the ledger from the failed signal, change approach, and avoid repeating attempts.
 - Use Small-Bet-First for broad, irreversible, dependency, schema, deployment, or user-facing changes.

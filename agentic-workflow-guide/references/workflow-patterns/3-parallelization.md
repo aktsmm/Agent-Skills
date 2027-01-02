@@ -8,13 +8,15 @@ Use for independent tasks (sectioning) or several independent judgments on the s
 
 ## VS Code Copilot: Parallel Subagent Calls
 
-An orchestrator with the `agent` tool set (`agent/runSubagent`) can issue several subagent calls in one turn; they run concurrently and all results return before the orchestrator continues. Each subagent has its own context window, but **not** its own file system, terminal, or COM session.
+With `agent/runSubagent`, an orchestrator can run multiple calls in one turn and waits for all results. Agents have separate contexts but share the file system, terminal, and COM session.
 
 On Agent Host (Copilot CLI harness), issue several `task` calls (`agent_type`, `prompt`) in one block, or use `mode: background`; the pseudo-code below uses the Local harness `runSubagent` form.
 
 ### Safety Requirements
 
-Before parallelizing, verify **all three conditions**:
+Before each dispatch or retry, check overall and per-role limits. Count running attempts, including unconfirmed cancellations. Reserve slots as calls start and queue excess work until slots free up.
+
+Check each batch for conflicts:
 
 | Condition              | Check                                         | Example                      |
 | ---------------------- | --------------------------------------------- | ---------------------------- |
@@ -25,7 +27,7 @@ Before parallelizing, verify **all three conditions**:
 ### Implementation Pattern
 
 ```text
-# Orchestrator body: issue all three subagent calls in the same turn
+# Run these calls together only if all three fit. Otherwise queue the rest.
 runSubagent(agentName: "Review",          description: "Review: MCP verification",  prompt: "...")
 runSubagent(agentName: "Build PPTX",      description: "Build: slide insertion",    prompt: "...")
 runSubagent(agentName: "Notes Generator", description: "Notes: speaker notes",      prompt: "...")
