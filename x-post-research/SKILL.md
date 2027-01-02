@@ -10,7 +10,7 @@ metadata:
 
 # X Post Research
 
-Use FxTwitter, a third-party service separate from X's official API, to discover public posts and converge on primary evidence.
+Research public posts and verify claims against primary sources. FxTwitter is independent of X.
 
 ## Scope and scale
 
@@ -24,16 +24,16 @@ Use FxTwitter, a third-party service separate from X's official API, to discover
 
 ## Retrieval
 
-1. Use unauthenticated HTTPS GET with a finite timeout (for example 25 seconds) and bounded serial requests:
-   - Search: `https://api.fxtwitter.com/2/search?q=<encoded-query>&feed=latest&count=<1-100>`.
-   - Known post: `https://api.fxtwitter.com/2/status/<numeric-post-id>`; extract only the ID after `/status/` from an original `x.com` or `twitter.com` URL.
-   - Schema, when needed: `https://api.fxtwitter.com/2/openapi.json`.
-2. Encode query and cursor independently; never interpolate unescaped input into shell commands. Validate HTTP status, JSON `code: 200`, and response shape: search `results[]`, lookup a usable `status`, not an unavailable placeholder.
-3. Pass `cursor.bottom` as the next `cursor` only within the total budget. Stop at the bound, absent/repeated cursor, or no new relevant results. Requested `count` is a page size, not guaranteed coverage.
-4. Verify returned dates and handles, including `since:`, `until:`, or `from:` filters when supported. Split misleading compound `OR`/quoted queries into focused phrases and check relevance locally. An official page title can help discover reactions linking to it.
-5. On 429, honor `Retry-After` and retry at most once within the budget. On other errors or repeated failure, stop that route. If search returns 404 but known-post lookup works, switch routes rather than testing more query variants; do not infer an outage for the entire provider.
-6. If unavailable or page context is necessary, use web search or an authorized browser for public posts. Verify available controls; use and close only task-owned tabs. For keywords, use X's **Latest** search with date bounds where useful. On a normal sign-in gate, pause for the user to sign in on the verified browser page; resume only once the intended X view renders. Do not collect credentials or bypass a challenge, refusal, or restriction. Stop on repeated access failures.
-7. For replies and quotes to a known post, inspect its rendered conversation and `/quotes` view. If incomplete, try **Latest** search with `conversation_id:<post-id>` for replies or `from:<known-handle> <distinctive-term>` for a known quote. `url:<post-id>` may return only the original. Verify the quoted ID or reply chain from the post or public lookup (`quote.id` or `replying_to.status` when present). Count direct replies, nested replies, and quotes separately; compare with displayed counters without assuming completeness.
+Use serial, unauthenticated HTTPS GETs under `https://api.fxtwitter.com` with a finite timeout (e.g. 25 seconds). Check HTTP 200, JSON `code: 200` and response shape (schema: `/2/openapi.json`).
+
+1. For keywords, hashtags or domains, use web search or an authorized browser on X **Latest** with date bounds as needed. Skip FxTwitter search while documented unavailable (503). If restored, use `/2/search?q=<encoded-query>&feed=latest&count=<1-100>` and validate `results[]`. Page size does not guarantee coverage. Search failure alone does not rule out lookup.
+2. Check returned dates, handles and relevance locally, even with `since:`, `until:` or `from:`. Split misleading compound `OR`/quoted queries into focused phrases. An official page title can help find reactions linking to it.
+3. From an original `x.com` or `twitter.com` post URL take only the numeric ID after `/status/`:
+   - Post: `/2/status/<id>`. Require a usable `status` matching the ID. Reject unavailable placeholders.
+   - Thread or replies: `/2/conversation/<id>`. Verify `status.id` and separate `thread[]` from `replies[]`. Set `ranking_mode=recency` for latest or `ranking_mode=likes` for popularity. Ranked replies may be incomplete.
+4. Encode query and cursor separately. Never interpolate unescaped input into shell commands. Page with `cursor.bottom` as `cursor` for the same request only. Stop at the total bound, absent/repeated cursor, or no new relevant results. On 429 honor `Retry-After` and retry at most once within budget. On other errors (including 404/503) or repeated failure, stop that route without trying query variants.
+5. For gaps or page context use public web search or an authorized browser. Inspect the rendered conversation for missing replies and the post's `/quotes` view for quotes. If incomplete, try **Latest** with `conversation_id:<post-id>` for replies or `from:<known-handle> <distinctive-term>` for a known quote. `url:<post-id>` may return only the original. Verify the parent (`replying_to.status`) or quoted ID (`quote.id`) from the post or lookup. Count direct replies, verified nested replies and quotes separately. Leave unresolved chains unknown. Compare with displayed counters without assuming completeness.
+6. In the browser verify available controls. Use and close only task-owned tabs. At a normal sign-in gate pause for the user to sign in on the verified page. Resume only when the intended X view renders. Never collect credentials or bypass a challenge, refusal or restriction. Stop on repeated access failures.
 
 ## Analyze and verify
 
@@ -49,7 +49,7 @@ Use FxTwitter, a third-party service separate from X's official API, to discover
 
 ## Output and optional artifacts
 
-- Answer with verified findings, original X URLs (not API endpoints), linked primary sources, actual coverage/counts, provider/fallback, and unverified gaps. Failed/empty retrieval does not prove absence; never claim exhaustive coverage without evidence.
+- Report verified findings, original X URLs (not API endpoints), primary sources, actual coverage/counts, provider/fallback and gaps. Per target or query, distinguish valid zero, failure, limit reached and not attempted. Exclude notices and diagnostics. Neither zero nor failure proves absence. Claim completeness only with evidence.
 - For quizzes, reconcile prompts in order with answers (revealed, inferred from clues, or unknown). In reply drafts, retain all requested items and uncertainty labels unless the user narrows scope. Give one paste-ready block with research notes outside. Never post.
 - When requested count/time coverage is unmet, state both requested and actual coverage and the missing interval. Offer a scoped continuation or known official post lookup rather than silently broadening.
 - When saving is in scope, preserve compact raw responses and a source-centric note at the requested/task destination. Record query, requested/actual dates and counts, retrieval date, provider, source URLs, and limitations; reuse saved data instead of refetching.
@@ -68,4 +68,4 @@ Workflow by yamapan (https://github.com/aktsmm), consolidated with the same auth
 API notes are operational hints, not a guarantee of future availability:
 [API introduction](https://docs.fxembed.com/api/introduction/),
 [search](https://docs.fxembed.com/api/twitter/operations/2search/),
-[post lookup](https://docs.fxembed.com/api/twitter/operations/2statusid/).
+[post lookup](https://docs.fxembed.com/api/twitter/operations/2statusid/), [conversation](https://docs.fxembed.com/api/twitter/operations/2conversationid/).

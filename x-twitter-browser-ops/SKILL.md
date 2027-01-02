@@ -86,7 +86,8 @@ X changes DOM structure and GraphQL response shapes without notice. Re-verify th
 4. Scroll slowly in small batches. Suggested baseline: 4-5 scrolls per batch, 4-9 seconds between scrolls, and pause 30-60 seconds after large batches.
 5. If HTTP 429, repeated 403, forced redirects, login prompts, or unusual challenge pages appear, stop collection and report partial results instead of pushing harder.
 6. If stopping early, record a resume checkpoint: last collected `rest_id`, canonical URL of the last processed post, and total collected count.
-7. Deduplicate by stable user ID where exposed, otherwise canonical profile URL (handles can change). Keep available name/handle, follower count, URL, and relationship flags; absent fields stay unknown. A checkpoint does not guarantee resuming at the same row.
+7. Keep available name/handle, follower count, URL and relationship flags. Missing fields stay unknown. A checkpoint does not guarantee resuming at the same row.
+8. Key users by stable ID or, if unavailable, canonical profile URL (handles can change). Preserve target ID or handle, source view, relationship and coverage per list. Deduplicate within each list before counting unique users overall. A user in two lists counts once in each and once overall. Never transfer relationship flags between targets.
 
 ## Verified / Non-Verified Split
 
@@ -104,7 +105,7 @@ X changes DOM structure and GraphQL response shapes without notice. Re-verify th
 
 ## Verification Checklist
 
-- Acting account and target handle/source paths verified; duplicate user IDs removed; partial-stop output includes the resume checkpoint.
+- Verify acting account and target/source paths. Reconcile unique users and per-target relationship counts separately. Include a resume checkpoint for partial stops.
 - Counts reported for all mutual, verified mutual, and non-verified mutual; top rows sorted descending.
 - Exported files open with the expected row counts. For HTML: `JSON.parse` succeeds, stats are not `-`, rows render, console/page errors are zero.
 - Zero results, fewer than 100 results, and missing follower counts are handled visibly.
