@@ -60,18 +60,29 @@ class NarrationTests(unittest.TestCase):
             with self.assertRaises(voice.InputError):
                 self.run_job("reused", "--from", "allowed", "--tempo", "1")
 
+    def test_reading_keeps_display_and_explicit_override(self):
+        self.rows[0] = dict(voice="voicevox:2", text="今朝の話です。")
+        self.rows[1].update(text="今朝です。", reading="こんちょうです。")
+        self.run_job("morning", "--tempo", "1")
+        self.assertEqual([c.args[0] for c in self.engine.call_args_list],
+                         ["けさの話です。", "こんちょうです。"])
+        self.assertIn("今朝の話です。", (self.jobs/"morning"/"captions.srt").read_text(encoding="utf8"))
+        result = self.run_job("reuse", "--from", "morning", "--tempo", "1", "--lead-in-ms", "0")
+        self.assertEqual((result["reused"], result["seconds"]), (2, 6.2))
+
     def test_mix_and_subtitles(self):
         result = self.run_job("first", "--pause-ms", "333", "--tempo", "1")
-        self.assertEqual(result["seconds"], 6.333)
+        self.assertEqual(result["seconds"], 6.753)
         self.assertFalse(result["asr"])
         folder = self.jobs / "first"
         self.assertEqual(self.engine.call_args_list[0].args, ("入口はエー。",))
         self.assertEqual(self.engine.call_args_list[1].kwargs["speaker"], 3)
         self.assertEqual((folder / "captions.srt").read_text(encoding="utf-8"),
-                         "1\n00:00:00,000 --> 00:00:03,000\n入口はA。\n\n"
-                         "2\n00:00:03,333 --> 00:00:06,333\n了解。\n\n")
+                         "1\n00:00:00,420 --> 00:00:03,420\n入口はA。\n\n"
+                         "2\n00:00:03,753 --> 00:00:06,753\n了解。\n\n")
         with wave.open(str(folder / "audio.wav")) as mix:
-            mix.setpos(72000)
+            self.assertEqual(mix.readframes(10080), bytes(20160))
+            mix.setpos(82080)
             self.assertEqual(mix.readframes(7992), bytes(15984))
         with self.assertRaises(voice.InputError):
             self.run_job("first")
@@ -83,8 +94,8 @@ class NarrationTests(unittest.TestCase):
         timing = json.loads((folder / "scenes" / "timing.json").read_bytes())
         self.assertEqual(timing["hz"], n.RATE)
         a, b = timing["scenes"]
-        self.assertEqual(a["cues"], [dict(text="入口はA。", start=0, end=72000)])
-        self.assertEqual(a["frames"], 79992)
+        self.assertEqual(a["cues"], [dict(text="入口はA。", start=10080, end=82080)])
+        self.assertEqual(a["frames"], 90072)
         self.assertEqual(b["cues"][1]["start"], 79992)
         self.assertEqual(b["frames"] - b["cues"][-1]["end"], 9600)
         pieces = []
@@ -105,7 +116,7 @@ class NarrationTests(unittest.TestCase):
 
     def test_long_output_exceeds_single_clip_limit(self):
         self.rows = [self.rows[0]] * 120
-        self.assertEqual(self.run_job("long", "--pause-ms", "0", "--tempo", "1")["seconds"], 360)
+        self.assertEqual(self.run_job("long", "--pause-ms", "0", "--tempo", "1")["seconds"], 360.42)
         self.assertGreater((self.jobs / "long" / "audio.wav").stat().st_size, voice.LIMIT)
         self.assertEqual(n.timestamp(24000*3600-1), "01:00:00,000")
 
@@ -160,7 +171,7 @@ class NarrationTests(unittest.TestCase):
                 n, "adjust", side_effect=lambda raw, tempo: raw[:len(raw)//2]):
             result = self.run_job("fast", "--from", "slow", "--tempo", "2")
         self.assertEqual(result["reused"], 2)
-        self.assertEqual(result["seconds"], 3.2)
+        self.assertEqual(result["seconds"], 3.62)
         self.assertEqual((self.jobs / "fast" / "0001.wav").read_bytes(), tone())
 
     def test_default_tempo_applies_to_unpaced_lines_only(self):

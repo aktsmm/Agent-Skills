@@ -59,9 +59,9 @@ class TestVoice(unittest.TestCase):
         args = ["--builtin", "kei", "--text", self.line]
         with patch.object(voice, "qwen", return_value=tone()):
             self.call("speak", "standard", *args)
-            self.call("speak", "raw", *args, "--tempo", 1)
+            self.call("speak", "raw", *args, "--tempo", 1, "--lead-in-ms", 0)
         standard = (self.home / ".voice-generator/output/standard.wav").read_bytes()
-        self.assertEqual(standard, voice.pace_wave(tone(), 1.1))
+        self.assertEqual(standard, voice.with_lead(voice.pace_wave(tone(), 1.1), 420))
         self.assertEqual((self.home / ".voice-generator/output/raw.wav").read_bytes(), tone())
 
     def test_unapproved(self):
@@ -94,7 +94,7 @@ class TestVoice(unittest.TestCase):
             self.wav.write_bytes(tone())
             result = self.call(*args, *flags)
             model.assert_called_once_with("短い文です。", "cpu", reference=tone(), transcript="短い文です。")
-            self.assertEqual(Path(result["wav"]).read_bytes(), tone())
+            self.assertEqual(Path(result["wav"]).read_bytes(), voice.with_lead(tone(), 420))
             self.assertFalse((voice.ROOT / "profiles").exists())
 
     def test_recorder(self):
@@ -232,6 +232,17 @@ class TestVoice(unittest.TestCase):
                 self.call("compare", "bad", "--cast", "group", "--text", self.line)
             engine.assert_not_called()
             self.assertFalse((voice.ROOT / "output").exists())
+
+    def test_morning_reading_and_lead_validation(self):
+        self.line.write_text("今朝の話。", encoding="utf8")
+        with patch.object(voice, "qwen", return_value=tone()) as model:
+            args = ("speak", "morning", "--builtin", "02", "--text", self.line, "--tempo", 1)
+            with self.assertRaises(voice.InputError):
+                self.call(*args, "--lead-in-ms", -1)
+            model.assert_not_called()
+            self.call(*args)
+            self.assertEqual(model.call_args.args[0], "けさの話。")
+        self.assertEqual(voice.spoken_text("今朝、今朝方。今朝日新聞を読む。"), "けさ、今朝方。今朝日新聞を読む。")
 
     def test_comparison(self):
         with patch.object(voice, "speakers", return_value={"2": ["A", "normal"]}):

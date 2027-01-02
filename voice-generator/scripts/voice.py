@@ -70,6 +70,11 @@ def save(path, data):
             temp.unlink(missing_ok=True)
 
 
+def spoken_text(text):
+    # Only an unambiguous standalone reading. Never rewrite captions or references.
+    return re.sub(r"(?<![一-龯々])今朝(?=$|[\s、。！？!?」』,.]|は|の|から|まで|も|に|さ[、。])", "けさ", text)
+
+
 def read_text(path, limit=240):
     require(path.is_file() and path.stat().st_size <= 8192, "Expected a short UTF-8 file")
     value = path.read_text(encoding="utf-8-sig").strip()
@@ -179,6 +184,45 @@ def adjust_pcm(raw, tempo, rate=24000):
     return result.stdout
 
 
+LEAD_IN_MS = 420
+
+
+def add_lead_option(parser):
+    parser.add_argument("--lead-in-ms", type=int, default=LEAD_IN_MS,
+                        help="Minimum opening quiet in ms (420, 0 preserves source timing)")
+
+
+def lead_frames(raw, rate, ms):
+    """Count existing quiet at delivery speed. Keep even very soft onsets intact."""
+    target = round(rate * ms / 1000)
+    samples = array.array("h", raw[:2 * target])
+    if sys.byteorder != "little":
+        samples.byteswap()
+    # Peak below about -50 dBFS counts as quiet. Never trim or mute samples.
+    return next((target - i for i, x in enumerate(samples) if abs(x) >= 104), 0)
+
+
+def with_lead(data, ms):
+    if not ms:
+        return data
+    with wave.open(io.BytesIO(data), "rb") as src:
+        require(src.getparams()[:2] == (1, 2), "Expected mono PCM16 WAV")
+        rate, count = src.getframerate(), src.getnframes()
+        require(16000 <= rate <= 48000, "Expected 16–48 kHz WAV")
+        pcm = src.readframes(count)
+        require(len(pcm) == count * 2, "Truncated WAV")
+    extra = lead_frames(pcm, rate, ms)
+    return pcm_wave(bytes(2 * extra) + pcm, rate) if extra else data
+
+
+def pcm_wave(pcm, rate):
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as out:
+        out.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+        out.writeframes(pcm)
+    return buf.getvalue()
+
+
 def pace_wave(data, tempo):
     if tempo is None:
         tempo = STANDARD_TEMPO
@@ -188,11 +232,7 @@ def pace_wave(data, tempo):
         require(src.getnchannels() == 1 and src.getsampwidth() == 2, "Expected mono PCM16 WAV")
         rate = src.getframerate()
         pcm = adjust_pcm(src.readframes(src.getnframes()), tempo, rate)
-    buf = io.BytesIO()
-    with wave.open(buf, "wb") as out:
-        out.setparams((1, 2, rate, 0, "NONE", "not compressed"))
-        out.writeframes(pcm)
-    return buf.getvalue()
+    return pcm_wave(pcm, rate)
 
 
 def profile(label, expected=None, *, consent_for=()):
@@ -287,15 +327,11 @@ def comma_wave(data, text, mode):
         pcm, cuts = shorten(src.readframes(src.getnframes()), text)
     if not cuts:
         return data, []
-    buf = io.BytesIO()
-    with wave.open(buf, "wb") as out:
-        out.setparams((1, 2, 24000, 0, "NONE", "not compressed"))
-        out.writeframes(pcm)
-    return buf.getvalue(), cuts
+    return pcm_wave(pcm, 24000), cuts
 
 
 def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None, *,
-            consent_for=(), comma_pauses="natural"):
+            consent_for=(), comma_pauses="natural", lead_in_ms=LEAD_IN_MS):
     dest = local("output", label, ".html")
     require(not dest.exists(), "Choose an unused comparison name")
     if selectors is not None:
@@ -308,6 +344,7 @@ def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None
     if text is None:
         require(selectors is not None, "Preview only supports bundled voices")
         return save_player(dest, entries, {n: r["reference"] for n, r in records.items()}, True)
+    text = spoken_text(text)
     clips = {}
     keys = [n for n, record in records.items() if "reference" in record]
     if keys:
@@ -325,6 +362,7 @@ def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None
     for n in entries:
         if n not in clips:
             clips[n] = speak_preset(text, records[n], tempo)
+        clips[n] = with_lead(clips[n], lead_in_ms)
     return save_player(dest, entries, clips, False)
 
 
@@ -396,6 +434,7 @@ def run():
             g.add_argument("--builtins", nargs="*", metavar="VOICE")
             p.add_argument("--batch-size", type=int, choices=range(1, 7), default=6)
         if task in ("speak", "compare"):
+            add_lead_option(p)
             p.add_argument("--comma-pauses", choices=("natural", "keep"), default="natural",
                            help="Shorten matched Japanese Qwen comma gaps after pacing, or keep the take")
             p.add_argument("--tempo", type=float, help="Absolute output tempo (1 = unscaled, standard = 1.1)")
@@ -435,6 +474,8 @@ def run():
         if task == "check":
             p.add_argument("wav", type=Path)
     a = parser.parse_args()
+    if a.task in ("speak", "compare"):
+        require(0 <= a.lead_in_ms <= 10000, "Lead-in must be 0–10000 ms")
     if getattr(a, "tempo", None) is not None:
         require(0.5 <= a.tempo <= 2, "Output tempo must be 0.5–2.0")
         require(getattr(a, "speed", None) is None, "Choose either output tempo or engine speed")
@@ -455,7 +496,7 @@ def run():
         return compare(a.label, None, None, None, a.builtins)
     if a.task == "compare":
         return compare(a.label, a.cast, read_text(a.text), a.device, a.builtins, a.batch_size, a.tempo,
-                       consent_for=a.consent_for, comma_pauses=a.comma_pauses)
+                       consent_for=a.consent_for, comma_pauses=a.comma_pauses, lead_in_ms=a.lead_in_ms)
     if a.task == "speak":
         if a.own or a.authorized:
             require(a.auditioned and a.transcript, "Use --auditioned and --transcript")
@@ -494,6 +535,8 @@ def run():
     dest = local("candidates" if a.task == "design" else "output", a.label, ".wav")
     require(not dest.exists(), "Choose an unused output name")
     text = read_text(a.text)
+    if a.task == "speak":
+        text = spoken_text(text)
     is_clone = True
     if a.task == "design":
         is_clone = False
@@ -532,6 +575,8 @@ def run():
             before = local("output", a.label, ".before.wav")
             save(before, original)
             details = dict(before=str(before), comma_cuts=cuts)
+    if a.task == "speak":
+        data = with_lead(data, a.lead_in_ms)
     info = inspect(data)
     save(dest, data)
     return dict(wav=str(dest), **info, **details)

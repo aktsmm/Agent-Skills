@@ -64,12 +64,19 @@ class Commas(unittest.TestCase):
         self.assertIn(breath, data)
         self.assertEqual(data.count(breath), 1)
 
+    def test_only_missing_quiet_is_added(self):
+        for ms in (0, 167, 419, 420, 810):
+            padded = voice.with_lead(wav(gap(ms) + PCM), 420)
+            self.assertEqual(padded, wav(gap(max(420, ms)) + PCM))
+            self.assertEqual(voice.with_lead(padded, 420), padded)
+        self.assertEqual(voice.lead_frames(sound(100), 48000, 420), 20160)
+
     def test_existing_and_new_jobs(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(voice, "ROOT", Path(tmp)):
             script = Path(tmp)/"lines.json"
             script.write_text(json.dumps([dict(text=LINE, pause_ms=320),
                                           dict(text=LINE, comma_pauses="keep")]), encoding="utf8")
-            args = ["--script", str(script), "--tempo", "1", "--voice", "02", "--scene-ends", "1", "2"]
+            args = ["--script", str(script), "--tempo", "1", "--lead-in-ms", "0", "--voice", "02", "--scene-ends", "1", "2"]
             def render(cues, folder):
                 for c in cues:
                     narrate.clip(folder, c).write_bytes(wav(PCM))
@@ -104,4 +111,4 @@ class Commas(unittest.TestCase):
                                                "--text", str(p), "--tempo", "1"]):
                 info = voice.run()
             self.assertEqual(Path(info["before"]).read_bytes(), wav(PCM))
-            self.assertEqual(Path(info["wav"]).read_bytes(), wav(sound(400)+gap(250)+sound(900)))
+            self.assertEqual(Path(info["wav"]).read_bytes(), wav(gap(420)+sound(400)+gap(250)+sound(900)))

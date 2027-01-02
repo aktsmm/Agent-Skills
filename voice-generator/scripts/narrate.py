@@ -57,6 +57,8 @@ def parse_script(path, speaker, pause):
         require(isinstance(who, str) and who, f"Specify voice at cue {i}")
         require(type(gap) is int and 0 <= gap <= 10000, f"Invalid pause at cue {i}")
         cues.append(dict(id=i, voice=who, text=text.strip(), reading=reading.strip(), pause_ms=gap))
+        if "reading" not in row:
+            cues[-1]["reading"] = voice.spoken_text(text.strip())
         if "comma_pauses" in row:
             require(row["comma_pauses"] in ("keep", "natural"), f"Invalid comma mode at cue {i}")
             cues[-1]["comma_pauses"] = row["comma_pauses"]
@@ -234,7 +236,7 @@ def timestamp(frames):
     return f"{hours:02}:{minutes:02}:{seconds:02},{ms:03}"
 
 
-def assemble(folder, cues, tempo, comma_pauses="natural"):
+def assemble(folder, cues, tempo, comma_pauses="natural", lead_in_ms=voice.LEAD_IN_MS):
     frames = 0
     subtitles = []
     audio = folder / "audio.wav"
@@ -242,7 +244,6 @@ def assemble(folder, cues, tempo, comma_pauses="natural"):
         out.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
         for c in cues:
             with wave.open(str(clip(folder, c)), "rb") as src:
-                start = frames
                 factor = tempo if tempo is not None else (1 if c.get("preset_paced") else voice.STANDARD_TEMPO)
                 c["tempo"] = factor
                 raw = adjust(src.readframes(src.getnframes()), factor)
@@ -254,6 +255,11 @@ def assemble(folder, cues, tempo, comma_pauses="natural"):
                 c["comma_cuts"] = []
                 if mode == "natural" and c["engine"] == "qwen":
                     raw, c["comma_cuts"] = shorten(raw, c["reading"])
+                # Only the final mix gets a lead-in. Raw cues remain reusable.
+                if c is cues[0]:
+                    frames = voice.lead_frames(raw, RATE, lead_in_ms)
+                    out.writeframesraw(bytes(2 * frames))
+                start = frames
                 frames += len(raw) // 2
                 c.update(start_frame=start, end_frame=frames)
                 gap = c["pause_ms"] * RATE // 1000
@@ -277,7 +283,7 @@ def export_scenes(folder, cues, ends):
     first = 0
     with wave.open(str(folder / "audio.wav"), "rb") as source:
         for index, end in enumerate(ends):
-            offset = cues[first]["start_frame"]
+            offset = cues[first]["start_frame"] if first else 0
             stop = cues[end]["start_frame"] if end < len(cues) else source.getnframes()
             path = target / f"audio_{index:02d}.wav"
             require(source.tell() == offset, "Scene boundary mismatch")
@@ -308,6 +314,7 @@ def run():
     p.add_argument("--script", required=True, type=Path)
     p.add_argument("--voice")
     voice.add_consent_option(p)
+    voice.add_lead_option(p)
     p.add_argument("--tempo", type=float, help="Absolute final tempo, 0.5–2.0 (standard 1.1; 1 = unscaled)")
     p.add_argument("--comma-pauses", choices=("natural", "keep"), default="natural",
                    help="Shorten matched Japanese Qwen comma gaps after pacing, or keep the take")
@@ -321,6 +328,7 @@ def run():
     p.add_argument("--asr", type=Path, help="Trusted local Whisper .pt weights")
     p.add_argument("--auto-retry", action="store_true")
     args = p.parse_args()
+    require(0 <= args.lead_in_ms <= 10000, "Lead-in must be 0–10000 ms")
     dest = voice.local("jobs", args.name, "")
     require(not dest.exists(), "Choose an unused job name")
     require(0 <= args.pause_ms <= 10000, "Pause must be 0–10000 ms")
@@ -348,11 +356,12 @@ def run():
         pending = reuse(source, folder, cues, args.redo)
         render(pending, folder)
         review(folder, cues, args.asr, args.auto_retry, render)
-        frames = assemble(folder, cues, args.tempo, args.comma_pauses)
+        frames = assemble(folder, cues, args.tempo, args.comma_pauses, args.lead_in_ms)
         if args.scene_ends:
             export_scenes(folder, cues, args.scene_ends)
         job = dict(version=1, source=args.source, tempo=args.tempo or voice.STANDARD_TEMPO,
-                   hz=RATE, frames=frames, comma_pauses=args.comma_pauses, cues=cues)
+                   hz=RATE, frames=frames, lead_in_ms=args.lead_in_ms, lead_added_frames=cues[0]["start_frame"],
+                   comma_pauses=args.comma_pauses, cues=cues)
         data = json.dumps(job, ensure_ascii=False, indent=2).encode()
         require(len(data) <= voice.LIMIT, "Split the job into smaller scripts")
         (folder / "manifest.json").write_bytes(data)

@@ -112,4 +112,4 @@ For each new surface identify the app, language, environment and approved area. 
 
 Mask the widest view before deriving details. Use the same image for the overview and crop, marking the tab and target first. Use a small locator when moving between fields. Let viewers find the control, then read it. For comparisons, keep the relevant lines side by side. Label an AI answer and its source separately through the zoom. Can a late viewer tell what was verified without sound?
 
-Place key content above or beside captions. Continue the background beneath them. Test with playback controls, then inspect every transition for revealed text, cut-off arrows and unreadable labels.
+Place key content above or beside captions. If slides look top-heavy, try extending the diagram or screenshot behind the captions while keeping the deciding row visible. Compare the same moment with captions off and with wrapped captions plus controls at the smallest viewing size. Check every transition for revealed text, clipped arrows and unreadable labels.

@@ -59,7 +59,7 @@ Label hard limits and estimates separately. Keep the original budget beside pilo
 
 ## Scene choices
 
-Select the evidence for each decision, even within one lesson. Reuse the current outline and the agreed visual system. Carry known choices forward together with their scope. Reopen a decision only when the new task changes it.
+Keep the agreed outline, style and choices unless the task changes their scope. For each decision, consider showing the claim, the evidence that could change it and what remains untested. A value repeated from the prompt proves little. Keep the decisive action and its result together. Optional setup or alternate routes can move to a standalone reference when setup itself is not the goal.
 
 | What must the learner do? | Proposed view | What could mislead them? |
 |---|---|---|
