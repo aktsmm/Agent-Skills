@@ -123,7 +123,7 @@ def api(route, params=None, body=None):
 def speakers():
     return {str(s["id"]): [person["name"], s["name"]]
             for person in json.loads(api("speakers")) for s in person["styles"]
-            if s.get("type", "talk") == "talk"}
+            if s.get("type", "talk") in ("talk", "streaming_talk")}
 
 
 def voicevox(text, speaker, speed, pitch=0, intonation=1, identity=None):

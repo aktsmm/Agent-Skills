@@ -308,6 +308,16 @@ class TestVoice(unittest.TestCase):
         self.assertEqual(result["voices"], 6)
         self.assertEqual(model.generate_voice_clone.call_count, 3)
 
+    def test_voicevox_talk_styles(self):
+        # 新旧の話し声を残し、歌唱用や未知のスタイルを選ばない。
+        styles = [{"id": 1, "name": "legacy"}]
+        for i, kind in enumerate(("talk", "streaming_talk", "sing", "singing_teacher", "unknown"), 2):
+            styles.append({"id": i, "name": kind, "type": kind})
+        response = json.dumps([{"name": "A", "styles": styles}]).encode()
+        with patch.object(voice, "api", return_value=response):
+            self.assertEqual(voice.speakers(), {"1": ["A", "legacy"], "2": ["A", "talk"],
+                                                "3": ["A", "streaming_talk"]})
+
     def test_changed_speaker(self):
         with patch.object(voice, "speakers", return_value={"2": ["A", "normal"]}):
             self.call("preset", "guide", "--speaker", "2")
