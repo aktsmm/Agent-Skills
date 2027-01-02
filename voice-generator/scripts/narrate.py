@@ -45,7 +45,7 @@ def parse_script(path, speaker, pause):
     cues = []
     for i, row in enumerate(rows, 1):
         require(isinstance(row, dict) and "text" in row
-                and set(row) <= {"text", "voice", "reading", "pause_ms", "comma_pauses"}, f"Invalid fields at cue {i}")
+                and set(row) <= {"text", "voice", "reading", "pause_ms", "comma_pauses", "tempo"}, f"Invalid fields at cue {i}")
         text = row["text"]
         reading = row.get("reading", text)
         for value in (text, reading):
@@ -59,6 +59,10 @@ def parse_script(path, speaker, pause):
         cues.append(dict(id=i, voice=who, text=text.strip(), reading=reading.strip(), pause_ms=gap))
         if "reading" not in row:
             cues[-1]["reading"] = voice.spoken_text(text.strip())
+        if "tempo" in row:
+            factor = row["tempo"]
+            require(type(factor) in (int, float) and 0.5 <= factor <= 2, f"Invalid tempo at cue {i}")
+            cues[-1]["tempo"] = factor
         if "comma_pauses" in row:
             require(row["comma_pauses"] in ("keep", "natural"), f"Invalid comma mode at cue {i}")
             cues[-1]["comma_pauses"] = row["comma_pauses"]
@@ -236,6 +240,15 @@ def timestamp(frames):
     return f"{hours:02}:{minutes:02}:{seconds:02},{ms:03}"
 
 
+def cue_tempo(cue, default):
+    # An explicit cue rate replaces the job rate, never multiply the two.
+    if "tempo" in cue:
+        return cue["tempo"]
+    if default is not None:
+        return default
+    return 1 if cue.get("preset_paced") else voice.STANDARD_TEMPO
+
+
 def assemble(folder, cues, tempo, comma_pauses="natural", lead_in_ms=voice.LEAD_IN_MS):
     frames = 0
     subtitles = []
@@ -244,7 +257,7 @@ def assemble(folder, cues, tempo, comma_pauses="natural", lead_in_ms=voice.LEAD_
         out.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
         for c in cues:
             with wave.open(str(clip(folder, c)), "rb") as src:
-                factor = tempo if tempo is not None else (1 if c.get("preset_paced") else voice.STANDARD_TEMPO)
+                factor = cue_tempo(c, tempo)
                 c["tempo"] = factor
                 raw = adjust(src.readframes(src.getnframes()), factor)
                 mode = c.get("comma_pauses", comma_pauses)
@@ -315,7 +328,7 @@ def run():
     p.add_argument("--voice")
     voice.add_consent_option(p)
     voice.add_lead_option(p)
-    p.add_argument("--tempo", type=float, help="Absolute final tempo, 0.5–2.0 (standard 1.1; 1 = unscaled)")
+    p.add_argument("--tempo", type=float, help="Absolute tempo for cues without tempo, 0.5–2.0 (standard 1.1; 1 = unscaled)")
     p.add_argument("--comma-pauses", choices=("natural", "keep"), default="natural",
                    help="Shorten matched Japanese Qwen comma gaps after pacing, or keep the take")
     p.add_argument("--pause-ms", type=int, default=200)
@@ -346,7 +359,7 @@ def run():
                 and args.scene_ends[-1] == len(cues), "Use increasing scene ends through the final cue")
     # キャッシュ再利用や一部再生成でも、台本中の指定を許諾の代わりにしない。
     records = resolve(cues, args.consent_for)
-    needs_adjust = any(not c.get("preset_paced") for c in cues) if args.tempo is None else args.tempo != 1
+    needs_adjust = any(cue_tempo(c, args.tempo) != 1 for c in cues)
     require(not needs_adjust or shutil.which("ffmpeg"), "Install local FFmpeg for tempo adjustment")
     render = renderer(records, args.device, args.batch_size)
     voice.ROOT.mkdir(mode=0o700, exist_ok=True)

@@ -186,6 +186,39 @@ class NarrationTests(unittest.TestCase):
         self.assertEqual(factors("standard"), (1.1, [1, 1.1]))
         self.assertEqual(factors("override"), (1.25, [1.25, 1.25]))
 
+    def test_cue_tempo_reuses_originals_and_retimes_only_the_changed_line(self):
+        self.rows.append({"voice": "voicevox:2", "text": "続きです。"})
+        self.run_job("base", "--tempo", "1")
+        self.rows[1]["tempo"] = 2
+        self.engine.reset_mock()
+        with patch.object(n.shutil, "which", return_value="ffmpeg"), patch.object(
+                n, "adjust", side_effect=lambda raw, factor: raw if factor == 1 else raw[:72000]):
+            result = self.run_job("local", "--from", "base", "--tempo", "1")
+        self.engine.assert_not_called()
+        self.assertEqual(result["reused"], 3)
+        out = self.jobs / "local"
+        cues = json.loads((out / "manifest.json").read_bytes())["cues"]
+        self.assertEqual([c["tempo"] for c in cues], [1, 2, 1])
+        self.assertEqual([c["end_frame"]-c["start_frame"] for c in cues], [72000, 36000, 72000])
+        self.assertEqual(cues[2]["start_frame"] - cues[1]["end_frame"], 4800)
+        self.assertIn("00:00:05,320 --> 00:00:08,320", (out / "captions.srt").read_text(encoding="utf8"))
+
+    def test_cue_tempo_validation_and_dependency(self):
+        for bad in (True, None, "1", 0.49, 2.01, float("nan")):
+            self.rows[0]["tempo"] = bad
+            with self.assertRaisesRegex(voice.InputError, "tempo at cue 1"):
+                self.run_job("invalid")
+        self.speakers.assert_not_called()
+        self.rows[0]["tempo"] = 0.9
+        with patch.object(n.shutil, "which", return_value=None):
+            with self.assertRaisesRegex(voice.InputError, "FFmpeg"):
+                self.run_job("missing", "--tempo", "1")
+            self.engine.assert_not_called()
+            for row in self.rows:
+                row["tempo"] = 1
+            self.run_job("unscaled", "--tempo", "1.25")
+        self.assertEqual(n.cue_tempo({"preset_paced": True, "tempo": 0.95}, None), 0.95)
+
     def test_retry_once_only_if_generated_and_improved(self):
         cues = [dict(id=i, engine="qwen", text="青い空", reading="青い空", action="generated")
                 for i in range(1, 6)]
