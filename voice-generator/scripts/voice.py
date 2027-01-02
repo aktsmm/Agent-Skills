@@ -1,4 +1,4 @@
-"""Local Japanese narration. Inputs are UTF-8 files, outputs are private PCM WAVs."""
+"""Local Japanese and English narration with private WAV and MP3 output."""
 import argparse
 import array
 import base64
@@ -19,6 +19,8 @@ from urllib.parse import urlencode
 import urllib.request as http
 import wave
 
+import english_backend
+import quality
 from comma_pauses import shorten
 from prepare_irodori import MODELS as IRODORI_MODELS, RUNTIME
 
@@ -69,6 +71,30 @@ def save(path, data):
         finally:
             tmp.close()
             temp.unlink(missing_ok=True)
+
+
+def listening_copy(wav, wav_only=False):
+    """Publish only a decodable MP3, without changing the WAV or overwriting a prior export."""
+    if wav_only:
+        return {}
+    dest = wav.with_suffix(".mp3")
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        return {"mp3_warning": "FFmpeg unavailable. Use the WAV."}
+    if os.path.lexists(dest):
+        return {"mp3_warning": "MP3 already exists. Use the new WAV."}
+    try:
+        with tempfile.TemporaryDirectory(dir=wav.parent) as tmp:
+            encoded = Path(tmp) / "listen.mp3"
+            cmd = [ffmpeg, "-nostdin", "-v", "error", "-xerror"]
+            subprocess.run([*cmd, "-i", str(wav), "-map_metadata", "-1", "-c:a", "libmp3lame",
+                            "-b:a", "160k", str(encoded)], check=True, stderr=subprocess.DEVNULL)
+            subprocess.run([*cmd, "-i", str(encoded), "-f", "null", "-"],
+                           check=True, stderr=subprocess.DEVNULL)
+            os.link(encoded, dest)
+        return {"mp3": str(dest)}
+    except (OSError, subprocess.CalledProcessError) as exc:
+        return {"mp3_warning": f"MP3 export or validation failed ({type(exc).__name__}). Use the WAV."}
 
 
 def spoken_text(text):
@@ -167,21 +193,44 @@ def qwen(text, device, *, instruction=None, reference=None, transcript=None):
 
 
 DEFAULT_ENGINE = "irodori"
-ENGINES = (*IRODORI_MODELS, "qwen")
+ENGINES = (*IRODORI_MODELS, *english_backend.MODELS, "qwen")
 
 
 def add_engine(parser):
-    parser.add_argument("--engine", choices=ENGINES,
-                        help="New clones: irodori (default), pdd (fast), qwen (legacy)")
+    parser.add_argument("--engine", choices=ENGINES, help="Override the language default")
+    parser.add_argument("--language", choices=("ja", "en"), help="Language of the script")
+    parser.add_argument("--commercial", action="store_true", help="Use VoxCPM2 for commercial English")
+    parser.add_argument("--no-asr", action="store_true", help="Skip recognition, retain waveform and speaker warnings")
+    parser.add_argument("--wav-only", action="store_true", help="Skip the MP3 listening copy")
+
+
+def route(engine, language, commercial, text=""):
+    if language is None:
+        if engine:
+            language = "en" if engine in english_backend.MODELS else "ja"
+        else:
+            language = "en" if re.search("[a-zA-Z]", text) and not re.search(
+                r"[ぁ-ヿ一-鿿々ｦ-ﾟ]", text) else "ja"
+    if language == "en":
+        require(engine is None or engine in english_backend.MODELS, "Choose an English model")
+        require(not commercial or engine != "omnivoice", "Commercial English requires VoxCPM2")
+        return engine or ("voxcpm2" if commercial else "omnivoice")
+    require(engine not in english_backend.MODELS, "Choose a Japanese model")
+    return engine or DEFAULT_ENGINE
 
 
 def revision(engine):
+    if engine in english_backend.MODELS:
+        return english_backend.MODELS[engine][2]
     return MODELS["base"] if engine == "qwen" else IRODORI_MODELS[engine][1]
 
 
 def missing(engine):
     root = ROOT / "models"
-    if engine == "qwen":
+    if engine in english_backend.MODELS:
+        paths = [root / p for p in english_backend.required(engine)]
+        packages = ["scipy", "torchaudio", "safetensors", "tokenizers"]
+    elif engine == "qwen":
         paths = [root / MODELS["base"] / p for p in
                  ("config.json", "model.safetensors", "speech_tokenizer/model.safetensors")]
         packages = ["qwen_tts"]
@@ -205,7 +254,10 @@ class Cloner:
         else:
             absent = missing(engine)
             require(not absent, f"{engine} missing: {', '.join(absent)}")
-            from irodori_backend import Synth
+            if engine in english_backend.MODELS:
+                from english_backend import Synth
+            else:
+                from irodori_backend import Synth
             try:
                 self.model = Synth(ROOT, engine, device)
             except RuntimeError as exc:
@@ -215,7 +267,8 @@ class Cloner:
         if self.engine != "qwen":
             for text, r in zip(texts, records, strict=True):
                 try:
-                    yield encode_wave(self.model.render(text, r["reference"]), 24000)
+                    ref = r if self.engine in english_backend.MODELS else r["reference"]
+                    yield encode_wave(self.model.render(text, ref), 24000)
                 except RuntimeError as exc:
                     raise engine_error(self.engine, exc) from exc
             return
@@ -231,6 +284,8 @@ class Cloner:
 def engine_error(engine, exc):
     if "out of memory" in str(exc).lower():
         return InputError(f"{engine}: insufficient memory. Check GPU usage or request CPU.")
+    if engine in english_backend.MODELS:
+        return InputError(f"{engine}: check local English runtime and device (references/run.md)")
     return InputError(f"{engine}: check runtime versions and verify weights with prepare_irodori.py")
 
 
@@ -406,7 +461,7 @@ def comma_wave(data, text, mode):
 
 
 def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None, *,
-            engine=DEFAULT_ENGINE, consent_for=(), comma_pauses="natural", lead_in_ms=LEAD_IN_MS):
+            engine=DEFAULT_ENGINE, wav_only=False, no_asr=False, consent_for=(), comma_pauses="natural", lead_in_ms=LEAD_IN_MS):
     dest = local("output", label, ".html")
     require(not dest.exists(), "Choose an unused comparison name")
     if selectors is not None:
@@ -422,6 +477,7 @@ def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None
     text = spoken_text(text)
     clips = {}
     keys = [n for n, record in records.items() if "reference" in record]
+    require(engine not in english_backend.MODELS or len(keys) == len(records), "VOICEVOX requires Japanese")
     if keys:
         model = Cloner(engine, device)
         for i in range(0, len(keys), batch_size):
@@ -434,7 +490,28 @@ def compare(label, group, text, device, selectors=None, batch_size=6, tempo=None
         if n not in clips:
             clips[n] = speak_preset(text, records[n], tempo)
         clips[n] = with_lead(clips[n], lead_in_ms)
+    checks = {}
+    if engine not in english_backend.MODELS:
+        # Check the new clips only. Never analyze a bundled preview or a stored recording as output.
+        ROOT.mkdir(mode=0o700, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+            paths = {}
+            for n, data in clips.items():
+                paths[n] = Path(tmp) / f"{n:02}.wav"
+                paths[n].write_bytes(data)
+            checks = quality.Inspector(ROOT, no_asr=no_asr).check(
+                paths, dict.fromkeys(paths, text), {n: r.get("reference") for n, r in records.items()})
     result = save_player(dest, entries, clips, False)
+    if checks:
+        result["quality"] = checks
+    result["listening"] = {}
+    for n, data in clips.items():
+        wav = dest.with_name(f"{dest.stem}-{n:02}.wav")
+        if os.path.lexists(wav):
+            result["listening"][n] = {"mp3_warning": "WAV name in use. Listen in HTML."}
+            continue
+        save(wav, data)
+        result["listening"][n] = dict(wav=str(wav), **listening_copy(wav, wav_only))
     result.update(engine=engine if keys else "voicevox", revision=revision(engine) if keys else None)
     return result
 
@@ -480,6 +557,9 @@ def doctor():
         status["torch_cuda"] = torch.cuda.is_available()
     except (ImportError, OSError):
         pass
+    status.update(english_default=route(None, "en", False), english_commercial=route(None, "en", True),
+                  ffmpeg=bool(shutil.which("ffmpeg")))
+    status["japanese_quality"] = quality.readiness(ROOT)
     status["default_engine"] = DEFAULT_ENGINE
     status["missing"] = {key: missing(key) for key in ENGINES}
     return status
@@ -510,7 +590,6 @@ def run():
             p.add_argument("--batch-size", type=int, choices=range(1, 7), default=6)
         if task in ("speak", "compare"):
             add_engine(p)
-            p.set_defaults(engine=DEFAULT_ENGINE)
             add_lead_option(p)
             p.add_argument("--comma-pauses", choices=("natural", "keep"), default="natural",
                            help="Shorten matched Japanese comma gaps after pacing, or keep the take")
@@ -572,8 +651,11 @@ def run():
     if a.task == "preview":
         return compare(a.label, None, None, None, a.builtins)
     if a.task == "compare":
-        return compare(a.label, a.cast, read_text(a.text), a.device, a.builtins, a.batch_size, a.tempo,
-                       engine=a.engine, consent_for=a.consent_for, comma_pauses=a.comma_pauses, lead_in_ms=a.lead_in_ms)
+        text = read_text(a.text)
+        a.engine = route(a.engine, a.language, a.commercial, text)
+        return compare(a.label, a.cast, text, a.device, a.builtins, a.batch_size, a.tempo,
+                       engine=a.engine, wav_only=a.wav_only, no_asr=a.no_asr,
+                       consent_for=a.consent_for, comma_pauses=a.comma_pauses, lead_in_ms=a.lead_in_ms)
     if a.task == "speak":
         if a.own or a.authorized:
             require(a.auditioned and a.transcript, "Use --auditioned and --transcript")
@@ -613,14 +695,17 @@ def run():
     require(not dest.exists(), "Choose an unused output name")
     text = read_text(a.text)
     if a.task == "speak":
+        a.engine = route(a.engine, a.language, a.commercial, text)
         text = spoken_text(text)
     is_clone = True
+    record = {}
     if a.task == "design":
         is_clone = False
         data = qwen(text, a.device, instruction=read_text(a.brief, 500))
     elif a.own or a.authorized:
         reference = load_audio(a.own or a.authorized)
         inspect(reference, True)
+        record = {"reference": reference}
         data = pace_wave(clone(a.engine, text, a.device, reference=reference,
                               transcript=read_text(a.transcript)), a.tempo)
     elif a.builtin is not None:
@@ -639,10 +724,12 @@ def run():
             data = pace_wave(clone(a.engine, text, a.device, **record), a.tempo)
         else:
             is_clone = False
+            require(a.engine not in english_backend.MODELS, "VOICEVOX requires Japanese")
             data = speak_preset(text, record, a.tempo)
     else:
         require(a.speed is None or 0.5 <= a.speed <= 2, "Speed outside 0.5–2")
         is_clone = False
+        require(a.engine not in english_backend.MODELS, "VOICEVOX requires Japanese")
         data = speak_preset(text, {"speaker": a.speaker, "speed": a.speed}, a.tempo)
     details = {}
     if is_clone:
@@ -660,6 +747,11 @@ def run():
         data = with_lead(data, a.lead_in_ms)
     info = inspect(data)
     save(dest, data)
+    if a.task == "speak":
+        if a.engine not in english_backend.MODELS:
+            details["quality"] = quality.Inspector(ROOT, no_asr=a.no_asr).check(
+                {1: dest}, {1: text}, {1: record.get("reference")})[1]
+        details.update(listening_copy(dest, a.wav_only))
     return dict(wav=str(dest), **info, **details)
 
 

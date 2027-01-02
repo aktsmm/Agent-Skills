@@ -1,4 +1,4 @@
-"""Render a private Japanese narration or dialogue with sample-aligned subtitles."""
+"""Render a private Japanese or English narration or dialogue with sample-aligned subtitles."""
 import argparse
 from difflib import SequenceMatcher
 import hashlib
@@ -13,6 +13,7 @@ import tempfile
 import unicodedata
 import wave
 
+import quality
 import voice
 from comma_pauses import shorten
 from voice import adjust_pcm as adjust
@@ -23,6 +24,17 @@ RATE = 24000
 
 def split_text(text, limit=60):
     for line in text.splitlines():
+        if voice.route(None, None, False, line) in voice.english_backend.MODELS:
+            line = line.strip()
+            while len(line) > 240:
+                cuts = list(re.finditer(r"\s+", line[:241]))
+                require(cuts, "Split long English words before synthesis")
+                stop = cuts[-1].start()
+                yield line[:stop].strip()
+                line = line[stop:].strip()
+            if line.strip():
+                yield line.strip()
+            continue
         for part in re.split(r'(?<=[。！？!?])(?![」』）！？!?])|(?<=[。！？!?][」』）])(?![、。！？!?])', line):
             part = part.strip()
             while len(part) > limit:
@@ -111,6 +123,8 @@ def resolve(cues, consent_for=(), engine=voice.DEFAULT_ENGINE):
                 digest = sha(record["reference"] + record["transcript"].encode())
             records[key], fingerprints[key] = record, digest
         cue["source_sha256"] = fingerprints[key]
+        require(engine not in voice.english_backend.MODELS or "reference" in records[key],
+                "VOICEVOX requires Japanese")
         cue["engine"] = engine if "reference" in records[key] else "voicevox"
         if cue["engine"] != "voicevox":
             cue["revision"] = voice.revision(engine)
@@ -210,22 +224,8 @@ def inspect_clip(path):
 
 
 def transcribe(folder, cues, model):
-    executable = shutil.which("whisper")
-    require(executable, "Install the local OpenAI Whisper CLI and FFmpeg")
-    results = {}
-    with tempfile.TemporaryDirectory(dir=folder) as tmp:
-        for start in range(0, len(cues), 48):
-            batch = cues[start:start + 48]
-            cmd = [executable, "--model", str(model.resolve()), "--device", "cpu", "--fp16", "False",
-                   "--language", "ja", "--output_dir", tmp, "--output_format", "txt",
-                   "--threads", "4", "--verbose", "False", "--temperature", "0",
-                   "--temperature_increment_on_fallback", "None", "--condition_on_previous_text", "False"]
-            subprocess.run(cmd + [str(clip(folder, c)) for c in batch], check=True, timeout=3600,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            for cue in batch:
-                path = Path(tmp) / clip(folder, cue).with_suffix(".txt").name
-                results[cue["id"]] = read_file(path, 65536).decode("utf-8-sig").strip()
-    return results
+    language = "en" if cues and cues[0]["engine"] in voice.english_backend.MODELS else "ja"
+    return quality.transcribe({c["id"]: clip(folder, c) for c in cues}, model, language)
 
 
 def normalize(value):
@@ -239,10 +239,69 @@ def normalize(value):
 
 
 def score(cue, heard):
-    actual = normalize(heard)
-    targets = {normalize(cue[k]) for k in ("text", "reading")} - {""}
+    def comparable(value):
+        if cue.get("engine") not in voice.english_backend.MODELS:
+            return normalize(value)
+        # Keep multi-digit numbers and identifiers intact. Never rewrite script or captions.
+        names = "zero one two three four five six seven eight nine".split()
+        value = re.sub(r"\b[0-9]\b", lambda m: names[int(m[0])], value)
+        return normalize(value).rstrip(".")
+    actual = comparable(heard)
+    targets = {comparable(cue[k]) for k in ("text", "reading")} - {""}
     ratio = max((SequenceMatcher(None, t, actual, autojunk=False).ratio() for t in targets), default=0)
     return dict(heard=heard, similarity=round(ratio, 5), status="match" if actual in targets else "review")
+
+
+def japanese_checks(folder, cues, records, inspector):
+    paths = {c["id"]: clip(folder, c) for c in cues}
+    texts = {c["id"]: c["reading"] for c in cues}
+    references = {c["id"]: records[c["voice"]].get("reference") for c in cues}
+    checks = inspector.check(paths, texts, references)
+    for c in cues:
+        q = checks[c["id"]]
+        c.update(quality=q, status=q["status"])
+        if q["primary"]:
+            c.update(heard=q["primary"]["heard"], similarity=q["primary"]["similarity"])
+
+
+def review_japanese(folder, cues, records, inspector, retry, render):
+    for c in cues:
+        c.update(inspect_clip(clip(folder, c)))
+    japanese_checks(folder, cues, records, inspector)
+    pending = [c for c in cues if retry and c["action"] == "generated"
+               and c["engine"] in voice.ENGINES and quality.retry_needed(c["quality"])]
+    if not pending:
+        return
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        trial = Path(tmp)
+        candidates = [c.copy() for c in pending]
+        render(candidates, trial)
+        for c in candidates:
+            c.update(inspect_clip(clip(trial, c)))
+        japanese_checks(trial, candidates, records, inspector)
+        for old, new in zip(pending, candidates, strict=True):
+            # Never promote a candidate with an unresolved reading or waveform warning.
+            # Speaker warnings are deliberately independent of both decisions.
+            take = (new["status"] == "match" and not new["peak_warning"]
+                    and new["similarity"] > old["similarity"])
+            audit = dict(initial=old["similarity"], candidate=new["similarity"], selected=take,
+                         initial_quality=old["quality"] if take else None)
+            if take:
+                clip(trial, new).replace(clip(folder, old))
+                old.update(new, action="retried")
+            old["retry"] = audit
+
+
+def quality_summary(cues):
+    def ids(test):
+        return [c["id"] for c in cues if c.get("quality") and test(c["quality"])]
+    return dict(primary="chibi-asr-v2", beam=1,
+                checked=ids(lambda q: q["primary"] is not None),
+                secondary=ids(lambda q: q["secondary"] is not None),
+                waveform=ids(lambda q: q["wave"]["flags"]),
+                speaker_warnings=ids(lambda q: q["speaker"]["status"] == "warning"),
+                speaker_unavailable=ids(lambda q: q["speaker"]["status"] == "unavailable"),
+                incomplete=ids(lambda q: q.get("error")))
 
 
 def review(folder, cues, model, retry, render):
@@ -376,26 +435,39 @@ def run():
     p.add_argument("--redo", type=int, nargs="+", default=[])
     p.add_argument("--scene-ends", nargs="+", type=int, metavar="CUE",
                    help="Also export timed scene WAVs ending at these 1-based cue numbers, including the last")
-    p.add_argument("--asr", type=Path, help="Trusted local Whisper .pt weights")
+    p.add_argument("--asr", type=Path, help="Trusted local Whisper .pt weights for secondary JA or primary EN")
     p.add_argument("--auto-retry", action="store_true")
     args = p.parse_args()
     require(0 <= args.lead_in_ms <= 10000, "Lead-in must be 0–10000 ms")
     dest = voice.local("jobs", args.name, "")
     require(not dest.exists(), "Choose an unused job name")
     require(0 <= args.pause_ms <= 10000, "Pause must be 0–10000 ms")
-    require(not args.auto_retry or args.asr, "--auto-retry requires --asr")
+    require(not args.no_asr or not (args.auto_retry or args.asr), "--no-asr conflicts with --asr/--auto-retry")
     require(args.tempo is None or 0.5 <= args.tempo <= 2, "Use tempo 0.5–2.0")
     if args.asr:
-        require(args.asr.suffix == ".pt" and args.asr.is_file() and shutil.which("whisper")
-                and shutil.which("ffmpeg"), "Check local Whisper CLI, .pt weights and FFmpeg")
+        require(args.asr.suffix == ".pt" and args.asr.is_file(), "Check local Whisper .pt weights")
     source = voice.local("jobs", args.source, "") if args.source else None
     old = previous_job(source)
-    engine = select_engine(old, args.engine)
-    if args.redo and args.engine:
+    cues = parse_script(args.script, args.voice, args.pause_ms, old)
+    text = " ".join(c["reading"] for c in cues)
+    if old and not args.engine:
+        prior_engine = select_engine(old, None)
+        was_english = prior_engine in voice.english_backend.MODELS
+        language = args.language or ("en" if was_english else "ja")
+        if (language == "en") != was_english or (language == "en" and args.commercial):
+            engine = voice.route(None, language, args.commercial)
+        else:
+            engine = prior_engine
+    else:
+        engine = voice.route(args.engine, args.language, args.commercial, text)
+    japanese = engine not in voice.english_backend.MODELS
+    if args.auto_retry:
+        require(args.asr or (japanese and not quality.readiness(voice.ROOT)["missing"]),
+                "Install local Japanese checks or supply --asr for English")
+    if args.redo:
         require(all(c.get("engine") in ("voicevox", engine) and
                     (c["engine"] == "voicevox" or c.get("revision") == voice.revision(engine))
                     for c in old.values()), "A partial redo must keep the source engine and revision")
-    cues = parse_script(args.script, args.voice, args.pause_ms, old)
     require(not args.redo or (args.source and all(1 <= i <= len(cues) for i in args.redo)),
             "Use --redo with --from and valid cue numbers")
     for cue in cues:
@@ -426,13 +498,19 @@ def run():
         folder = Path(tmp)
         pending = reuse(old, source, folder, cues, args.redo)
         render(pending, folder)
-        review(folder, cues, args.asr, args.auto_retry, render)
+        summary = {}
+        if japanese:
+            inspector = quality.Inspector(voice.ROOT, args.asr, args.no_asr)
+            review_japanese(folder, cues, records, inspector, args.auto_retry, render)
+            summary = {"quality": quality_summary(cues)}
+        else:
+            review(folder, cues, args.asr, args.auto_retry, render)
         frames = assemble(folder, cues, args.tempo, args.comma_pauses, args.lead_in_ms)
         if args.scene_ends:
             export_scenes(folder, cues, args.scene_ends)
         inherited = {c["tempo"] for c in cues} if source else set()
         tempo = args.tempo or (inherited.pop() if len(inherited) == 1 else voice.STANDARD_TEMPO)
-        job = dict(version=1, source=args.source, tempo=tempo,
+        job = dict(version=1, source=args.source, tempo=tempo, **summary,
                    hz=RATE, frames=frames, lead_in_ms=args.lead_in_ms, lead_added_frames=cues[0]["start_frame"],
                    comma_pauses=args.comma_pauses, cues=cues)
         data = json.dumps(job, ensure_ascii=False, indent=2).encode()
@@ -440,10 +518,13 @@ def run():
         (folder / "manifest.json").write_bytes(data)
         require(not dest.exists(), "Choose an unused job name")
         folder.rename(dest)
-    return dict(folder=str(dest), seconds=round(frames / RATE, 3), cues=len(cues),
+    wav = dest / "audio.wav"
+    return dict(folder=str(dest), wav=str(wav), **voice.listening_copy(wav, args.wav_only),
+                seconds=round(frames / RATE, 3), cues=len(cues),
                 engines=sorted({c["engine"] for c in cues}),
                 comma_cuts=sum(len(c["comma_cuts"]) for c in cues),
-                reused=len(cues) - len(pending), asr=bool(args.asr),
+                reused=len(cues) - len(pending), **summary,
+                asr=bool(summary["quality"]["checked"]) if japanese else bool(args.asr),
                 review=[c["id"] for c in cues if c["status"] == "review"],
                 retries=[c["id"] for c in cues if "retry" in c],
                 peaks=[c["id"] for c in cues if c["peak_warning"]])

@@ -47,7 +47,7 @@ python scripts/voice.py check "$HOME/.voice-generator/output/adjusted.wav"
 
 ## 合成モデルの選択
 
-`speak`、`compare`、`narrate.py` の録音・同梱音声は Irodori-TTS v5 Small（通常40ステップ）が既定。高速指定時だけ `--engine pdd` でDeNAの専用4ステップ版を使う。通常版のステップ数だけを減らさない。従来の0.6B Baseは `--engine qwen`。VOICEVOXのプリセットと新規の声設計は専用の経路を維持する。
+`speak`、`compare`、`narrate.py` で日本語を読む録音・同梱音声は Irodori-TTS v5 Small（通常40ステップ）が既定。高速指定時だけ `--engine pdd` でDeNAの専用4ステップ版を使う。通常版のステップ数だけを減らさない。従来の0.6B Baseは `--engine qwen`。VOICEVOXのプリセットと新規の声設計は専用の経路を維持する。
 
 ```sh
 python scripts/voice.py speak example --builtin 02 --text line.txt --device cuda:0
@@ -55,6 +55,29 @@ python scripts/voice.py speak example-fast --builtin 02 --text line.txt --device
 ```
 
 `doctor` の `missing` は方式別の不足項目。実動確認は未使用名で短文を生成し `check` で読み戻す。Irodoriは一発話ずつ生成し、48 kHzから編集用24 kHzモノラルPCM16へ変換する。長文は `narrate.py` で分割する。自動音量補正なしの参照音声を使い、SilentCipher未導入時は電子透かしが入らない。共有前に音声と各モデルの利用条件を確認する。
+
+### 英語と出力形式
+
+- 新規の英語は `--language en`。未指定・モデル指定なしなら、英字を含み漢字・かなのない本文を英語と推定する。日本語の製品名だけの行は `--language ja`、混在原稿は言語別に分ける。1回に1モデル。VOICEVOXと新規の声設計は日本語用。
+- 通常は [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice/tree/3fc979d1cd72492cd679c5ac2611e0d7ac047ba1)（重みはCC BY-NC）。商用・収益化向けは `--commercial` を加える。[VoxCPM2](https://huggingface.co/openbmb/VoxCPM2/tree/7936080b41163874f38610f46f438e2c0757f9fd)（Apache-2.0）を単独で指定する場合は `--engine voxcpm2`。モデルとスキル自体のライセンス、台本・話者の権利は別に確認する。
+- 音声用Pythonで `python scripts/voice.py speak example-en --language en --profile guide --text english.txt --tempo 1 --device cuda:0`。許諾範囲に応じて話者・出力名を置き換える。参照文は録音と同じ言語のまま使う。
+- 検証済み構成は個人用 `~/.voice-generator/models/english-v1/` 直下。上記の固定版からモデル・設定・トークナイザーを `omni/`（audio_tokenizerも含む）と `vox/`（audiovae.pthも含む）へ用意する。リモートのPythonコードを実行しない。信頼できる配布元のハッシュと照合する。
+- GPU用Pythonの依存関係を保ち、専用の `--target` と `--no-deps` で `olib/` に omnivoice 0.2.1、transformers 5.12.0、huggingface-hub 1.19.0、別の `vlib/` に voxcpm 2.0.3 を置く。推論はオフライン。外部サーバーは起動しない。OmniVoiceは32ステップ、VoxCPM2は参照音声モード10ステップ。編集用は24 kHzモノラルPCM16に統一する。
+- 合成後にFFmpegで160 kbpsのMP3を作成し、再デコードを確認する。単発は `output/名前.mp3` と同名WAV、比較はHTMLと番号ごとのMP3・WAV、長文は完成版だけ `jobs/名前/audio.mp3` と `audio.wav`。登録用録音や中間素材は変換しない。`--wav-only` でMP3を省略。失敗・同名衝突時は `mp3_warning` と新しいWAVを案内する。
+
+## 日本語のローカル検査
+
+- 日本語の `speak`・`compare`・`narrate.py` で自動実行。単発・比較は完成した発話、長文は再利用分も含む原速の区間別WAVを使う。参照録音・登録・同梱音声の `preview` は対象外。`check` は従来の簡易WAV検査。
+- 一次検査は [chibi-asr-v2](https://github.com/simulacra-inc/chibi-asr-v2)（CPU、探索幅1、フィラー保持）と波形の検査。文字起こしと読みを発音に変換し、差が3文字以上（短文はより小さい差）、数字の不一致、または音声認識が空なら要確認。語尾・音量・飽和・内部の無音・繰り返し・高い純音などの候補も拾う。数字・単位・固有名詞・短い重要語・同音語は機械判定だけで確定しない。
+- 読みか波形に警告が出た区間だけWhisper CLIとFFmpegで二次検査する。既定は信頼できるローカルの `~/.cache/whisper/small.pt`。長文は `--asr` でパスを変更できる。二次検査が一致しても元の警告を残す。`--no-asr` は音声認識を省き、波形と話者の確認は維持する。
+- 参照音声のある話者は、既存のQwen3-TTS Baseの話者エンコーダーをCPUで使う。検査時だけ音量を補正し、主に1.6秒の窓と末尾0.8秒を参照音声と照合。類似度が暫定閾値（1.6秒は0.97、短い窓は0.96）を下回れば警告する。短すぎる発話、無音、参照なし、エンコーダー未導入は評価できない。警告は試聴の目安に限る。特徴量は保存しない。
+- `quality` の `primary`・`wave`・`secondary`・`speaker` を確認する。比較は番号別、長文はmanifest.jsonの各発話にも記録する。未検査・検査失敗は `unchecked` や `error` で示す。検査できない場合も既存のWAVを保持し、復旧前に合格と報告しない。
+
+### 検査環境の準備
+
+1. `python scripts/voice.py doctor` の `japanese_quality` を確認。動作済みなら再配置しない。CPUで動くPyTorch、NumPy、SciPy、soundfile、safetensorsを既存の音声用Pythonで用意する。話者比較だけに必要なqwen-ttsと0.6B-Baseは任意。
+2. 個人領域の同じ準備フォルダーに[固定版コード](https://codeload.github.com/simulacra-inc/chibi-asr-v2/zip/e0b702a37f97b2567bd35551c280220d480543dc)を `source.zip`、[固定版モデル](https://huggingface.co/simulacra-inc/chibi-asr-v2/tree/b4aaf888ca997553c1ffb1d7929d094a7c6bbc5b)の `config.json`・`model.safetensors` と [Janome 0.5.0](https://pypi.org/project/Janome/0.5.0/) の `Janome-0.5.0-py2.py3-none-any.whl` を置く。
+3. `python scripts/prepare_quality.py 準備フォルダー` でハッシュを照合し `~/.voice-generator/models/quality-v1/` に新規配置する。既存領域の上書きや自動ダウンロードは行わない。短文で一次結果を確認し、二次検査は要確認区間で確かめる。
 
 ### Irodoriのローカル準備
 
@@ -168,7 +191,7 @@ python scripts/voice.py compare listening --cast favorites --text next.txt
 - グループは最大99人。castsには番号、登録名、登録時のプロファイルのハッシュだけを保存する。既存名や重複は拒否する。プロファイルの差し替えを検知したら再試聴して別名でグループを作る。元のグループは自動で変更しない。
 - 比較は最大12人。同じ台本を全員で再合成し、参照録音を含まない単体HTMLをoutputに作る。出力は個人用で、録音の登録許可から配布許可を推測しない。合成に失敗した場合は不完全なページを残さない。
 - Qwen利用時はモデルと必要パッケージが入った仮想環境を選び、GPUを使う場合は `--device cuda:0` を付ける。比較では一度に最大6人を生成する。メモリ不足時は同時生成数を `--batch-size 1` まで下げられる。
-- 個別にファイルが必要なら番号ごとに異なる出力名で `speak` を実行する。比較音声に加えた速度や語尾の編集はプロファイルに含まれない。
+- 個別に再生成するときは番号ごとに異なる出力名で `speak` を実行する。比較音声に加えた速度や語尾の編集はプロファイルに含まれない。
 
 ## 保存先と復旧
 

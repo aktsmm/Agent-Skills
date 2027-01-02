@@ -31,6 +31,32 @@ class NarrationTests(unittest.TestCase):
         with patch.object(sys, "argv", ["narrate.py", "--script", str(self.script), *args]):
             return n.run()
 
+    def test_english_asr_number_spelling(self):
+        for engine in ("omnivoice", "voxcpm2"):
+            cue = dict(engine=engine, text="Starts at nine.", reading="Starts at nine.")
+            self.assertEqual(n.score(cue, "Starts at 9")["status"], "match")
+            for heard in ("Starts at 19.", "Starts at 8.", "Starts at 90.", "Starts at 9.5."):
+                self.assertEqual(n.score(cue, heard)["status"], "review")
+            self.assertEqual(cue["reading"], "Starts at nine.")
+
+    def test_english_commercial_rebuild(self):
+        self.rows = [{"voice": "02", "text": "Check the time."}, {"voice": "06", "text": "Thanks!"}]
+        def render(cues, folder):
+            for cue in cues:
+                n.clip(folder, cue).write_bytes(tone())
+        with patch.object(n, "renderer", return_value=render):
+            a = self.run_job("regular", "--tempo", "1", "--wav-only")
+            self.assertEqual(a["engines"], ["omnivoice"])
+            self.assertNotIn("mp3", a)
+            ja = self.run_job("jp", "--from", "regular", "--commercial", "--language", "ja")
+            self.assertEqual((ja["engines"], ja["reused"]), (["irodori"], 0))
+            with self.assertRaises(voice.InputError):
+                self.run_job("unsafe", "--from", "regular", "--commercial", "--redo", "1")
+            b = self.run_job("paid", "--from", "regular", "--commercial")
+            self.assertEqual((b["engines"], b["reused"]), (["voxcpm2"], 0))
+            self.assertTrue(Path(b["wav"]).is_file())
+            self.assertEqual(self.run_job("edit", "--from", "paid", "--language", "en")["reused"], 2)
+
     def test_clone_selection_and_legacy_repair(self):
         self.rows = [{"voice":"02","text":"一文目。"}, {"voice":"06","text":"二文目。"}]
         def render(cues, folder):

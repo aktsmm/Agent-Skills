@@ -46,6 +46,30 @@ class TestVoice(unittest.TestCase):
         with patch.object(sys, "argv", ["voice.py", *map(str, args)]):
             return voice.run()
 
+    def test_english_routing_and_exports(self):
+        self.assertEqual(voice.route(None, None, False, "Azureを使う。"), "irodori")
+        self.assertEqual(voice.route(None, "en", False), "omnivoice")
+        self.assertEqual(voice.route("voxcpm2", "en", False), "voxcpm2")
+        with self.assertRaises(voice.InputError):
+            voice.route("omnivoice", "en", True)
+        self.line.write_text("Good morning.", encoding="utf8")
+        argv = ["voice.py", "speak", "demo", "--builtin", "02", "--text", str(self.line),
+                "--commercial", "--tempo", "1"]
+        with patch.object(sys, "argv", argv), patch.object(voice, "clone", return_value=tone()):
+            result = voice.run()
+        self.assertEqual(result["engine"], "voxcpm2")
+        wav = Path(result["wav"])
+        before = wav.read_bytes()
+        if voice.shutil.which("ffmpeg"):
+            mp3 = Path(result["mp3"])
+            content = mp3.read_bytes()
+            self.assertTrue(content)
+            self.assertIn("mp3_warning", voice.listening_copy(wav))
+            self.assertEqual(mp3.read_bytes(), content)
+        with patch.object(voice.shutil, "which", return_value=None):
+            self.assertIn("mp3_warning", voice.listening_copy(wav))
+        self.assertEqual(before, wav.read_bytes())
+
     def test_real_cli(self):
         result = self.cli("check", self.wav)
         self.assertEqual(result.returncode, 0, result.stderr)
